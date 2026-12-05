@@ -454,8 +454,8 @@ def main(variant: str = "color") -> None:
     Image.new("RGBA", (ALARM_GAP, m_a["cell_h"]), (0, 0, 0, 0)).save(OUT / "a_gap.png")
     layout_out["images"]["alarm_gap"] = ALARM_GAP
 
-    # date: digits + dot (no weekday)
-    digit_set("dt", L["date"]["size"], MOSS, extra={"dot": "."})
+    # date: digits + dot (no weekday), same colour as sunrise and sunset
+    digit_set("dt", L["date"]["size"], SAND, extra={"dot": "."})
 
     # battery level icons (6 levels)
     for i, pct in enumerate([5, 20, 40, 60, 80, 100]):

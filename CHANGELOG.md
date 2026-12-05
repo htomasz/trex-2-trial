@@ -6,6 +6,11 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.1.2] - 2026-12-05
+
+### Fixed
+- The date was darker than sunrise and sunset; it now has the same colour.
+
 ## [1.1.1] - 2026-12-05
 
 ### Fixed
@@ -39,7 +44,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - One-click installers for Windows, macOS and Linux.
 - Asset generator, simulator-based tests, preview renderer and CI.
 
-[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.1.1...HEAD
+[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.1.2...HEAD
+[1.1.2]: https://github.com/htomasz/trex-2-trial/compare/v1.1.1...v1.1.2
 [1.1.1]: https://github.com/htomasz/trex-2-trial/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/htomasz/trex-2-trial/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/htomasz/trex-2-trial/releases/tag/v1.0.0
