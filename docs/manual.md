@@ -86,6 +86,7 @@ Od **22:00 do 6:00** tarcza jest **bursztynowa** (ciepły pomarańcz, bez niebie
 
 - Po wybudzeniu zegarka widać tylko godzinę i datę.
 - **Jedno dotknięcie** ekranu pokazuje całą tarczę w tym samym kolorze. Strefy dotyku działają normalnie.
+  Wszystkie mniejsze napisy są wtedy lekko pogrubione, żeby wyglądały tak jasno jak godzina.
 - Gdy ekran zgaśnie, przy następnym wybudzeniu znowu jest sam czas i data.
 - O 6:00 wracają normalne kolory.
 

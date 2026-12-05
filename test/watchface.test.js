@@ -361,3 +361,24 @@ for (const variant of VARIANTS) {
     assert.deepEqual(visibleMarks().map((w) => w.opts.src), ['night/version.png'])
   })
 }
+
+test('amber night face: small text is bolder than on the day face, in the same cell size', async (t) => {
+  const { execFileSync } = await import('node:child_process')
+  let out
+  try {
+    out = execFileSync('python3', ['-c', `
+import sys
+from PIL import Image
+d = sys.argv[1]
+for name in ("d_8.png", "s_8.png", "p_8.png"):
+    day = Image.open(f"{d}/{name}").convert("RGBA")
+    night = Image.open(f"{d}/night/{name}").convert("RGBA")
+    ink = lambda im: sum(1 for px in im.getdata() if px[3] > 128)
+    print(name, day.size == night.size, ink(night) > ink(day) * 1.1)
+`, join(root, 'faces', 'color', 'assets', 'trex2')], { encoding: 'utf8' })
+  } catch {
+    t.skip('python3 with Pillow not available')
+    return
+  }
+  for (const line of out.trim().split('\n')) assert.match(line, / True True$/, line)
+})

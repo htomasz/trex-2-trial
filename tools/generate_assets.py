@@ -36,17 +36,19 @@ SS = 4  # supersampling factor for text rendering
 PALETTES = {
     "color": dict(ARROW="#e8ff6a", SAND="#e9dcc0", MOSS="#8fb37a", ACC="#e8ff6a", ORANGE="#ff8a3d", HEART="#ff5a5a",
                   WHITE_SOFT="#d6d6d6", SUNC="#f5c76b", RAIN="#9cc7ff", SNOW="#ffffff", DUST="#d9b98a",
-                  GREY="#8d8676", LOW="#ff6a4a", VER="#aaa08c"),
+                  GREY="#8d8676", LOW="#ff6a4a", VER="#aaa08c", BOLD=0),
     "mono": dict(ARROW="#e9dcc0", SAND="#e9dcc0", MOSS="#9b927f", ACC="#fff6e0", ORANGE="#ffffff", HEART="#e9dcc0",
                  WHITE_SOFT="#d6d6d6", SUNC="#e9dcc0", RAIN="#e9dcc0", SNOW="#e9dcc0", DUST="#e9dcc0",
-                 GREY="#8d8676", LOW="#e9dcc0", VER="#aaa08c"),
+                 GREY="#8d8676", LOW="#e9dcc0", VER="#aaa08c", BOLD=0),
     # full face during night hours: amber (no blue light), full brightness for every value so it stays readable;
-    # GREY only for outlines and bezel ticks. Brighter amber for highlights.
-    "night": dict(ARROW="#ff9800", SAND="#ff9800", MOSS="#e08600", ACC="#ffb000", ORANGE="#ffb000", HEART="#ff9800",
+    # GREY only for outlines and bezel ticks. Brighter amber for highlights. BOLD thickens all small text (px)
+    # so it looks as bright as the bold time; units use the same amber as the values.
+    "night": dict(ARROW="#ff9800", SAND="#ff9800", MOSS="#ff9800", ACC="#ffb000", ORANGE="#ffb000", HEART="#ff9800",
                   WHITE_SOFT="#ff9800", SUNC="#ff9800", RAIN="#ff9800", SNOW="#ff9800", DUST="#ff9800",
-                  GREY="#7a4900", LOW="#ffb000", VER="#b86e00"),
+                  GREY="#a86400", LOW="#ffb000", VER="#b86e00", BOLD=0.5),
 }
 ARROW = SAND = MOSS = ACC = ORANGE = HEART = WHITE_SOFT = SUNC = RAIN = SNOW = DUST = GREY = LOW = VER = ""
+BOLD = 0.0
 
 
 def set_palette(name: str) -> None:
@@ -86,7 +88,7 @@ L = {
     "heart": {"x": 144, "baseline": 396, "size": 24},
     "altitude": {"x": 261, "baseline": 396, "size": 24},
     "night_moon": {"center": [227, 350]},
-    # version "v1.6.3" right of the S, shown for a few seconds after a wake (src/watchface: VERSION_SHOW_S)
+    # version "v1.6.4" right of the S, shown for a few seconds after a wake (src/watchface: VERSION_SHOW_S)
     "version": {"x": 238, "baseline": 431, "size": 14},
     "seconds": {"outer": 224, "minor": 9, "major": 14, "grow": 1.25, "box": 26},
 }
@@ -125,7 +127,8 @@ def glyph_image(text: str, size: float, color: str, cell_h: int, ascent: int, wi
                 file: Path | None = None, stroke: float = 0) -> Image.Image:
     """Render text so that its baseline sits `ascent` px below the top of the image.
 
-    `stroke` (px) thickens the glyphs, used to make the time bolder."""
+    `stroke` (px) thickens the glyphs, used to make the time bolder. Without it, the palette's BOLD applies."""
+    stroke = stroke or BOLD
     f = font(size, file)
     adv = sum(f.getlength(ch) for ch in text) / SS + letter_spacing * max(len(text) - 1, 0)
     w = width if width is not None else int(math.ceil(adv)) + pad_left

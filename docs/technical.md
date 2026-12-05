@@ -113,7 +113,9 @@ night face. Please report results in an issue.
 ## Night palette
 
 The night palette (`PALETTES["night"]`) is amber, `#ff9800` for every value and `#ffb000` for highlights, with blue
-set to zero for every colour (checked by a test). Only outlines and bezel ticks are dimmer (`#7a4900`).
+set to zero for every colour (checked by a test). Only outlines and bezel ticks are dimmer (`#a86400`).
+All small text on the amber face is drawn 0.5 px bolder (`BOLD` in the night palette) and units share the value colour,
+so the whole face looks as bright as the bold time. Glyph cells keep the same size, so the layout does not move.
 Version 1.3.0 used pure red; on the watch the smaller text was unreadable even with glasses, so 1.3.1 switched to
 amber: readability for every age comes first, and amber still has no blue light.
 Power estimate used in the docs: mean of R+G+B over the face image, relative to a full white screen: colour face ≈5.1%,

@@ -6,6 +6,14 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.6.4] - 2026-12-05
+
+### Changed
+- Amber night face (after a tap): all smaller text is drawn 0.5 px bolder and the units (`hPa`, `bpm`, `m`, `%`,
+  battery) use the same amber as the values, so the whole face looks as bright as the bold time. Outlines and bezel
+  ticks are a little brighter (`#a86400` instead of `#7a4900`). Still no blue light. The day face, the mono day face
+  and the first night screen are unchanged; the layout does not move.
+
 ## [1.6.3] - 2026-12-05
 
 ### Changed
@@ -176,7 +184,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - One-click installers for Windows, macOS and Linux.
 - Asset generator, simulator-based tests, preview renderer and CI.
 
-[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.6.3...HEAD
+[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.6.4...HEAD
+[1.6.4]: https://github.com/htomasz/trex-2-trial/compare/v1.6.3...v1.6.4
 [1.6.3]: https://github.com/htomasz/trex-2-trial/compare/v1.6.2...v1.6.3
 [1.6.2]: https://github.com/htomasz/trex-2-trial/compare/v1.6.1...v1.6.2
 [1.6.1]: https://github.com/htomasz/trex-2-trial/compare/v1.6.0...v1.6.1

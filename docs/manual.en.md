@@ -87,6 +87,7 @@ From **22:00 to 6:00** the face is **amber** (warm orange, no blue light):
 
 - When the watch wakes up you see only the time and date.
 - **One tap** shows the full face in the same colour. Tap zones work as usual.
+  All smaller text is slightly bolder there, so it looks as bright as the time.
 - When the screen goes off, the next wake shows the time and date only again.
 - At 6:00 the normal colours come back.
 
