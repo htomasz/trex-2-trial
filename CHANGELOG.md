@@ -6,6 +6,16 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.6.6] - 2026-12-05
+
+### Changed
+- Battery and memory: the amber night face is built only on the first tap at night, not every time the face starts.
+  A normal start creates 45 widgets instead of 72. The amber face gets its own tap zones, created on top of it.
+
+### Added
+- `docs/images/photos/`: a place for photos of the real watch, with file names and rules. A test checks that every
+  photo is at most 1600 px and 600 KB, has no GPS location and is shown in the README.
+
 ## [1.6.5] - 2026-12-05
 
 ### Changed
@@ -194,7 +204,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - One-click installers for Windows, macOS and Linux.
 - Asset generator, simulator-based tests, preview renderer and CI.
 
-[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.6.5...HEAD
+[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.6.6...HEAD
+[1.6.6]: https://github.com/htomasz/trex-2-trial/compare/v1.6.5...v1.6.6
 [1.6.5]: https://github.com/htomasz/trex-2-trial/compare/v1.6.4...v1.6.5
 [1.6.4]: https://github.com/htomasz/trex-2-trial/compare/v1.6.3...v1.6.4
 [1.6.3]: https://github.com/htomasz/trex-2-trial/compare/v1.6.2...v1.6.3

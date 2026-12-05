@@ -31,7 +31,7 @@ const STORM_VIBRATE = true
 /** Seconds ring: runs for this many seconds after the screen turns on, then hides (0 = always runs). */
 const SECONDS_RUN_S = 10
 
-/** Version mark ("v1.6.5" right of the S): shown for this many seconds after a wake, then hidden (0 = never).
+/** Version mark ("v1.6.6" right of the S): shown for this many seconds after a wake, then hidden (0 = never).
  *  10 = as long as the seconds ring, so it costs no extra timer. */
 const VERSION_SHOW_S = 10
 
@@ -390,12 +390,14 @@ function buildFace(p) {
 WatchFace({
   init_view() {
     // Three screens: the normal face (day), a minimal amber screen (night, after waking)
-    // and the full face in amber (night, after a tap).
+    // and the full face in amber (night, after a tap). The amber face is built only on the first
+    // night tap (see amberFace()), so a normal start creates 45 widgets instead of 72.
     const day = buildFace('')
-    const amber = buildFace('night/')
-    const faces = [day, amber]
+    let amber = null
+    const faces = [day]
     const night = []
-    const zones = []
+    const zones = [] // tap zones of the normal face
+    let amberZones = [] // tap zones of the amber face, created on top of it
     const add = (list, w) => {
       if (w) list.push(w)
       return w
@@ -433,17 +435,17 @@ WatchFace({
     }))
     const nightDate = [nightDateText(d.split_x - 120, hmUI.align.RIGHT), nightDateText(d.split_x, hmUI.align.LEFT)]
 
-    // --- tap zones (shared by the normal and the amber face) ----------------------------
-    ZONES.forEach(([x, y, w, h, url]) => {
-      add(zones, hmUI.createWidget(hmUI.widget.BUTTON, {
-        x, y, w, h,
-        text: '',
-        normal_src: 'empty.png',
-        press_src: 'empty.png',
-        click_func: () => openApp(url),
-        show_level: NORMAL
-      }))
-    })
+    // --- tap zones ----------------------------------------------------------------------
+    // Each face gets its own set, created right after it, so the buttons are always on top of its images.
+    const makeZones = () => ZONES.map(([x, y, w, h, url]) => hmUI.createWidget(hmUI.widget.BUTTON, {
+      x, y, w, h,
+      text: '',
+      normal_src: 'empty.png',
+      press_src: 'empty.png',
+      click_func: () => openApp(url),
+      show_level: NORMAL
+    }))
+    zones.push(...makeZones())
 
     // --- night screen: one tap anywhere shows the full face, in amber------------------
     const reveal = add(night, hmUI.createWidget(hmUI.widget.BUTTON, {
@@ -577,13 +579,27 @@ WatchFace({
 
     const stopSeconds = stopTimers
 
+    /** Builds the amber face (and its tap zones) the first time it is needed. */
+    function amberFace() {
+      if (amber === null) {
+        amber = buildFace('night/')
+        amberZones = makeZones()
+        faces.push(amber)
+        shown = null // the new widgets start visible: set every visibility again
+        updateDate()
+      }
+      return amber
+    }
+
     function setMode(next) {
       mode = next
-      if (shown !== mode) { // a wake in the same mode skips about 70 visibility updates
+      if (mode === 'nightFull') amberFace()
+      if (shown !== mode) { // a wake in the same mode skips every visibility update
         day.all.forEach((w) => show(w, mode === 'day'))
-        amber.all.forEach((w) => show(w, mode === 'nightFull'))
+        if (amber) amber.all.forEach((w) => show(w, mode === 'nightFull'))
         night.forEach((w) => show(w, mode === 'night'))
-        zones.forEach((w) => show(w, mode !== 'night'))
+        zones.forEach((w) => show(w, mode === 'day'))
+        amberZones.forEach((w) => show(w, mode === 'nightFull'))
         shown = mode
       }
       faces.forEach((f) => show(f.version, VERSION_SHOW_S > 0 && f === active() && mode !== 'night'))

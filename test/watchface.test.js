@@ -22,7 +22,10 @@ for (const variant of VARIANTS) {
   test(`${variant}: every referenced image exists`, () => {
     const sim = simulate(variant, 'day')
     const dir = join(root, 'faces', variant, 'assets', 'trex2')
-    const images = imagesOf(sim.widgets)
+    const night = simulate(variant, 'night')
+    night.widgets.find((w) => w.type === 'W.BUTTON' && w.visible).opts.click_func() // builds the amber face
+    const images = new Set([...imagesOf(sim.widgets), ...imagesOf(night.widgets)])
+    assert.ok([...images].some((n) => n.startsWith('night/')), 'amber images are checked too')
     for (let s = 0; s < 60; s++) images.add(`sec_${s}.png`)
     for (const name of images) assert.ok(existsSync(join(dir, name)), `missing ${name}`)
     assert.ok(existsSync(join(dir, 'icon.png')), 'missing icon.png')
@@ -343,12 +346,10 @@ for (const variant of VARIANTS) {
 
     const sim = simulate(variant, 'day')
     const marks = sim.widgets.filter((w) => /(^|\/)version\.png$/.test(w.opts.src ?? ''))
-    assert.equal(marks.length, 2, 'one on the normal face, one on the amber face')
-    const mark = marks.find((w) => w.opts.src === 'version.png')
-    const amberMark = marks.find((w) => w.opts.src === 'night/version.png')
+    assert.equal(marks.length, 1, 'only the normal face exists by day')
+    const mark = marks[0]
     const tick = () => sim.timers.find((t) => !t.stopped).cb()
     assert.ok(mark.visible, 'shown on wake')
-    assert.ok(!amberMark.visible, 'the hidden amber face keeps its mark hidden')
     for (let i = 0; i < 9; i++) tick()
     assert.ok(mark.visible, 'still shown after 9 s')
     tick()
@@ -410,3 +411,68 @@ for (const variant of VARIANTS) {
     assert.ok(sim.widgets.some((w) => w.visible && w.opts.src === 'bg.png'), 'face still shown')
   })
 }
+
+for (const variant of VARIANTS) {
+  test(`${variant}: battery: the amber face is built only on the first night tap`, () => {
+    const day = simulate(variant, 'day')
+    assert.ok(!day.widgets.some((w) => (w.opts.src ?? '').startsWith('night/')), 'no amber widgets by day')
+
+    const sim = simulate(variant, 'night')
+    const before = sim.widgets.length
+    assert.ok(!sim.widgets.some((w) => (w.opts.src ?? '').startsWith('night/')), 'no amber widgets before a tap')
+    sim.widgets.find((w) => w.type === 'W.BUTTON' && w.visible).opts.click_func()
+    const built = sim.widgets.length
+    assert.ok(built > before + 30, 'amber face built on the tap')
+
+    // its tap zones are created after (on top of) its images and open the apps
+    const lastImage = sim.widgets.findLastIndex((w) => (w.opts.src ?? '').startsWith('night/'))
+    const buttons = sim.widgets.map((w, i) => [w, i]).filter(([w]) => w.type === 'W.BUTTON' && w.visible)
+    assert.equal(buttons.length, 12)
+    for (const [, i] of buttons) assert.ok(i > lastImage, 'tap zone above the amber images')
+    assert.ok(sim.widgets.some((w) => w.visible && /^night\/dt_\d\.png$/.test((w.opts.font_array ?? [])[0] ?? '') && w.opts.text),
+      'date filled in on the new face')
+
+    // the next wake goes back to the minimal screen and a second tap does not build it again
+    const delegate = sim.widgets.find((w) => w.type === 'W.WIDGET_DELEGATE').opts
+    delegate.pause_call()
+    delegate.resume_call()
+    assert.ok(!sim.widgets.some((w) => w.visible && (w.opts.src ?? '').startsWith('night/')), 'amber hidden again')
+    sim.widgets.find((w) => w.type === 'W.BUTTON' && w.visible && w.opts.w === 454).opts.click_func()
+    assert.equal(sim.widgets.length, built, 'built only once')
+    assert.ok(sim.widgets.some((w) => w.visible && w.opts.src === 'night/bg.png'))
+  })
+}
+
+test('photos of the real watch: small, without location, all shown in README', async (t) => {
+  const dir = join(root, 'docs', 'images', 'photos')
+  const photos = readdirSync(dir).filter((n) => /\.(jpe?g|png)$/i.test(n))
+  if (photos.length === 0) {
+    t.skip('no photos yet')
+    return
+  }
+  const readme = readFileSync(join(root, 'README.md'), 'utf8')
+  for (const name of photos) {
+    assert.ok(readme.includes(`docs/images/photos/${name}`), `${name} is not shown in README.md`)
+  }
+  const { execFileSync } = await import('node:child_process')
+  let out
+  try {
+    out = execFileSync('python3', ['-c', `
+import sys, os
+from PIL import Image
+for path in sys.argv[1:]:
+    im = Image.open(path)
+    gps = 34853 in im.getexif()
+    print(os.path.basename(path), max(im.size), os.path.getsize(path), gps)
+`, ...photos.map((n) => join(dir, n))], { encoding: 'utf8' })
+  } catch {
+    t.skip('python3 with Pillow not available')
+    return
+  }
+  for (const line of out.trim().split('\n')) {
+    const [name, side, bytes, gps] = line.split(' ')
+    assert.ok(Number(side) <= 1600, `${name}: ${side} px, at most 1600`)
+    assert.ok(Number(bytes) <= 600 * 1024, `${name}: ${bytes} bytes, at most 600 KB`)
+    assert.equal(gps, 'False', `${name} contains a GPS location`)
+  }
+})

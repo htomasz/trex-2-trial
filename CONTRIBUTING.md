@@ -61,6 +61,11 @@ Commits follow [Conventional Commits](https://www.conventionalcommits.org/) (`fe
 
 Tests that need Python with Pillow skip themselves when it is missing; CI runs them in the assets job.
 
+## Photos of the real watch
+
+See [docs/images/photos/README.md](docs/images/photos/README.md): file names, size limit and no GPS location
+(a test checks it).
+
 ## Releasing
 
 1. Bump `version` in `package.json`, run `npm run build:faces` (it also redraws the `vX.Y.Z` mark on the face; a test

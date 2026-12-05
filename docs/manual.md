@@ -46,7 +46,7 @@ baterię w dniach i aktywność. Wszystko jest duże i czytelne, a każde pole o
 | 15 | Kroki | Kroki dzisiaj. |
 | 16 | Tętno | Ostatni pomiar tętna. |
 | 17 | Wysokość | Wysokość n.p.m. w metrach. |
-| 18 | Wersja | Mały numer wersji, np. `v1.6.5`. Widać go 10 s po wybudzeniu, potem znika. |
+| 18 | Wersja | Mały numer wersji, np. `v1.6.6`. Widać go 10 s po wybudzeniu, potem znika. |
 
 Litery **N, E, S, W** na brzegu to ozdobne oznaczenia stron świata.
 Tarcza nie ma kompasu, bo ciągły pomiar magnetometrem zjada baterię.
@@ -201,8 +201,8 @@ Możesz to zmienić w `SECONDS_RUN_S` (`0` = cały czas).
 
 **Jak sprawdzić, która wersja jest na zegarku?**
 Zaraz po włączeniu ekranu (w nocy: po dotknięciu ekranu), przez 10 sekund, obok litery S na dole widać mały napis,
-np. `v1.6.5`. Znika razem z pierścieniem sekund.
-Instalator też wypisuje wersję, np. `[Trail Mono - 1.6.5]`.
+np. `v1.6.6`. Znika razem z pierścieniem sekund.
+Instalator też wypisuje wersję, np. `[Trail Mono - 1.6.6]`.
 
 **Czy tarcza działa bez telefonu?**
 Tak. Czas, sekundy, bateria, kroki, tętno, wysokość, ciśnienie i trend działają bez telefonu.
