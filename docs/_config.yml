@@ -8,3 +8,4 @@ plugins:
 relative_links:
   enabled: true
   collections: false
+baseurl: /trex-2-trial

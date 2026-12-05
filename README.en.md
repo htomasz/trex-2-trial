@@ -5,10 +5,17 @@
 **Outdoor watch face for the Amazfit T-Rex 2** · colour and monochrome · Zepp OS
 
 [![CI](https://github.com/htomasz/trex-2-trial/actions/workflows/ci.yml/badge.svg)](https://github.com/htomasz/trex-2-trial/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/htomasz/trex-2-trial?sort=semver)](https://github.com/htomasz/trex-2-trial/releases/latest)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/htomasz/trex-2-trial/badge)](https://scorecard.dev/viewer/?uri=github.com/htomasz/trex-2-trial)
 [![CodeQL](https://github.com/htomasz/trex-2-trial/actions/workflows/codeql.yml/badge.svg)](https://github.com/htomasz/trex-2-trial/actions/workflows/codeql.yml)
+[![Pages](https://github.com/htomasz/trex-2-trial/actions/workflows/pages.yml/badge.svg)](https://github.com/htomasz/trex-2-trial/actions/workflows/pages.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/htomasz/trex-2-trial/badge)](https://scorecard.dev/viewer/?uri=github.com/htomasz/trex-2-trial)
+[![Release](https://img.shields.io/github/v/release/htomasz/trex-2-trial?sort=semver)](https://github.com/htomasz/trex-2-trial/releases/latest)
+<br>
+[![Amazfit T-Rex 2](https://img.shields.io/badge/device-Amazfit%20T--Rex%202-orange)](https://www.amazfit.com/)
+[![Zepp OS API 1.0](https://img.shields.io/badge/Zepp%20OS%20API-1.0-blue)](faces/color/app.json)
+[![Node.js 22](https://img.shields.io/badge/Node.js-22-339933?logo=nodedotjs&logoColor=white)](.nvmrc)
+[![Dependabot](https://img.shields.io/badge/Dependabot-enabled-025E8C?logo=dependabot)](.github/dependabot.yml)
+[![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-fe5196?logo=conventionalcommits&logoColor=white)](https://www.conventionalcommits.org/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
 [Polski](README.md) · **English** · [User manual](docs/manual.en.md) · [Project site](https://htomasz.github.io/trex-2-trial/)
 
@@ -22,10 +29,14 @@
 
 ## What it shows
 
+<p align="center"><img src="docs/images/anatomy.png" width="420" alt="Numbered parts of the face"></p>
+
+The numbers are explained in the [user manual](docs/manual.en.md#what-is-on-the-face).
+
 | | |
 | --- | --- |
 | **Time** | Large bold HH:MM. Seconds on a 60-tick bezel: the current tick is 25% longer and changes colour. |
-| **Weather** | Icon and temperature, pressure (hPa) with a **trend arrow**, UV index, humidity, **time until dusk** (`☾ 2h15`), large sunrise and sunset times next to the time, moon phase |
+| **Weather** | Icon and temperature, pressure (hPa) with a **trend arrow**, UV index, humidity, **time until dusk**, and at night **until sunrise** (`☾ 2h15`), large sunrise and sunset times next to the time, moon phase |
 | **Activity** | Steps, distance (km), heart rate, altitude |
 | **Status** | Battery in percent and **in days** (`87% ~9 dni`), alarm icon with the next alarm (hour above minutes), large date (`05/12/26`) |
 
@@ -37,8 +48,9 @@ The labels on the watch are in Polish (`dni` = days); everything else is numbers
   A **down arrow with two arrowheads** (orange in the colour face) is a fall of 3 hPa or more in 3 hours, the classic sign of an
   incoming storm. The watch does not give watch faces a pressure history, so the face records readings itself whenever
   you look at it. For the first ~3 hours after installing, a barometer icon is shown instead of the arrow.
-- **Time until dusk.** `☾ 2h15` is the time left until sunset: how much light you have to pitch camp.
-  It disappears after sunset. The sunset time comes from the watch's weather data (sync with the phone now and then).
+- **Time until dusk and sunrise.** By day `☾ 2h15` is the time left until sunset: how much light you have to pitch camp.
+  After sunset a rising-sun icon shows the time until sunrise instead, e.g. `8h32`.
+  Sunrise and sunset come from the watch's weather data (sync with the phone now and then).
 - **Battery in days.** `~9 dni` is an **estimate** from the discharge rate over the last day (at least 6 hours of data).
   It restarts after charging; until then only the percentage is shown. Below 2 days the estimate hides.
 - **Large tap zones at the bottom.** Steps, distance, heart rate and altitude have big zones, easy to hit with gloves.
@@ -56,6 +68,8 @@ The labels on the watch are in Polish (`dni` = days); everything else is numbers
 | sunrise / sunset | Sun and moon |
 | steps, distance | Today's activity |
 | heart rate | Heart rate |
+
+<p align="center"><img src="docs/images/color-zones.png" width="320" alt="Tap zones marked in colour"></p>
 
 ### Night mode (22:00–06:00)
 

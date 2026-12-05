@@ -12,6 +12,7 @@ Thanks for helping! Issues and pull requests are welcome in Polish or English.
 | `tools/sync-faces.mjs` | Builds `faces/color` and `faces/mono` from `src/` |
 | `tools/preview.py` | Renders real previews into `docs/images/` |
 | `tools/sim/simulate.mjs` | Small Zepp OS simulator used by tests and previews |
+| `tools/pin-node.mjs` | Pins the Node.js version and SHA-256 sums used by the installers |
 | `faces/<variant>/` | Ready-to-install Zepp OS projects (generated, committed) |
 | `install/` | Installers for non-technical users |
 | `test/` | `node:test` suite |
@@ -45,6 +46,19 @@ Commits follow [Conventional Commits](https://www.conventionalcommits.org/) (`fe
 - Workflows get the least permissions they need (`contents: read` by default).
 - Tool versions are pinned in one place each: Node in `.nvmrc`, Python packages in `tools/requirements.txt`,
   `@zeppos/zeus-cli` in `install/install.sh`, `install/install.ps1` and the workflows (a test checks they match).
+- The Node.js the installers download is pinned with SHA-256 sums. To move to a new version run
+  `node tools/pin-node.mjs vX.Y.Z`, review the diff and commit.
+
+## Tests
+
+`npm test` runs two suites with `node:test`:
+
+| File | What it covers |
+| --- | --- |
+| `test/logic.test.js` | Unit tests of the face logic: night hours, pressure trend thresholds, battery-days estimate, time to dusk and sunrise (midnight, polar day/night, missing data), sensor readers, saved history, worst-case widths of every value, installer safety |
+| `test/watchface.test.js` | The whole face in the simulator: modes, tap zones, night images without blue, storm arrow shape, alarm split, generated files in sync, pinned actions and tools, documentation links |
+
+Tests that need Python with Pillow skip themselves when it is missing; CI runs them in the assets job.
 
 ## Releasing
 

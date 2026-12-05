@@ -35,7 +35,7 @@ baterię w dniach i aktywność. Wszystko jest duże i czytelne, a każde pole o
 | 4 | Pogoda | Ikona pogody i temperatura. |
 | 5 | UV | Indeks UV (0–11+). |
 | 6 | Wilgotność | Wilgotność powietrza w %. |
-| 7 | Do zmroku | Ile czasu zostało do zachodu słońca (`☾ 2h15`). |
+| 7 | Do zmroku / do wschodu | W dzień czas do zachodu słońca (`☾ 2h15`), w nocy czas do wschodu (`8h32` z ikoną wschodzącego słońca). |
 | 8 | Faza księżyca | Aktualna faza księżyca. |
 | 9 | Godziny | Duże, pogrubione cyfry. |
 | 10 | Minuty | Duże, pogrubione cyfry. |
@@ -125,11 +125,16 @@ Trend jest najbardziej wiarygodny, gdy stoisz w jednym miejscu, np. w obozie.
 Ostrzeżenie burzowe to **strzałka z dwoma grotami**, nie tylko inny kolor (w kolorze jest jeszcze pomarańczowa).
 Rozpoznasz ją w monochromie, w nocy w bursztynie i przy daltonizmie.
 
-### Czas do zmroku (nr 7)
+### Czas do zmroku i do wschodu (nr 7)
 
-`☾ 2h15` to czas do zachodu słońca, czyli ile światła zostało na dojście do obozu, rozbicie namiotu czy zebranie drewna.
+| Kiedy | Ikona | Co znaczy |
+| --- | --- | --- |
+| od wschodu do zachodu słońca | księżyc | `2h15` do zachodu: ile światła zostało na dojście do obozu, rozbicie namiotu czy zebranie drewna |
+| po zachodzie i przed świtem | wschodzące słońce (pół słońca nad horyzontem) | `8h32` do wschodu: ile jeszcze potrwa noc |
+
 Pamiętaj, że w lesie i w dolinach robi się ciemno wcześniej niż o godzinie zachodu.
-Po zachodzie słońca napis znika. Godzinę zachodu zegarek bierze z danych pogodowych z telefonu.
+Godziny wschodu i zachodu zegarek bierze z danych pogodowych z telefonu. Za kołem podbiegunowym, gdy słońce
+nie wschodzi albo nie zachodzi, pole jest puste.
 
 ### Bateria w dniach (nr 2)
 
@@ -153,13 +158,13 @@ Wersję wybierasz w instalatorze. Możesz mieć obie i przełączać je w zegark
 - Czarne tło: na ekranie AMOLED czarne piksele nie świecą i nie zużywają prądu.
 - Cienkie kontury zamiast dużych, jasnych powierzchni.
 - Pierścień sekund działa tylko przy włączonym ekranie, a w nocy dopiero po dotknięciu ekranu.
-- Dodatkowe dane (trend, zmrok, dni baterii) liczone są raz na minutę, tylko gdy ekran jest włączony.
+- Dodatkowe dane (trend, zmrok lub wschód, dni baterii) liczone są raz na minutę, tylko gdy ekran jest włączony.
 - Brak kompasu i brak tła z mapą.
 
 ## Ustawienia
 
 Tarcza nie ma menu ustawień na zegarku. Kilka wartości można zmienić na początku pliku
-`src/watchface/index.js`, a potem zbudować i zainstalować tarczę ponownie (opis w [CONTRIBUTING.md](../CONTRIBUTING.md)):
+`src/watchface/index.js`, a potem zbudować i zainstalować tarczę ponownie (opis w [CONTRIBUTING.md](https://github.com/htomasz/trex-2-trial/blob/main/CONTRIBUTING.md)):
 
 | Ustawienie | Domyślnie | Co zmienia |
 | --- | --- | --- |
@@ -174,7 +179,7 @@ Tarcza nie ma menu ustawień na zegarku. Kilka wartości można zmienić na pocz
 
 **Czy tarcza działa bez telefonu?**
 Tak. Czas, sekundy, bateria, kroki, tętno, wysokość, ciśnienie i trend działają bez telefonu.
-Pogoda, UV, wilgotność, wschód, zachód i czas do zmroku pochodzą z ostatniej synchronizacji z telefonem,
+Pogoda, UV, wilgotność, wschód, zachód i czas do zmroku lub wschodu pochodzą z ostatniej synchronizacji z telefonem,
 więc na dłuższym wyjeździe bez zasięgu mogą być nieaktualne.
 
 **Czy tarcza zbiera moje dane?**
@@ -201,11 +206,11 @@ Nazwy są w jednym miejscu: `src/watchface/index.js`, obiekt `APPS`.
 </details>
 
 <details>
-<summary><b>Nie widzę strzałki trendu, czasu do zmroku albo dni baterii</b></summary>
+<summary><b>Nie widzę strzałki trendu, czasu do zmroku / wschodu albo dni baterii</b></summary>
 
 - **Strzałka trendu** pojawia się po około 3 godzinach noszenia, bo tarcza sama zbiera odczyty ciśnienia.
 - **Dni baterii** pojawiają się po co najmniej 6 godzinach od ostatniego ładowania, gdy bateria spadnie o 2% lub więcej.
-- **Czas do zmroku** znika po zachodzie słońca i wymaga aktualnych danych pogodowych (zsynchronizuj zegarek z telefonem).
+- **Czas do zmroku i do wschodu** wymaga aktualnych danych pogodowych (zsynchronizuj zegarek z telefonem).
 
 Jeśli po dniu noszenia nadal nie ma strzałki lub czasu do zmroku, Twoje oprogramowanie zegarka może nie udostępniać
 tych danych tarczom. Zgłoś to w [Issues](https://github.com/htomasz/trex-2-trial/issues/new/choose).

@@ -9,12 +9,24 @@
 #
 # Nic nie jest instalowane w systemie. Żeby wszystko usunąć, skasuj folder ~/.trail-watchface.
 # TRAIL_DRY_RUN=1 sprawdza tylko przygotowanie narzędzi (używane w CI).
+# TRAIL_FORCE_NODE_DOWNLOAD=1 zawsze pobiera Node.js (test sumy kontrolnej w CI).
 set -euo pipefail
 
 TOOLS_DIR="${TRAIL_TOOLS_DIR:-$HOME/.trail-watchface}"
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 NODE_MIN_MAJOR=22
 ZEUS_CLI_VERSION=1.10.3 # keep in sync with install.ps1 and .github/workflows
+# Node.js is pinned and checked against these SHA-256 sums (from nodejs.org/dist/<version>/SHASUMS256.txt).
+# Update with: node tools/pin-node.mjs <version>  (keep in sync with install.ps1)
+NODE_VERSION=v22.23.5
+node_sha256() {
+  case "$1" in
+    darwin-arm64) echo e7131995759b61a0170b646010d2ad35a5d37b4cb0d471f3e8317eac6f742f3d ;;
+    darwin-x64) echo c53383238206b9ae4db23c5d8a63645e2e753bec8ab51a49cc81939aa64e9422 ;;
+    linux-arm64) echo 8bd3dc69eee8f3f226315a80d7d1d4faccf217a4c8fae500168ac2e38f3bdba3 ;;
+    linux-x64) echo c54118104acc524633b5abe106bbf44a53126ec8b4e5fa105cb92b5d7de8a1a1 ;;
+  esac
+}
 
 bold() { printf '\033[1m%s\033[0m\n' "$*"; }
 info() { printf '  %s\n' "$*"; }
@@ -45,23 +57,32 @@ node_ok() {
   [ "$major" -ge "$NODE_MIN_MAJOR" ]
 }
 
+sha256_of() {
+  if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1" | cut -d' ' -f1
+  else shasum -a 256 "$1" | cut -d' ' -f1
+  fi
+}
+
 install_node() {
-  local platform version url tmp
+  local platform url tmp expected actual
   platform="$(detect_platform)"
-  bold "Pobieram Node.js (jednorazowo, ok. 30 MB)…"
-  local index
-  index="$(curl -fsSL https://nodejs.org/dist/index.json)" || fail "brak połączenia z nodejs.org. Sprawdź internet."
-  version="$(printf '%s' "$index" | grep -o '"version":"v[0-9.]*"[^}]*"lts":"[A-Za-z]*"' |
-    sed -n '1s/.*"version":"\(v[0-9.]*\)".*/\1/p')"
-  [ -n "$version" ] || fail "nie udało się sprawdzić najnowszej wersji Node.js. Sprawdź połączenie z internetem."
-  url="https://nodejs.org/dist/${version}/node-${version}-${platform}.tar.gz"
+  expected="$(node_sha256 "$platform")"
+  [ -n "$expected" ] || fail "brak sumy kontrolnej Node.js dla $platform."
+  bold "Pobieram Node.js ${NODE_VERSION} (jednorazowo, ok. 30 MB)…"
+  url="https://nodejs.org/dist/${NODE_VERSION}/node-${NODE_VERSION}-${platform}.tar.gz"
   tmp="$(mktemp -d)"
-  curl -fL --progress-bar "$url" -o "$tmp/node.tar.gz" || fail "nie udało się pobrać $url"
+  curl --proto '=https' --tlsv1.2 -fL --progress-bar "$url" -o "$tmp/node.tar.gz" ||
+    fail "nie udało się pobrać $url. Sprawdź internet."
+  actual="$(sha256_of "$tmp/node.tar.gz")"
+  if [ "$actual" != "$expected" ]; then
+    rm -rf "$tmp"
+    fail "plik Node.js ma złą sumę kontrolną (uszkodzony albo podmieniony). Nic nie zostało zainstalowane."
+  fi
   rm -rf "$TOOLS_DIR/node"
   mkdir -p "$TOOLS_DIR/node"
   tar -xzf "$tmp/node.tar.gz" -C "$TOOLS_DIR/node" --strip-components=1
   rm -rf "$tmp"
-  info "Node.js ${version} gotowy."
+  info "Node.js ${NODE_VERSION} gotowy (suma kontrolna zgodna)."
 }
 
 main() {
@@ -74,7 +95,8 @@ main() {
   echo
 
   local node_bin
-  if command -v node >/dev/null 2>&1 && node_ok "$(command -v node)"; then
+  # TRAIL_FORCE_NODE_DOWNLOAD=1 skips the system Node.js (CI uses it to test the checksum check)
+  if [ -z "${TRAIL_FORCE_NODE_DOWNLOAD:-}" ] && command -v node >/dev/null 2>&1 && node_ok "$(command -v node)"; then
     node_bin="$(command -v node)"
   else
     node_ok "$TOOLS_DIR/node/bin/node" || install_node

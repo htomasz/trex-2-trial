@@ -36,7 +36,7 @@ easy to read, and every field opens the matching app on the watch. The face itse
 | 4 | Weather | Weather icon and temperature. |
 | 5 | UV | UV index (0–11+). |
 | 6 | Humidity | Relative humidity in %. |
-| 7 | Until dusk | Time left until sunset (`☾ 2h15`). |
+| 7 | Until dusk / sunrise | By day the time until sunset (`☾ 2h15`), at night the time until sunrise (`8h32` with a rising-sun icon). |
 | 8 | Moon phase | Current moon phase. |
 | 9 | Hours | Large bold digits. |
 | 10 | Minutes | Large bold digits. |
@@ -126,11 +126,15 @@ not change. The trend is most reliable when you stay in one place, e.g. at camp.
 The storm warning is an **arrow with two heads**, not just a different colour (in the colour face it is also orange).
 You can recognise it in mono, in the amber night face and with colour blindness.
 
-### Time until dusk (7)
+### Time until dusk and sunrise (7)
 
-`☾ 2h15` is the time until sunset: how much light is left to reach camp, pitch the tent or collect firewood.
-In forests and valleys it gets dark earlier than sunset. After sunset the value disappears.
-The sunset time comes from the weather data synced from your phone.
+| When | Icon | Meaning |
+| --- | --- | --- |
+| from sunrise to sunset | moon | `2h15` until sunset: how much light is left to reach camp, pitch the tent or collect firewood |
+| after sunset and before dawn | rising sun (half sun over the horizon) | `8h32` until sunrise: how long the night still lasts |
+
+In forests and valleys it gets dark earlier than sunset. Sunrise and sunset come from the weather data synced from
+your phone. North of the Arctic Circle, when the sun does not rise or set, the field stays empty.
 
 ### Battery in days (2)
 
@@ -152,13 +156,13 @@ storm warning). **Monochrome** is calmer, in sand and white. You pick the varian
 - Black background: on AMOLED, black pixels are off and use no power.
 - Thin outlines instead of large bright areas.
 - The seconds ring runs only while the screen is on, and at night only after you tap the screen.
-- Extra data (trend, dusk, battery days) is computed once a minute, only while the screen is on.
+- Extra data (trend, dusk or sunrise, battery days) is computed once a minute, only while the screen is on.
 - Amber at night, no compass and no map background.
 
 ## Settings
 
 There is no settings menu on the watch. A few values can be changed at the top of `src/watchface/index.js`;
-then rebuild and reinstall (see [CONTRIBUTING.md](../CONTRIBUTING.md)):
+then rebuild and reinstall (see [CONTRIBUTING.md](https://github.com/htomasz/trex-2-trial/blob/main/CONTRIBUTING.md)):
 
 | Setting | Default | What it changes |
 | --- | --- | --- |
@@ -173,7 +177,7 @@ then rebuild and reinstall (see [CONTRIBUTING.md](../CONTRIBUTING.md)):
 
 **Does it work without the phone?**
 Yes. Time, seconds, battery, steps, heart rate, altitude, pressure and the trend work without the phone.
-Weather, UV, humidity, sunrise, sunset and time to dusk come from the last sync, so on a long trip without
+Weather, UV, humidity, sunrise, sunset and time to dusk or sunrise come from the last sync, so on a long trip without
 signal they can be out of date.
 
 **Does the face collect my data?**
@@ -200,11 +204,11 @@ The names are in one place: `src/watchface/index.js`, object `APPS`.
 </details>
 
 <details>
-<summary><b>No trend arrow, time to dusk or battery days</b></summary>
+<summary><b>No trend arrow, time to dusk / sunrise or battery days</b></summary>
 
 - **The trend arrow** appears after about 3 hours of wear, because the face collects pressure readings itself.
 - **Battery days** appear at least 6 hours after the last charge, once the battery has dropped by 2% or more.
-- **Time to dusk** disappears after sunset and needs recent weather data (sync the watch with the phone).
+- **Time to dusk and sunrise** needs recent weather data (sync the watch with the phone).
 
 If after a day of wear there is still no arrow or time to dusk, your firmware may not give this data to watch faces.
 Please [report it](https://github.com/htomasz/trex-2-trial/issues/new/choose).

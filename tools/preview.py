@@ -85,8 +85,12 @@ def render(variant: str, scene: str, zones: bool = False, action: str = "") -> I
             ims = [img(p) for p in parts]
             total = sum(i.width for i in ims) + o.get("h_space", 0) * max(len(ims) - 1, 0)
             x = o["x"] + {"A.CENTER_H": (o["w"] - total) / 2, "A.RIGHT": o["w"] - total}.get(o.get("align_h"), 0)
+            right = o["x"] + o["w"]  # the watch clips text to the widget width; so does the preview
             for im in ims:
-                put(canvas, im, x, o["y"])
+                if x + im.width > right:
+                    im = im.crop((0, 0, max(0, int(right - x)), im.height))
+                if im.width:
+                    put(canvas, im, x, o["y"])
                 x += im.width + o.get("h_space", 0)
         elif t == "W.BUTTON":
             buttons.append(o)
@@ -118,7 +122,7 @@ ANATOMY = [
     (4, (300, 72)),   # weather + temperature
     (5, (150, 140)),  # UV index
     (6, (226, 140)),  # humidity
-    (7, (300, 140)),  # time to sunset
+    (7, (300, 140)),  # time to sunset (at night: to sunrise)
     (8, (58, 160)),   # moon phase
     (9, (150, 180)),  # hours
     (10, (300, 180)),  # minutes
@@ -128,8 +132,8 @@ ANATOMY = [
     (14, (392, 316)),  # sunset
     (15, (110, 336)),  # steps
     (16, (345, 336)),  # distance
-    (17, (130, 390)),  # heart rate
-    (18, (325, 390)),  # altitude
+    (17, (100, 372)),  # heart rate
+    (18, (354, 372)),  # altitude
 ]
 
 

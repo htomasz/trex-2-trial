@@ -11,3 +11,5 @@ Thumbs.db
 .idea/
 .vscode/
 *.log
+_site/
+.jekyll-cache/

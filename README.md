@@ -5,10 +5,17 @@
 **Outdoorowa tarcza dla Amazfit T-Rex 2** · kolor i monochrom · Zepp OS
 
 [![CI](https://github.com/htomasz/trex-2-trial/actions/workflows/ci.yml/badge.svg)](https://github.com/htomasz/trex-2-trial/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/htomasz/trex-2-trial?sort=semver)](https://github.com/htomasz/trex-2-trial/releases/latest)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/htomasz/trex-2-trial/badge)](https://scorecard.dev/viewer/?uri=github.com/htomasz/trex-2-trial)
 [![CodeQL](https://github.com/htomasz/trex-2-trial/actions/workflows/codeql.yml/badge.svg)](https://github.com/htomasz/trex-2-trial/actions/workflows/codeql.yml)
+[![Pages](https://github.com/htomasz/trex-2-trial/actions/workflows/pages.yml/badge.svg)](https://github.com/htomasz/trex-2-trial/actions/workflows/pages.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/htomasz/trex-2-trial/badge)](https://scorecard.dev/viewer/?uri=github.com/htomasz/trex-2-trial)
+[![Release](https://img.shields.io/github/v/release/htomasz/trex-2-trial?sort=semver)](https://github.com/htomasz/trex-2-trial/releases/latest)
+<br>
+[![Amazfit T-Rex 2](https://img.shields.io/badge/device-Amazfit%20T--Rex%202-orange)](https://www.amazfit.com/)
+[![Zepp OS API 1.0](https://img.shields.io/badge/Zepp%20OS%20API-1.0-blue)](faces/color/app.json)
+[![Node.js 22](https://img.shields.io/badge/Node.js-22-339933?logo=nodedotjs&logoColor=white)](.nvmrc)
+[![Dependabot](https://img.shields.io/badge/Dependabot-enabled-025E8C?logo=dependabot)](.github/dependabot.yml)
+[![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-fe5196?logo=conventionalcommits&logoColor=white)](https://www.conventionalcommits.org/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
 **Polski** · [English](README.en.md) · [Instrukcja obsługi](docs/manual.md) · [Strona projektu](https://htomasz.github.io/trex-2-trial/)
 
@@ -22,10 +29,14 @@
 
 ## Co pokazuje
 
+<p align="center"><img src="docs/images/anatomy.png" width="420" alt="Elementy tarczy z numerami"></p>
+
+Numery są opisane w [instrukcji obsługi](docs/manual.md#co-jest-na-tarczy).
+
 | | |
 | --- | --- |
 | **Czas** | Duże, pogrubione HH:MM. Sekundy na pierścieniu z 60 kreskami: kreska bieżącej sekundy jest o 25% dłuższa i zmienia kolor. |
-| **Pogoda** | Ikona i temperatura, ciśnienie (hPa) ze **strzałką trendu**, indeks UV, wilgotność, **czas do zmroku** (`☾ 2h15`), duże godziny wschodu i zachodu słońca obok czasu, faza księżyca |
+| **Pogoda** | Ikona i temperatura, ciśnienie (hPa) ze **strzałką trendu**, indeks UV, wilgotność, **czas do zmroku**, a w nocy **do wschodu słońca** (`☾ 2h15`), duże godziny wschodu i zachodu słońca obok czasu, faza księżyca |
 | **Aktywność** | Kroki, dystans (km), tętno, wysokość n.p.m. |
 | **Status** | Bateria w procentach i **w dniach** (`87% ~9 dni`), ikona włączonego alarmu z godziną najbliższego alarmu (godzina nad minutami), duża data (`05/12/26`) |
 
@@ -35,8 +46,9 @@
   **Strzałka w dół z dwoma grotami** (w kolorze pomarańczowa) to spadek o 3 hPa lub więcej w 3 godziny, klasyczny znak nadchodzącej burzy.
   Zegarek nie podaje historii ciśnienia tarczy, więc tarcza zapisuje odczyty sama, przy każdym spojrzeniu na zegarek.
   Przez pierwsze około 3 godziny po instalacji zamiast strzałki widać ikonę barometru.
-- **Czas do zmroku.** `☾ 2h15` to czas do zachodu słońca, czyli ile światła zostało na rozbicie obozu.
-  Po zachodzie napis znika. Godzina zachodu pochodzi z danych pogodowych zegarka (wymaga połączenia z telefonem co jakiś czas).
+- **Czas do zmroku i do wschodu.** W dzień `☾ 2h15` to czas do zachodu słońca, czyli ile światła zostało na rozbicie obozu.
+  Po zachodzie w tym miejscu pojawia się ikona wschodzącego słońca i czas do wschodu, np. `8h32`.
+  Godziny wschodu i zachodu pochodzą z danych pogodowych zegarka (wymaga połączenia z telefonem co jakiś czas).
 - **Bateria w dniach.** `~9 dni` to **szacunek** z tempa rozładowania w ostatniej dobie (co najmniej 6 godzin danych).
   Po naładowaniu liczenie zaczyna się od nowa, a do tego czasu widać same procenty. Poniżej 2 dni szacunek się chowa.
 - **Duże strefy dotyku na dole.** Kroki, dystans, tętno i wysokość mają duże pola dotyku, łatwe do trafienia w rękawicach.
@@ -54,6 +66,8 @@
 | wschód / zachód | Słońce i księżyc |
 | kroki, dystans | Aktywność dziś |
 | tętno | Tętno |
+
+<p align="center"><img src="docs/images/color-zones.png" width="320" alt="Strefy dotyku zaznaczone kolorami"></p>
 
 ### Tryb nocny (22:00–6:00)
 
@@ -140,7 +154,7 @@ Tarcza zainstaluje się na zegarku. Gotowe!
 ## Problemy
 
 Pełna lista pytań i rozwiązań jest w [instrukcji obsługi](docs/manual.md#rozwiązywanie-problemów)
-(brak strzałki trendu, dni baterii, czasu do zmroku, strefa dotyku nic nie otwiera, inne godziny nocne).
+(brak strzałki trendu, dni baterii, czasu do zmroku lub wschodu, strefa dotyku nic nie otwiera, inne godziny nocne).
 Tu tylko problemy z instalacją:
 
 <details>

@@ -6,6 +6,27 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-05
+
+### Added
+- After sunset (and before dawn) the dusk field shows the time until sunrise with a rising-sun icon,
+  so the row is never empty at night. Handles midnight, a missing next-day forecast and polar day/night.
+- Unit tests for all face logic (`test/logic.test.js`): night hours, pressure trend thresholds and window, battery-days
+  estimate, sun countdowns, sensor readers, corrupted storage, worst-case value widths, installer safety.
+- Installers download a pinned Node.js and verify its SHA-256 before unpacking; HTTPS only.
+  `tools/pin-node.mjs` updates the pin. CI tests the download and checksum on Linux, macOS and Windows.
+- Dependency review on pull requests.
+- README badges for everything the repository really uses, screenshots of the numbered face and the tap zones.
+
+### Fixed
+- Heart rate of 100 or more and altitude of 1000 m or more no longer run into the icon or out of the pill:
+  the heart-rate | altitude pill is wider and the pressure, heart-rate and altitude fields fit their longest values.
+- Pages workflow no longer fails when GitHub Pages is not enabled yet: it builds the site as a check and shows how to
+  turn Pages on; pull requests build the site without deploying. Links from the site to repository files work.
+
+### Changed
+- Previews clip text to the field width, like the watch.
+
 ## [1.3.1] - 2026-12-05
 
 ### Changed
@@ -98,7 +119,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - One-click installers for Windows, macOS and Linux.
 - Asset generator, simulator-based tests, preview renderer and CI.
 
-[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.3.1...HEAD
+[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/htomasz/trex-2-trial/compare/v1.3.1...v1.4.0
 [1.3.1]: https://github.com/htomasz/trex-2-trial/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/htomasz/trex-2-trial/compare/v1.2.1...v1.3.0
 [1.2.1]: https://github.com/htomasz/trex-2-trial/compare/v1.2.0...v1.2.1

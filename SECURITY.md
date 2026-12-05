@@ -8,8 +8,22 @@ Only the latest release gets fixes. Please update before reporting.
 
 This is a watch face: it has no network access and stores no personal data on the watch
 (only its own pressure and battery readings, used for the trend arrow and the battery estimate).
-The installers download Node.js from `nodejs.org` and a pinned version of the official
-`@zeppos/zeus-cli` package from npm, into a private folder in your user profile.
+The installers download, into a private folder in your user profile (no administrator rights):
+
+- **Node.js** from `nodejs.org`: a pinned version, checked against a SHA-256 sum stored in the installer
+  before it is unpacked. A corrupted or tampered file is rejected and nothing is installed.
+  Downloads use HTTPS only (TLS 1.2 or newer).
+- **`@zeppos/zeus-cli`**, Zepp's official tool, at a pinned version from npm (npm checks package integrity).
+
+The installers never use `sudo`/administrator rights, `eval`, or pipe downloads into a shell (checked by tests).
+
+## How the repository is protected
+
+- GitHub Actions are pinned to commit SHAs and run with read-only permissions by default.
+- CodeQL scans JavaScript, Python and the workflows; OpenSSF Scorecard rates the setup.
+- Pull requests get a dependency review that blocks new dependencies with high-severity advisories.
+- Dependabot proposes monthly updates for npm, pip and GitHub Actions.
+- The installer CI job downloads the pinned Node.js on Linux, macOS and Windows and verifies its checksum.
 
 ## Reporting a vulnerability
 

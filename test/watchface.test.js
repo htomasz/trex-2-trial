@@ -131,14 +131,23 @@ print(sum(x != y for x, y in zip(a, b)))`, join(root, 'faces', variant, 'assets'
     assert.ok(texts.some((w) => w.opts.text === '05.12.') && texts.some((w) => w.opts.text === '26'))
   })
 
+  test(`${variant}: after sunset the row shows time to sunrise`, () => {
+    const sim = simulate(variant, 'day', { sensors: { pressure: 1013, battery: 87, sunset: { hour: 12, minute: 0 } } })
+    const visible = sim.widgets.filter((w) => w.visible)
+    assert.ok(visible.some((w) => w.opts.src === 'dawn.png'), 'sunrise icon instead of the moon')
+    assert.ok(!visible.some((w) => w.opts.src === 'dusk.png'))
+    const texts = visible.filter((w) => w.type === 'W.TEXT_IMG' && w.opts.dot_image === 'k_h.png')
+    assert.deepEqual(texts.map((w) => w.opts.text), ['18.27'], '13:17 -> sunrise 7:44 tomorrow = 18h27')
+  })
+
   test(`${variant}: extras stay hidden without enough data`, () => {
     const sim = simulate(variant, 'day', {
       history: { p: [], b: [] },
-      sensors: { pressure: 1013, battery: 87, sunset: { hour: 12, minute: 0 } }
+      sensors: { pressure: 1013, battery: 87, sunset: null }
     })
     const visible = sim.widgets.filter((w) => w.visible)
     assert.ok(visible.some((w) => w.opts.src === 'baro.png'), 'gauge icon until 3 h of readings')
-    assert.ok(!visible.some((w) => w.opts.dot_image === 'k_h.png'), 'no time to dusk after sunset')
+    assert.ok(!visible.some((w) => w.opts.dot_image === 'k_h.png'), 'no sun countdown without weather data')
     assert.ok(!visible.some((w) => w.opts.dot_image === 'bd_unit.png'), 'no battery days yet')
     const saved = JSON.parse(sim.store.get('trail.history'))
     assert.equal(saved.p.length, 1)

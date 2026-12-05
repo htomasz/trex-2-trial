@@ -135,11 +135,20 @@ function batteryDays(list, now, current) {
   return Math.max(1, Math.min(99, Math.round(current / perDay)))
 }
 
-/** Minutes until sunset, or null after sunset / without weather data. */
-function minutesToDusk(sunset, hour, minute) {
-  if (!sunset) return null
-  const left = sunset.hour * 60 + sunset.minute - (hour * 60 + minute)
-  return left > 0 ? left : null
+/**
+ * What the sun does next: { kind: 'dusk' | 'dawn', minutes } until sunset (during the day)
+ * or until sunrise (at night), or null without weather data.
+ */
+function sunCountdown(sun, hour, minute) {
+  if (!sun || !sun.sunrise || !sun.sunset) return null
+  const now = hour * 60 + minute
+  const rise = sun.sunrise.hour * 60 + sun.sunrise.minute
+  const set = sun.sunset.hour * 60 + sun.sunset.minute
+  if (set <= rise) return null // polar day or night, or bad data
+  if (now < rise) return { kind: 'dawn', minutes: rise - now }
+  if (now < set) return { kind: 'dusk', minutes: set - now }
+  const next = sun.nextSunrise ? sun.nextSunrise.hour * 60 + sun.nextSunrise.minute : rise
+  return { kind: 'dawn', minutes: next + 1440 - now }
 }
 
 function readPressure(baro) {
@@ -150,10 +159,13 @@ function readPressure(baro) {
   return v > 2000 ? v / 100 : v // some firmwares report Pa
 }
 
-function readSunset(weather) {
+/** Today's sunrise and sunset, and tomorrow's sunrise when the forecast has it. */
+function readSun(weather) {
   try {
-    const today = weather.getForecastWeather().tideData.data[0]
-    return today && today.sunset ? today.sunset : null
+    const days = weather.getForecastWeather().tideData.data
+    const today = days[0]
+    if (!today || !today.sunrise || !today.sunset) return null
+    return { sunrise: today.sunrise, sunset: today.sunset, nextSunrise: days[1] ? days[1].sunrise : null }
   } catch {
     return null
   }
@@ -273,7 +285,7 @@ function buildFace(p) {
 
   // --- pressure (gauge icon until there are 3 hours of readings, then the trend arrow) | weather
   const trendIcon = img(L.trend.center[0] - 15, L.trend.center[1] - 15, 'baro.png')
-  add(numberWidget(p, L.pressure.x, L.pressure, 'p', dataType('ALTIMETER'), { unit: 'p_unit.png', w: 76 }))
+  add(numberWidget(p, L.pressure.x, L.pressure, 'p', dataType('ALTIMETER'), { unit: 'p_unit.png', w: 90 }))
   const wi = L.weather_icon
   add(hmUI.createWidget(hmUI.widget.IMG_LEVEL, {
     x: wi.center[0] - wi.w / 2,
@@ -287,7 +299,7 @@ function buildFace(p) {
     unit: 't_unit.png', negative: 't_minus.png', invalid: 't_invalid.png', w: 66
   }))
 
-  // --- UV, humidity, time to dusk ("2h15" is the text "2.15" with the "." drawn as "h")
+  // --- UV, humidity, time to dusk or (at night) to sunrise ("2h15" is the text "2.15" with the "." drawn as "h")
   add(numberWidget(p, L.uv.x, L.uv, 's', dataType('UVI'), { invalid: 's_invalid.png', w: 40 }))
   add(numberWidget(p, L.humidity.x, L.humidity, 's', dataType('HUMIDITY'), { unit: 's_pct.png', invalid: 's_invalid.png', w: 70 }))
   const duskIcon = img(L.dusk.icon[0] - 11, L.dusk.icon[1] - 11, 'dusk.png')
@@ -339,9 +351,9 @@ function buildFace(p) {
   // --- steps | distance, heart rate | altitude --------------------------------------
   add(numberWidget(p, L.steps.x, L.steps, 'd', hmUI.data_type.STEP, { w: 76 }))
   add(numberWidget(p, L.distance.x, L.distance, 'd', dataType('DISTANCE'), { dot: 'd_comma.png', unit: 'd_km.png', w: 76 }))
-  add(numberWidget(p, L.heart.x, L.heart, 'd', dataType('HEART'), { unit: 'd_bpm.png', invalid: 'd_invalid.png', w: 62 }))
+  add(numberWidget(p, L.heart.x, L.heart, 'd', dataType('HEART'), { unit: 'd_bpm.png', invalid: 'd_invalid.png', w: 78 }))
   add(numberWidget(p, L.altitude.x, L.altitude, 'd', dataType('ALTITUDE'), {
-    unit: 'd_m.png', negative: 'd_minus.png', invalid: 'd_invalid.png', w: 74
+    unit: 'd_m.png', negative: 'd_minus.png', invalid: 'd_invalid.png', w: 88
   }))
 
   // --- current second: the tick under the second grows 25% and lights up ------------
@@ -441,17 +453,20 @@ WatchFace({
       }
     }
 
-    /** Time to dusk, pressure trend and battery days. Runs on wake and every minute. */
+    /** Time to dusk or sunrise, pressure trend and battery days. Runs on wake and every minute. */
     const updateExtras = () => {
       if (mode === 'night') return
       const f = active()
       const now = Math.floor(time.utc / 60000)
       const history = loadHistory()
 
-      const dusk = minutesToDusk(weather && readSunset(weather), time.hour, time.minute)
-      if (dusk !== null) f.duskText.setProperty(hmUI.prop.TEXT, `${Math.floor(dusk / 60)}.${pad2(dusk % 60)}`)
-      show(f.duskIcon, dusk !== null)
-      show(f.duskText, dusk !== null)
+      const sun = sunCountdown(weather && readSun(weather), time.hour, time.minute)
+      if (sun !== null) {
+        f.duskIcon.setProperty(hmUI.prop.SRC, f.p + (sun.kind === 'dusk' ? 'dusk.png' : 'dawn.png'))
+        f.duskText.setProperty(hmUI.prop.TEXT, `${Math.floor(sun.minutes / 60)}.${pad2(sun.minutes % 60)}`)
+      }
+      show(f.duskIcon, sun !== null)
+      show(f.duskText, sun !== null)
 
       const hpa = readPressure(baro)
       if (hpa !== null) {

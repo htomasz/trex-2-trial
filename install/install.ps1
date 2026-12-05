@@ -17,6 +17,13 @@ $ToolsDir = if ($env:TRAIL_TOOLS_DIR) { $env:TRAIL_TOOLS_DIR } else { Join-Path 
 $RepoDir = Split-Path -Parent $PSScriptRoot
 $NodeMinMajor = 22
 $ZeusCliVersion = '1.10.3' # keep in sync with install.sh and .github/workflows
+# Node.js is pinned and checked against these SHA-256 sums (from nodejs.org/dist/<version>/SHASUMS256.txt).
+# Update with: node tools/pin-node.mjs <version>  (keep in sync with install.sh)
+$NodeVersion = 'v22.23.5'
+$NodeSha256 = @{
+  'win-arm64' = 'c1856817f611738c77534efbff8a5a17990593eab24046bc8d2c23a77a160d13'
+  'win-x64' = '4a191082e9706866830379d577d2cc8a50c776fcd9436a8d061b063ed0d9a0e3'
+}
 
 function Say([string]$text) { Write-Host "  $text" }
 function Title([string]$text) { Write-Host ""; Write-Host $text -ForegroundColor Cyan }
@@ -35,30 +42,32 @@ function Test-Node([string]$exe) {
 }
 
 function Install-Node {
-  Title 'Pobieram Node.js (jednorazowo, ok. 30 MB)…'
-  try {
-    $index = Invoke-RestMethod 'https://nodejs.org/dist/index.json'
-  } catch { Fail 'brak połączenia z nodejs.org. Sprawdź internet.' }
-  $lts = $index | Where-Object { $_.lts } | Select-Object -First 1
   $arch = if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64') { 'arm64' } else { 'x64' }
-  $name = "node-$($lts.version)-win-$arch"
+  $name = "node-$NodeVersion-win-$arch"
+  Title "Pobieram Node.js $NodeVersion (jednorazowo, ok. 30 MB)…"
   $zip = Join-Path $env:TEMP "$name.zip"
   try {
-    Invoke-WebRequest "https://nodejs.org/dist/$($lts.version)/$name.zip" -OutFile $zip -UseBasicParsing
-  } catch { Fail "nie udało się pobrać Node.js ($name)." }
+    Invoke-WebRequest "https://nodejs.org/dist/$NodeVersion/$name.zip" -OutFile $zip -UseBasicParsing
+  } catch { Fail "nie udało się pobrać Node.js ($name). Sprawdź internet." }
+  $actual = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+  if ($actual -ne $NodeSha256["win-$arch"]) {
+    Remove-Item $zip -Force
+    Fail 'plik Node.js ma złą sumę kontrolną (uszkodzony albo podmieniony). Nic nie zostało zainstalowane.'
+  }
   $nodeDir = Join-Path $ToolsDir 'node'
   if (Test-Path $nodeDir) { Remove-Item $nodeDir -Recurse -Force }
   Expand-Archive $zip -DestinationPath $ToolsDir -Force
   Rename-Item (Join-Path $ToolsDir $name) 'node'
   Remove-Item $zip -Force
-  Say "Node.js $($lts.version) gotowy."
+  Say "Node.js $NodeVersion gotowy (suma kontrolna zgodna)."
 }
 
 New-Item -ItemType Directory -Force -Path $ToolsDir | Out-Null
 Title 'Trail – tarcza dla Amazfit T-Rex 2'
 
 $systemNode = (Get-Command node -ErrorAction SilentlyContinue).Source
-if (Test-Node $systemNode) {
+# TRAIL_FORCE_NODE_DOWNLOAD skips the system Node.js (CI uses it to test the checksum check)
+if (-not $env:TRAIL_FORCE_NODE_DOWNLOAD -and (Test-Node $systemNode)) {
   $nodeDir = Split-Path -Parent $systemNode
 } else {
   $nodeDir = Join-Path $ToolsDir 'node'

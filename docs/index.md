@@ -10,7 +10,7 @@ lang: pl
 
 ![Trail: kolor, monochrom, noc, noc po dotknięciu](images/overview.png)
 
-Czas, pogoda z trendem ciśnienia i ostrzeżeniem burzowym, czas do zmroku, wschód i zachód słońca,
+Czas, pogoda z trendem ciśnienia i ostrzeżeniem burzowym, czas do zmroku i do wschodu, wschód i zachód słońca,
 bateria w dniach, kroki, tętno i wysokość. Duże, czytelne cyfry, bursztynowy tryb nocny i duże strefy dotyku.
 
 ## Polski

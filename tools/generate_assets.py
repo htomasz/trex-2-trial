@@ -84,8 +84,8 @@ L = {
     "date": {"baseline": 295, "size": 26.6, "h_space": 1},
     "steps": {"x": 144, "baseline": 345, "size": 24},
     "distance": {"x": 268, "baseline": 345, "size": 24},
-    "heart": {"x": 162, "baseline": 396, "size": 24},
-    "altitude": {"x": 264, "baseline": 396, "size": 24},
+    "heart": {"x": 144, "baseline": 396, "size": 24},
+    "altitude": {"x": 261, "baseline": 396, "size": 24},
     "night_moon": {"center": [227, 350]},
     "seconds": {"outer": 224, "minor": 9, "major": 14, "grow": 1.25, "box": 26},
 }
@@ -281,6 +281,16 @@ def ic_moon_crescent(x, y, s, col):
             f'stroke="{col}" stroke-width="2" stroke-linejoin="round"/>')
 
 
+def ic_sunrise(x, y, col):
+    """Half sun over a horizon line with three rays: time until sunrise."""
+    rays = "".join(f'<line x1="{x + 7.5 * math.cos(math.radians(a)):.1f}" y1="{y - 7.5 * math.sin(math.radians(a)):.1f}" '
+                   f'x2="{x + 10.5 * math.cos(math.radians(a)):.1f}" y2="{y - 10.5 * math.sin(math.radians(a)):.1f}"/>'
+                   for a in (25, 90, 155))
+    return (f'<g fill="none" stroke="{col}" stroke-width="2" stroke-linecap="round">'
+            f'<path d="M{x - 5.5},{y} A5.5,5.5 0 0 1 {x + 5.5},{y}"/><line x1="{x - 10}" y1="{y + 1}" x2="{x + 10}" y2="{y + 1}"/>'
+            f'{rays}</g>')
+
+
 def moon_phase_svg(cx, cy, r, phase, col):
     """phase 0..1 (0 = new, 0.5 = full). Outline + lit area."""
     o = [f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{col}" stroke-width="1.6"/>']
@@ -408,10 +418,11 @@ def background_full() -> str:
     o.append(f'<line x1="227" y1="322" x2="227" y2="350" stroke="{SAND}" stroke-opacity=".3"/>')
     o.append(ic_route(250, 336, 1.0, ACC))
     # heart | altitude pill
-    o.append(f'<rect x="122" y="366" width="210" height="42" rx="21" fill="none" stroke="{SAND}" stroke-opacity=".3"/>')
-    o.append(ic_heart(146, 386, 1.05))
+    # wide enough for the worst case: "188 bpm" | "2499 m"
+    o.append(f'<rect x="104" y="366" width="246" height="42" rx="21" fill="none" stroke="{SAND}" stroke-opacity=".3"/>')
+    o.append(ic_heart(128, 386, 1.05))
     o.append(f'<line x1="227" y1="374" x2="227" y2="400" stroke="{SAND}" stroke-opacity=".3"/>')
-    o.append(ic_mtn(248, 386, 0.95, SAND))
+    o.append(ic_mtn(246, 386, 0.95, SAND))
     return "".join(o)
 
 
@@ -512,6 +523,8 @@ def face_assets(night_screen: bool) -> None:
     digit_set("k", L["dusk"]["size"], SAND, extra={"h": "h"})
     layout_out["images"]["k"]["h_w"] = Image.open(OUT / "k_h.png").width
     save_svg("dusk.png", 22, 22, ic_moon_crescent(11, 11, 0.85, ARROW))
+    # time to sunrise (shown after sunset instead of time to dusk): half sun rising over the horizon
+    save_svg("dawn.png", 22, 22, ic_sunrise(11, 17, ARROW))
 
     # pressure: gauge icon until there is enough history, then a trend arrow
     save_svg("baro.png", 30, 30, ic_baro(15, 15, 1.15, SAND))

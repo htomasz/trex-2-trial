@@ -22,7 +22,7 @@ export const SCENES = {
 export const SENSORS = { pressure: 1009.4, pressure3hAgo: 1013.0, battery: 87, battery24hAgo: 97, sunset: { hour: 15, minute: 32 } }
 
 export function simulate(variant = 'color', scene = 'day', { dataTypes, sensors = SENSORS, history } = {}) {
-  const t = SCENES[scene]
+  const t = typeof scene === 'string' ? SCENES[scene] : { ...SCENES.day, ...scene }
   const widgets = []
   const launched = []
   const timers = []
@@ -102,6 +102,8 @@ export function simulate(variant = 'color', scene = 'day', { dataTypes, sensors 
 
   const find = (fn) => widgets.filter(fn)
   return {
+    /** the face's global scope: top-level functions (pressureTrend, sunCountdown, …) for unit tests */
+    context,
     widgets,
     launched,
     store,

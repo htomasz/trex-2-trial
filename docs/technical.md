@@ -8,7 +8,7 @@ lang: en
 [Home](index.md) · [User manual](manual.en.md) · [Instrukcja](manual.md)
 
 How the face is built, why it is built this way, and what we learned about Zepp OS on a real T-Rex 2.
-For the contribution workflow see [CONTRIBUTING.md](../CONTRIBUTING.md).
+For the contribution workflow see [CONTRIBUTING.md](https://github.com/htomasz/trex-2-trial/blob/main/CONTRIBUTING.md).
 
 ## Overview
 
@@ -56,7 +56,7 @@ All computed on the watch, from data the face stores itself.
 | Feature | Source | Rule |
 | --- | --- | --- |
 | Pressure trend | `hmSensor BARO.airPressure` | Compare with a reading taken 3 h ± 1 h ago: ≥ +1 hPa ↑, ≤ −1 ↓, ≤ −3 ↓ with two heads (`fast`), else → |
-| Time until dusk | `WEATHER.getForecastWeather().tideData.data[0].sunset` | Minutes from now to sunset, hidden after sunset |
+| Time until dusk / sunrise | `WEATHER.getForecastWeather().tideData.data[0..1]` | Before sunrise: to today's sunrise; by day: to sunset (moon icon); after sunset: to tomorrow's sunrise (rising-sun icon). Hidden without data or in polar day/night |
 | Battery in days | `BATTERY.current` | Drain since the oldest reading (≥ 6 h, ≥ 2%), extrapolated to 0%, clamped 1–99 |
 
 History is kept in `hmFS.SysProGetChars/SysProSetChars('trail.history')` as JSON
@@ -99,12 +99,18 @@ amber full face ≈3.6%, amber time-and-date screen ≈1.9%.
 ## Simulator and tests
 
 `tools/sim/simulate.mjs` evaluates the generated face with stubbed `hmUI`, `hmSensor`, `hmFS` and `timer`,
-records every widget and returns them. `tools/preview.py` draws those widgets with the real PNGs, so the screenshots in
-the docs are made from the shipped images. `test/watchface.test.js` (node:test) covers modes, tap zones, extras,
-layout overlaps, no blue in night images, pinned tool versions and pinned GitHub Actions, and checks that relative links
-in the documentation resolve.
+records every widget and returns them, together with the face's global scope (so pure functions can be unit-tested).
+`tools/preview.py` draws those widgets with the real PNGs and clips text to the widget width like the watch,
+so the screenshots in the docs are made from the shipped images.
+
+- `test/logic.test.js`: unit tests for every rule above (thresholds, window edges, midnight, polar day/night,
+  missing or broken sensor data, corrupted storage), worst-case widths (`188 bpm`, `2499 m`, `1032 hPa`, `-27°`,
+  `23456` steps) and installer safety (pinned Node.js with SHA-256, HTTPS only, no `sudo`/`eval`).
+- `test/watchface.test.js`: the whole face in both variants: modes, tap zones, images, night colours without blue,
+  storm arrow shape, alarm split, generated files in sync with `src/`, pinned tools and actions, documentation links.
 
 ## Supply chain
 
-GitHub Actions are pinned to commit SHAs, workflows have least privilege, releases ship `SHA256SUMS.txt` and a build
-provenance attestation. See [SECURITY.md](../SECURITY.md).
+GitHub Actions are pinned to commit SHAs, workflows have least privilege, pull requests get a dependency review,
+releases ship `SHA256SUMS.txt` and a build provenance attestation, and the installers verify the pinned Node.js
+download with SHA-256 before unpacking it. See [SECURITY.md](https://github.com/htomasz/trex-2-trial/blob/main/SECURITY.md).
