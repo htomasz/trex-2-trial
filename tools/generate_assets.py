@@ -48,24 +48,29 @@ def set_palette(name: str) -> None:
     globals().update(PALETTES[name])
 
 
-NIGHT_H = "#6e6758"
-NIGHT_M = "#7a7a7a"
-NIGHT_DOT = "#4a4636"
+# night mode is red: it keeps your eyes adapted to the dark
+NIGHT_H = "#c8261c"
+NIGHT_M = "#c8261c"
+NIGHT_DATE = "#b02219"
+NIGHT_DOT = "#8a1a13"
 
 # ---- layout (single source of truth, also exported to tools/layout.json) --
 L = {
     "time": {"baseline": 262, "hours_right": 213, "minutes_left": 242, "size": 102, "stroke": 1.6},
-    "battery": {"icon": [195, 47], "text_x": 226, "baseline": 59, "size": 14},
+    # battery: icon, percent and estimated days left (x positions computed in place_rows())
+    "battery": {"baseline": 60, "size": 15, "gap": 12},
     "pressure": {"x": 137, "baseline": 111, "size": 26},
     "weather_icon": {"center": [255, 102], "w": 48, "h": 44},
     "temp": {"x": 287, "baseline": 113, "size": 28},
-    # UV + humidity row (x positions are computed in place_rows())
-    "uv": {"baseline": 160, "size": 21, "label_size": 13, "gap": 34},
+    # UV + humidity + time to dusk row (x positions are computed in place_rows())
+    "uv": {"baseline": 160, "size": 21, "label_size": 13, "gap": 24},
     "humidity": {"baseline": 160, "size": 21},
+    "dusk": {"baseline": 160, "size": 21},
+    "trend": {"center": [121, 102]},
     # sunrise left of the hours, sunset right of the minutes, in one row with the date
     "sunrise": {"baseline": 295, "size": 26.6},
     "sunset": {"baseline": 295, "size": 26.6},
-    "sun_row": {"gap": 10},
+    "sun_row": {"gap": 24},
     "alarm_icon": {"center": [396, 190.5]},
     # next alarm in two lines: hour above, minutes below (bold)
     "alarm_time": {"center_x": 396, "hour_baseline": 236, "minute_baseline": 261, "size": 22, "stroke": 0.5},
@@ -180,26 +185,36 @@ def glyphs_w(text: str, size: float, h_space: float = 0) -> int:
 
 def place_rows() -> None:
     """Fill in x positions that depend on font metrics (sample values as shown on the watch)."""
-    u, h = L["uv"], L["humidity"]
+    bt = L["battery"]
+    a = 27 + 5 + glyphs_w("87%", bt["size"]) + bt["gap"] + glyphs_w("~9", bt["size"]) + text_w(" dni", bt["size"])
+    x0 = 227 - a / 2
+    bt["icon"] = [rnd(x0), bt["baseline"] - 12]
+    bt["text_x"] = rnd(x0 + 32)
+    bt["days_x"] = rnd(x0 + 32 + glyphs_w("87%", bt["size"]) + bt["gap"])
+    u, h, k = L["uv"], L["humidity"], L["dusk"]
     a = text_w("UV", u["label_size"]) + 5 + glyphs_w("3", u["size"])
     b = 18 + glyphs_w("100%", h["size"])
-    x0 = 227 - (a + u["gap"] + b) / 2
+    c = 19 + glyphs_w("2", k["size"]) + text_w("h", k["size"]) + glyphs_w("15", k["size"])
+    x0 = 227 - (a + b + c + 2 * u["gap"]) / 2
     u["label_x"] = rnd(x0)
     u["x"] = rnd(x0 + text_w("UV", u["label_size"]) + 5)
     xb = x0 + a + u["gap"]
     h["icon"] = [rnd(xb + 7), h["baseline"] - 8]
     h["x"] = rnd(xb + 18)
-    # one row: [arrow 07:44]  15.12.2026  [arrow 15:32], measured with the widest date
+    xc = xb + b + u["gap"]
+    k["icon"] = [rnd(xc + 7), k["baseline"] - 8]
+    k["x"] = rnd(xc + 19)
+    # one row: [arrow 07:44]  05/12/26  [arrow 15:32] (the "." of the date is drawn as a slash)
     d, row = L["date"], L["sun_row"]
     sun_w = 18 + glyphs_w("07:44", L["sunrise"]["size"])
-    date_w = glyphs_w("15.12.2026", d["size"], d["h_space"])
+    date_w = glyphs_w("05/12/26", d["size"], d["h_space"])
     start = 227 - (2 * sun_w + date_w + 2 * row["gap"]) / 2
     for key, x0 in (("sunrise", start), ("sunset", start + sun_w + row["gap"] + date_w + row["gap"])):
         r = L[key]
         r["arrow"] = [rnd(x0 + 6), r["baseline"] - r["size"] * 0.375]
         r["x"] = rnd(x0 + 18)
     date_x = start + sun_w + row["gap"]
-    d["split_x"] = rnd(date_x + glyphs_w("15.12.", d["size"], d["h_space"]) + d["h_space"])
+    d["split_x"] = rnd(date_x + glyphs_w("05/12/", d["size"], d["h_space"]) + d["h_space"])
     al = L["alarm_time"]
     half = glyphs_w("30", al["size"]) / 2 + al["stroke"]
     al["left_x"], al["right_x"] = rnd(al["center_x"] - half), rnd(al["center_x"] + half)
@@ -370,7 +385,6 @@ def background_full() -> str:
         o.append(txt(f"{x:.1f}", f"{y+sz*0.36:.1f}", lab, sz, col))
     # top pill: pressure | weather
     o.append(f'<rect x="104" y="78" width="246" height="48" rx="24" fill="none" stroke="{SAND}" stroke-opacity=".3"/>')
-    o.append(ic_baro(121, 102, 1.15, SAND))
     o.append(f'<line x1="227" y1="88" x2="227" y2="116" stroke="{SAND}" stroke-opacity=".3"/>')
     # info row: UV, humidity, sunrise, sunset
     u, h = L["uv"], L["humidity"]
@@ -445,8 +459,15 @@ def main(variant: str = "color") -> None:
     for name, text in (("d_km", "km"), ("d_bpm", "bpm"), ("d_m", "m")):
         unit_image(f"{name}.png", text, 12, MOSS, m_d["cell_h"], m_d["ascent"], pad_left=5)
     glyph_image("--", 24, SAND, m_d["cell_h"], m_d["ascent"]).save(OUT / "d_invalid.png")
-    m_b = digit_set("b", 14, MOSS)
-    unit_image("b_pct.png", "%", 14, MOSS, m_b["cell_h"], m_b["ascent"], pad_left=1)
+    bs = L["battery"]["size"]
+    m_b = digit_set("b", bs, MOSS)
+    unit_image("b_pct.png", "%", bs, MOSS, m_b["cell_h"], m_b["ascent"], pad_left=1)
+    # estimated days left "~9 dni": a "~" image, then "9." with the "." drawn as " dni"
+    m_bd = digit_set("bd", bs, SAND)
+    tilde = glyph_image("~", bs, SAND, m_bd["cell_h"], m_bd["ascent"], pad_left=0)
+    tilde.save(OUT / "bd_tilde.png")
+    m_bd["tilde_w"] = tilde.width
+    glyph_image(" dni", bs, SAND, m_bd["cell_h"], m_bd["ascent"]).save(OUT / "bd_unit.png")
     al = L["alarm_time"]
     m_a = digit_set("a", al["size"], SAND, stroke=al["stroke"])
     glyph_image("", al["size"], SAND, m_a["cell_h"], m_a["ascent"], width=2).save(OUT / "a_invalid.png")
@@ -454,8 +475,22 @@ def main(variant: str = "color") -> None:
     Image.new("RGBA", (ALARM_GAP, m_a["cell_h"]), (0, 0, 0, 0)).save(OUT / "a_gap.png")
     layout_out["images"]["alarm_gap"] = ALARM_GAP
 
-    # date: digits + dot (no weekday), same colour as sunrise and sunset
-    digit_set("dt", L["date"]["size"], SAND, extra={"dot": "."})
+    # date DD/MM/YY: the "." of the text is drawn as a slash; same colour as sunrise and sunset
+    digit_set("dt", L["date"]["size"], SAND, extra={"slash": "/"})
+    digit_set("dtn", L["date"]["size"], NIGHT_DATE, extra={"slash": "/"})
+
+    # time to dusk "2h15": the text "2.15" with the "." drawn as "h"
+    digit_set("k", L["dusk"]["size"], SAND, extra={"h": "h"})
+    layout_out["images"]["k"]["h_w"] = Image.open(OUT / "k_h.png").width
+    save_svg("dusk.png", 22, 22, ic_moon_crescent(11, 11, 0.85, ARROW))
+
+    # pressure: gauge icon until there is enough history, then a trend arrow
+    save_svg("baro.png", 30, 30, ic_baro(15, 15, 1.15, SAND))
+    for name, col, up, flat in (("trend_up", SAND, True, False), ("trend_down", SAND, False, False),
+                                ("trend_fast", ORANGE, False, False), ("trend_steady", SAND, True, True)):
+        body = (f'<path d="M4,15 H26 M20,9 L26,15 L20,21" fill="none" stroke="{col}" stroke-width="3.2" '
+                f'stroke-linecap="round" stroke-linejoin="round"/>') if flat else ic_arrow(15, 15, col, up)
+        save_svg(f"{name}.png", 30, 30, body)
 
     # battery level icons (6 levels)
     for i, pct in enumerate([5, 20, 40, 60, 80, 100]):

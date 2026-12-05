@@ -25,11 +25,11 @@ FONT = ROOT / "tools" / "fonts" / "Coda-Regular.ttf"
 
 SAMPLE = {  # data type -> sample value (string as the watch would format it)
     "D.BATTERY": "87", "D.STEP": "8342", "D.DISTANCE": "6.2", "D.HEART": "72", "D.WEATHER_CURRENT": "-3",
-    "D.ALTIMETER": "1013", "D.ALTITUDE": "412", "D.UVI": "3", "D.HUMIDITY": "82", "D.SUN_RISE": "07:44",
+    "D.ALTIMETER": "1009", "D.ALTITUDE": "412", "D.UVI": "3", "D.HUMIDITY": "82", "D.SUN_RISE": "07:44",
     "D.SUN_SET": "15:32", "D.ALARM_CLOCK": "7:30",
 }
 LEVEL = {"D.BATTERY": 4, "D.WEATHER_CURRENT": 0, "D.MOON": 10}
-TIME = {"day": (18, 45), "night": (23, 12)}
+TIME = {"day": (13, 17), "night": (23, 12)}
 ZONE_COLORS = ["#ff3b30", "#0a84ff", "#64d2ff", "#ffd60a", "#30d158", "#ffd60a", "#ffb340", "#64d2ff",
                "#bf5af2", "#ff375f", "#ff6961", "#5ac8fa"]
 ZONE_LABELS = ["ALARM", "TIMER", "BAROMETR", "POGODA", "BATERIA", "POGODA", "WSCHÓD", "ZACHÓD", "KALENDARZ",

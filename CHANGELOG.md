@@ -6,6 +6,19 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-05
+
+### Added
+- Pressure trend arrow before `hPa` (3-hour change; orange on a fall of 3 hPa or more, a storm warning). The face saves its own readings, so the arrow appears after about 3 hours.
+- Time left until sunset (`☾ 2h15`) next to UV and humidity.
+- Estimated battery days (`~9 dni`) next to the percentage, from the drain over the last 6–24 hours; restarts after charging.
+
+### Changed
+- Night mode is red instead of dimmed white.
+- Date format is `DD/MM/YY` (`05/12/26`), leaving more room in the sunrise/date/sunset row.
+- Larger tap zones for steps, distance, heart rate and altitude (easier with gloves).
+- Battery percentage is slightly larger.
+
 ## [1.1.3] - 2026-12-05
 
 ### Changed
@@ -49,7 +62,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - One-click installers for Windows, macOS and Linux.
 - Asset generator, simulator-based tests, preview renderer and CI.
 
-[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.1.3...HEAD
+[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/htomasz/trex-2-trial/compare/v1.1.3...v1.2.0
 [1.1.3]: https://github.com/htomasz/trex-2-trial/compare/v1.1.2...v1.1.3
 [1.1.2]: https://github.com/htomasz/trex-2-trial/compare/v1.1.1...v1.1.2
 [1.1.1]: https://github.com/htomasz/trex-2-trial/compare/v1.1.0...v1.1.1

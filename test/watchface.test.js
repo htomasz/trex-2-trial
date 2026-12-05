@@ -55,7 +55,8 @@ for (const variant of VARIANTS) {
     assert.ok(visible.some((w) => w.opts.src === 'bg_night.png'))
     assert.equal(types.filter((t) => t === 'W.IMG_TIME').length, 1)
     const dateTexts = visible.filter((w) => w.type === 'W.TEXT_IMG' && 'text' in w.opts).map((w) => w.opts.text)
-    assert.deepEqual(dateTexts, ['05.12.', '2026'])
+    assert.deepEqual(dateTexts, ['05.12.', '26'], 'date DD/MM/YY ("." is drawn as a slash)')
+    for (const w of visible.filter((w) => w.type === 'W.TEXT_IMG' && 'text' in w.opts)) assert.equal(w.opts.dot_image, 'dtn_slash.png', 'red night date')
     assert.equal(types.filter((t) => t === 'W.BUTTON').length, 1, 'only the reveal button')
     assert.equal(sim.timers.filter((t) => !t.stopped).length, 0, 'no seconds timer at night')
 
@@ -78,6 +79,45 @@ for (const variant of VARIANTS) {
     // the hidden half of "7:30" must land outside the 454 px screen
     assert.ok(hour.opts.x + 2 * 13 + 480 > 454)
     assert.ok(minute.opts.x + minute.opts.w - 2 * 13 - 480 < 0)
+  })
+
+  test(`${variant}: pressure trend, time to dusk and battery days`, () => {
+    const sim = simulate(variant, 'day')
+    const visible = sim.widgets.filter((w) => w.visible)
+    assert.ok(visible.some((w) => w.opts.src === 'trend_fast.png'), 'fast fall shown in orange')
+    const texts = visible.filter((w) => w.type === 'W.TEXT_IMG' && 'text' in w.opts)
+    assert.ok(texts.some((w) => w.opts.text === '2.15' && w.opts.dot_image === 'k_h.png'), '13:17 -> sunset 15:32 = 2h15')
+    assert.ok(texts.some((w) => w.opts.text === '9.' && w.opts.dot_image === 'bd_unit.png'), '~9 dni')
+    assert.ok(texts.some((w) => w.opts.text === '05.12.') && texts.some((w) => w.opts.text === '26'))
+  })
+
+  test(`${variant}: extras stay hidden without enough data`, () => {
+    const sim = simulate(variant, 'day', {
+      history: { p: [], b: [] },
+      sensors: { pressure: 1013, battery: 87, sunset: { hour: 12, minute: 0 } }
+    })
+    const visible = sim.widgets.filter((w) => w.visible)
+    assert.ok(visible.some((w) => w.opts.src === 'baro.png'), 'gauge icon until 3 h of readings')
+    assert.ok(!visible.some((w) => w.opts.dot_image === 'k_h.png'), 'no time to dusk after sunset')
+    assert.ok(!visible.some((w) => w.opts.dot_image === 'bd_unit.png'), 'no battery days yet')
+    const saved = JSON.parse(sim.store.get('trail.history'))
+    assert.equal(saved.p.length, 1)
+    assert.equal(saved.b.length, 1)
+  })
+
+  test(`${variant}: battery history restarts after charging`, () => {
+    const sim = simulate(variant, 'day', {
+      history: { p: [], b: [[0, 40]] },
+      sensors: { pressure: 1013, battery: 95, sunset: { hour: 15, minute: 32 } }
+    })
+    const saved = JSON.parse(sim.store.get('trail.history'))
+    assert.equal(saved.b.length, 1)
+    assert.equal(saved.b[0][1], 95)
+  })
+
+  test(`${variant}: works without barometer, weather and storage`, () => {
+    const sim = simulate(variant, 'day', { sensors: {}, history: null })
+    assert.ok(sim.widgets.some((w) => w.visible && w.opts.src === 'baro.png'))
   })
 
   test(`${variant}: still builds when the firmware lacks optional data types`, () => {

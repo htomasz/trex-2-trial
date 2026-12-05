@@ -12,9 +12,22 @@
 // Settings
 // ---------------------------------------------------------------------------
 
-/** Night mode: between these hours a wake-up shows only time and date. */
+/** Night mode: between these hours a wake-up shows only time and date, in red. */
 const NIGHT_START_HOUR = 22
 const NIGHT_END_HOUR = 6
+
+/**
+ * Pressure trend: compare with the reading about 3 hours ago (from readings the
+ * face saves itself). A fall of at least FAST_FALL_HPA in that time is shown in
+ * orange: in the mountains it is the classic warning of a coming storm.
+ */
+const TREND_HOURS = 3
+const TREND_STEADY_HPA = 1
+const FAST_FALL_HPA = 3
+
+/** Battery days: estimated from the drain over at least the last 6 hours (up to 24 h). */
+const BATTERY_MIN_HOURS = 6
+const BATTERY_KEEP_HOURS = 24
 
 /**
  * Built-in screens opened by tap zones. Zepp does not publish these names;
@@ -44,10 +57,10 @@ const ZONES = [
   [30, 266, 106, 40, APPS.sun], // sunrise
   [322, 266, 106, 40, APPS.sun], // sunset
   [138, 266, 182, 40, APPS.calendar], // date
-  [104, 310, 121, 52, APPS.activity], // steps
-  [229, 310, 121, 52, APPS.activity], // distance
-  [120, 364, 105, 46, APPS.heart], // heart rate
-  [229, 364, 105, 46, APPS.pressure] // altitude
+  [62, 306, 163, 58, APPS.activity], // steps (large zones: easy to hit with gloves)
+  [229, 306, 163, 58, APPS.activity], // distance
+  [84, 366, 141, 62, APPS.heart], // heart rate
+  [229, 366, 141, 62, APPS.pressure] // altitude
 ]
 
 // ---------------------------------------------------------------------------
@@ -62,6 +75,99 @@ const range = (n, fn) => Array.from({ length: n }, (_, i) => fn(i))
 const digits = (prefix) => range(10, (i) => `${prefix}_${i}.png`)
 const topOf = (block, set) => block.baseline - IMG[set].ascent
 const pad2 = (n) => (n < 10 ? `0${n}` : `${n}`)
+
+// ---------------------------------------------------------------------------
+// Saved readings (pressure trend, battery days)
+// ---------------------------------------------------------------------------
+
+const STORE_KEY = 'trail.history'
+
+function loadHistory() {
+  try {
+    const raw = hmFS.SysProGetChars(STORE_KEY)
+    const h = raw ? JSON.parse(raw) : null
+    if (h && Array.isArray(h.p) && Array.isArray(h.b)) return h
+  } catch (e) {
+    console.log(`[trail] cannot read history: ${e}`)
+  }
+  return { p: [], b: [] }
+}
+
+function saveHistory(h) {
+  try {
+    hmFS.SysProSetChars(STORE_KEY, JSON.stringify(h))
+  } catch (e) {
+    console.log(`[trail] cannot save history: ${e}`)
+  }
+}
+
+/** Adds [minute, value] at most every 10 minutes and drops readings older than keepMinutes. */
+function addReading(list, now, value, keepMinutes) {
+  const last = list[list.length - 1]
+  if (!last || now - last[0] >= 10) list.push([now, value])
+  while (list.length && now - list[0][0] > keepMinutes) list.shift()
+}
+
+/** 'up' | 'down' | 'fast' | 'steady', or null when there is no reading from about 3 hours ago. */
+function pressureTrend(list, now, current) {
+  const target = TREND_HOURS * 60
+  let best = null
+  for (const [t, v] of list) {
+    const age = now - t
+    if (age < target - 60 || age > target + 60) continue
+    if (!best || Math.abs(age - target) < Math.abs(now - best[0] - target)) best = [t, v]
+  }
+  if (!best) return null
+  const delta = current - best[1]
+  if (delta <= -FAST_FALL_HPA) return 'fast'
+  if (delta <= -TREND_STEADY_HPA) return 'down'
+  if (delta >= TREND_STEADY_HPA) return 'up'
+  return 'steady'
+}
+
+/** Whole days of battery left at the recent drain rate, or null while there is too little data. */
+function batteryDays(list, now, current) {
+  const oldest = list[0]
+  if (!oldest || now - oldest[0] < BATTERY_MIN_HOURS * 60) return null
+  const used = oldest[1] - current
+  if (used < 2) return null
+  const perDay = (used / (now - oldest[0])) * 1440
+  return Math.max(1, Math.min(99, Math.round(current / perDay)))
+}
+
+/** Minutes until sunset, or null after sunset / without weather data. */
+function minutesToDusk(sunset, hour, minute) {
+  if (!sunset) return null
+  const left = sunset.hour * 60 + sunset.minute - (hour * 60 + minute)
+  return left > 0 ? left : null
+}
+
+function readPressure(baro) {
+  if (!baro) return null
+  let v = baro.airPressure
+  if (v === undefined && typeof baro.getAirPressure === 'function') v = baro.getAirPressure()
+  if (typeof v !== 'number' || !(v > 0)) return null
+  return v > 2000 ? v / 100 : v // some firmwares report Pa
+}
+
+function readSunset(weather) {
+  try {
+    const today = weather.getForecastWeather().tideData.data[0]
+    return today && today.sunset ? today.sunset : null
+  } catch {
+    return null
+  }
+}
+
+function createSensor(name) {
+  try {
+    const id = hmSensor.id[name]
+    return id === undefined ? null : hmSensor.createSensor(id)
+  } catch (e) {
+    console.log(`[trail] sensor ${name} not available: ${e}`)
+    return null
+  }
+}
 
 /** Returns hmUI.data_type[name], or null when this firmware does not have it. */
 function dataType(name) {
@@ -151,9 +257,30 @@ WatchFace({
       type: hmUI.data_type.BATTERY,
       show_level: NORMAL
     }))
-    add(full, numberWidget(L.battery.text_x, L.battery, 'b', hmUI.data_type.BATTERY, { unit: 'b_pct.png', w: 50 }))
+    add(full, numberWidget(L.battery.text_x, L.battery, 'b', hmUI.data_type.BATTERY, { unit: 'b_pct.png', w: 60 }))
+    // "~9 dni": a "~" image, then the text "9." with the "." drawn as " dni"
+    const batteryTilde = hmUI.createWidget(hmUI.widget.IMG, {
+      x: L.battery.days_x, y: topOf(L.battery, 'bd'), src: 'bd_tilde.png', show_level: NORMAL
+    })
+    const batteryDaysText = hmUI.createWidget(hmUI.widget.TEXT_IMG, {
+      x: L.battery.days_x + IMG.bd.tilde_w,
+      y: topOf(L.battery, 'bd'),
+      w: 90,
+      h: IMG.bd.cell_h + 8,
+      font_array: digits('bd'),
+      dot_image: 'bd_unit.png',
+      h_space: 0,
+      align_h: hmUI.align.LEFT,
+      text: '',
+      show_level: NORMAL
+    })
 
     // --- pressure | weather -------------------------------------------------------
+    // gauge icon until the face has 3 hours of readings, then the trend arrow
+    const tr = L.trend
+    const trendIcon = add(full, hmUI.createWidget(hmUI.widget.IMG, {
+      x: tr.center[0] - 15, y: tr.center[1] - 15, src: 'baro.png', show_level: NORMAL
+    }))
     add(full, numberWidget(L.pressure.x, L.pressure, 'p', dataType('ALTIMETER'), { unit: 'p_unit.png', w: 76 }))
     const wi = L.weather_icon
     add(full, hmUI.createWidget(hmUI.widget.IMG_LEVEL, {
@@ -171,6 +298,23 @@ WatchFace({
     // --- UV + humidity row -------------------------------------------------------
     add(full, numberWidget(L.uv.x, L.uv, 's', dataType('UVI'), { invalid: 's_invalid.png', w: 40 }))
     add(full, numberWidget(L.humidity.x, L.humidity, 's', dataType('HUMIDITY'), { unit: 's_pct.png', invalid: 's_invalid.png', w: 70 }))
+    // time to dusk "2h15": the text "2.15" with the "." drawn as "h"
+    const k = L.dusk
+    const duskIcon = hmUI.createWidget(hmUI.widget.IMG, {
+      x: k.icon[0] - 11, y: k.icon[1] - 11, src: 'dusk.png', show_level: NORMAL
+    })
+    const duskText = hmUI.createWidget(hmUI.widget.TEXT_IMG, {
+      x: k.x,
+      y: topOf(k, 'k'),
+      w: 90,
+      h: IMG.k.cell_h + 8,
+      font_array: digits('k'),
+      dot_image: 'k_h.png',
+      h_space: 0,
+      align_h: hmUI.align.LEFT,
+      text: '',
+      show_level: NORMAL
+    })
 
     // --- sunrise (left of the hours) and sunset (right of the minutes) -------------
     add(full, numberWidget(L.sunrise.x, L.sunrise, 'r', dataType('SUN_RISE'), { dot: 'r_colon.png', invalid: 'r_invalid.png', w: 100 }))
@@ -208,24 +352,29 @@ WatchFace({
     add(full, alarmLine(al.hour_baseline, al.left_x, reach, hmUI.align.LEFT))
     add(full, alarmLine(al.minute_baseline, al.right_x - reach, reach, hmUI.align.RIGHT))
 
-    // --- date "05.12.2026" (DD.MM.YYYY) (visible by day and by night) ------------------------------
-    // Two short texts ("5.12." and "2026") that meet at split_x: one long text was
-    // cut off on the watch ("5.12.20").
+    // --- date "05/12/26" (DD/MM/YY), by day and (in red) by night ---------------------
+    // Two short texts ("05.12." and "26") that meet at split_x, because one long text
+    // was cut off on the watch. The "." is drawn as a slash.
     const d = L.date
-    const dateText = (x, w, align) => hmUI.createWidget(hmUI.widget.TEXT_IMG, {
+    const dateText = (set, x, w, align) => hmUI.createWidget(hmUI.widget.TEXT_IMG, {
       x,
-      y: topOf(d, 'dt'),
+      y: topOf(d, set),
       w,
-      h: IMG.dt.cell_h + 4,
-      font_array: digits('dt'),
-      dot_image: 'dt_dot.png',
+      h: IMG[set].cell_h + 4,
+      font_array: digits(set),
+      dot_image: `${set}_slash.png`,
       h_space: d.h_space,
       align_h: align,
       text: '',
       show_level: NORMAL
     })
-    const dayMonth = dateText(d.split_x - 120, 120, hmUI.align.RIGHT)
-    const year = dateText(d.split_x, 120, hmUI.align.LEFT)
+    const dates = ['dt', 'dtn'].map((set) => {
+      const list = set === 'dt' ? full : night
+      return [
+        add(list, dateText(set, d.split_x - 120, 120, hmUI.align.RIGHT)),
+        add(list, dateText(set, d.split_x, 120, hmUI.align.LEFT))
+      ]
+    })
 
     // --- steps | distance, heart rate | altitude ------------------------------------
     add(full, numberWidget(L.steps.x, L.steps, 'd', hmUI.data_type.STEP, { w: 76 }))
@@ -265,16 +414,58 @@ WatchFace({
 
     // --- behaviour ------------------------------------------------------------------
     const time = hmSensor.createSensor(hmSensor.id.TIME)
+    const battery = createSensor('BATTERY')
+    const baro = createSensor('BARO')
+    const weather = createSensor('WEATHER')
     let secTimer = null
     let nightMode = false
 
     const updateDate = () => {
-      dayMonth.setProperty(hmUI.prop.TEXT, `${pad2(time.day)}.${pad2(time.month)}.`)
-      year.setProperty(hmUI.prop.TEXT, `${time.year}`)
+      for (const [dayMonth, year] of dates) {
+        dayMonth.setProperty(hmUI.prop.TEXT, `${pad2(time.day)}.${pad2(time.month)}.`)
+        year.setProperty(hmUI.prop.TEXT, pad2(time.year % 100))
+      }
+    }
+
+    const show = (w, visible) => w.setProperty(hmUI.prop.VISIBLE, visible)
+
+    /** Time to dusk, pressure trend and battery days. Runs on wake and every minute. */
+    const updateExtras = () => {
+      const now = Math.floor(time.utc / 60000)
+      const history = loadHistory()
+
+      const dusk = minutesToDusk(weather && readSunset(weather), time.hour, time.minute)
+      if (dusk !== null) duskText.setProperty(hmUI.prop.TEXT, `${Math.floor(dusk / 60)}.${pad2(dusk % 60)}`)
+      show(duskIcon, dusk !== null && !nightMode)
+      show(duskText, dusk !== null && !nightMode)
+
+      const hpa = readPressure(baro)
+      if (hpa !== null) {
+        addReading(history.p, now, Math.round(hpa * 10) / 10, (TREND_HOURS + 2) * 60)
+        const trend = pressureTrend(history.p, now, hpa)
+        trendIcon.setProperty(hmUI.prop.SRC, trend ? `trend_${trend}.png` : 'baro.png')
+      }
+
+      const pct = battery ? battery.current : undefined
+      if (typeof pct === 'number') {
+        const last = history.b[history.b.length - 1]
+        if (last && pct > last[1]) history.b = [] // charged: start again
+        addReading(history.b, now, pct, BATTERY_KEEP_HOURS * 60)
+        const days = batteryDays(history.b, now, pct)
+        if (days !== null) batteryDaysText.setProperty(hmUI.prop.TEXT, `${days}.`)
+        const visible = days !== null && days >= 2 && !nightMode
+        show(batteryTilde, visible)
+        show(batteryDaysText, visible)
+      } else {
+        show(batteryTilde, false)
+        show(batteryDaysText, false)
+      }
+      saveHistory(history)
     }
 
     const showSecond = () => {
       const s = time.second % 60
+      if (s === 0) updateExtras()
       secMark.setProperty(hmUI.prop.MORE, { x: secPos[s][0], y: secPos[s][1], src: `sec_${s}.png` })
     }
 
@@ -297,6 +488,7 @@ WatchFace({
       night.forEach((w) => w.setProperty(hmUI.prop.VISIBLE, isNightMode))
       if (isNightMode) stopSeconds()
       else startSeconds()
+      updateExtras()
     }
 
     const onWake = () => {

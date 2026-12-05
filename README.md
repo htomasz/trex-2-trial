@@ -21,9 +21,21 @@
 | | |
 | --- | --- |
 | **Czas** | Duże, pogrubione HH:MM. Sekundy na pierścieniu z 60 kreskami: kreska bieżącej sekundy jest o 25% dłuższa i zmienia kolor. |
-| **Pogoda** | Ikona i temperatura, ciśnienie (hPa), indeks UV, wilgotność, duże godziny wschodu i zachodu słońca obok czasu, faza księżyca |
+| **Pogoda** | Ikona i temperatura, ciśnienie (hPa) ze **strzałką trendu**, indeks UV, wilgotność, **czas do zmroku** (`☾ 2h15`), duże godziny wschodu i zachodu słońca obok czasu, faza księżyca |
 | **Aktywność** | Kroki, dystans (km), tętno, wysokość n.p.m. |
-| **Status** | Bateria, ikona włączonego alarmu z godziną najbliższego alarmu (godzina nad minutami), duża data (`05.12.2026`) |
+| **Status** | Bateria w procentach i **w dniach** (`87% ~9 dni`), ikona włączonego alarmu z godziną najbliższego alarmu (godzina nad minutami), duża data (`05/12/26`) |
+
+### Na wyjazd w teren
+
+- **Trend ciśnienia.** Przed „hPa” stoi strzałka: ↑ rośnie, ↓ spada, → bez zmian (porównanie z odczytem sprzed około 3 godzin).
+  **Pomarańczowa strzałka w dół** to spadek o 3 hPa lub więcej w 3 godziny, klasyczny znak nadchodzącej burzy.
+  Zegarek nie podaje historii ciśnienia tarczy, więc tarcza zapisuje odczyty sama, przy każdym spojrzeniu na zegarek.
+  Przez pierwsze około 3 godziny po instalacji zamiast strzałki widać ikonę barometru.
+- **Czas do zmroku.** `☾ 2h15` to czas do zachodu słońca, czyli ile światła zostało na rozbicie obozu.
+  Po zachodzie napis znika. Godzina zachodu pochodzi z danych pogodowych zegarka (wymaga połączenia z telefonem co jakiś czas).
+- **Bateria w dniach.** `~9 dni` to **szacunek** z tempa rozładowania w ostatniej dobie (co najmniej 6 godzin danych).
+  Po naładowaniu liczenie zaczyna się od nowa, a do tego czasu widać same procenty. Poniżej 2 dni szacunek się chowa.
+- **Duże strefy dotyku na dole.** Kroki, dystans, tętno i wysokość mają duże pola dotyku, łatwe do trafienia w rękawicach.
 
 ### Strefy dotyku
 
@@ -41,7 +53,7 @@
 
 ### Tryb nocny (22:00–6:00)
 
-Po wybudzeniu zegarka w nocy widać tylko przyciemnioną godzinę i datę, nic nie razi w oczy.
+Po wybudzeniu zegarka w nocy widać tylko **czerwoną** godzinę i datę. Czerwone światło nie psuje widzenia w ciemności.
 **Jedno dotknięcie ekranu** pokazuje całą tarczę. Gdy ekran zgaśnie, wraca widok nocny.
 
 ### Oszczędzanie baterii
@@ -111,6 +123,16 @@ i zainstaluj ponownie.
 </details>
 
 <details>
+<summary><b>Nie widzę strzałki trendu, czasu do zmroku albo dni baterii</b></summary>
+
+- **Strzałka trendu** pojawia się po około 3 godzinach noszenia, bo tarcza sama zbiera odczyty ciśnienia.
+- **Dni baterii** pojawiają się po co najmniej 6 godzinach od ostatniego ładowania, gdy bateria spadnie o 2% lub więcej.
+- **Czas do zmroku** znika po zachodzie słońca i wymaga aktualnych danych pogodowych (zsynchronizuj zegarek z telefonem).
+
+Progi (3 godziny, 3 hPa, 6 godzin) są na początku `src/watchface/index.js`: `TREND_HOURS`, `FAST_FALL_HPA`, `BATTERY_MIN_HOURS`.
+</details>
+
+<details>
 <summary><b>Instalator pisze, że nie ma internetu</b></summary>
 
 Instalator pobiera Node.js z `nodejs.org` i narzędzie Zepp z `npmjs.com`. Sprawdź połączenie lub zaporę i spróbuj ponownie.
@@ -150,9 +172,12 @@ Szczegóły w [CONTRIBUTING.md](CONTRIBUTING.md). Zmiany: [CHANGELOG.md](CHANGEL
 ## English
 
 **Trail** is an outdoor watch face for the Amazfit T-Rex 2 (Zepp OS, 454×454 AMOLED) in colour and monochrome.
-It shows time with a 60-tick seconds bezel, weather, pressure, UV, humidity, sunrise/sunset, moon phase,
-steps, distance, heart rate, altitude, battery and the next alarm; every field is a tap shortcut.
-A night mode (22:00–06:00) shows only time and date until you tap the screen.
+It shows time with a 60-tick seconds bezel, weather, pressure with a 3-hour trend arrow (orange on a fast fall),
+UV, humidity, time left until sunset, sunrise/sunset, moon phase, steps, distance, heart rate, altitude,
+battery with an estimate in days, the next alarm and the date (DD/MM/YY); every field is a tap shortcut, with
+large zones at the bottom for gloves. A red night mode (22:00–06:00) shows only time and date until you tap.
+The pressure trend and battery days are computed by the face from its own saved readings, so they appear
+after a few hours of use.
 Install: download the release zip, enable developer mode in the Zepp app, run the installer for your OS
 and scan the QR code. See [CONTRIBUTING.md](CONTRIBUTING.md) to build from source.
 

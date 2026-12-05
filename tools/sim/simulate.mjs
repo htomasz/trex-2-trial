@@ -14,11 +14,14 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const named = (prefix) => new Proxy({}, { get: (_, k) => (typeof k === 'string' ? `${prefix}.${k}` : undefined) })
 
 export const SCENES = {
-  day: { year: 2026, month: 12, day: 5, week: 6, hour: 18, minute: 45, second: 38 },
+  day: { year: 2026, month: 12, day: 5, week: 6, hour: 13, minute: 17, second: 38 },
   night: { year: 2026, month: 12, day: 5, week: 6, hour: 23, minute: 12, second: 7 }
 }
 
-export function simulate(variant = 'color', scene = 'day', { dataTypes } = {}) {
+/** Sample sensor readings: pressure falling fast, ~9 days of battery, sunset 15:32. */
+export const SENSORS = { pressure: 1009.4, pressure3hAgo: 1013.0, battery: 87, battery24hAgo: 97, sunset: { hour: 15, minute: 32 } }
+
+export function simulate(variant = 'color', scene = 'day', { dataTypes, sensors = SENSORS, history } = {}) {
   const t = SCENES[scene]
   const widgets = []
   const launched = []
@@ -57,9 +60,33 @@ export function simulate(variant = 'color', scene = 'day', { dataTypes } = {}) {
     event: { DAYCHANGE: 'DAYCHANGE', MINUTEEND: 'MINUTEEND' },
     addEventListener() {}
   }
+  const nowMin = Math.floor(timeSensor.utc / 60000)
+  const store = new Map()
+  const seeded = history !== undefined
+    ? history
+    : {
+        p: sensors.pressure3hAgo === undefined ? [] : [[nowMin - 180, sensors.pressure3hAgo]],
+        b: sensors.battery24hAgo === undefined ? [] : [[nowMin - 1440, sensors.battery24hAgo]]
+      }
+  store.set('trail.history', JSON.stringify(seeded))
+  const sensorObjects = {
+    TIME: timeSensor,
+    BATTERY: { current: sensors.battery },
+    BARO: { airPressure: sensors.pressure },
+    WEATHER: {
+      getForecastWeather: () => ({ tideData: { count: 1, data: [{ sunrise: { hour: 7, minute: 44 }, sunset: sensors.sunset }] } })
+    }
+  }
   const context = {
     hmUI,
-    hmSensor: { id: { TIME: 'TIME' }, createSensor: () => timeSensor },
+    hmSensor: {
+      id: { TIME: 'TIME', BATTERY: 'BATTERY', BARO: 'BARO', WEATHER: 'WEATHER' },
+      createSensor: (id) => sensorObjects[id]
+    },
+    hmFS: {
+      SysProGetChars: (k) => store.get(k),
+      SysProSetChars: (k, v) => { store.set(k, v); return 0 }
+    },
     hmApp: { startApp: (o) => launched.push(o.url) },
     timer: {
       createTimer: (delay, period, cb) => timers.push({ delay, period, cb }) - 1,
@@ -77,6 +104,7 @@ export function simulate(variant = 'color', scene = 'day', { dataTypes } = {}) {
   return {
     widgets,
     launched,
+    store,
     timers,
     face,
     tapAll() {
