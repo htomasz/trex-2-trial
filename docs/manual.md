@@ -54,20 +54,27 @@ Tarcza nie ma kompasu, bo ciągły pomiar magnetometrem zjada baterię.
 
 ![Strefy dotyku](images/color-zones.png)
 
-| Dotknij | Otwiera |
-| --- | --- |
-| godziny | Alarm |
-| minuty | Odliczanie (timer) |
-| baterię | Ustawienia baterii |
-| ciśnienie, wysokość | Barometr / wysokościomierz |
-| pogodę, UV, wilgotność, czas do zmroku | Pogoda |
-| wschód lub zachód słońca | Słońce i księżyc |
-| datę | Kalendarz |
-| kroki | Aktywność dzisiaj |
-| tętno | Tętno |
+| Dotknij | Otwiera | Strefa (szer. × wys., px) |
+| --- | --- | --- |
+| baterię | Ustawienia baterii | 122 × 44 |
+| ciśnienie | Barometr / wysokościomierz | 123 × 52 |
+| pogodę i temperaturę | Pogoda | 123 × 52 |
+| cały wiersz UV, wilgotności i czasu do zmroku lub wschodu | Pogoda | 346 × 50 |
+| godziny | Alarm | 152 × 84 |
+| minuty | Odliczanie (timer) | 152 × 84 |
+| wschód słońca | Słońce i księżyc | 124 × 48 |
+| datę | Kalendarz | 154 × 48 |
+| zachód słońca | Słońce i księżyc | 124 × 48 |
+| kroki (cała pigułka) | Aktywność dzisiaj | 330 × 54 |
+| tętno | Tętno | 141 × 62 |
+| wysokość | Barometr / wysokościomierz | 141 × 62 |
+
+Tarcza ma 454 × 454 px. Strefy się nie nakładają, a między sąsiednimi wierszami są najwyżej 2 px przerwy, więc dotyk
+między wierszami prawie zawsze coś otwiera. Testy pilnują przy każdej zmianie, że strefy się nie nakładają i że ta tabela zgadza się z kodem.
 
 Strefy na dole (kroki na całą szerokość, tętno, wysokość) są duże i sięgają prawie do brzegu tarczy,
-żeby łatwo było w nie trafić w rękawicach. Ikona alarmu tylko informuje, nie reaguje na dotyk.
+żeby łatwo było w nie trafić w rękawicach. Cienkie wiersze tekstu też mają wysokie strefy (co najmniej 48 px):
+cały wiersz UV, wilgotności i czasu do zmroku to jedna strefa, a wschód, data i zachód stykają się ze sobą bez przerw. Ikona alarmu tylko informuje, nie reaguje na dotyk.
 
 ## Tryb nocny
 

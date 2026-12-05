@@ -57,16 +57,16 @@ const APPS = {
 
 /** Tap zones: [x, y, w, h, app]. Kept in sync with docs/images/zones.png. */
 const ZONES = [
-  [66, 166, 152, 98, APPS.alarm], // hours
-  [236, 166, 152, 98, APPS.timer], // minutes
+  [66, 178, 152, 84, APPS.alarm], // hours
+  [236, 178, 152, 84, APPS.timer], // minutes
   [102, 76, 123, 52, APPS.pressure], // air pressure
   [229, 76, 123, 52, APPS.weather], // weather + temperature
   [166, 30, 122, 44, APPS.battery], // battery
-  [110, 134, 234, 34, APPS.weather], // UV + humidity
-  [30, 266, 106, 40, APPS.sun], // sunrise
-  [322, 266, 106, 40, APPS.sun], // sunset
-  [138, 266, 182, 40, APPS.calendar], // date
-  [62, 306, 330, 58, APPS.activity], // steps: the whole pill (large zones: easy to hit with gloves)
+  [54, 128, 346, 50, APPS.weather], // UV + humidity + sun countdown: the whole row
+  [26, 262, 124, 48, APPS.sun], // sunrise
+  [304, 262, 124, 48, APPS.sun], // sunset
+  [150, 262, 154, 48, APPS.calendar], // date
+  [62, 310, 330, 54, APPS.activity], // steps: the whole pill (large zones: easy to hit with gloves)
   [84, 366, 141, 62, APPS.heart], // heart rate
   [229, 366, 141, 62, APPS.pressure] // altitude
 ]

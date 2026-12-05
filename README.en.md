@@ -73,21 +73,28 @@ The labels on the watch are in Polish (`dni` = days); everything else is numbers
   Sunrise and sunset come from the watch's weather data (sync with the phone now and then).
 - **Battery in days.** `~9 dni` is an **estimate** from the discharge rate over the last day (at least 6 hours of data).
   It restarts after charging; until then only the percentage is shown. Below 2 days the estimate hides.
-- **Large tap zones at the bottom.** Steps (the whole pill), heart rate and altitude have big zones, easy to hit with gloves.
+- **Large tap zones.** Steps (the whole pill), heart rate and altitude have big zones, easy to hit with gloves.
+  The thin text rows (UV and humidity; sunrise, date and sunset) have zones at least 48 px tall, with no gaps between them.
 
 ### Tap zones
 
-| Tap | Opens |
-| --- | --- |
-| hours | Alarm |
-| minutes | Countdown timer |
-| date | Calendar |
-| battery | Battery |
-| pressure, altitude | Barometer / altimeter |
-| weather, UV, humidity | Weather |
-| sunrise / sunset | Sun and moon |
-| steps | Today's activity |
-| heart rate | Heart rate |
+| Tap | Opens | Zone (w × h, px) |
+| --- | --- | --- |
+| battery | Battery settings | 122 × 44 |
+| pressure | Barometer / altimeter | 123 × 52 |
+| weather and temperature | Weather | 123 × 52 |
+| the whole UV, humidity and time-to-dusk (or sunrise) row | Weather | 346 × 50 |
+| hours | Alarm | 152 × 84 |
+| minutes | Countdown timer | 152 × 84 |
+| sunrise | Sun and moon | 124 × 48 |
+| date | Calendar | 154 × 48 |
+| sunset | Sun and moon | 124 × 48 |
+| steps (the whole pill) | Today's activity | 330 × 54 |
+| heart rate | Heart rate | 141 × 62 |
+| altitude | Barometer / altimeter | 141 × 62 |
+
+The screen is 454 × 454 px. Zones never overlap and neighbouring rows are at most 2 px apart, so a tap between rows
+almost always opens something. Tests check on every change that zones do not overlap and that this table matches the code.
 
 <p align="center"><img src="docs/images/color-zones.png" width="320" alt="Tap zones marked in colour"></p>
 

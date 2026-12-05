@@ -55,20 +55,27 @@ running the magnetometer all the time drains the battery.
 
 ![Tap zones](images/color-zones.png)
 
-| Tap | Opens |
-| --- | --- |
-| hours | Alarm |
-| minutes | Countdown timer |
-| battery | Battery settings |
-| pressure, altitude | Barometer / altimeter |
-| weather, UV, humidity, time to dusk | Weather |
-| sunrise or sunset | Sun and moon |
-| date | Calendar |
-| steps | Today's activity |
-| heart rate | Heart rate |
+| Tap | Opens | Zone (w × h, px) |
+| --- | --- | --- |
+| battery | Battery settings | 122 × 44 |
+| pressure | Barometer / altimeter | 123 × 52 |
+| weather and temperature | Weather | 123 × 52 |
+| the whole UV, humidity and time-to-dusk (or sunrise) row | Weather | 346 × 50 |
+| hours | Alarm | 152 × 84 |
+| minutes | Countdown timer | 152 × 84 |
+| sunrise | Sun and moon | 124 × 48 |
+| date | Calendar | 154 × 48 |
+| sunset | Sun and moon | 124 × 48 |
+| steps (the whole pill) | Today's activity | 330 × 54 |
+| heart rate | Heart rate | 141 × 62 |
+| altitude | Barometer / altimeter | 141 × 62 |
+
+The screen is 454 × 454 px. Zones never overlap and neighbouring rows are at most 2 px apart, so a tap between rows
+almost always opens something. Tests check on every change that zones do not overlap and that this table matches the code.
 
 The bottom zones (steps across the whole pill, heart rate, altitude) are large and reach almost to the rim, so they are easy
-to hit with gloves. The alarm icon is an indicator only.
+to hit with gloves. The thin text rows have tall zones too (at least 48 px): the whole UV, humidity and sun
+countdown row is one zone, and sunrise, date and sunset touch each other with no gaps. The alarm icon is an indicator only.
 
 ## Night mode
 

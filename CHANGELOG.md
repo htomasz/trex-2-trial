@@ -6,6 +6,17 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.6.1] - 2026-12-05
+
+### Changed
+- Easier to tap the two thin text rows. The UV / humidity / sun countdown row is now one zone across the whole row
+  (50 px tall instead of 34, opens Weather). Sunrise, date and sunset zones are 48 px tall instead of 40 and touch
+  each other with no gaps. The hour and minute zones are a little lower (84 px) so that no zones overlap; the digits
+  still sit fully inside them. The look of the face is unchanged.
+- A test checks that no two tap zones overlap and that the thin rows stay at least 48 px tall.
+- Docs: the tap-zone tables in README and the manual (PL/EN) now list all 12 zones with their size in pixels, and a
+  test fails if a table no longer matches the code. The tap-zone pictures are regenerated.
+
 ## [1.6.0] - 2026-12-05
 
 ### Added
@@ -150,7 +161,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - One-click installers for Windows, macOS and Linux.
 - Asset generator, simulator-based tests, preview renderer and CI.
 
-[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.6.0...HEAD
+[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.6.1...HEAD
+[1.6.1]: https://github.com/htomasz/trex-2-trial/compare/v1.6.0...v1.6.1
 [1.6.0]: https://github.com/htomasz/trex-2-trial/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/htomasz/trex-2-trial/compare/v1.4.1...v1.5.0
 [1.4.1]: https://github.com/htomasz/trex-2-trial/compare/v1.4.0...v1.4.1

@@ -123,7 +123,8 @@ amber full face ≈3.6%, amber time-and-date screen ≈1.9%.
 - Never encode state by colour alone: the storm warning is an arrow with two heads, the current second a longer tick.
 - Large digits and high contrast: the time is 102 px, every value at least 15 px; small labels (units, `UV`) only
   next to large numbers.
-- Large tap zones at the bottom, usable with gloves.
+- Large tap zones, usable with gloves: every zone is at least 44 px tall, the thin text rows at least 48 px, and no
+  two zones overlap (`test/watchface.test.js` checks both, and that the zone tables in the docs match the code).
 
 ## Simulator and tests
 

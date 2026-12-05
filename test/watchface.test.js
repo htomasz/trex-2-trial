@@ -291,3 +291,40 @@ for v in ('color', 'mono'):
   for (const f of ['description.en.md', 'description.pl.md', 'tags.txt']) assert.ok(existsSync(join(dir, 'out', f)), f)
   assert.match(readFileSync(join(dir, 'out', 'CHANGES.md'), 'utf8'), new RegExp(`^## \\[${version.replaceAll('.', '\\.')}\\]`))
 })
+
+for (const variant of VARIANTS) {
+  test(`${variant}: tap zones are large and do not overlap`, () => {
+    const sim = simulate(variant, 'day')
+    const zones = sim.widgets.filter((w) => w.type === 'W.BUTTON' && w.opts.w < 454).map((w) => w.opts)
+    assert.equal(zones.length, 12)
+    const inside = (x, y) => (x - 227) ** 2 + (y - 227) ** 2 <= 227 ** 2
+    for (const z of zones) {
+      assert.ok(z.h >= 44, `zone at ${z.x},${z.y} is only ${z.h} px tall`)
+    }
+    // the two thin text rows (UV/humidity/sun countdown, sunrise/date/sunset) were hard to hit: >= 48 px
+    const rows = zones.filter((z) => z.y === 128 || z.y === 262)
+    assert.equal(rows.length, 4)
+    for (const z of rows) {
+      assert.ok(z.h >= 48, `row zone at ${z.x},${z.y} is ${z.h} px tall`)
+      for (const [x, y] of [[z.x, z.y], [z.x + z.w, z.y], [z.x, z.y + z.h], [z.x + z.w, z.y + z.h]]) {
+        assert.ok(inside(x, y), `row zone corner ${x},${y} is off the screen`)
+      }
+    }
+    for (const [i, a] of zones.entries()) {
+      for (const b of zones.slice(i + 1)) {
+        const overlap = a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h
+        assert.ok(!overlap, `zones ${a.x},${a.y} and ${b.x},${b.y} overlap`)
+      }
+    }
+  })
+}
+
+test('docs: the tap-zone tables list the real size of every zone', () => {
+  const sim = simulate('color', 'day')
+  const sizes = sim.widgets.filter((w) => w.type === 'W.BUTTON' && w.opts.w < 454).map((w) => `${w.opts.w} × ${w.opts.h}`)
+  for (const doc of ['README.md', 'README.en.md', 'docs/manual.md', 'docs/manual.en.md']) {
+    const text = readFileSync(join(root, doc), 'utf8')
+    const listed = [...text.matchAll(/\| (\d+ × \d+) \|$/gm)].map((m) => m[1])
+    assert.deepEqual(listed.toSorted(), sizes.toSorted(), `${doc} tap-zone table is out of date`)
+  }
+})

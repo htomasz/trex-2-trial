@@ -72,21 +72,28 @@ Szczegóły w [instrukcji obsługi](docs/manual.md#co-jest-na-tarczy).
   Godziny wschodu i zachodu pochodzą z danych pogodowych zegarka (wymaga połączenia z telefonem co jakiś czas).
 - **Bateria w dniach.** `~9 dni` to **szacunek** z tempa rozładowania w ostatniej dobie (co najmniej 6 godzin danych).
   Po naładowaniu liczenie zaczyna się od nowa, a do tego czasu widać same procenty. Poniżej 2 dni szacunek się chowa.
-- **Duże strefy dotyku na dole.** Kroki (cała pigułka), tętno i wysokość mają duże pola dotyku, łatwe do trafienia w rękawicach.
+- **Duże strefy dotyku.** Kroki (cała pigułka), tętno i wysokość mają duże pola dotyku, łatwe do trafienia w rękawicach.
+  Cienkie wiersze (UV i wilgotność, wschód, data i zachód) mają strefy wysokie na co najmniej 48 px, bez przerw między nimi.
 
 ### Strefy dotyku
 
-| Dotknij | Otwiera |
-| --- | --- |
-| godziny | Alarm |
-| minuty | Odliczanie (timer) |
-| datę | Kalendarz |
-| baterię | Bateria |
-| ciśnienie, wysokość | Barometr / wysokościomierz |
-| pogodę, UV, wilgotność | Pogoda |
-| wschód / zachód | Słońce i księżyc |
-| kroki | Aktywność dziś |
-| tętno | Tętno |
+| Dotknij | Otwiera | Strefa (szer. × wys., px) |
+| --- | --- | --- |
+| baterię | Ustawienia baterii | 122 × 44 |
+| ciśnienie | Barometr / wysokościomierz | 123 × 52 |
+| pogodę i temperaturę | Pogoda | 123 × 52 |
+| cały wiersz UV, wilgotności i czasu do zmroku lub wschodu | Pogoda | 346 × 50 |
+| godziny | Alarm | 152 × 84 |
+| minuty | Odliczanie (timer) | 152 × 84 |
+| wschód słońca | Słońce i księżyc | 124 × 48 |
+| datę | Kalendarz | 154 × 48 |
+| zachód słońca | Słońce i księżyc | 124 × 48 |
+| kroki (cała pigułka) | Aktywność dzisiaj | 330 × 54 |
+| tętno | Tętno | 141 × 62 |
+| wysokość | Barometr / wysokościomierz | 141 × 62 |
+
+Tarcza ma 454 × 454 px. Strefy się nie nakładają, a między sąsiednimi wierszami są najwyżej 2 px przerwy, więc dotyk
+między wierszami prawie zawsze coś otwiera. Testy pilnują przy każdej zmianie, że strefy się nie nakładają i że ta tabela zgadza się z kodem.
 
 <p align="center"><img src="docs/images/color-zones.png" width="320" alt="Strefy dotyku zaznaczone kolorami"></p>
 
