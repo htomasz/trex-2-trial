@@ -1,0 +1,238 @@
+---
+title: Instrukcja obsługi
+lang: pl
+---
+
+# Trail · instrukcja obsługi
+
+**Polski** · [English](manual.en.md) · [Strona główna](index.md)
+
+Trail to tarcza na wyjazdy w teren dla zegarka **Amazfit T-Rex 2**. Pokazuje to, co liczy się
+na szlaku i przy obozie: czas, pogodę z trendem ciśnienia, ile zostało światła dziennego,
+baterię w dniach i aktywność. Wszystko jest duże i czytelne, a każde pole otwiera odpowiednią aplikację zegarka.
+
+- [Co jest na tarczy](#co-jest-na-tarczy)
+- [Strefy dotyku](#strefy-dotyku)
+- [Tryb nocny](#tryb-nocny)
+- [Funkcje terenowe](#funkcje-terenowe)
+- [Kolor czy monochrom](#kolor-czy-monochrom)
+- [Bateria: jak tarcza oszczędza prąd](#bateria-jak-tarcza-oszczędza-prąd)
+- [Ustawienia](#ustawienia)
+- [Najczęstsze pytania](#najczęstsze-pytania)
+- [Rozwiązywanie problemów](#rozwiązywanie-problemów)
+
+---
+
+## Co jest na tarczy
+
+![Elementy tarczy z numerami](images/anatomy.png)
+
+| Nr | Element | Co pokazuje |
+| :-: | --- | --- |
+| 1 | Pierścień sekund | 60 kresek. Kreska bieżącej sekundy jest o 25% dłuższa i pomarańczowa (w mono biała), więc widać ją też bez rozróżniania kolorów. |
+| 2 | Bateria | Ikona, procent i szacunek **na ile dni** wystarczy (`~9 dni`). |
+| 3 | Ciśnienie | Ciśnienie w hPa i **strzałka trendu** z ostatnich 3 godzin. |
+| 4 | Pogoda | Ikona pogody i temperatura. |
+| 5 | UV | Indeks UV (0–11+). |
+| 6 | Wilgotność | Wilgotność powietrza w %. |
+| 7 | Do zmroku | Ile czasu zostało do zachodu słońca (`☾ 2h15`). |
+| 8 | Faza księżyca | Aktualna faza księżyca. |
+| 9 | Godziny | Duże, pogrubione cyfry. |
+| 10 | Minuty | Duże, pogrubione cyfry. |
+| 11 | Alarm | Ikona budzika, gdy alarm jest włączony, a pod nią godzina najbliższego alarmu (godzina nad minutami). |
+| 12 | Wschód słońca | Godzina wschodu (strzałka w górę). |
+| 13 | Data | `DD/MM/RR`, np. `05/12/26`. |
+| 14 | Zachód słońca | Godzina zachodu (strzałka w dół). |
+| 15 | Kroki | Kroki dzisiaj. |
+| 16 | Dystans | Dystans dzisiaj w km. |
+| 17 | Tętno | Ostatni pomiar tętna. |
+| 18 | Wysokość | Wysokość n.p.m. w metrach. |
+
+Litery **N, E, S, W** (i małe NE, SE, SW, NW) na brzegu to ozdobne oznaczenia stron świata.
+Tarcza nie ma kompasu, bo ciągły pomiar magnetometrem zjada baterię.
+
+## Strefy dotyku
+
+![Strefy dotyku](images/color-zones.png)
+
+| Dotknij | Otwiera |
+| --- | --- |
+| godziny | Alarm |
+| minuty | Odliczanie (timer) |
+| baterię | Ustawienia baterii |
+| ciśnienie, wysokość | Barometr / wysokościomierz |
+| pogodę, UV, wilgotność, czas do zmroku | Pogoda |
+| wschód lub zachód słońca | Słońce i księżyc |
+| datę | Kalendarz |
+| kroki, dystans | Aktywność dzisiaj |
+| tętno | Tętno |
+
+Strefy na dole (kroki, dystans, tętno, wysokość) są duże i sięgają prawie do brzegu tarczy,
+żeby łatwo było w nie trafić w rękawicach. Ikona alarmu tylko informuje, nie reaguje na dotyk.
+
+## Tryb nocny
+
+| Po wybudzeniu | Po dotknięciu ekranu |
+| :-: | :-: |
+| ![Tryb nocny](images/color-night.png) | ![Cała tarcza na czerwono](images/color-night-full.png) |
+
+Od **22:00 do 6:00** tarcza jest **czerwona**:
+
+- Po wybudzeniu zegarka widać tylko czerwoną godzinę i datę.
+- **Jedno dotknięcie** ekranu pokazuje całą tarczę, też na czerwono. Strefy dotyku działają normalnie.
+- Gdy ekran zgaśnie, przy następnym wybudzeniu znowu jest sam czas i data.
+- O 6:00 wracają normalne kolory.
+
+### Dlaczego czerwony
+
+- **Wzrok w ciemności.** Pręciki w oku, którymi widzimy po zmroku, prawie nie reagują na czerwone światło.
+  Po spojrzeniu na czerwony ekran nadal widzisz ścieżkę, las i wnętrze namiotu. Białe światło „oślepia” na kilka minut.
+- **Zwierzęta.** Jelenie, sarny, dziki czy lisy widzą dwoma rodzajami czopków: najlepiej niebieski i ultrafiolet,
+  dobrze zielony, a czerwień najsłabiej (widzą ją, ale jako ciemną). Czerwony ekran najmniej zdradza Cię w lesie.
+  Ptaki widzą czerwień dobrze, a przy tak małym ekranie różnica i tak jest niewielka.
+- **Bateria.** Ekran AMOLED świeci tylko tam, gdzie coś jest narysowane. Czysta czerwień zapala jeden subpiksel z trzech,
+  więc cała czerwona tarcza zużywa około 60% mniej energii ekranu niż kolorowa
+  (szacunek z modelu ekranu: około 1,2% wobec 3,3% całego białego ekranu). W praktyce to ułamek procenta baterii na noc,
+  bo w nocy patrzysz na zegarek po kilka sekund. Główna korzyść to wzrok, nie bateria.
+- **Daltonizm.** Nie ma koloru, który widzą tylko ludzie, a czysta czerwień (czerwony subpiksel, zielony i niebieski
+  wyłączone) jest najbliżej. Osoby z najczęstszym daltonizmem (zielonym) widzą ją normalnie, z protanopią ciemniej,
+  ale duże cyfry nadal są czytelne. Tarcza nigdy nie przekazuje informacji samym kolorem: ostrzeżenie burzowe to
+  strzałka z dwoma grotami, a bieżąca sekunda to dłuższa kreska.
+
+> Wskazówka: w nocy możesz też wyłączyć w zegarku podnoszenie nadgarstka (Ustawienia → Wyświetlacz),
+> wtedy ekran zapala się tylko po naciśnięciu przycisku.
+
+Źródła: [Penn State Deer Research: wzrok jeleni](https://www.deer.psu.edu/the-eyes-have-it/),
+[Newman i D'Angelo 2024, *Animals*: wzrok jeleniowatych](https://pmc.ncbi.nlm.nih.gov/articles/PMC10854973).
+
+## Funkcje terenowe
+
+### Trend ciśnienia (nr 3)
+
+| Strzałka | Znaczenie |
+| :-: | --- |
+| ↑ | Ciśnienie rośnie o 1 hPa lub więcej w 3 godziny. Zwykle poprawa pogody. |
+| → | Bez większych zmian. |
+| ↓ | Spada o 1–3 hPa w 3 godziny. Pogoda może się pogorszyć. |
+| **↓ z dwoma grotami** | Spada o **3 hPa lub więcej** w 3 godziny. Klasyczne ostrzeżenie przed burzą lub silnym wiatrem: znajdź schronienie. |
+
+Zegarek nie podaje tarczy historii ciśnienia, więc tarcza zapisuje odczyty sama, za każdym razem, gdy na nią patrzysz
+(nie częściej niż co 10 minut). Przez pierwsze około 3 godziny po instalacji zamiast strzałki widać ikonę barometru.
+
+Uwaga: barometr mierzy też zmianę wysokości. Gdy idziesz pod górę, ciśnienie spada, choć pogoda się nie zmienia.
+Trend jest najbardziej wiarygodny, gdy stoisz w jednym miejscu, np. w obozie.
+
+Ostrzeżenie burzowe to **strzałka z dwoma grotami**, nie tylko inny kolor (w kolorze jest jeszcze pomarańczowa).
+Rozpoznasz ją w monochromie, w nocy na czerwono i przy daltonizmie.
+
+### Czas do zmroku (nr 7)
+
+`☾ 2h15` to czas do zachodu słońca, czyli ile światła zostało na dojście do obozu, rozbicie namiotu czy zebranie drewna.
+Pamiętaj, że w lesie i w dolinach robi się ciemno wcześniej niż o godzinie zachodu.
+Po zachodzie słońca napis znika. Godzinę zachodu zegarek bierze z danych pogodowych z telefonu.
+
+### Bateria w dniach (nr 2)
+
+`~9 dni` to **szacunek** na podstawie tego, jak szybko bateria spadała od ostatniego ładowania
+(co najmniej 6 godzin, najwyżej ostatnia doba). Gdy zmienisz sposób używania zegarka (np. włączysz GPS),
+szacunek dopasuje się po kilku godzinach. Po naładowaniu liczenie zaczyna się od nowa.
+Poniżej 2 dni szacunek się chowa: wtedy patrz na procenty i naładuj zegarek.
+
+## Kolor czy monochrom
+
+| Kolor | Monochrom |
+| :-: | :-: |
+| ![Kolor](images/color-day.png) | ![Monochrom](images/mono-day.png) |
+
+Obie wersje mają ten sam układ i te same funkcje. **Kolor** wyróżnia ikony (limonkowe akcenty, czerwone serce,
+pomarańczowa sekunda i ostrzeżenie burzowe). **Monochrom** jest spokojniejszy, w odcieniach piasku i bieli.
+Wersję wybierasz w instalatorze. Możesz mieć obie i przełączać je w zegarku.
+
+## Bateria: jak tarcza oszczędza prąd
+
+- Czarne tło: na ekranie AMOLED czarne piksele nie świecą i nie zużywają prądu.
+- Cienkie kontury zamiast dużych, jasnych powierzchni.
+- Pierścień sekund działa tylko przy włączonym ekranie, a w nocy dopiero po dotknięciu ekranu.
+- Dodatkowe dane (trend, zmrok, dni baterii) liczone są raz na minutę, tylko gdy ekran jest włączony.
+- Brak kompasu i brak tła z mapą.
+
+## Ustawienia
+
+Tarcza nie ma menu ustawień na zegarku. Kilka wartości można zmienić na początku pliku
+`src/watchface/index.js`, a potem zbudować i zainstalować tarczę ponownie (opis w [CONTRIBUTING.md](../CONTRIBUTING.md)):
+
+| Ustawienie | Domyślnie | Co zmienia |
+| --- | --- | --- |
+| `NIGHT_START_HOUR`, `NIGHT_END_HOUR` | 22, 6 | Godziny trybu nocnego |
+| `TREND_HOURS` | 3 | Z ilu godzin liczony jest trend ciśnienia |
+| `TREND_STEADY_HPA` | 1 | Zmiana, poniżej której trend to → |
+| `FAST_FALL_HPA` | 3 | Spadek, od którego strzałka ma dwa groty |
+| `BATTERY_MIN_HOURS` | 6 | Po ilu godzinach od ładowania pokazać dni baterii |
+| `APPS` | | Aplikacje otwierane przez strefy dotyku |
+
+## Najczęstsze pytania
+
+**Czy tarcza działa bez telefonu?**
+Tak. Czas, sekundy, bateria, kroki, tętno, wysokość, ciśnienie i trend działają bez telefonu.
+Pogoda, UV, wilgotność, wschód, zachód i czas do zmroku pochodzą z ostatniej synchronizacji z telefonem,
+więc na dłuższym wyjeździe bez zasięgu mogą być nieaktualne.
+
+**Czy tarcza zbiera moje dane?**
+Nie. Tarcza nie ma dostępu do internetu. Na zegarku zapisuje tylko swoje odczyty ciśnienia i baterii z ostatniej doby.
+
+**Czy działa z Always-On Display?**
+Tarcza jest zaprojektowana bez trybu AOD, żeby oszczędzać baterię.
+
+**Czy zadziała na innym zegarku Amazfit?**
+Nie bez zmian: układ jest dopasowany do okrągłego ekranu 454×454 T-Rex 2.
+
+**Dlaczego data jest w formacie 05/12/26?**
+Przy dużych cyfrach pełna data nie mieści się między godzinami wschodu i zachodu słońca.
+
+## Rozwiązywanie problemów
+
+<details>
+<summary><b>Któraś strefa dotyku nic nie otwiera</b></summary>
+
+Zepp nie publikuje oficjalnie nazw wbudowanych ekranów. Tarcza używa nazw z popularnych edytorów tarcz,
+które na niektórych wersjach oprogramowania mogą się różnić.
+Zgłoś [błąd](https://github.com/htomasz/trex-2-trial/issues/new/choose) z wersją oprogramowania zegarka.
+Nazwy są w jednym miejscu: `src/watchface/index.js`, obiekt `APPS`.
+</details>
+
+<details>
+<summary><b>Nie widzę strzałki trendu, czasu do zmroku albo dni baterii</b></summary>
+
+- **Strzałka trendu** pojawia się po około 3 godzinach noszenia, bo tarcza sama zbiera odczyty ciśnienia.
+- **Dni baterii** pojawiają się po co najmniej 6 godzinach od ostatniego ładowania, gdy bateria spadnie o 2% lub więcej.
+- **Czas do zmroku** znika po zachodzie słońca i wymaga aktualnych danych pogodowych (zsynchronizuj zegarek z telefonem).
+
+Jeśli po dniu noszenia nadal nie ma strzałki lub czasu do zmroku, Twoje oprogramowanie zegarka może nie udostępniać
+tych danych tarczom. Zgłoś to w [Issues](https://github.com/htomasz/trex-2-trial/issues/new/choose).
+</details>
+
+<details>
+<summary><b>Strzałka trendu pokazuje spadek, choć pogoda jest ładna</b></summary>
+
+Szedłeś pod górę? Barometr nie odróżnia zmiany pogody od zmiany wysokości. Patrz na trend, gdy stoisz w miejscu.
+</details>
+
+<details>
+<summary><b>Instalator pisze, że nie ma internetu</b></summary>
+
+Instalator pobiera Node.js z `nodejs.org` i narzędzie Zepp z `npmjs.com`. Sprawdź połączenie lub zaporę i spróbuj ponownie.
+</details>
+
+<details>
+<summary><b>Kod QR się nie pojawia / błąd logowania</b></summary>
+
+Upewnij się, że logujesz się tym samym kontem co w aplikacji Zepp na telefonie, a zegarek jest połączony.
+Uruchom instalator jeszcze raz.
+</details>
+
+<details>
+<summary><b>Chcę zgłosić błąd lub pomysł</b></summary>
+
+[Otwórz zgłoszenie](https://github.com/htomasz/trex-2-trial/issues/new/choose). Najbardziej pomaga zdjęcie tarczy
+i wersja oprogramowania zegarka (Zepp → zegarek → Informacje o urządzeniu).
+</details>

@@ -193,25 +193,164 @@ function openApp(url) {
   }
 }
 
-/** Number shown with a digit set, with optional unit / sign / invalid images. */
-function numberWidget(x, block, set, type, extra = {}) {
+/**
+ * Number shown with a digit set, with optional unit / sign / invalid images.
+ * `p` is the image folder prefix: '' for the normal face, 'red/' for the red night face.
+ */
+function numberWidget(p, x, block, set, type, extra = {}) {
   if (type === null) return null
   const opts = {
     x,
     y: topOf(block, set),
     w: extra.w || 110,
     h: IMG[set].cell_h + 8,
-    font_array: digits(set),
+    font_array: digits(p + set),
     h_space: extra.h_space || 0,
     align_h: extra.align_h || hmUI.align.LEFT,
     type,
     show_level: NORMAL
   }
-  if (extra.unit) Object.assign(opts, { unit_en: extra.unit, unit_sc: extra.unit, unit_tc: extra.unit })
-  if (extra.negative) opts.negative_image = extra.negative
-  if (extra.invalid) opts.invalid_image = extra.invalid
-  if (extra.dot) opts.dot_image = extra.dot
+  if (extra.unit) Object.assign(opts, { unit_en: p + extra.unit, unit_sc: p + extra.unit, unit_tc: p + extra.unit })
+  if (extra.negative) opts.negative_image = p + extra.negative
+  if (extra.invalid) opts.invalid_image = p + extra.invalid
+  if (extra.dot) opts.dot_image = p + extra.dot
   return hmUI.createWidget(hmUI.widget.TEXT_IMG, opts)
+}
+
+/**
+ * Creates every widget of the full face with images from folder `p`
+ * ('' = normal colours, 'red/' = all red for night hours) and returns them,
+ * plus the widgets the behaviour code updates.
+ */
+function buildFace(p) {
+  const all = []
+  const add = (w) => {
+    if (w) all.push(w)
+    return w
+  }
+  const img = (x, y, src) => add(hmUI.createWidget(hmUI.widget.IMG, { x, y, src: p + src, show_level: NORMAL }))
+  const textWidget = (x, block, set, w, extra) => add(hmUI.createWidget(hmUI.widget.TEXT_IMG, {
+    x,
+    y: topOf(block, set),
+    w,
+    h: IMG[set].cell_h + 8,
+    font_array: digits(p + set),
+    h_space: extra.h_space || 0,
+    align_h: extra.align || hmUI.align.LEFT,
+    dot_image: p + extra.dot,
+    text: '',
+    show_level: NORMAL
+  }))
+
+  img(0, 0, 'bg.png')
+
+  // --- time ---------------------------------------------------------------------
+  const t = L.time
+  add(hmUI.createWidget(hmUI.widget.IMG_TIME, {
+    hour_zero: 1,
+    hour_startX: t.hours_right - 2 * IMG.th.tab_w,
+    hour_startY: topOf(t, 'th'),
+    hour_array: digits(p + 'th'),
+    hour_space: 0,
+    minute_zero: 1,
+    minute_startX: t.minutes_left,
+    minute_startY: topOf(t, 'tm'),
+    minute_array: digits(p + 'tm'),
+    minute_space: 0,
+    minute_follow: 0,
+    show_level: NORMAL
+  }))
+
+  // --- battery: icon, percent, "~9 dni" (a "~" image, then "9." with the "." drawn as " dni")
+  add(hmUI.createWidget(hmUI.widget.IMG_LEVEL, {
+    x: L.battery.icon[0],
+    y: L.battery.icon[1],
+    image_array: range(6, (i) => `${p}bat_${i}.png`),
+    image_length: 6,
+    type: hmUI.data_type.BATTERY,
+    show_level: NORMAL
+  }))
+  add(numberWidget(p, L.battery.text_x, L.battery, 'b', hmUI.data_type.BATTERY, { unit: 'b_pct.png', w: 60 }))
+  const batteryTilde = img(L.battery.days_x, topOf(L.battery, 'bd'), 'bd_tilde.png')
+  const batteryDays = textWidget(L.battery.days_x + IMG.bd.tilde_w, L.battery, 'bd', 90, { dot: 'bd_unit.png' })
+
+  // --- pressure (gauge icon until there are 3 hours of readings, then the trend arrow) | weather
+  const trendIcon = img(L.trend.center[0] - 15, L.trend.center[1] - 15, 'baro.png')
+  add(numberWidget(p, L.pressure.x, L.pressure, 'p', dataType('ALTIMETER'), { unit: 'p_unit.png', w: 76 }))
+  const wi = L.weather_icon
+  add(hmUI.createWidget(hmUI.widget.IMG_LEVEL, {
+    x: wi.center[0] - wi.w / 2,
+    y: wi.center[1] - wi.h / 2,
+    image_array: range(29, (i) => `${p}w_${i}.png`),
+    image_length: 29,
+    type: hmUI.data_type.WEATHER_CURRENT,
+    show_level: NORMAL
+  }))
+  add(numberWidget(p, L.temp.x, L.temp, 't', hmUI.data_type.WEATHER_CURRENT, {
+    unit: 't_unit.png', negative: 't_minus.png', invalid: 't_invalid.png', w: 66
+  }))
+
+  // --- UV, humidity, time to dusk ("2h15" is the text "2.15" with the "." drawn as "h")
+  add(numberWidget(p, L.uv.x, L.uv, 's', dataType('UVI'), { invalid: 's_invalid.png', w: 40 }))
+  add(numberWidget(p, L.humidity.x, L.humidity, 's', dataType('HUMIDITY'), { unit: 's_pct.png', invalid: 's_invalid.png', w: 70 }))
+  const duskIcon = img(L.dusk.icon[0] - 11, L.dusk.icon[1] - 11, 'dusk.png')
+  const duskText = textWidget(L.dusk.x, L.dusk, 'k', 90, { dot: 'k_h.png' })
+
+  // --- sunrise (left of the hours) and sunset (right of the minutes) ---------------
+  add(numberWidget(p, L.sunrise.x, L.sunrise, 'r', dataType('SUN_RISE'), { dot: 'r_colon.png', invalid: 'r_invalid.png', w: 100 }))
+  add(numberWidget(p, L.sunset.x, L.sunset, 'r', dataType('SUN_SET'), { dot: 'r_colon.png', invalid: 'r_invalid.png', w: 100 }))
+
+  // --- moon phase (left), alarm indicator + next alarm (right) ---------------------
+  const moonType = dataType('MOON')
+  if (moonType !== null) {
+    add(hmUI.createWidget(hmUI.widget.IMG_LEVEL, {
+      x: L.moon.center[0] - 11,
+      y: L.moon.center[1] - 11,
+      image_array: range(30, (i) => `${p}moon_${i}.png`),
+      image_length: 30,
+      type: moonType,
+      show_level: NORMAL
+    }))
+  }
+  add(hmUI.createWidget(hmUI.widget.IMG_STATUS, {
+    x: L.alarm_icon.center[0] - 13,
+    y: L.alarm_icon.center[1] - 13,
+    src: p + 'alarm_on.png',
+    type: hmUI.system_status.CLOCK,
+    show_level: NORMAL
+  }))
+  // Next alarm in two lines. The watch gives it as one text ("7:30"), so both
+  // lines show that text with a very wide transparent colon: the hour line is
+  // left-aligned and its minutes land far right, off the screen; the minute
+  // line is right-aligned and its hour lands far left, off the screen.
+  const al = L.alarm_time
+  const alarmType = dataType('ALARM_CLOCK')
+  const reach = 2 * IMG.alarm_gap
+  const alarmLine = (baseline, x, align) =>
+    add(numberWidget(p, x, { baseline }, 'a', alarmType, { dot: 'a_gap.png', invalid: 'a_invalid.png', w: reach, align_h: align }))
+  alarmLine(al.hour_baseline, al.left_x, hmUI.align.LEFT)
+  alarmLine(al.minute_baseline, al.right_x - reach, hmUI.align.RIGHT)
+
+  // --- date "05/12/26": two short texts ("05.12." and "26") meeting at split_x,
+  // because one long text was cut off on the watch. The "." is drawn as a slash.
+  const d = L.date
+  const date = [
+    textWidget(d.split_x - 120, d, 'dt', 120, { dot: 'dt_slash.png', align: hmUI.align.RIGHT, h_space: d.h_space }),
+    textWidget(d.split_x, d, 'dt', 120, { dot: 'dt_slash.png', h_space: d.h_space })
+  ]
+
+  // --- steps | distance, heart rate | altitude --------------------------------------
+  add(numberWidget(p, L.steps.x, L.steps, 'd', hmUI.data_type.STEP, { w: 76 }))
+  add(numberWidget(p, L.distance.x, L.distance, 'd', dataType('DISTANCE'), { dot: 'd_comma.png', unit: 'd_km.png', w: 76 }))
+  add(numberWidget(p, L.heart.x, L.heart, 'd', dataType('HEART'), { unit: 'd_bpm.png', invalid: 'd_invalid.png', w: 62 }))
+  add(numberWidget(p, L.altitude.x, L.altitude, 'd', dataType('ALTITUDE'), {
+    unit: 'd_m.png', negative: 'd_minus.png', invalid: 'd_invalid.png', w: 74
+  }))
+
+  // --- current second: the tick under the second grows 25% and lights up ------------
+  const secMark = img(LAYOUT.seconds[0][0], LAYOUT.seconds[0][1], 'sec_0.png')
+
+  return { p, all, batteryTilde, batteryDays, trendIcon, duskIcon, duskText, date, secMark }
 }
 
 // ---------------------------------------------------------------------------
@@ -220,182 +359,53 @@ function numberWidget(x, block, set, type, extra = {}) {
 
 WatchFace({
   init_view() {
-    const full = [] // hidden in night mode
-    const night = [] // shown only in night mode
+    // Three screens: the normal face (day), a minimal red screen (night, after waking)
+    // and the full face in red (night, after a tap).
+    const day = buildFace('')
+    const red = buildFace('red/')
+    const faces = [day, red]
+    const night = []
+    const zones = []
     const add = (list, w) => {
       if (w) list.push(w)
       return w
     }
 
-    // --- backgrounds --------------------------------------------------------
+    // --- night screen: red time and date only ------------------------------------
     add(night, hmUI.createWidget(hmUI.widget.IMG, { x: 0, y: 0, src: 'bg_night.png', show_level: NORMAL }))
-    add(full, hmUI.createWidget(hmUI.widget.IMG, { x: 0, y: 0, src: 'bg.png', show_level: NORMAL }))
-
-    // --- time -----------------------------------------------------------------
     const t = L.time
-    const timeWidget = (h, m) =>
-      hmUI.createWidget(hmUI.widget.IMG_TIME, {
-        hour_zero: 1,
-        hour_startX: t.hours_right - 2 * IMG[h].tab_w,
-        hour_startY: topOf(t, h),
-        hour_array: digits(h),
-        hour_space: 0,
-        minute_zero: 1,
-        minute_startX: t.minutes_left,
-        minute_startY: topOf(t, m),
-        minute_array: digits(m),
-        minute_space: 0,
-        minute_follow: 0,
-        show_level: NORMAL
-      })
-    add(full, timeWidget('th', 'tm'))
-    add(night, timeWidget('nh', 'nm'))
-
-    // --- battery ----------------------------------------------------------------
-    add(full, hmUI.createWidget(hmUI.widget.IMG_LEVEL, {
-      x: L.battery.icon[0],
-      y: L.battery.icon[1],
-      image_array: range(6, (i) => `bat_${i}.png`),
-      image_length: 6,
-      type: hmUI.data_type.BATTERY,
+    add(night, hmUI.createWidget(hmUI.widget.IMG_TIME, {
+      hour_zero: 1,
+      hour_startX: t.hours_right - 2 * IMG.nh.tab_w,
+      hour_startY: topOf(t, 'nh'),
+      hour_array: digits('nh'),
+      hour_space: 0,
+      minute_zero: 1,
+      minute_startX: t.minutes_left,
+      minute_startY: topOf(t, 'nm'),
+      minute_array: digits('nm'),
+      minute_space: 0,
+      minute_follow: 0,
       show_level: NORMAL
     }))
-    add(full, numberWidget(L.battery.text_x, L.battery, 'b', hmUI.data_type.BATTERY, { unit: 'b_pct.png', w: 60 }))
-    // "~9 dni": a "~" image, then the text "9." with the "." drawn as " dni"
-    const batteryTilde = hmUI.createWidget(hmUI.widget.IMG, {
-      x: L.battery.days_x, y: topOf(L.battery, 'bd'), src: 'bd_tilde.png', show_level: NORMAL
-    })
-    const batteryDaysText = hmUI.createWidget(hmUI.widget.TEXT_IMG, {
-      x: L.battery.days_x + IMG.bd.tilde_w,
-      y: topOf(L.battery, 'bd'),
-      w: 90,
-      h: IMG.bd.cell_h + 8,
-      font_array: digits('bd'),
-      dot_image: 'bd_unit.png',
-      h_space: 0,
-      align_h: hmUI.align.LEFT,
-      text: '',
-      show_level: NORMAL
-    })
-
-    // --- pressure | weather -------------------------------------------------------
-    // gauge icon until the face has 3 hours of readings, then the trend arrow
-    const tr = L.trend
-    const trendIcon = add(full, hmUI.createWidget(hmUI.widget.IMG, {
-      x: tr.center[0] - 15, y: tr.center[1] - 15, src: 'baro.png', show_level: NORMAL
-    }))
-    add(full, numberWidget(L.pressure.x, L.pressure, 'p', dataType('ALTIMETER'), { unit: 'p_unit.png', w: 76 }))
-    const wi = L.weather_icon
-    add(full, hmUI.createWidget(hmUI.widget.IMG_LEVEL, {
-      x: wi.center[0] - wi.w / 2,
-      y: wi.center[1] - wi.h / 2,
-      image_array: range(29, (i) => `w_${i}.png`),
-      image_length: 29,
-      type: hmUI.data_type.WEATHER_CURRENT,
-      show_level: NORMAL
-    }))
-    add(full, numberWidget(L.temp.x, L.temp, 't', hmUI.data_type.WEATHER_CURRENT, {
-      unit: 't_unit.png', negative: 't_minus.png', invalid: 't_invalid.png', w: 66
-    }))
-
-    // --- UV + humidity row -------------------------------------------------------
-    add(full, numberWidget(L.uv.x, L.uv, 's', dataType('UVI'), { invalid: 's_invalid.png', w: 40 }))
-    add(full, numberWidget(L.humidity.x, L.humidity, 's', dataType('HUMIDITY'), { unit: 's_pct.png', invalid: 's_invalid.png', w: 70 }))
-    // time to dusk "2h15": the text "2.15" with the "." drawn as "h"
-    const k = L.dusk
-    const duskIcon = hmUI.createWidget(hmUI.widget.IMG, {
-      x: k.icon[0] - 11, y: k.icon[1] - 11, src: 'dusk.png', show_level: NORMAL
-    })
-    const duskText = hmUI.createWidget(hmUI.widget.TEXT_IMG, {
-      x: k.x,
-      y: topOf(k, 'k'),
-      w: 90,
-      h: IMG.k.cell_h + 8,
-      font_array: digits('k'),
-      dot_image: 'k_h.png',
-      h_space: 0,
-      align_h: hmUI.align.LEFT,
-      text: '',
-      show_level: NORMAL
-    })
-
-    // --- sunrise (left of the hours) and sunset (right of the minutes) -------------
-    add(full, numberWidget(L.sunrise.x, L.sunrise, 'r', dataType('SUN_RISE'), { dot: 'r_colon.png', invalid: 'r_invalid.png', w: 100 }))
-    add(full, numberWidget(L.sunset.x, L.sunset, 'r', dataType('SUN_SET'), { dot: 'r_colon.png', invalid: 'r_invalid.png', w: 100 }))
-
-    // --- moon phase (left) and alarm indicator + next alarm time (right) ---------
-    const moonType = dataType('MOON')
-    if (moonType !== null) {
-      add(full, hmUI.createWidget(hmUI.widget.IMG_LEVEL, {
-        x: L.moon.center[0] - 11,
-        y: L.moon.center[1] - 11,
-        image_array: range(30, (i) => `moon_${i}.png`),
-        image_length: 30,
-        type: moonType,
-        show_level: NORMAL
-      }))
-    }
-    add(full, hmUI.createWidget(hmUI.widget.IMG_STATUS, {
-      x: L.alarm_icon.center[0] - 13,
-      y: L.alarm_icon.center[1] - 13,
-      src: 'alarm_on.png',
-      type: hmUI.system_status.CLOCK,
-      show_level: NORMAL
-    }))
-    // Next alarm in two lines. The watch gives it as one text ("7:30"), so both
-    // lines show that text with a very wide transparent colon: the hour line is
-    // left-aligned and its minutes land far right, off the screen; the minute
-    // line is right-aligned and its hour lands far left, off the screen.
-    const al = L.alarm_time
-    const alarmType = dataType('ALARM_CLOCK')
-    const alarmLine = (baseline, x, w, align) => numberWidget(x, { baseline }, 'a', alarmType, {
-      dot: 'a_gap.png', invalid: 'a_invalid.png', w, align_h: align
-    })
-    const reach = 2 * IMG.alarm_gap
-    add(full, alarmLine(al.hour_baseline, al.left_x, reach, hmUI.align.LEFT))
-    add(full, alarmLine(al.minute_baseline, al.right_x - reach, reach, hmUI.align.RIGHT))
-
-    // --- date "05/12/26" (DD/MM/YY), by day and (in red) by night ---------------------
-    // Two short texts ("05.12." and "26") that meet at split_x, because one long text
-    // was cut off on the watch. The "." is drawn as a slash.
     const d = L.date
-    const dateText = (set, x, w, align) => hmUI.createWidget(hmUI.widget.TEXT_IMG, {
+    const nightDateText = (x, align) => add(night, hmUI.createWidget(hmUI.widget.TEXT_IMG, {
       x,
-      y: topOf(d, set),
-      w,
-      h: IMG[set].cell_h + 4,
-      font_array: digits(set),
-      dot_image: `${set}_slash.png`,
+      y: topOf(d, 'dtn'),
+      w: 120,
+      h: IMG.dtn.cell_h + 4,
+      font_array: digits('dtn'),
+      dot_image: 'dtn_slash.png',
       h_space: d.h_space,
       align_h: align,
       text: '',
       show_level: NORMAL
-    })
-    const dates = ['dt', 'dtn'].map((set) => {
-      const list = set === 'dt' ? full : night
-      return [
-        add(list, dateText(set, d.split_x - 120, 120, hmUI.align.RIGHT)),
-        add(list, dateText(set, d.split_x, 120, hmUI.align.LEFT))
-      ]
-    })
-
-    // --- steps | distance, heart rate | altitude ------------------------------------
-    add(full, numberWidget(L.steps.x, L.steps, 'd', hmUI.data_type.STEP, { w: 76 }))
-    add(full, numberWidget(L.distance.x, L.distance, 'd', dataType('DISTANCE'), { dot: 'd_comma.png', unit: 'd_km.png', w: 76 }))
-    add(full, numberWidget(L.heart.x, L.heart, 'd', dataType('HEART'), { unit: 'd_bpm.png', invalid: 'd_invalid.png', w: 62 }))
-    add(full, numberWidget(L.altitude.x, L.altitude, 'd', dataType('ALTITUDE'), {
-      unit: 'd_m.png', negative: 'd_minus.png', invalid: 'd_invalid.png', w: 74
     }))
+    const nightDate = [nightDateText(d.split_x - 120, hmUI.align.RIGHT), nightDateText(d.split_x, hmUI.align.LEFT)]
 
-    // --- current second: the tick under the second grows 25% and turns orange ---
-    const secPos = LAYOUT.seconds
-    const secMark = add(full, hmUI.createWidget(hmUI.widget.IMG, {
-      x: secPos[0][0], y: secPos[0][1], src: 'sec_0.png', show_level: NORMAL
-    }))
-
-    // --- tap zones ----------------------------------------------------------------
+    // --- tap zones (shared by the normal and the red face) ----------------------------
     ZONES.forEach(([x, y, w, h, url]) => {
-      add(full, hmUI.createWidget(hmUI.widget.BUTTON, {
+      add(zones, hmUI.createWidget(hmUI.widget.BUTTON, {
         x, y, w, h,
         text: '',
         normal_src: 'empty.png',
@@ -405,13 +415,13 @@ WatchFace({
       }))
     })
 
-    // --- night mode: one tap anywhere reveals the full face --------------------------
+    // --- night screen: one tap anywhere shows the full face, in red -------------------
     const reveal = add(night, hmUI.createWidget(hmUI.widget.BUTTON, {
       x: 0, y: 0, w: 454, h: 454,
       text: '',
       normal_src: 'empty.png',
       press_src: 'empty.png',
-      click_func: () => setMode(false),
+      click_func: () => setMode('nightFull'),
       show_level: NORMAL
     }))
 
@@ -421,55 +431,57 @@ WatchFace({
     const baro = createSensor('BARO')
     const weather = createSensor('WEATHER')
     let secTimer = null
-    let nightMode = false
+    let mode = 'day' // 'day' | 'night' (minimal) | 'nightFull' (full face in red)
+    const active = () => (mode === 'nightFull' ? red : day)
+
+    const show = (w, visible) => w.setProperty(hmUI.prop.VISIBLE, visible)
 
     const updateDate = () => {
-      for (const [dayMonth, year] of dates) {
+      const pairs = [...faces.map((f) => f.date), nightDate]
+      for (const [dayMonth, year] of pairs) {
         dayMonth.setProperty(hmUI.prop.TEXT, `${pad2(time.day)}.${pad2(time.month)}.`)
         year.setProperty(hmUI.prop.TEXT, pad2(time.year % 100))
       }
     }
 
-    const show = (w, visible) => w.setProperty(hmUI.prop.VISIBLE, visible)
-
     /** Time to dusk, pressure trend and battery days. Runs on wake and every minute. */
     const updateExtras = () => {
+      if (mode === 'night') return
+      const f = active()
       const now = Math.floor(time.utc / 60000)
       const history = loadHistory()
 
       const dusk = minutesToDusk(weather && readSunset(weather), time.hour, time.minute)
-      if (dusk !== null) duskText.setProperty(hmUI.prop.TEXT, `${Math.floor(dusk / 60)}.${pad2(dusk % 60)}`)
-      show(duskIcon, dusk !== null && !nightMode)
-      show(duskText, dusk !== null && !nightMode)
+      if (dusk !== null) f.duskText.setProperty(hmUI.prop.TEXT, `${Math.floor(dusk / 60)}.${pad2(dusk % 60)}`)
+      show(f.duskIcon, dusk !== null)
+      show(f.duskText, dusk !== null)
 
       const hpa = readPressure(baro)
       if (hpa !== null) {
         addReading(history.p, now, Math.round(hpa * 10) / 10, (TREND_HOURS + 2) * 60)
         const trend = pressureTrend(history.p, now, hpa)
-        trendIcon.setProperty(hmUI.prop.SRC, trend ? `trend_${trend}.png` : 'baro.png')
+        f.trendIcon.setProperty(hmUI.prop.SRC, f.p + (trend ? `trend_${trend}.png` : 'baro.png'))
       }
 
       const pct = battery ? battery.current : undefined
+      let days = null
       if (typeof pct === 'number') {
         const last = history.b[history.b.length - 1]
         if (last && pct > last[1]) history.b = [] // charged: start again
         addReading(history.b, now, pct, BATTERY_KEEP_HOURS * 60)
-        const days = batteryDays(history.b, now, pct)
-        if (days !== null) batteryDaysText.setProperty(hmUI.prop.TEXT, `${days}.`)
-        const visible = days !== null && days >= 2 && !nightMode
-        show(batteryTilde, visible)
-        show(batteryDaysText, visible)
-      } else {
-        show(batteryTilde, false)
-        show(batteryDaysText, false)
+        days = batteryDays(history.b, now, pct)
+        if (days !== null) f.batteryDays.setProperty(hmUI.prop.TEXT, `${days}.`)
       }
+      show(f.batteryTilde, days !== null && days >= 2)
+      show(f.batteryDays, days !== null && days >= 2)
       saveHistory(history)
     }
 
     const showSecond = () => {
       const s = time.second % 60
       if (s === 0) updateExtras()
-      secMark.setProperty(hmUI.prop.MORE, { x: secPos[s][0], y: secPos[s][1], src: `sec_${s}.png` })
+      const f = active()
+      f.secMark.setProperty(hmUI.prop.MORE, { x: LAYOUT.seconds[s][0], y: LAYOUT.seconds[s][1], src: `${f.p}sec_${s}.png` })
     }
 
     const startSeconds = () => {
@@ -485,18 +497,22 @@ WatchFace({
       secTimer = null
     }
 
-    function setMode(isNightMode) {
-      nightMode = isNightMode
-      full.forEach((w) => w.setProperty(hmUI.prop.VISIBLE, !isNightMode))
-      night.forEach((w) => w.setProperty(hmUI.prop.VISIBLE, isNightMode))
-      if (isNightMode) stopSeconds()
-      else startSeconds()
-      updateExtras()
+    function setMode(next) {
+      mode = next
+      day.all.forEach((w) => show(w, mode === 'day'))
+      red.all.forEach((w) => show(w, mode === 'nightFull'))
+      night.forEach((w) => show(w, mode === 'night'))
+      zones.forEach((w) => show(w, mode !== 'night'))
+      stopSeconds()
+      if (mode !== 'night') {
+        updateExtras()
+        startSeconds()
+      }
     }
 
     const onWake = () => {
       updateDate()
-      setMode(isNight(time.hour))
+      setMode(isNight(time.hour) ? 'night' : 'day')
     }
 
     try {
@@ -511,7 +527,7 @@ WatchFace({
     })
 
     onWake()
-    this._trail = { reveal, stopSeconds, isNightMode: () => nightMode }
+    this._trail = { reveal, stopSeconds, mode: () => mode }
   },
 
   onInit() {},

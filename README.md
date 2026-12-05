@@ -10,9 +10,11 @@
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/htomasz/trex-2-trial/badge)](https://scorecard.dev/viewer/?uri=github.com/htomasz/trex-2-trial)
 [![CodeQL](https://github.com/htomasz/trex-2-trial/actions/workflows/codeql.yml/badge.svg)](https://github.com/htomasz/trex-2-trial/actions/workflows/codeql.yml)
 
-![Trail: kolor, monochrom, tryb nocny, strefy dotyku](docs/images/overview.png)
+**Polski** · [English](README.en.md) · [Instrukcja obsługi](docs/manual.md) · [Strona projektu](https://htomasz.github.io/trex-2-trial/)
 
-*Kolor · Monochrom · Tryb nocny · Strefy dotyku (zrzuty z symulatora, z prawdziwych grafik tarczy)*
+![Trail: kolor, monochrom, tryb nocny, cała tarcza nocą](docs/images/overview.png)
+
+*Kolor · Monochrom · Noc · Noc po dotknięciu (zrzuty z symulatora, z prawdziwych grafik tarczy)*
 
 </div>
 
@@ -30,7 +32,7 @@
 ### Na wyjazd w teren
 
 - **Trend ciśnienia.** Przed „hPa” stoi strzałka: ↑ rośnie, ↓ spada, → bez zmian (porównanie z odczytem sprzed około 3 godzin).
-  **Pomarańczowa strzałka w dół** to spadek o 3 hPa lub więcej w 3 godziny, klasyczny znak nadchodzącej burzy.
+  **Strzałka w dół z dwoma grotami** (w kolorze pomarańczowa) to spadek o 3 hPa lub więcej w 3 godziny, klasyczny znak nadchodzącej burzy.
   Zegarek nie podaje historii ciśnienia tarczy, więc tarcza zapisuje odczyty sama, przy każdym spojrzeniu na zegarek.
   Przez pierwsze około 3 godziny po instalacji zamiast strzałki widać ikonę barometru.
 - **Czas do zmroku.** `☾ 2h15` to czas do zachodu słońca, czyli ile światła zostało na rozbicie obozu.
@@ -55,13 +57,40 @@
 
 ### Tryb nocny (22:00–6:00)
 
-Po wybudzeniu zegarka w nocy widać tylko **czerwoną** godzinę i datę. Czerwone światło nie psuje widzenia w ciemności.
-**Jedno dotknięcie ekranu** pokazuje całą tarczę. Gdy ekran zgaśnie, wraca widok nocny.
+| Po wybudzeniu | Po dotknięciu ekranu |
+| :-: | :-: |
+| <img src="docs/images/color-night.png" width="260" alt="Tryb nocny: czerwona godzina i data"> | <img src="docs/images/color-night-full.png" width="260" alt="Cała tarcza na czerwono"> |
+
+W nocy tarcza jest **cała czerwona**. Po wybudzeniu widać tylko godzinę i datę.
+**Jedno dotknięcie** pokazuje całą tarczę, również na czerwono, żeby oko nie traciło przyzwyczajenia do ciemności.
+Gdy ekran zgaśnie, wraca sam czas i data. O 6:00 wracają normalne kolory.
+
+#### Dlaczego czerwony
+
+- **Wzrok.** Pręciki w oku, którymi widzimy po zmroku, prawie nie reagują na czerwień.
+  Po spojrzeniu na czerwony ekran dalej widzisz ścieżkę i wnętrze namiotu. Białe światło oślepia na kilka minut.
+- **Zwierzęta.** Jelenie, sarny, dziki i lisy mają dwa rodzaje czopków: najlepiej widzą niebieski i ultrafiolet,
+  dobrze zielony, a czerwień najsłabiej, jako ciemny kolor. Zielony ekran byłby dla nich wyraźnie widoczny.
+  Nie ma koloru, którego nie widzi żadne zwierzę (ptaki widzą czerwień dobrze), ale czysta czerwień jest najbliżej.
+  Źródła: [Penn State Deer Research](https://www.deer.psu.edu/the-eyes-have-it/),
+  [Newman i D'Angelo 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC10854973).
+- **Bateria.** Na AMOLED świeci tylko to, co narysowane, a czysta czerwień zapala jeden subpiksel z trzech.
+  Cała czerwona tarcza zużywa około **60% mniej energii ekranu** niż kolorowa (szacunek: około 1,2% wobec 3,3%
+  całego białego ekranu). W nocy patrzysz na zegarek po kilka sekund, więc realnie to ułamek procenta baterii.
+  Główna korzyść to wzrok.
+
+### Czytelność i daltonizm
+
+Duże cyfry, wysoki kontrast i brak drobnych podpisów, żeby tarczę czytały osoby w każdym wieku.
+Tarcza **nigdy nie mówi czegoś samym kolorem**: ostrzeżenie burzowe to strzałka z dwoma grotami,
+a bieżąca sekunda to dłuższa kreska. Dzięki temu wszystko działa w monochromie, w nocy na czerwono
+i dla osób z daltonizmem. Czerwień nocna jest czysta (bez zieleni i niebieskiego), więc osoby z najczęstszym
+daltonizmem widzą ją normalnie, a z protanopią ciemniej, ale nadal czytelnie.
 
 ### Oszczędzanie baterii
 
 Czarne tło (na AMOLED czarne piksele nie zużywają prądu), cienkie kontury zamiast wypełnień,
-sekundy liczone tylko przy włączonym ekranie, brak obciążającego kompasu.
+sekundy liczone tylko przy włączonym ekranie (w nocy dopiero po dotknięciu), czerwona tarcza w nocy, brak obciążającego kompasu.
 
 | Kolor | Monochrom |
 | :---: | :---: |
@@ -109,30 +138,9 @@ Tarcza zainstaluje się na zegarku. Gotowe!
 
 ## Problemy
 
-<details>
-<summary><b>Któraś strefa dotyku nic nie otwiera</b></summary>
-
-Zepp nie publikuje oficjalnie nazw wbudowanych ekranów. Tarcza używa nazw z popularnych edytorów tarcz.
-Zgłoś [błąd](https://github.com/htomasz/trex-2-trial/issues/new/choose) z wersją oprogramowania zegarka.
-Nazwy są w jednym miejscu: `src/watchface/index.js`, obiekt `APPS`.
-</details>
-
-<details>
-<summary><b>Chcę inne godziny nocne</b></summary>
-
-Zmień `NIGHT_START_HOUR` i `NIGHT_END_HOUR` na początku `src/watchface/index.js`, uruchom `npm run sync`
-i zainstaluj ponownie.
-</details>
-
-<details>
-<summary><b>Nie widzę strzałki trendu, czasu do zmroku albo dni baterii</b></summary>
-
-- **Strzałka trendu** pojawia się po około 3 godzinach noszenia, bo tarcza sama zbiera odczyty ciśnienia.
-- **Dni baterii** pojawiają się po co najmniej 6 godzinach od ostatniego ładowania, gdy bateria spadnie o 2% lub więcej.
-- **Czas do zmroku** znika po zachodzie słońca i wymaga aktualnych danych pogodowych (zsynchronizuj zegarek z telefonem).
-
-Progi (3 godziny, 3 hPa, 6 godzin) są na początku `src/watchface/index.js`: `TREND_HOURS`, `FAST_FALL_HPA`, `BATTERY_MIN_HOURS`.
-</details>
+Pełna lista pytań i rozwiązań jest w [instrukcji obsługi](docs/manual.md#rozwiązywanie-problemów)
+(brak strzałki trendu, dni baterii, czasu do zmroku, strefa dotyku nic nie otwiera, inne godziny nocne).
+Tu tylko problemy z instalacją:
 
 <details>
 <summary><b>Instalator pisze, że nie ma internetu</b></summary>
@@ -165,23 +173,16 @@ tools/               generator grafik, synchronizacja wariantów, podglądy, sym
 faces/color|mono/    gotowe projekty Zepp OS (generowane, w repo dla instalatora)
 install/             instalatory dla Windows / macOS / Linux
 test/                testy node:test
+docs/                instrukcja PL/EN, dokumentacja techniczna, strona GitHub Pages, zrzuty
 ```
 
-Szczegóły w [CONTRIBUTING.md](CONTRIBUTING.md). Zmiany: [CHANGELOG.md](CHANGELOG.md).
+Szczegóły w [CONTRIBUTING.md](CONTRIBUTING.md) i [dokumentacji technicznej](docs/technical.md). Zmiany: [CHANGELOG.md](CHANGELOG.md).
 
 ---
 
 ## English
 
-**Trail** is an outdoor watch face for the Amazfit T-Rex 2 (Zepp OS, 454×454 AMOLED) in colour and monochrome.
-It shows time with a 60-tick seconds bezel, weather, pressure with a 3-hour trend arrow (orange on a fast fall),
-UV, humidity, time left until sunset, sunrise/sunset, moon phase, steps, distance, heart rate, altitude,
-battery with an estimate in days, the next alarm and the date (DD/MM/YY); every field is a tap shortcut, with
-large zones at the bottom for gloves. A red night mode (22:00–06:00) shows only time and date until you tap.
-The pressure trend and battery days are computed by the face from its own saved readings, so they appear
-after a few hours of use.
-Install: download the release zip, enable developer mode in the Zepp app, run the installer for your OS
-and scan the QR code. See [CONTRIBUTING.md](CONTRIBUTING.md) to build from source.
+Full English documentation: **[README.en.md](README.en.md)** and the [user manual](docs/manual.en.md).
 
 ## Licencja
 

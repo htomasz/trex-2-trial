@@ -1,0 +1,10 @@
+# GitHub Pages (Jekyll) configuration for the project site.
+title: Trail
+description: Outdoor watch face for the Amazfit T-Rex 2 (Zepp OS)
+lang: pl
+theme: jekyll-theme-minimal
+plugins:
+  - jekyll-relative-links
+relative_links:
+  enabled: true
+  collections: false

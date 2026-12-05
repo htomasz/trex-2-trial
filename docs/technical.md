@@ -1,0 +1,108 @@
+---
+title: Technical documentation
+lang: en
+---
+
+# Trail · technical documentation
+
+[Home](index.md) · [User manual](manual.en.md) · [Instrukcja](manual.md)
+
+How the face is built, why it is built this way, and what we learned about Zepp OS on a real T-Rex 2.
+For the contribution workflow see [CONTRIBUTING.md](../CONTRIBUTING.md).
+
+## Overview
+
+```
+tools/generate_assets.py ──► faces/<variant>/assets/trex2/*.png   (every image, both palettes + red/)
+            │
+            └──────────────► tools/layout.json                     (positions, sizes, glyph widths)
+src/watchface/index.js ──┐
+tools/layout.json ───────┼─► tools/sync-faces.mjs ─► faces/color, faces/mono (ready Zepp OS projects)
+src/app.template.json ───┘
+faces/* + tools/sim ────────► tools/preview.py ─────► docs/images/*.png (screenshots used in the docs)
+```
+
+- **One source of truth.** Logic lives only in `src/watchface/index.js`; design (sizes, colours, icons, positions)
+  only in `tools/generate_assets.py`. The two variants differ only in their images and `app.json`.
+- **Everything is an image.** Zepp OS 1.x renders custom fonts only as image digit sets, so the generator draws each
+  digit, unit and icon with the Coda font (4× supersampling) and records its metrics in `layout.json`.
+- **Generated files are committed** (`faces/`, `docs/images/`), so the installer and users never need Python.
+  CI regenerates them and fails if they differ from the repository.
+
+## Target
+
+| | |
+| --- | --- |
+| Watch | Amazfit T-Rex 2, 454×454 round AMOLED, platform `trex2` |
+| API | Zepp OS 1.x global API: `hmUI`, `hmSensor`, `hmApp`, `hmFS`, `timer` |
+| Tooling | `@zeppos/zeus-cli` 1.10.3 (pinned in installers and CI) |
+
+## Screen modes
+
+| Mode | When | Widgets visible |
+| --- | --- | --- |
+| `day` | 06:00–22:00 | full face, normal palette, seconds running |
+| `night` | 22:00–06:00, on every wake | red time and date only (`nh_*`, `nm_*`, `dtn_*`), no timers |
+| `nightFull` | night, after one tap | full face built from `red/` images, seconds running |
+
+`buildFace(prefix)` creates the complete face from one image prefix (`''` or `'red/'`) and returns its widgets,
+so the day and red faces are the same code. `setMode()` only toggles visibility. The `WIDGET_DELEGATE`
+`resume_call` re-evaluates the mode on every wake and `pause_call` stops the seconds timer.
+
+## Field features
+
+All computed on the watch, from data the face stores itself.
+
+| Feature | Source | Rule |
+| --- | --- | --- |
+| Pressure trend | `hmSensor BARO.airPressure` | Compare with a reading taken 3 h ± 1 h ago: ≥ +1 hPa ↑, ≤ −1 ↓, ≤ −3 ↓ with two heads (`fast`), else → |
+| Time until dusk | `WEATHER.getForecastWeather().tideData.data[0].sunset` | Minutes from now to sunset, hidden after sunset |
+| Battery in days | `BATTERY.current` | Drain since the oldest reading (≥ 6 h, ≥ 2%), extrapolated to 0%, clamped 1–99 |
+
+History is kept in `hmFS.SysProGetChars/SysProSetChars('trail.history')` as JSON
+`{"p": [[minute, hPa], …], "b": [[minute, %], …]}`. A reading is added at most every 10 minutes, only while the
+screen is on; pressure is kept for `TREND_HOURS + 2` hours (5 h), battery for 24 h and cleared when the level
+rises (charging).
+Every sensor call is wrapped in `try`: if the firmware lacks a sensor, the field is simply hidden.
+
+## Zepp OS findings (tested on a real T-Rex 2)
+
+- **Fixed digit advance.** `TEXT_IMG` moves by the same width for every character, regardless of image width.
+  All digit sets are therefore generated *tabular* (equal width), and the generator places rows using those widths.
+- **Long text is cut.** A `TEXT_IMG` with more than about 7 characters is truncated. The date is split into two widgets.
+- **The `dot_image` trick.** A `.` in the text is drawn with `dot_image`, which can be any picture. Used for the
+  date slash, the `h` in `2h15`, the ` dni` unit, and a 480 px transparent gap that pushes the minutes of the alarm
+  time off screen, so one value can be shown on two lines by two widgets.
+- **No pressure history** is available to watch faces, hence the own history above.
+- **Native app URLs** for `hmApp.startApp` are not officially documented; the names in `APPS` are the ones used by
+  common watch-face editors.
+
+Not yet verified on hardware: BARO `airPressure`, the weather `sunset`, the battery-days estimate and the red
+night face. Please report results in an issue.
+
+## Night palette
+
+The red palette sets green and blue to zero for every colour (checked by a test), so only the red sub-pixel lights.
+Brightness levels (`#ff0000`, `#d00000`, `#900000`, `#600000`) keep the hierarchy readable without hue.
+Power model used in the docs: screen energy ≈ sum over pixels of R+G+B (sub-pixel duty), which gives about 3.3% of a
+full white screen for the colour face and 1.2% for the red face.
+
+## Accessibility rules
+
+- Never encode state by colour alone: the storm warning is an arrow with two heads, the current second a longer tick.
+- Large digits and high contrast: the time is 102 px, every value at least 15 px; small labels (units, `UV`) only
+  next to large numbers.
+- Large tap zones at the bottom, usable with gloves.
+
+## Simulator and tests
+
+`tools/sim/simulate.mjs` evaluates the generated face with stubbed `hmUI`, `hmSensor`, `hmFS` and `timer`,
+records every widget and returns them. `tools/preview.py` draws those widgets with the real PNGs, so the screenshots in
+the docs are made from the shipped images. `test/watchface.test.js` (node:test) covers modes, tap zones, extras,
+layout overlaps, pure-red night images, pinned tool versions and pinned GitHub Actions, and checks that relative links
+in the documentation resolve.
+
+## Supply chain
+
+GitHub Actions are pinned to commit SHAs, workflows have least privilege, releases ship `SHA256SUMS.txt` and a build
+provenance attestation. See [SECURITY.md](../SECURITY.md).

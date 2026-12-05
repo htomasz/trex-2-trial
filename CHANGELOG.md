@@ -6,6 +6,22 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-05
+
+### Added
+- Night mode: after a tap the whole face is shown in pure red (green and blue off), so your eyes stay adapted to the dark.
+- User manual in Polish and English (`docs/manual.md`, `docs/manual.en.md`) with screenshots of every element,
+  tap zones and modes, FAQ and troubleshooting.
+- English README (`README.en.md`) with a language switch, technical documentation (`docs/technical.md`)
+  and a GitHub Pages project site built from `docs/`.
+- README explains why the night face is red: night vision, what animals see, battery use; and how the face stays
+  readable for colour-blind people.
+- Tests: pure-red night images, storm arrow shape, documentation links, every workflow pinned to SHAs.
+
+### Changed
+- The storm warning (pressure fall of 3 hPa or more in 3 hours) is a down arrow with two arrowheads, not only an
+  orange one, so it is recognisable in mono, in the red night face and with colour blindness.
+
 ## [1.2.1] - 2026-12-05
 
 ### Security
@@ -73,7 +89,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - One-click installers for Windows, macOS and Linux.
 - Asset generator, simulator-based tests, preview renderer and CI.
 
-[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.2.1...HEAD
+[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/htomasz/trex-2-trial/compare/v1.2.1...v1.3.0
 [1.2.1]: https://github.com/htomasz/trex-2-trial/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/htomasz/trex-2-trial/compare/v1.1.3...v1.2.0
 [1.1.3]: https://github.com/htomasz/trex-2-trial/compare/v1.1.2...v1.1.3

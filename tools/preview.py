@@ -110,6 +110,43 @@ def render(variant: str, scene: str, zones: bool = False, action: str = "") -> I
     return out
 
 
+# numbered badges for the user manual (docs/manual.md lists what each number is)
+ANATOMY = [
+    (1, (80, 390)),  # seconds bezel (badge next to the highlighted tick)
+    (2, (160, 54)),   # battery % and days left
+    (3, (121, 72)),   # pressure + trend arrow
+    (4, (300, 72)),   # weather + temperature
+    (5, (150, 140)),  # UV index
+    (6, (226, 140)),  # humidity
+    (7, (300, 140)),  # time to sunset
+    (8, (58, 160)),   # moon phase
+    (9, (150, 180)),  # hours
+    (10, (300, 180)),  # minutes
+    (11, (430, 200)),  # alarm on + next alarm
+    (12, (60, 316)),  # sunrise
+    (13, (227, 316)),  # date
+    (14, (392, 316)),  # sunset
+    (15, (110, 336)),  # steps
+    (16, (345, 336)),  # distance
+    (17, (130, 390)),  # heart rate
+    (18, (325, 390)),  # altitude
+]
+
+
+def anatomy(variant: str) -> Image.Image:
+    """Day face at 2x with numbered badges."""
+    k = 2
+    face = render(variant, "day").resize((454 * k, 454 * k), Image.LANCZOS)
+    d = ImageDraw.Draw(face)
+    f = ImageFont.truetype(str(FONT), 22)
+    for n, (x, y) in ANATOMY:
+        cx, cy, r = x * k, y * k, 17
+        d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(255, 138, 61, 255), outline=(0, 0, 0, 255), width=3)
+        t = str(n)
+        d.text((cx - d.textlength(t, font=f) / 2, cy - 12), t, font=f, fill=(0, 0, 0, 255))
+    return face
+
+
 def main() -> None:
     DOCS.mkdir(parents=True, exist_ok=True)
     shots = {}
@@ -118,15 +155,17 @@ def main() -> None:
         day.resize((306, 306), Image.LANCZOS).save(ROOT / "faces" / v / "assets" / "trex2" / "icon.png")
         day.save(DOCS / f"{v}-day.png")
         render(v, "night").save(DOCS / f"{v}-night.png")
+        render(v, "night", action="reveal").save(DOCS / f"{v}-night-full.png")
         render(v, "day", zones=True).save(DOCS / f"{v}-zones.png")
         shots[v] = day
     # overview: colour, mono, night, zones
-    tiles = [DOCS / "color-day.png", DOCS / "mono-day.png", DOCS / "color-night.png", DOCS / "color-zones.png"]
+    tiles = [DOCS / "color-day.png", DOCS / "mono-day.png", DOCS / "color-night.png", DOCS / "color-night-full.png"]
     s, pad = 454, 24
     sheet = Image.new("RGBA", (len(tiles) * (s + pad) + pad, s + 2 * pad), (17, 17, 17, 255))
     for i, p in enumerate(tiles):
         sheet.alpha_composite(Image.open(p).convert("RGBA"), (pad + i * (s + pad), pad))
     sheet.convert("RGB").save(DOCS / "overview.png")
+    anatomy("color").save(DOCS / "anatomy.png")
     print("previews written to docs/images and faces/*/assets/trex2/icon.png")
 
 

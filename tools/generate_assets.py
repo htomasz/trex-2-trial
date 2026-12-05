@@ -40,6 +40,10 @@ PALETTES = {
     "mono": dict(ARROW="#e9dcc0", SAND="#e9dcc0", MOSS="#9b927f", ACC="#fff6e0", ORANGE="#ffffff", HEART="#e9dcc0",
                  WHITE_SOFT="#d6d6d6", SUNC="#e9dcc0", RAIN="#e9dcc0", SNOW="#e9dcc0", DUST="#e9dcc0",
                  GREY="#8d8676", LOW="#e9dcc0"),
+    # full face during night hours: pure red (only red subpixels light up), brighter red for highlights
+    "red": dict(ARROW="#e00000", SAND="#d00000", MOSS="#900000", ACC="#ff0000", ORANGE="#ff0000", HEART="#d00000",
+                WHITE_SOFT="#d00000", SUNC="#d00000", RAIN="#d00000", SNOW="#d00000", DUST="#d00000",
+                GREY="#600000", LOW="#ff0000"),
 }
 ARROW = SAND = MOSS = ACC = ORANGE = HEART = WHITE_SOFT = SUNC = RAIN = SNOW = DUST = GREY = LOW = ""
 
@@ -422,24 +426,46 @@ ALARM_GAP = 480  # px; wider than the distance from the alarm time to either scr
 
 def main(variant: str = "color") -> None:
     global OUT
-    set_palette(variant)
-    OUT = ROOT / "faces" / variant / "assets" / "trex2"
+    base = ROOT / "faces" / variant / "assets" / "trex2"
     layout_out["images"] = {}
-    OUT.mkdir(parents=True, exist_ok=True)
-    for f in OUT.glob("*.png"):
+    base.mkdir(parents=True, exist_ok=True)
+    for f in base.rglob("*.png"):
         f.unlink()
-
     place_rows()
 
-    # backgrounds
+    # the normal face and the night-only screen
+    set_palette(variant)
+    OUT = base
+    face_assets(night_screen=True)
+
+    # the same full face in red, shown when you tap the screen during night hours
+    set_palette("red")
+    OUT = base / "red"
+    OUT.mkdir(exist_ok=True)
+    face_assets(night_screen=False)
+    OUT = base
+
+    # transparent image for tap buttons
+    Image.new("RGBA", (4, 4), (0, 0, 0, 0)).save(OUT / "empty.png")
+
+    # store preview (306x306 per Zepp spec) is produced by tools/preview.py
+    layout_out["layout"] = L
+    (ROOT / "tools" / "layout.json").write_text(json.dumps(layout_out, indent=1) + "\n")
+    print(f"[{variant}] generated {len(list(OUT.rglob('*.png')))} images in {OUT.relative_to(ROOT)}")
+
+
+def face_assets(night_screen: bool) -> None:
+    """All images of the full face in the current palette (+ the night-only screen)."""
     save_svg("bg.png", W, W, background_full())
-    save_svg("bg_night.png", W, W, background_night())
+    if night_screen:
+        save_svg("bg_night.png", W, W, background_night())
 
     # time digits (tabular so the layout never jumps)
     t = L["time"]
     # bold time: Coda Regular thickened with a stroke of L["time"]["stroke"] px
     bold = {"stroke": t.get("stroke", 0)}
-    for prefix, col in (("th", SAND), ("tm", WHITE_SOFT), ("nh", NIGHT_H), ("nm", NIGHT_M)):
+    sets = [("th", SAND), ("tm", WHITE_SOFT)] + ([("nh", NIGHT_H), ("nm", NIGHT_M)] if night_screen else [])
+    for prefix, col in sets:
         digit_set(prefix, t["size"], col, tabular=True, **bold)
 
     # data digit sets
@@ -477,7 +503,8 @@ def main(variant: str = "color") -> None:
 
     # date DD/MM/YY: the "." of the text is drawn as a slash; same colour as sunrise and sunset
     digit_set("dt", L["date"]["size"], SAND, extra={"slash": "/"})
-    digit_set("dtn", L["date"]["size"], NIGHT_DATE, extra={"slash": "/"})
+    if night_screen:
+        digit_set("dtn", L["date"]["size"], NIGHT_DATE, extra={"slash": "/"})
 
     # time to dusk "2h15": the text "2.15" with the "." drawn as "h"
     digit_set("k", L["dusk"]["size"], SAND, extra={"h": "h"})
@@ -488,8 +515,16 @@ def main(variant: str = "color") -> None:
     save_svg("baro.png", 30, 30, ic_baro(15, 15, 1.15, SAND))
     for name, col, up, flat in (("trend_up", SAND, True, False), ("trend_down", SAND, False, False),
                                 ("trend_fast", ORANGE, False, False), ("trend_steady", SAND, True, True)):
-        body = (f'<path d="M4,15 H26 M20,9 L26,15 L20,21" fill="none" stroke="{col}" stroke-width="3.2" '
-                f'stroke-linecap="round" stroke-linejoin="round"/>') if flat else ic_arrow(15, 15, col, up)
+        if flat:
+            body = (f'<path d="M4,15 H26 M20,9 L26,15 L20,21" fill="none" stroke="{col}" stroke-width="3.2" '
+                    f'stroke-linecap="round" stroke-linejoin="round"/>')
+        elif name == "trend_fast":
+            # fast fall: one shaft with two arrowheads, so it differs by shape too, not only by colour
+            # (colour-blind users, the mono face and the red night face all see it)
+            body = (f'<path d="M15,3 V26 M8,13 L15,20 L22,13 M8,19 L15,26 L22,19" fill="none" '
+                    f'stroke="{col}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>')
+        else:
+            body = ic_arrow(15, 15, col, up)
         save_svg(f"{name}.png", 30, 30, body)
 
     # battery level icons (6 levels)
@@ -528,14 +563,6 @@ def main(variant: str = "color") -> None:
                  f'stroke="{ORANGE}" stroke-width="{sw}" stroke-linecap="round"/>')
         pos.append([x0, y0])
     layout_out["seconds"] = pos
-
-    # transparent image for tap buttons
-    Image.new("RGBA", (4, 4), (0, 0, 0, 0)).save(OUT / "empty.png")
-
-    # store preview (306x306 per Zepp spec) is produced by tools/preview.py
-    layout_out["layout"] = L
-    (ROOT / "tools" / "layout.json").write_text(json.dumps(layout_out, indent=1) + "\n")
-    print(f"[{variant}] generated {len(list(OUT.glob('*.png')))} images in {OUT.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":

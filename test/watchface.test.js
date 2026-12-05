@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { existsSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
 import { simulate } from '../tools/sim/simulate.mjs'
 
 const root = join(import.meta.dirname, '..')
@@ -61,15 +61,54 @@ for (const variant of VARIANTS) {
     assert.equal(sim.timers.filter((t) => !t.stopped).length, 0, 'no seconds timer at night')
 
     sim.widgets.find((w) => w.type === 'W.BUTTON' && w.visible).opts.click_func()
-    assert.ok(sim.widgets.some((w) => w.visible && w.opts.src === 'bg.png'))
-    assert.ok(!sim.widgets.some((w) => w.visible && w.opts.src === 'bg_night.png'))
-    assert.equal(sim.widgets.filter((w) => w.visible && w.type === 'W.BUTTON').length, 13)
+    const shown = sim.widgets.filter((w) => w.visible)
+    assert.ok(shown.some((w) => w.opts.src === 'red/bg.png'), 'after a tap at night the full face is red')
+    assert.ok(!shown.some((w) => w.opts.src === 'bg.png' || w.opts.src === 'bg_night.png'))
+    const images = imagesOf(shown).values().filter((n) => n !== 'empty.png')
+    for (const name of images) assert.ok(name.startsWith('red/'), `not red at night: ${name}`)
+    assert.equal(shown.filter((w) => w.type === 'W.BUTTON').length, 13)
     assert.equal(sim.timers.filter((t) => !t.stopped).length, 1)
+  })
+
+  test(`${variant}: the red face uses only pure red pixels`, async (t) => {
+    const { execFileSync } = await import('node:child_process')
+    let raw
+    try {
+      raw = execFileSync('python3', ['-c', `
+import sys, glob
+from PIL import Image
+bad = [f for f in glob.glob(sys.argv[1] + '/*.png')
+       if any(g or b for r, g, b, a in Image.open(f).convert('RGBA').getdata() if a)]
+print(len(glob.glob(sys.argv[1] + '/*.png')), len(bad), *bad[:3])`, join(root, 'faces', variant, 'assets', 'trex2', 'red')], { stdio: 'pipe' })
+    } catch {
+      t.skip('needs python3 with Pillow (runs in the assets job)')
+      return
+    }
+    const out = raw.toString().trim().split(' ')
+    assert.ok(Number(out[0]) > 200, 'red images generated')
+    assert.equal(out[1], '0', `images with green or blue: ${out.slice(2).join(', ')}`)
+  })
+
+  test(`${variant}: storm warning differs from a normal fall by shape, not only colour`, async (t) => {
+    const { execFileSync } = await import('node:child_process')
+    let raw
+    try {
+      raw = execFileSync('python3', ['-c', `
+import sys
+from PIL import Image
+mask = lambda f: [a > 0 for *_, a in Image.open(f).convert('RGBA').getdata()]
+a, b = mask(sys.argv[1] + '/trend_down.png'), mask(sys.argv[1] + '/trend_fast.png')
+print(sum(x != y for x, y in zip(a, b)))`, join(root, 'faces', variant, 'assets', 'trex2')], { stdio: 'pipe' })
+    } catch {
+      t.skip('needs python3 with Pillow (runs in the assets job)')
+      return
+    }
+    assert.ok(Number(raw.toString()) > 40, 'trend_fast must have a different outline than trend_down')
   })
 
   test(`${variant}: next alarm is split into an hour line and a minute line`, () => {
     const sim = simulate(variant, 'day')
-    const lines = sim.widgets.filter((w) => w.opts.type === 'D.ALARM_CLOCK')
+    const lines = sim.widgets.filter((w) => w.opts.type === 'D.ALARM_CLOCK' && !w.opts.font_array[0].startsWith('red/'))
     assert.equal(lines.length, 2)
     const [hour, minute] = lines
     assert.equal(hour.opts.align_h, 'A.LEFT')
@@ -154,8 +193,26 @@ test('zeus-cli version is the same in installers and workflows', () => {
 })
 
 test('GitHub Actions are pinned to commit SHAs', () => {
-  for (const f of ['ci.yml', 'release.yml', 'codeql.yml', 'scorecard.yml']) {
+  const files = readdirSync(join(root, '.github', 'workflows')).filter((f) => f.endsWith('.yml'))
+  assert.ok(files.includes('pages.yml'))
+  for (const f of files) {
     const text = readFileSync(join(root, '.github', 'workflows', f), 'utf8')
     for (const [, ref] of text.matchAll(/uses:\s*\S+@(\S+)/g)) assert.match(ref, /^[0-9a-f]{40}$/, `${f}: ${ref}`)
   }
+})
+
+test('relative links and images in the documentation resolve', () => {
+  const docs = ['README.md', 'README.en.md', 'CONTRIBUTING.md', 'SECURITY.md', 'CHANGELOG.md',
+    ...readdirSync(join(root, 'docs')).filter((f) => f.endsWith('.md')).map((f) => `docs/${f}`)]
+  const missing = []
+  for (const doc of docs) {
+    const text = readFileSync(join(root, doc), 'utf8').replace(/```[\s\S]*?```/g, '')
+    const targets = [...text.matchAll(/\]\(([^)\s]+)\)/g), ...text.matchAll(/src="([^"]+)"/g)].map((m) => m[1])
+    for (const target of targets) {
+      if (/^(https?:|mailto:|#)/.test(target)) continue
+      const file = decodeURIComponent(target.split('#')[0])
+      if (!existsSync(join(root, dirname(doc), file))) missing.push(`${doc} -> ${target}`)
+    }
+  }
+  assert.deepEqual(missing, [])
 })

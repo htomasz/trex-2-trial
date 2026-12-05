@@ -15,6 +15,7 @@ Thanks for helping! Issues and pull requests are welcome in Polish or English.
 | `faces/<variant>/` | Ready-to-install Zepp OS projects (generated, committed) |
 | `install/` | Installers for non-technical users |
 | `test/` | `node:test` suite |
+| `docs/` | User manual (PL `manual.md`, EN `manual.en.md`), [technical docs](docs/technical.md), GitHub Pages site |
 
 ## Setup
 
@@ -31,7 +32,9 @@ mkdir -p ~/.fonts && cp tools/fonts/*.ttf ~/.fonts/ && fc-cache -f
 2. `npm run build:faces` – regenerates images, syncs both faces, renders previews.
 3. `npm run check` – lint and tests.
 4. Try it on a watch: `cd faces/color && npx zeus preview`.
-5. Add a line to `CHANGELOG.md` under **Unreleased**.
+5. Update the docs that describe your change (`README.md`, `README.en.md`, `docs/manual*.md`);
+   a test checks that relative links and images resolve.
+6. Add a line to `CHANGELOG.md` under **Unreleased**.
 
 Commits follow [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:` …).
 

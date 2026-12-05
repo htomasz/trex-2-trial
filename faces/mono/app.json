@@ -5,8 +5,8 @@
     "appName": "Trail Mono",
     "appType": "watchface",
     "version": {
-      "code": 10201,
-      "name": "1.2.1"
+      "code": 10300,
+      "name": "1.3.0"
     },
     "icon": "icon.png",
     "vender": "htomasz",

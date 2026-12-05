@@ -1,0 +1,239 @@
+---
+title: User manual
+lang: en
+---
+
+# Trail · user manual
+
+[Polski](manual.md) · **English** · [Home](index.md)
+
+Trail is a field watch face for the **Amazfit T-Rex 2**. It shows what matters on the trail and at camp:
+time, weather with the pressure trend, daylight left, battery in days and activity. Everything is large and
+easy to read, and every field opens the matching app on the watch. The face itself is in Polish
+(`dni` = days); the numbers and symbols are universal.
+
+- [What is on the face](#what-is-on-the-face)
+- [Tap zones](#tap-zones)
+- [Night mode](#night-mode)
+- [Field features](#field-features)
+- [Colour or monochrome](#colour-or-monochrome)
+- [Battery: how the face saves power](#battery-how-the-face-saves-power)
+- [Settings](#settings)
+- [FAQ](#faq)
+- [Troubleshooting](#troubleshooting)
+
+---
+
+## What is on the face
+
+![Numbered parts of the face](images/anatomy.png)
+
+| No. | Part | What it shows |
+| :-: | --- | --- |
+| 1 | Seconds ring | 60 ticks. The tick of the current second is 25% longer and orange (white in mono), so you can spot it without telling colours apart. |
+| 2 | Battery | Icon, percent and an estimate of **days left** (`~9 dni`). |
+| 3 | Pressure | Air pressure in hPa and a **trend arrow** for the last 3 hours. |
+| 4 | Weather | Weather icon and temperature. |
+| 5 | UV | UV index (0–11+). |
+| 6 | Humidity | Relative humidity in %. |
+| 7 | Until dusk | Time left until sunset (`☾ 2h15`). |
+| 8 | Moon phase | Current moon phase. |
+| 9 | Hours | Large bold digits. |
+| 10 | Minutes | Large bold digits. |
+| 11 | Alarm | Alarm-clock icon when an alarm is on, and the next alarm below it (hour above minutes). |
+| 12 | Sunrise | Sunrise time (up arrow). |
+| 13 | Date | `DD/MM/YY`, e.g. `05/12/26`. |
+| 14 | Sunset | Sunset time (down arrow). |
+| 15 | Steps | Steps today. |
+| 16 | Distance | Distance today in km. |
+| 17 | Heart rate | Last heart-rate reading. |
+| 18 | Altitude | Altitude in metres. |
+
+The **N, E, S, W** letters (and small NE, SE, SW, NW) on the rim are decorative. There is no live compass:
+running the magnetometer all the time drains the battery.
+
+## Tap zones
+
+![Tap zones](images/color-zones.png)
+
+| Tap | Opens |
+| --- | --- |
+| hours | Alarm |
+| minutes | Countdown timer |
+| battery | Battery settings |
+| pressure, altitude | Barometer / altimeter |
+| weather, UV, humidity, time to dusk | Weather |
+| sunrise or sunset | Sun and moon |
+| date | Calendar |
+| steps, distance | Today's activity |
+| heart rate | Heart rate |
+
+The bottom zones (steps, distance, heart rate, altitude) are large and reach almost to the rim, so they are easy
+to hit with gloves. The alarm icon is an indicator only.
+
+## Night mode
+
+| After waking | After a tap |
+| :-: | :-: |
+| ![Night mode](images/color-night.png) | ![Full face in red](images/color-night-full.png) |
+
+From **22:00 to 6:00** the face is **red**:
+
+- When the watch wakes up you see only the time and date in red.
+- **One tap** shows the full face, also in red. Tap zones work as usual.
+- When the screen goes off, the next wake shows the time and date only again.
+- At 6:00 the normal colours come back.
+
+### Why red
+
+- **Night vision.** The rods in our eyes, which we use in the dark, hardly respond to red light. After looking at a
+  red screen you can still see the path, the forest and the inside of your tent. White light blinds you for minutes.
+- **Wildlife.** Deer, wild boar and foxes are dichromats: they see blue and ultraviolet best, green well and red worst
+  (they do see it, but as dark). A red screen gives you away the least. Birds do see red well, and with a screen this
+  small the difference is modest anyway.
+- **Battery.** An AMOLED screen only lights what is drawn. Pure red lights one sub-pixel out of three, so the full
+  red face uses about 60% less screen energy than the colour one (a model estimate: about 1.2% vs 3.3% of a full white
+  screen). In practice that is a fraction of a percent of battery per night, because you look at the watch for a few
+  seconds. The main benefit is your eyesight, not the battery.
+- **Colour blindness.** No colour is seen by humans only; pure red (red sub-pixel only, green and blue off) comes
+  closest. People with the most common colour blindness (green) see it normally, people with protanopia see it darker,
+  but the large digits stay readable. The face never relies on colour alone: the storm warning is an arrow with two heads
+  and the current second is a longer tick.
+
+> Tip: at night you can also turn off raise-to-wake on the watch (Settings → Display), so the screen only turns on
+> when you press a button.
+
+Sources: [Penn State Deer Research: deer vision](https://www.deer.psu.edu/the-eyes-have-it/),
+[Newman & D'Angelo 2024, *Animals*: vision in cervids](https://pmc.ncbi.nlm.nih.gov/articles/PMC10854973).
+
+## Field features
+
+### Pressure trend (3)
+
+| Arrow | Meaning |
+| :-: | --- |
+| ↑ | Pressure rose by 1 hPa or more in 3 hours. Usually improving weather. |
+| → | No significant change. |
+| ↓ | Falling by 1–3 hPa in 3 hours. The weather may get worse. |
+| **↓ with two heads** | Falling by **3 hPa or more** in 3 hours. The classic warning of a storm or strong wind: find shelter. |
+
+The watch does not give watch faces a pressure history, so the face saves its own readings every time you look at it
+(at most every 10 minutes). For about 3 hours after installing, the barometer icon is shown instead of an arrow.
+
+Note: the barometer also measures altitude changes. Walking uphill makes the pressure drop even if the weather does
+not change. The trend is most reliable when you stay in one place, e.g. at camp.
+
+The storm warning is an **arrow with two heads**, not just a different colour (in the colour face it is also orange).
+You can recognise it in mono, in the red night face and with colour blindness.
+
+### Time until dusk (7)
+
+`☾ 2h15` is the time until sunset: how much light is left to reach camp, pitch the tent or collect firewood.
+In forests and valleys it gets dark earlier than sunset. After sunset the value disappears.
+The sunset time comes from the weather data synced from your phone.
+
+### Battery in days (2)
+
+`~9 dni` (9 days) is an **estimate** based on how fast the battery dropped since the last charge (at least 6 hours,
+at most the last 24 hours). If you change how you use the watch (e.g. turn on GPS), the estimate adapts within a few
+hours. After charging it starts again. Below 2 days the estimate is hidden: look at the percent and charge the watch.
+
+## Colour or monochrome
+
+| Colour | Monochrome |
+| :-: | :-: |
+| ![Colour](images/color-day.png) | ![Monochrome](images/mono-day.png) |
+
+Both have the same layout and features. **Colour** highlights icons (lime accents, a red heart, an orange second and
+storm warning). **Monochrome** is calmer, in sand and white. You pick the variant in the installer and can install both.
+
+## Battery: how the face saves power
+
+- Black background: on AMOLED, black pixels are off and use no power.
+- Thin outlines instead of large bright areas.
+- The seconds ring runs only while the screen is on, and at night only after you tap the screen.
+- Extra data (trend, dusk, battery days) is computed once a minute, only while the screen is on.
+- Red at night, no compass and no map background.
+
+## Settings
+
+There is no settings menu on the watch. A few values can be changed at the top of `src/watchface/index.js`;
+then rebuild and reinstall (see [CONTRIBUTING.md](../CONTRIBUTING.md)):
+
+| Setting | Default | What it changes |
+| --- | --- | --- |
+| `NIGHT_START_HOUR`, `NIGHT_END_HOUR` | 22, 6 | Night mode hours |
+| `TREND_HOURS` | 3 | Time window of the pressure trend |
+| `TREND_STEADY_HPA` | 1 | Change below which the trend is → |
+| `FAST_FALL_HPA` | 3 | Fall that shows the arrow with two heads |
+| `BATTERY_MIN_HOURS` | 6 | Hours after charging before battery days appear |
+| `APPS` | | Apps opened by the tap zones |
+
+## FAQ
+
+**Does it work without the phone?**
+Yes. Time, seconds, battery, steps, heart rate, altitude, pressure and the trend work without the phone.
+Weather, UV, humidity, sunrise, sunset and time to dusk come from the last sync, so on a long trip without
+signal they can be out of date.
+
+**Does the face collect my data?**
+No. It has no internet access. On the watch it only stores its own pressure and battery readings from the last day.
+
+**Does it support Always-On Display?**
+It is designed without AOD to save battery.
+
+**Will it work on another Amazfit?**
+Not without changes: the layout is made for the round 454×454 screen of the T-Rex 2.
+
+**Why is the date 05/12/26?**
+With large digits a full date does not fit between the sunrise and sunset times.
+
+## Troubleshooting
+
+<details>
+<summary><b>A tap zone opens nothing</b></summary>
+
+Zepp does not officially publish the names of built-in screens. The face uses the names used by popular watch-face
+editors, which can differ between firmware versions.
+[Report it](https://github.com/htomasz/trex-2-trial/issues/new/choose) with your firmware version.
+The names are in one place: `src/watchface/index.js`, object `APPS`.
+</details>
+
+<details>
+<summary><b>No trend arrow, time to dusk or battery days</b></summary>
+
+- **The trend arrow** appears after about 3 hours of wear, because the face collects pressure readings itself.
+- **Battery days** appear at least 6 hours after the last charge, once the battery has dropped by 2% or more.
+- **Time to dusk** disappears after sunset and needs recent weather data (sync the watch with the phone).
+
+If after a day of wear there is still no arrow or time to dusk, your firmware may not give this data to watch faces.
+Please [report it](https://github.com/htomasz/trex-2-trial/issues/new/choose).
+</details>
+
+<details>
+<summary><b>The trend shows a fall although the weather is fine</b></summary>
+
+Were you walking uphill? The barometer cannot tell a weather change from an altitude change. Check the trend when
+you stay in one place.
+</details>
+
+<details>
+<summary><b>The installer says there is no internet</b></summary>
+
+The installer downloads Node.js from `nodejs.org` and the Zepp tool from `npmjs.com`. Check the connection or
+firewall and try again.
+</details>
+
+<details>
+<summary><b>No QR code / login error</b></summary>
+
+Log in with the same account as in the Zepp app on your phone and make sure the watch is connected.
+Run the installer again.
+</details>
+
+<details>
+<summary><b>I want to report a bug or suggest an idea</b></summary>
+
+[Open an issue](https://github.com/htomasz/trex-2-trial/issues/new/choose). A photo of the face and the watch
+firmware version (Zepp → watch → Device info) help most.
+</details>
