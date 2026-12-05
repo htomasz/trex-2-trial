@@ -36,17 +36,17 @@ SS = 4  # supersampling factor for text rendering
 PALETTES = {
     "color": dict(ARROW="#e8ff6a", SAND="#e9dcc0", MOSS="#8fb37a", ACC="#e8ff6a", ORANGE="#ff8a3d", HEART="#ff5a5a",
                   WHITE_SOFT="#d6d6d6", SUNC="#f5c76b", RAIN="#9cc7ff", SNOW="#ffffff", DUST="#d9b98a",
-                  GREY="#8d8676", LOW="#ff6a4a"),
+                  GREY="#8d8676", LOW="#ff6a4a", VER="#aaa08c"),
     "mono": dict(ARROW="#e9dcc0", SAND="#e9dcc0", MOSS="#9b927f", ACC="#fff6e0", ORANGE="#ffffff", HEART="#e9dcc0",
                  WHITE_SOFT="#d6d6d6", SUNC="#e9dcc0", RAIN="#e9dcc0", SNOW="#e9dcc0", DUST="#e9dcc0",
-                 GREY="#8d8676", LOW="#e9dcc0"),
+                 GREY="#8d8676", LOW="#e9dcc0", VER="#aaa08c"),
     # full face during night hours: amber (no blue light), full brightness for every value so it stays readable;
     # GREY only for outlines and bezel ticks. Brighter amber for highlights.
     "night": dict(ARROW="#ff9800", SAND="#ff9800", MOSS="#e08600", ACC="#ffb000", ORANGE="#ffb000", HEART="#ff9800",
                   WHITE_SOFT="#ff9800", SUNC="#ff9800", RAIN="#ff9800", SNOW="#ff9800", DUST="#ff9800",
-                  GREY="#7a4900", LOW="#ffb000"),
+                  GREY="#7a4900", LOW="#ffb000", VER="#b86e00"),
 }
-ARROW = SAND = MOSS = ACC = ORANGE = HEART = WHITE_SOFT = SUNC = RAIN = SNOW = DUST = GREY = LOW = ""
+ARROW = SAND = MOSS = ACC = ORANGE = HEART = WHITE_SOFT = SUNC = RAIN = SNOW = DUST = GREY = LOW = VER = ""
 
 
 def set_palette(name: str) -> None:
@@ -86,6 +86,8 @@ L = {
     "heart": {"x": 144, "baseline": 396, "size": 24},
     "altitude": {"x": 261, "baseline": 396, "size": 24},
     "night_moon": {"center": [227, 350]},
+    # version "v1.6.2" right of the S, shown for a few seconds after a wake (src/watchface: VERSION_SHOW_S)
+    "version": {"x": 238, "baseline": 431, "size": 14},
     "seconds": {"outer": 224, "minor": 9, "major": 14, "grow": 1.25, "box": 26},
 }
 
@@ -548,6 +550,13 @@ def face_assets(night_screen: bool) -> None:
     # moon phases (30)
     for i in range(30):
         save_svg(f"moon_{i}.png", 22, 22, moon_phase_svg(11, 11, 9, i / 30, SAND))
+
+    # version mark right of the S: "v" + the version from package.json (dim, shown briefly after a wake)
+    v = L["version"]
+    ver = "v" + json.loads((ROOT / "package.json").read_text())["version"]
+    m_v = cap_height(v["size"]) + 2
+    glyph_image(ver, v["size"], VER, m_v + 4, m_v).save(OUT / "version.png")
+    layout_out["images"]["version"] = {"text": ver, "ascent": m_v}
 
     # alarm-on indicator
     save_svg("alarm_on.png", 26, 26, ic_alarm(13, 13, 1.0, SAND))

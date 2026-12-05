@@ -58,7 +58,7 @@ Szczegóły w [instrukcji obsługi](docs/manual.md#co-jest-na-tarczy).
 | **Czas** | Duże, pogrubione HH:MM. Sekundy na pierścieniu z 60 kreskami: kreska bieżącej sekundy jest o 25% dłuższa i zmienia kolor. |
 | **Pogoda** | Ikona i temperatura, ciśnienie (hPa) ze **strzałką trendu**, indeks UV, wilgotność, **czas do zmroku**, a w nocy **do wschodu słońca** (`☾ 2h15`), duże godziny wschodu i zachodu słońca obok czasu, faza księżyca |
 | **Aktywność** | Kroki, tętno, wysokość n.p.m. |
-| **Status** | Bateria w procentach i **w dniach** (`87% ~9 dni`), ikona włączonego alarmu z godziną najbliższego alarmu (godzina nad minutami), duża data (`05/12/26`) |
+| **Status** | Bateria w procentach i **w dniach** (`87% ~9 dni`), ikona włączonego alarmu z godziną najbliższego alarmu (godzina nad minutami), duża data (`05/12/26`), przez 3 s po włączeniu ekranu mały numer wersji przy S |
 
 ### Na wyjazd w teren
 

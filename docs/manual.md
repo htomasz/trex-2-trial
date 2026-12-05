@@ -181,6 +181,7 @@ Tarcza nie ma menu ustawień na zegarku. Kilka wartości można zmienić na pocz
 | `FAST_FALL_HPA` | 3 | Spadek, od którego strzałka ma dwa groty |
 | `STORM_VIBRATE` | `true` | Wibracja przy nowym ostrzeżeniu burzowym (`false` wyłącza) |
 | `SECONDS_RUN_S` | 10 | Ile sekund chodzi pierścień sekund po włączeniu ekranu (`0` = cały czas) |
+| `VERSION_SHOW_S` | 3 | Ile sekund po włączeniu ekranu widać numer wersji przy S (`0` = wcale) |
 | `BATTERY_MIN_HOURS` | 6 | Po ilu godzinach od ładowania pokazać dni baterii |
 | `APPS` | | Aplikacje otwierane przez strefy dotyku |
 
@@ -195,6 +196,10 @@ spadku, po tym jak ciśnienie się uspokoi. Ostrzeżenie w tle wymagałoby usłu
 **Dlaczego pierścień sekund znika?**
 Żeby oszczędzać baterię. Chodzi przez 10 sekund po włączeniu ekranu, bo tyle zwykle trwa spojrzenie.
 Możesz to zmienić w `SECONDS_RUN_S` (`0` = cały czas).
+
+**Jak sprawdzić, która wersja jest na zegarku?**
+Zaraz po włączeniu ekranu, przez 3 sekundy, obok litery S na dole widać mały napis, np. `v1.6.2`. Potem znika.
+Instalator też wypisuje wersję, np. `[Trail Mono - 1.6.2]`.
 
 **Czy tarcza działa bez telefonu?**
 Tak. Czas, sekundy, bateria, kroki, tętno, wysokość, ciśnienie i trend działają bez telefonu.

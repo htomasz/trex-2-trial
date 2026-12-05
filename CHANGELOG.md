@@ -6,6 +6,14 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.6.2] - 2026-12-05
+
+### Added
+- Version mark: a small, dim `v1.6.2` right of the S at the bottom of the face, so you can see which version is on the
+  watch. It shows for 3 seconds after the screen turns on, then hides (`VERSION_SHOW_S`, 0 turns it off). Works on
+  the colour, mono and amber night face; the minimal night screen stays clean. The image is generated from the
+  version in `package.json`, and a test fails if they differ.
+
 ## [1.6.1] - 2026-12-05
 
 ### Changed
@@ -161,7 +169,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - One-click installers for Windows, macOS and Linux.
 - Asset generator, simulator-based tests, preview renderer and CI.
 
-[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.6.1...HEAD
+[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.6.2...HEAD
+[1.6.2]: https://github.com/htomasz/trex-2-trial/compare/v1.6.1...v1.6.2
 [1.6.1]: https://github.com/htomasz/trex-2-trial/compare/v1.6.0...v1.6.1
 [1.6.0]: https://github.com/htomasz/trex-2-trial/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/htomasz/trex-2-trial/compare/v1.4.1...v1.5.0

@@ -31,6 +31,9 @@ const STORM_VIBRATE = true
 /** Seconds ring: runs for this many seconds after the screen turns on, then hides (0 = always runs). */
 const SECONDS_RUN_S = 10
 
+/** Version mark ("v1.6.2" right of the S): shown for this many seconds after a wake, then hidden (0 = never). */
+const VERSION_SHOW_S = 3
+
 /** Battery days: estimated from the drain over at least the last 6 hours (up to 24 h). */
 const BATTERY_MIN_HOURS = 6
 const BATTERY_KEEP_HOURS = 24
@@ -363,7 +366,11 @@ function buildFace(p) {
   // --- current second: the tick under the second grows 25% and lights up ------------
   const secMark = img(LAYOUT.seconds[0][0], LAYOUT.seconds[0][1], 'sec_0.png')
 
-  return { p, all, batteryTilde, batteryDays, trendIcon, duskIcon, duskText, date, secMark }
+  // --- version mark right of the S, only for a moment after a wake --------------------
+  const v = L.version
+  const version = img(v.x, v.baseline - IMG.version.ascent, 'version.png')
+
+  return { p, all, batteryTilde, batteryDays, trendIcon, duskIcon, duskText, date, secMark, version }
 }
 
 // ---------------------------------------------------------------------------
@@ -531,8 +538,11 @@ WatchFace({
       const s = time.second % 60
       if (s === 0) updateExtras()
       const f = active()
-      if (SECONDS_RUN_S && ++ticks > SECONDS_RUN_S) {
+      ticks++
+      if (ticks > VERSION_SHOW_S) show(f.version, false)
+      if (SECONDS_RUN_S && ticks > SECONDS_RUN_S) {
         show(f.secMark, false)
+        show(f.version, false)
         if (secTimer !== null) timer.stopTimer(secTimer)
         secTimer = null
         startMinutes()
@@ -558,6 +568,7 @@ WatchFace({
       amber.all.forEach((w) => show(w, mode === 'nightFull'))
       night.forEach((w) => show(w, mode === 'night'))
       zones.forEach((w) => show(w, mode !== 'night'))
+      faces.forEach((f) => show(f.version, VERSION_SHOW_S > 0 && f === active() && mode !== 'night'))
       stopSeconds()
       if (mode !== 'night') {
         updateExtras()

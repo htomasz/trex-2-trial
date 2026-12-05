@@ -77,6 +77,10 @@
    "ascent": 18,
    "tab_w": 13,
    "h_w": 13
+  },
+  "version": {
+   "text": "v1.6.2",
+   "ascent": 13
   }
  },
  "seconds": [
@@ -459,6 +463,11 @@
     227,
     350
    ]
+  },
+  "version": {
+   "x": 238,
+   "baseline": 431,
+   "size": 14
   },
   "seconds": {
    "outer": 224,
