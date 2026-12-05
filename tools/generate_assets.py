@@ -40,10 +40,11 @@ PALETTES = {
     "mono": dict(ARROW="#e9dcc0", SAND="#e9dcc0", MOSS="#9b927f", ACC="#fff6e0", ORANGE="#ffffff", HEART="#e9dcc0",
                  WHITE_SOFT="#d6d6d6", SUNC="#e9dcc0", RAIN="#e9dcc0", SNOW="#e9dcc0", DUST="#e9dcc0",
                  GREY="#8d8676", LOW="#e9dcc0"),
-    # full face during night hours: pure red (only red subpixels light up), brighter red for highlights
-    "red": dict(ARROW="#e00000", SAND="#d00000", MOSS="#900000", ACC="#ff0000", ORANGE="#ff0000", HEART="#d00000",
-                WHITE_SOFT="#d00000", SUNC="#d00000", RAIN="#d00000", SNOW="#d00000", DUST="#d00000",
-                GREY="#600000", LOW="#ff0000"),
+    # full face during night hours: amber (no blue light), full brightness for every value so it stays readable;
+    # GREY only for outlines and bezel ticks. Brighter amber for highlights.
+    "night": dict(ARROW="#ff9800", SAND="#ff9800", MOSS="#e08600", ACC="#ffb000", ORANGE="#ffb000", HEART="#ff9800",
+                  WHITE_SOFT="#ff9800", SUNC="#ff9800", RAIN="#ff9800", SNOW="#ff9800", DUST="#ff9800",
+                  GREY="#7a4900", LOW="#ffb000"),
 }
 ARROW = SAND = MOSS = ACC = ORANGE = HEART = WHITE_SOFT = SUNC = RAIN = SNOW = DUST = GREY = LOW = ""
 
@@ -52,11 +53,12 @@ def set_palette(name: str) -> None:
     globals().update(PALETTES[name])
 
 
-# night mode is red: it keeps your eyes adapted to the dark
-NIGHT_H = "#c8261c"
-NIGHT_M = "#c8261c"
-NIGHT_DATE = "#b02219"
-NIGHT_DOT = "#8a1a13"
+# night mode is amber: bright enough to read, no blue light, gentler on eyes adapted to the dark
+# night screen (after a button press): the same amber as the full night face (PALETTES["night"])
+NIGHT_H = "#ff9800"
+NIGHT_M = "#ff9800"
+NIGHT_DATE = "#ff9800"
+NIGHT_DOT = "#ffb000"
 
 # ---- layout (single source of truth, also exported to tools/layout.json) --
 L = {
@@ -438,9 +440,9 @@ def main(variant: str = "color") -> None:
     OUT = base
     face_assets(night_screen=True)
 
-    # the same full face in red, shown when you tap the screen during night hours
-    set_palette("red")
-    OUT = base / "red"
+    # the same full face in amber, shown when you tap the screen during night hours
+    set_palette("night")
+    OUT = base / "night"
     OUT.mkdir(exist_ok=True)
     face_assets(night_screen=False)
     OUT = base
@@ -520,7 +522,7 @@ def face_assets(night_screen: bool) -> None:
                     f'stroke-linecap="round" stroke-linejoin="round"/>')
         elif name == "trend_fast":
             # fast fall: one shaft with two arrowheads, so it differs by shape too, not only by colour
-            # (colour-blind users, the mono face and the red night face all see it)
+            # (colour-blind users, the mono face and the amber night face all see it)
             body = (f'<path d="M15,3 V26 M8,13 L15,20 L22,13 M8,19 L15,26 L22,19" fill="none" '
                     f'stroke="{col}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>')
         else:

@@ -13,7 +13,7 @@ For the contribution workflow see [CONTRIBUTING.md](../CONTRIBUTING.md).
 ## Overview
 
 ```
-tools/generate_assets.py ──► faces/<variant>/assets/trex2/*.png   (every image, both palettes + red/)
+tools/generate_assets.py ──► faces/<variant>/assets/trex2/*.png   (every image, both palettes + night/)
             │
             └──────────────► tools/layout.json                     (positions, sizes, glyph widths)
 src/watchface/index.js ──┐
@@ -42,11 +42,11 @@ faces/* + tools/sim ────────► tools/preview.py ─────
 | Mode | When | Widgets visible |
 | --- | --- | --- |
 | `day` | 06:00–22:00 | full face, normal palette, seconds running |
-| `night` | 22:00–06:00, on every wake | red time and date only (`nh_*`, `nm_*`, `dtn_*`), no timers |
-| `nightFull` | night, after one tap | full face built from `red/` images, seconds running |
+| `night` | 22:00–06:00, on every wake | amber time and date only (`nh_*`, `nm_*`, `dtn_*`), no timers |
+| `nightFull` | night, after one tap | full face built from `night/` images, seconds running |
 
-`buildFace(prefix)` creates the complete face from one image prefix (`''` or `'red/'`) and returns its widgets,
-so the day and red faces are the same code. `setMode()` only toggles visibility. The `WIDGET_DELEGATE`
+`buildFace(prefix)` creates the complete face from one image prefix (`''` or `'night/'`) and returns its widgets,
+so the day and night faces are the same code. `setMode()` only toggles visibility. The `WIDGET_DELEGATE`
 `resume_call` re-evaluates the mode on every wake and `pause_call` stops the seconds timer.
 
 ## Field features
@@ -77,15 +77,17 @@ Every sensor call is wrapped in `try`: if the firmware lacks a sensor, the field
 - **Native app URLs** for `hmApp.startApp` are not officially documented; the names in `APPS` are the ones used by
   common watch-face editors.
 
-Not yet verified on hardware: BARO `airPressure`, the weather `sunset`, the battery-days estimate and the red
+Not yet verified on hardware: BARO `airPressure`, the weather `sunset`, the battery-days estimate and the amber
 night face. Please report results in an issue.
 
 ## Night palette
 
-The red palette sets green and blue to zero for every colour (checked by a test), so only the red sub-pixel lights.
-Brightness levels (`#ff0000`, `#d00000`, `#900000`, `#600000`) keep the hierarchy readable without hue.
-Power model used in the docs: screen energy ≈ sum over pixels of R+G+B (sub-pixel duty), which gives about 3.3% of a
-full white screen for the colour face and 1.2% for the red face.
+The night palette (`PALETTES["night"]`) is amber, `#ff9800` for every value and `#ffb000` for highlights, with blue
+set to zero for every colour (checked by a test). Only outlines and bezel ticks are dimmer (`#7a4900`).
+Version 1.3.0 used pure red; on the watch the smaller text was unreadable even with glasses, so 1.3.1 switched to
+amber: readability for every age comes first, and amber still has no blue light.
+Power estimate used in the docs: mean of R+G+B over the face image, relative to a full white screen: colour face ≈5.1%,
+amber full face ≈3.6%, amber time-and-date screen ≈1.9%.
 
 ## Accessibility rules
 
@@ -99,7 +101,7 @@ full white screen for the colour face and 1.2% for the red face.
 `tools/sim/simulate.mjs` evaluates the generated face with stubbed `hmUI`, `hmSensor`, `hmFS` and `timer`,
 records every widget and returns them. `tools/preview.py` draws those widgets with the real PNGs, so the screenshots in
 the docs are made from the shipped images. `test/watchface.test.js` (node:test) covers modes, tap zones, extras,
-layout overlaps, pure-red night images, pinned tool versions and pinned GitHub Actions, and checks that relative links
+layout overlaps, no blue in night images, pinned tool versions and pinned GitHub Actions, and checks that relative links
 in the documentation resolve.
 
 ## Supply chain

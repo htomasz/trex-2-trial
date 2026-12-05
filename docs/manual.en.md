@@ -75,30 +75,30 @@ to hit with gloves. The alarm icon is an indicator only.
 
 | After waking | After a tap |
 | :-: | :-: |
-| ![Night mode](images/color-night.png) | ![Full face in red](images/color-night-full.png) |
+| ![Night mode](images/color-night.png) | ![Full face in amber](images/color-night-full.png) |
 
-From **22:00 to 6:00** the face is **red**:
+From **22:00 to 6:00** the face is **amber** (warm orange, no blue light):
 
-- When the watch wakes up you see only the time and date in red.
-- **One tap** shows the full face, also in red. Tap zones work as usual.
+- When the watch wakes up you see only the time and date.
+- **One tap** shows the full face in the same colour. Tap zones work as usual.
 - When the screen goes off, the next wake shows the time and date only again.
 - At 6:00 the normal colours come back.
 
-### Why red
+### Why amber and not red
 
-- **Night vision.** The rods in our eyes, which we use in the dark, hardly respond to red light. After looking at a
-  red screen you can still see the path, the forest and the inside of your tent. White light blinds you for minutes.
-- **Wildlife.** Deer, wild boar and foxes are dichromats: they see blue and ultraviolet best, green well and red worst
-  (they do see it, but as dark). A red screen gives you away the least. Birds do see red well, and with a screen this
-  small the difference is modest anyway.
-- **Battery.** An AMOLED screen only lights what is drawn. Pure red lights one sub-pixel out of three, so the full
-  red face uses about 60% less screen energy than the colour one (a model estimate: about 1.2% vs 3.3% of a full white
-  screen). In practice that is a fraction of a percent of battery per night, because you look at the watch for a few
-  seconds. The main benefit is your eyesight, not the battery.
-- **Colour blindness.** No colour is seen by humans only; pure red (red sub-pixel only, green and blue off) comes
-  closest. People with the most common colour blindness (green) see it normally, people with protanopia see it darker,
-  but the large digits stay readable. The face never relies on colour alone: the storm warning is an arrow with two heads
-  and the current second is a longer tick.
+- **Readability first.** Pure red protects night vision best, but on a small screen it is dark: the smaller text
+  was unreadable, even with glasses. Amber looks many times brighter to the eye, so everything stays readable,
+  and every value is drawn at full brightness.
+- **Night vision.** Amber has no blue light, the part that hurts dark adaptation most and keeps you awake.
+  It dazzles far less than a white screen, a little more than pure red.
+- **Wildlife.** Deer, wild boar and foxes see blue and ultraviolet best, green well and red worst. They see amber better
+  than red but worse than white, because it has no blue. The screen is small and lit for a few seconds.
+- **Battery.** An AMOLED screen only lights what is drawn. Amber never lights the blue sub-pixels, so the full night
+  face uses about **30% less screen energy** than the colour one (estimate from the face image), and the time-and-date
+  screen about 60% less. At night you look for a few seconds, so the real saving is a fraction of a percent.
+- **Colour blindness.** Amber is bright for every type of colour blindness, including protanopia, where pure red
+  looks very dark. The face never relies on colour alone: the storm warning is an arrow with two heads and the
+  current second is a longer tick.
 
 > Tip: at night you can also turn off raise-to-wake on the watch (Settings → Display), so the screen only turns on
 > when you press a button.
@@ -124,7 +124,7 @@ Note: the barometer also measures altitude changes. Walking uphill makes the pre
 not change. The trend is most reliable when you stay in one place, e.g. at camp.
 
 The storm warning is an **arrow with two heads**, not just a different colour (in the colour face it is also orange).
-You can recognise it in mono, in the red night face and with colour blindness.
+You can recognise it in mono, in the amber night face and with colour blindness.
 
 ### Time until dusk (7)
 
@@ -153,7 +153,7 @@ storm warning). **Monochrome** is calmer, in sand and white. You pick the varian
 - Thin outlines instead of large bright areas.
 - The seconds ring runs only while the screen is on, and at night only after you tap the screen.
 - Extra data (trend, dusk, battery days) is computed once a minute, only while the screen is on.
-- Red at night, no compass and no map background.
+- Amber at night, no compass and no map background.
 
 ## Settings
 

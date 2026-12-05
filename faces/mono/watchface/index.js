@@ -15,7 +15,7 @@ const LAYOUT = {"images":{"th":{"cell_h":84,"ascent":80,"tab_w":66},"tm":{"cell_
 // Settings
 // ---------------------------------------------------------------------------
 
-/** Night mode: between these hours a wake-up shows only time and date, in red. */
+/** Night mode: between these hours a wake-up shows only time and date, in amber. */
 const NIGHT_START_HOUR = 22
 const NIGHT_END_HOUR = 6
 
@@ -195,7 +195,7 @@ function openApp(url) {
 
 /**
  * Number shown with a digit set, with optional unit / sign / invalid images.
- * `p` is the image folder prefix: '' for the normal face, 'red/' for the red night face.
+ * `p` is the image folder prefix: '' for the normal face, 'night/' for the amber night face.
  */
 function numberWidget(p, x, block, set, type, extra = {}) {
   if (type === null) return null
@@ -219,7 +219,7 @@ function numberWidget(p, x, block, set, type, extra = {}) {
 
 /**
  * Creates every widget of the full face with images from folder `p`
- * ('' = normal colours, 'red/' = all red for night hours) and returns them,
+ * ('' = normal colours, 'night/' = all amber for night hours) and returns them,
  * plus the widgets the behaviour code updates.
  */
 function buildFace(p) {
@@ -359,11 +359,11 @@ function buildFace(p) {
 
 WatchFace({
   init_view() {
-    // Three screens: the normal face (day), a minimal red screen (night, after waking)
-    // and the full face in red (night, after a tap).
+    // Three screens: the normal face (day), a minimal amber screen (night, after waking)
+    // and the full face in amber (night, after a tap).
     const day = buildFace('')
-    const red = buildFace('red/')
-    const faces = [day, red]
+    const amber = buildFace('night/')
+    const faces = [day, amber]
     const night = []
     const zones = []
     const add = (list, w) => {
@@ -371,7 +371,7 @@ WatchFace({
       return w
     }
 
-    // --- night screen: red time and date only ------------------------------------
+    // --- night screen: amber time and date only ------------------------------------
     add(night, hmUI.createWidget(hmUI.widget.IMG, { x: 0, y: 0, src: 'bg_night.png', show_level: NORMAL }))
     const t = L.time
     add(night, hmUI.createWidget(hmUI.widget.IMG_TIME, {
@@ -403,7 +403,7 @@ WatchFace({
     }))
     const nightDate = [nightDateText(d.split_x - 120, hmUI.align.RIGHT), nightDateText(d.split_x, hmUI.align.LEFT)]
 
-    // --- tap zones (shared by the normal and the red face) ----------------------------
+    // --- tap zones (shared by the normal and the amber face) ----------------------------
     ZONES.forEach(([x, y, w, h, url]) => {
       add(zones, hmUI.createWidget(hmUI.widget.BUTTON, {
         x, y, w, h,
@@ -415,7 +415,7 @@ WatchFace({
       }))
     })
 
-    // --- night screen: one tap anywhere shows the full face, in red -------------------
+    // --- night screen: one tap anywhere shows the full face, in amber------------------
     const reveal = add(night, hmUI.createWidget(hmUI.widget.BUTTON, {
       x: 0, y: 0, w: 454, h: 454,
       text: '',
@@ -431,8 +431,8 @@ WatchFace({
     const baro = createSensor('BARO')
     const weather = createSensor('WEATHER')
     let secTimer = null
-    let mode = 'day' // 'day' | 'night' (minimal) | 'nightFull' (full face in red)
-    const active = () => (mode === 'nightFull' ? red : day)
+    let mode = 'day' // 'day' | 'night' (minimal) | 'nightFull' (full face in amber)
+    const active = () => (mode === 'nightFull' ? amber : day)
 
     const show = (w, visible) => w.setProperty(hmUI.prop.VISIBLE, visible)
 
@@ -500,7 +500,7 @@ WatchFace({
     function setMode(next) {
       mode = next
       day.all.forEach((w) => show(w, mode === 'day'))
-      red.all.forEach((w) => show(w, mode === 'nightFull'))
+      amber.all.forEach((w) => show(w, mode === 'nightFull'))
       night.forEach((w) => show(w, mode === 'night'))
       zones.forEach((w) => show(w, mode !== 'night'))
       stopSeconds()

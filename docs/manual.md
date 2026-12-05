@@ -74,30 +74,30 @@ Strefy na dole (kroki, dystans, tętno, wysokość) są duże i sięgają prawie
 
 | Po wybudzeniu | Po dotknięciu ekranu |
 | :-: | :-: |
-| ![Tryb nocny](images/color-night.png) | ![Cała tarcza na czerwono](images/color-night-full.png) |
+| ![Tryb nocny](images/color-night.png) | ![Cała tarcza w bursztynie](images/color-night-full.png) |
 
-Od **22:00 do 6:00** tarcza jest **czerwona**:
+Od **22:00 do 6:00** tarcza jest **bursztynowa** (ciepły pomarańcz, bez niebieskiego światła):
 
-- Po wybudzeniu zegarka widać tylko czerwoną godzinę i datę.
-- **Jedno dotknięcie** ekranu pokazuje całą tarczę, też na czerwono. Strefy dotyku działają normalnie.
+- Po wybudzeniu zegarka widać tylko godzinę i datę.
+- **Jedno dotknięcie** ekranu pokazuje całą tarczę w tym samym kolorze. Strefy dotyku działają normalnie.
 - Gdy ekran zgaśnie, przy następnym wybudzeniu znowu jest sam czas i data.
 - O 6:00 wracają normalne kolory.
 
-### Dlaczego czerwony
+### Dlaczego bursztyn, a nie czerwień
 
-- **Wzrok w ciemności.** Pręciki w oku, którymi widzimy po zmroku, prawie nie reagują na czerwone światło.
-  Po spojrzeniu na czerwony ekran nadal widzisz ścieżkę, las i wnętrze namiotu. Białe światło „oślepia” na kilka minut.
-- **Zwierzęta.** Jelenie, sarny, dziki czy lisy widzą dwoma rodzajami czopków: najlepiej niebieski i ultrafiolet,
-  dobrze zielony, a czerwień najsłabiej (widzą ją, ale jako ciemną). Czerwony ekran najmniej zdradza Cię w lesie.
-  Ptaki widzą czerwień dobrze, a przy tak małym ekranie różnica i tak jest niewielka.
-- **Bateria.** Ekran AMOLED świeci tylko tam, gdzie coś jest narysowane. Czysta czerwień zapala jeden subpiksel z trzech,
-  więc cała czerwona tarcza zużywa około 60% mniej energii ekranu niż kolorowa
-  (szacunek z modelu ekranu: około 1,2% wobec 3,3% całego białego ekranu). W praktyce to ułamek procenta baterii na noc,
-  bo w nocy patrzysz na zegarek po kilka sekund. Główna korzyść to wzrok, nie bateria.
-- **Daltonizm.** Nie ma koloru, który widzą tylko ludzie, a czysta czerwień (czerwony subpiksel, zielony i niebieski
-  wyłączone) jest najbliżej. Osoby z najczęstszym daltonizmem (zielonym) widzą ją normalnie, z protanopią ciemniej,
-  ale duże cyfry nadal są czytelne. Tarcza nigdy nie przekazuje informacji samym kolorem: ostrzeżenie burzowe to
-  strzałka z dwoma grotami, a bieżąca sekunda to dłuższa kreska.
+- **Czytelność przede wszystkim.** Czysta czerwień najlepiej chroni wzrok w ciemności, ale na małym ekranie jest ciemna:
+  drobniejsze napisy były nieczytelne, nawet w okularach. Bursztyn jest wielokrotnie jaśniejszy dla oka,
+  więc wszystko da się przeczytać, a każda wartość ma pełną jasność.
+- **Wzrok w ciemności.** Bursztyn nie ma niebieskiego światła, które najmocniej psuje widzenie po zmroku i rozbudza.
+  Oślepia dużo mniej niż biały ekran, choć trochę bardziej niż czysta czerwień.
+- **Zwierzęta.** Jelenie, sarny, dziki i lisy widzą najlepiej niebieski i ultrafiolet, dobrze zielony, a czerwień najsłabiej.
+  Bursztyn widzą lepiej niż czerwień, ale słabiej niż biel, bo nie ma w nim niebieskiego. Ekran jest mały i świeci kilka sekund.
+- **Bateria.** Na AMOLED świeci tylko to, co narysowane. Bursztyn nie zapala niebieskich subpikseli,
+  więc cała tarcza nocą zużywa około **30% mniej energii ekranu** niż kolorowa (szacunek z obrazu tarczy),
+  a sam ekran z godziną i datą około 60% mniej. W nocy patrzysz po kilka sekund, więc realnie to ułamek procenta baterii.
+- **Daltonizm.** Bursztyn jest jasny dla każdego rodzaju daltonizmu, także dla osób z protanopią, które słabo widzą
+  czystą czerwień. Tarcza nigdy nie przekazuje informacji samym kolorem: ostrzeżenie burzowe to strzałka z dwoma grotami,
+  a bieżąca sekunda to dłuższa kreska.
 
 > Wskazówka: w nocy możesz też wyłączyć w zegarku podnoszenie nadgarstka (Ustawienia → Wyświetlacz),
 > wtedy ekran zapala się tylko po naciśnięciu przycisku.
@@ -123,7 +123,7 @@ Uwaga: barometr mierzy też zmianę wysokości. Gdy idziesz pod górę, ciśnien
 Trend jest najbardziej wiarygodny, gdy stoisz w jednym miejscu, np. w obozie.
 
 Ostrzeżenie burzowe to **strzałka z dwoma grotami**, nie tylko inny kolor (w kolorze jest jeszcze pomarańczowa).
-Rozpoznasz ją w monochromie, w nocy na czerwono i przy daltonizmie.
+Rozpoznasz ją w monochromie, w nocy w bursztynie i przy daltonizmie.
 
 ### Czas do zmroku (nr 7)
 

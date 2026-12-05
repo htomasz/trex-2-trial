@@ -6,6 +6,15 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-05
+
+### Changed
+- Night mode is amber instead of red: on the watch the red face was too dark to read, even with glasses.
+  Every value is drawn at full brightness; no image uses blue light (checked by a test).
+- The time-and-date night screen uses exactly the same colour as the full night face.
+- Night images moved from `red/` to `night/`; README and manuals explain why amber (readability, night vision,
+  wildlife, battery, colour blindness).
+
 ## [1.3.0] - 2026-12-05
 
 ### Added
@@ -89,7 +98,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - One-click installers for Windows, macOS and Linux.
 - Asset generator, simulator-based tests, preview renderer and CI.
 
-[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.3.1...HEAD
+[1.3.1]: https://github.com/htomasz/trex-2-trial/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/htomasz/trex-2-trial/compare/v1.2.1...v1.3.0
 [1.2.1]: https://github.com/htomasz/trex-2-trial/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/htomasz/trex-2-trial/compare/v1.1.3...v1.2.0

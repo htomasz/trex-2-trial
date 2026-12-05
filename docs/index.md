@@ -11,7 +11,7 @@ lang: pl
 ![Trail: kolor, monochrom, noc, noc po dotknięciu](images/overview.png)
 
 Czas, pogoda z trendem ciśnienia i ostrzeżeniem burzowym, czas do zmroku, wschód i zachód słońca,
-bateria w dniach, kroki, tętno i wysokość. Duże, czytelne cyfry, czerwony tryb nocny i duże strefy dotyku.
+bateria w dniach, kroki, tętno i wysokość. Duże, czytelne cyfry, bursztynowy tryb nocny i duże strefy dotyku.
 
 ## Polski
 

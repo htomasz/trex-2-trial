@@ -56,37 +56,38 @@ for (const variant of VARIANTS) {
     assert.equal(types.filter((t) => t === 'W.IMG_TIME').length, 1)
     const dateTexts = visible.filter((w) => w.type === 'W.TEXT_IMG' && 'text' in w.opts).map((w) => w.opts.text)
     assert.deepEqual(dateTexts, ['05.12.', '26'], 'date DD/MM/YY ("." is drawn as a slash)')
-    for (const w of visible.filter((w) => w.type === 'W.TEXT_IMG' && 'text' in w.opts)) assert.equal(w.opts.dot_image, 'dtn_slash.png', 'red night date')
+    for (const w of visible.filter((w) => w.type === 'W.TEXT_IMG' && 'text' in w.opts)) assert.equal(w.opts.dot_image, 'dtn_slash.png', 'night date')
     assert.equal(types.filter((t) => t === 'W.BUTTON').length, 1, 'only the reveal button')
     assert.equal(sim.timers.filter((t) => !t.stopped).length, 0, 'no seconds timer at night')
 
     sim.widgets.find((w) => w.type === 'W.BUTTON' && w.visible).opts.click_func()
     const shown = sim.widgets.filter((w) => w.visible)
-    assert.ok(shown.some((w) => w.opts.src === 'red/bg.png'), 'after a tap at night the full face is red')
+    assert.ok(shown.some((w) => w.opts.src === 'night/bg.png'), 'after a tap at night the full face is amber')
     assert.ok(!shown.some((w) => w.opts.src === 'bg.png' || w.opts.src === 'bg_night.png'))
     const images = imagesOf(shown).values().filter((n) => n !== 'empty.png')
-    for (const name of images) assert.ok(name.startsWith('red/'), `not red at night: ${name}`)
+    for (const name of images) assert.ok(name.startsWith('night/'), `not a night image: ${name}`)
     assert.equal(shown.filter((w) => w.type === 'W.BUTTON').length, 13)
     assert.equal(sim.timers.filter((t) => !t.stopped).length, 1)
   })
 
-  test(`${variant}: the red face uses only pure red pixels`, async (t) => {
+  test(`${variant}: night images have no blue light`, async (t) => {
     const { execFileSync } = await import('node:child_process')
     let raw
     try {
       raw = execFileSync('python3', ['-c', `
 import sys, glob
 from PIL import Image
-bad = [f for f in glob.glob(sys.argv[1] + '/*.png')
-       if any(g or b for r, g, b, a in Image.open(f).convert('RGBA').getdata() if a)]
-print(len(glob.glob(sys.argv[1] + '/*.png')), len(bad), *bad[:3])`, join(root, 'faces', variant, 'assets', 'trex2', 'red')], { stdio: 'pipe' })
+d = sys.argv[1]
+files = glob.glob(d + '/night/*.png') + glob.glob(d + '/n[hm]_*.png') + glob.glob(d + '/dtn_*.png') + [d + '/bg_night.png']
+bad = [f for f in files if any(b for r, g, b, a in Image.open(f).convert('RGBA').getdata() if a)]
+print(len(files), len(bad), *bad[:3])`, join(root, 'faces', variant, 'assets', 'trex2')], { stdio: 'pipe' })
     } catch {
       t.skip('needs python3 with Pillow (runs in the assets job)')
       return
     }
     const out = raw.toString().trim().split(' ')
-    assert.ok(Number(out[0]) > 200, 'red images generated')
-    assert.equal(out[1], '0', `images with green or blue: ${out.slice(2).join(', ')}`)
+    assert.ok(Number(out[0]) > 200, 'night images generated')
+    assert.equal(out[1], '0', `images with blue: ${out.slice(2).join(', ')}`)
   })
 
   test(`${variant}: storm warning differs from a normal fall by shape, not only colour`, async (t) => {
@@ -108,7 +109,7 @@ print(sum(x != y for x, y in zip(a, b)))`, join(root, 'faces', variant, 'assets'
 
   test(`${variant}: next alarm is split into an hour line and a minute line`, () => {
     const sim = simulate(variant, 'day')
-    const lines = sim.widgets.filter((w) => w.opts.type === 'D.ALARM_CLOCK' && !w.opts.font_array[0].startsWith('red/'))
+    const lines = sim.widgets.filter((w) => w.opts.type === 'D.ALARM_CLOCK' && !w.opts.font_array[0].startsWith('night/'))
     assert.equal(lines.length, 2)
     const [hour, minute] = lines
     assert.equal(hour.opts.align_h, 'A.LEFT')

@@ -61,38 +61,38 @@ The labels on the watch are in Polish (`dni` = days); everything else is numbers
 
 | On wake | After a tap |
 | :-: | :-: |
-| <img src="docs/images/color-night.png" width="260" alt="Night mode: red time and date"> | <img src="docs/images/color-night-full.png" width="260" alt="The whole face in red"> |
+| <img src="docs/images/color-night.png" width="260" alt="Night mode: amber time and date"> | <img src="docs/images/color-night-full.png" width="260" alt="The whole face in amber"> |
 
-At night the face is **all red**. When the watch wakes you see only the time and date.
-**One tap** shows the full face, also in red, so your eyes stay adapted to the dark.
+At night the face is **amber** (warm orange, no blue light). When the watch wakes you see only the time and date.
+**One tap** shows the full face in the same colour, so your eyes stay adapted to the dark.
 When the screen turns off, it goes back to time and date. Normal colours return at 06:00.
 
-#### Why red
+#### Why amber and not red
 
-- **Eyesight.** The rods we use to see in the dark barely react to red light. After a glance at a red screen you
-  can still see the trail and the inside of the tent. White light blinds you for minutes.
-- **Animals.** Deer, wild boar and foxes have two kinds of cones: they see blue and ultraviolet best, green well and
-  red worst, as a dark colour. A green screen would be clearly visible to them. No colour is invisible to every animal
-  (birds see red well), but pure red comes closest.
+- **Readability first.** Pure red protects night vision best, but on a small screen it is dark: the smaller text
+  was unreadable, even with glasses. Amber looks many times brighter to the eye, so everything stays readable,
+  and every value is drawn at full brightness.
+- **Night vision.** Amber has no blue light, the part that hurts dark adaptation most and keeps you awake.
+  It dazzles far less than a white screen, a little more than pure red.
+- **Wildlife.** Deer, wild boar and foxes see blue and ultraviolet best, green well and red worst. They see amber better
+  than red but worse than white, because it has no blue. The screen is small and lit for a few seconds.
   Sources: [Penn State Deer Research](https://www.deer.psu.edu/the-eyes-have-it/),
   [Newman & D'Angelo 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC10854973).
-- **Battery.** An AMOLED screen only lights what is drawn, and pure red lights one sub-pixel out of three.
-  The full red face uses about **60% less screen energy** than the colour one (estimate: ~1.2% vs ~3.3% of a full
-  white screen). At night you look for a few seconds, so the real saving is a fraction of a percent. The main gain is
-  your eyesight.
+- **Battery.** An AMOLED screen only lights what is drawn. Amber never lights the blue sub-pixels, so the full night
+  face uses about **30% less screen energy** than the colour one (estimate from the face image), and the time-and-date
+  screen about 60% less. At night you look for a few seconds, so the real saving is a fraction of a percent.
 
 ### Readability and colour blindness
 
 Large digits, high contrast and no tiny labels, so people of any age can read it.
-The face **never says anything with colour alone**: the storm warning is an arrow with two heads and the current second is
-a longer tick. So everything works in mono, in the red night face and for colour-blind people. The night red is pure
-(no green or blue), so people with the most common colour blindness see it normally, and with protanopia darker but
-still readable.
+The face **never says anything with colour alone**: the storm warning is an arrow with two heads and the current
+second is a longer tick. So everything works in mono, in the amber night face and for colour-blind people. Amber is
+bright for every type of colour blindness, including protanopia, where pure red looks very dark.
 
 ### Battery saving
 
 Black background (black AMOLED pixels draw no power), thin outlines instead of fills, seconds only while the screen is
-on (at night only after a tap), red face at night, no power-hungry compass.
+on (at night only after a tap), amber face at night, no power-hungry compass.
 
 | Colour | Monochrome |
 | :---: | :---: |

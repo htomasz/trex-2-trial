@@ -59,38 +59,39 @@
 
 | Po wybudzeniu | Po dotknięciu ekranu |
 | :-: | :-: |
-| <img src="docs/images/color-night.png" width="260" alt="Tryb nocny: czerwona godzina i data"> | <img src="docs/images/color-night-full.png" width="260" alt="Cała tarcza na czerwono"> |
+| <img src="docs/images/color-night.png" width="260" alt="Tryb nocny: bursztynowa godzina i data"> | <img src="docs/images/color-night-full.png" width="260" alt="Cała tarcza w kolorze bursztynu"> |
 
-W nocy tarcza jest **cała czerwona**. Po wybudzeniu widać tylko godzinę i datę.
-**Jedno dotknięcie** pokazuje całą tarczę, również na czerwono, żeby oko nie traciło przyzwyczajenia do ciemności.
+W nocy tarcza jest **bursztynowa** (ciepły pomarańcz, bez niebieskiego światła). Po wybudzeniu widać tylko godzinę i datę.
+**Jedno dotknięcie** pokazuje całą tarczę w tym samym kolorze, żeby oko nie traciło przyzwyczajenia do ciemności.
 Gdy ekran zgaśnie, wraca sam czas i data. O 6:00 wracają normalne kolory.
 
-#### Dlaczego czerwony
+#### Dlaczego bursztyn, a nie czerwień
 
-- **Wzrok.** Pręciki w oku, którymi widzimy po zmroku, prawie nie reagują na czerwień.
-  Po spojrzeniu na czerwony ekran dalej widzisz ścieżkę i wnętrze namiotu. Białe światło oślepia na kilka minut.
-- **Zwierzęta.** Jelenie, sarny, dziki i lisy mają dwa rodzaje czopków: najlepiej widzą niebieski i ultrafiolet,
-  dobrze zielony, a czerwień najsłabiej, jako ciemny kolor. Zielony ekran byłby dla nich wyraźnie widoczny.
-  Nie ma koloru, którego nie widzi żadne zwierzę (ptaki widzą czerwień dobrze), ale czysta czerwień jest najbliżej.
+- **Czytelność przede wszystkim.** Czysta czerwień najlepiej chroni wzrok w ciemności, ale na małym ekranie jest ciemna:
+  drobniejsze napisy były nieczytelne, nawet w okularach. Bursztyn jest wielokrotnie jaśniejszy dla oka,
+  więc wszystko da się przeczytać, a każda wartość ma pełną jasność.
+- **Wzrok w ciemności.** Bursztyn nie ma niebieskiego światła, które najmocniej psuje widzenie po zmroku i rozbudza.
+  Oślepia dużo mniej niż biały ekran, choć trochę bardziej niż czysta czerwień.
+- **Zwierzęta.** Jelenie, sarny, dziki i lisy widzą najlepiej niebieski i ultrafiolet, dobrze zielony, a czerwień najsłabiej.
+  Bursztyn widzą lepiej niż czerwień, ale słabiej niż biel, bo nie ma w nim niebieskiego. Ekran jest mały i świeci kilka sekund.
   Źródła: [Penn State Deer Research](https://www.deer.psu.edu/the-eyes-have-it/),
   [Newman i D'Angelo 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC10854973).
-- **Bateria.** Na AMOLED świeci tylko to, co narysowane, a czysta czerwień zapala jeden subpiksel z trzech.
-  Cała czerwona tarcza zużywa około **60% mniej energii ekranu** niż kolorowa (szacunek: około 1,2% wobec 3,3%
-  całego białego ekranu). W nocy patrzysz na zegarek po kilka sekund, więc realnie to ułamek procenta baterii.
-  Główna korzyść to wzrok.
+- **Bateria.** Na AMOLED świeci tylko to, co narysowane. Bursztyn nie zapala niebieskich subpikseli,
+  więc cała tarcza nocą zużywa około **30% mniej energii ekranu** niż kolorowa (szacunek z obrazu tarczy),
+  a sam ekran z godziną i datą około 60% mniej. W nocy patrzysz po kilka sekund, więc realnie to ułamek procenta baterii.
 
 ### Czytelność i daltonizm
 
 Duże cyfry, wysoki kontrast i brak drobnych podpisów, żeby tarczę czytały osoby w każdym wieku.
 Tarcza **nigdy nie mówi czegoś samym kolorem**: ostrzeżenie burzowe to strzałka z dwoma grotami,
-a bieżąca sekunda to dłuższa kreska. Dzięki temu wszystko działa w monochromie, w nocy na czerwono
-i dla osób z daltonizmem. Czerwień nocna jest czysta (bez zieleni i niebieskiego), więc osoby z najczęstszym
-daltonizmem widzą ją normalnie, a z protanopią ciemniej, ale nadal czytelnie.
+a bieżąca sekunda to dłuższa kreska. Dzięki temu wszystko działa w monochromie, w nocy w bursztynie
+i dla osób z daltonizmem. Bursztyn jest jasny dla każdego rodzaju daltonizmu, także dla osób z protanopią,
+które słabo widzą czystą czerwień.
 
 ### Oszczędzanie baterii
 
 Czarne tło (na AMOLED czarne piksele nie zużywają prądu), cienkie kontury zamiast wypełnień,
-sekundy liczone tylko przy włączonym ekranie (w nocy dopiero po dotknięciu), czerwona tarcza w nocy, brak obciążającego kompasu.
+sekundy liczone tylko przy włączonym ekranie (w nocy dopiero po dotknięciu), bursztynowa tarcza w nocy, brak obciążającego kompasu.
 
 | Kolor | Monochrom |
 | :---: | :---: |
