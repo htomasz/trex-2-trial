@@ -54,7 +54,7 @@ so the day and night faces are the same code. `setMode()` only toggles visibilit
 | What | When it runs |
 | --- | --- |
 | Seconds ring | Every second for `SECONDS_RUN_S` (10) seconds after the screen turns on, then hidden |
-| Version mark | Shown on wake, hidden on the tick after `VERSION_SHOW_S` (3) seconds; one image, `version.png`, generated from `package.json` |
+| Version mark | Shown on wake, hidden on the tick after `VERSION_SHOW_S` (10) seconds, together with the seconds ring; one image, `version.png`, generated from `package.json` |
 | Extras (trend, dusk/sunrise, battery days, storm check) | On wake, then on every full minute while the screen is on |
 | Everything else | Updated by the system (`IMG_TIME`, `TEXT_IMG` data types): weather, UV and humidity are not polled by the face |
 

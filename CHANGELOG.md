@@ -6,6 +6,13 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.6.3] - 2026-12-05
+
+### Changed
+- The version mark next to the S now shows for 10 seconds (was 3) and hides together with the seconds ring, so it is
+  easy to spot. At night it shows after you tap the screen; the first night screen stays clean. No extra battery use:
+  the seconds timer runs for those 10 seconds anyway.
+
 ## [1.6.2] - 2026-12-05
 
 ### Added
@@ -169,7 +176,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - One-click installers for Windows, macOS and Linux.
 - Asset generator, simulator-based tests, preview renderer and CI.
 
-[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.6.2...HEAD
+[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.6.3...HEAD
+[1.6.3]: https://github.com/htomasz/trex-2-trial/compare/v1.6.2...v1.6.3
 [1.6.2]: https://github.com/htomasz/trex-2-trial/compare/v1.6.1...v1.6.2
 [1.6.1]: https://github.com/htomasz/trex-2-trial/compare/v1.6.0...v1.6.1
 [1.6.0]: https://github.com/htomasz/trex-2-trial/compare/v1.5.0...v1.6.0

@@ -330,7 +330,7 @@ test('docs: the tap-zone tables list the real size of every zone', () => {
 })
 
 for (const variant of VARIANTS) {
-  test(`${variant}: the version mark shows for 3 s after a wake, then hides`, () => {
+  test(`${variant}: the version mark shows for 10 s after a wake, together with the seconds ring`, () => {
     const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
     const layout = JSON.parse(readFileSync(join(root, 'tools', 'layout.json'), 'utf8'))
     assert.equal(layout.images.version.text, `v${pkg.version}`, 'version.png is out of date: run npm run build:faces')
@@ -343,19 +343,21 @@ for (const variant of VARIANTS) {
     const tick = () => sim.timers.find((t) => !t.stopped).cb()
     assert.ok(mark.visible, 'shown on wake')
     assert.ok(!amberMark.visible, 'the hidden amber face keeps its mark hidden')
+    for (let i = 0; i < 9; i++) tick()
+    assert.ok(mark.visible, 'still shown after 9 s')
     tick()
-    tick()
-    assert.ok(mark.visible, 'still shown after 2 s')
-    tick()
-    assert.ok(!mark.visible, 'hidden after 3 s')
+    assert.ok(!mark.visible, 'hidden after 10 s')
     const delegate = sim.widgets.find((w) => w.type === 'W.WIDGET_DELEGATE').opts
     delegate.pause_call()
     delegate.resume_call()
     assert.ok(mark.visible, 'shown again on the next wake')
   })
 
-  test(`${variant}: the minimal night screen has no version mark`, () => {
+  test(`${variant}: at night the version mark shows after a tap, not on the minimal screen`, () => {
     const sim = simulate(variant, 'night')
-    assert.ok(!sim.widgets.some((w) => w.visible && /version\.png$/.test(w.opts.src ?? '')))
+    const visibleMarks = () => sim.widgets.filter((w) => w.visible && /version\.png$/.test(w.opts.src ?? ''))
+    assert.equal(visibleMarks().length, 0)
+    sim.widgets.find((w) => w.type === 'W.BUTTON' && w.visible).opts.click_func()
+    assert.deepEqual(visibleMarks().map((w) => w.opts.src), ['night/version.png'])
   })
 }

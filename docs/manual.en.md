@@ -179,7 +179,7 @@ then rebuild and reinstall (see [CONTRIBUTING.md](https://github.com/htomasz/tre
 | `FAST_FALL_HPA` | 3 | Fall that shows the arrow with two heads |
 | `STORM_VIBRATE` | `true` | Vibrate on a new storm warning (`false` turns it off) |
 | `SECONDS_RUN_S` | 10 | How long the seconds ring runs after the screen turns on (`0` = always) |
-| `VERSION_SHOW_S` | 3 | How long the version mark next to the S shows after the screen turns on (`0` = never) |
+| `VERSION_SHOW_S` | 10 | How long the version mark next to the S shows after the screen turns on (`0` = never) |
 | `BATTERY_MIN_HOURS` | 6 | Hours after charging before battery days appear |
 | `APPS` | | Apps opened by the tap zones |
 
@@ -196,8 +196,8 @@ To save battery. It runs for 10 seconds after the screen turns on, about as long
 (`0` = always) if you prefer.
 
 **How do I see which version is on the watch?**
-Right after the screen turns on, for 3 seconds, a small mark such as `v1.6.2` shows next to the S at the bottom. Then
-it hides. The installer prints the version too, e.g. `[Trail Mono - 1.6.2]`.
+Right after the screen turns on (at night: after you tap the screen), for 10 seconds, a small mark such as `v1.6.3`
+shows next to the S at the bottom. It hides together with the seconds ring. The installer prints the version too, e.g. `[Trail Mono - 1.6.3]`.
 
 **Does it work without the phone?**
 Yes. Time, seconds, battery, steps, heart rate, altitude, pressure and the trend work without the phone.
