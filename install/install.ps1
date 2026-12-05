@@ -45,20 +45,26 @@ function Install-Node {
   $arch = if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64') { 'arm64' } else { 'x64' }
   $name = "node-$NodeVersion-win-$arch"
   Title "Pobieram Node.js $NodeVersion (jednorazowo, ok. 30 MB)…"
-  $zip = Join-Path $env:TEMP "$name.zip"
+  # a new, private temporary folder for every download (nothing else can swap the file in between)
+  $tmp = Join-Path $env:TEMP ("trail-" + [guid]::NewGuid().ToString('N'))
+  New-Item -ItemType Directory -Path $tmp | Out-Null
+  $zip = Join-Path $tmp "$name.zip"
   try {
     Invoke-WebRequest "https://nodejs.org/dist/$NodeVersion/$name.zip" -OutFile $zip -UseBasicParsing
-  } catch { Fail "nie udało się pobrać Node.js ($name). Sprawdź internet." }
+  } catch {
+    Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue
+    Fail "nie udało się pobrać Node.js ($name). Sprawdź internet."
+  }
   $actual = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant()
   if ($actual -ne $NodeSha256["win-$arch"]) {
-    Remove-Item $zip -Force
+    Remove-Item $tmp -Recurse -Force
     Fail 'plik Node.js ma złą sumę kontrolną (uszkodzony albo podmieniony). Nic nie zostało zainstalowane.'
   }
   $nodeDir = Join-Path $ToolsDir 'node'
   if (Test-Path $nodeDir) { Remove-Item $nodeDir -Recurse -Force }
   Expand-Archive $zip -DestinationPath $ToolsDir -Force
   Rename-Item (Join-Path $ToolsDir $name) 'node'
-  Remove-Item $zip -Force
+  Remove-Item $tmp -Recurse -Force
   Say "Node.js $NodeVersion gotowy (suma kontrolna zgodna)."
 }
 

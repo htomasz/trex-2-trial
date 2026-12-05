@@ -109,6 +109,10 @@ W nocy tarcza jest **bursztynowa** (ciepły pomarańcz, bez niebieskiego świat�
 **Jedno dotknięcie** pokazuje całą tarczę w tym samym kolorze, żeby oko nie traciło przyzwyczajenia do ciemności.
 Gdy ekran zgaśnie, wraca sam czas i data. O 6:00 wracają normalne kolory.
 
+<p align="center"><img src="docs/images/photos/noc-pelna.jpg" width="320" alt="Zdjęcie prawdziwego T-Rex 2 nocą: cała bursztynowa tarcza, wersja 1.6.8"></p>
+
+*Prawdziwy zegarek, 0:47 w nocy, po dotknięciu ekranu. Zdjęcie z telefonu, bez obróbki kolorów.*
+
 #### Dlaczego bursztyn, a nie czerwień
 
 - **Czytelność przede wszystkim.** Czysta czerwień najlepiej chroni wzrok w ciemności, ale na małym ekranie jest ciemna:

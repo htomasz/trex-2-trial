@@ -8,14 +8,15 @@ zrzuty ekranu.
 | --- | --- |
 | `dzien.jpg` | Day face on the wrist, daylight / Tarcza w dzień na ręce, światło dzienne |
 | `noc-start.jpg` | Night: first screen after a wake (time + date) / Noc: pierwszy ekran po wybudzeniu |
-| `noc-pelna.jpg` | Night: full amber face after a tap / Noc: cała bursztynowa tarcza po dotknięciu |
+| `noc-pelna.jpg` ✓ | Night: full amber face after a tap / Noc: cała bursztynowa tarcza po dotknięciu |
 | `wersja.jpg` | Close-up of the version mark next to the S / Zbliżenie numeru wersji przy S |
 | `teren.jpg` | Optional: outdoors, in use / Opcjonalnie: w terenie |
 
 Rules / Zasady (checked by `test/watchface.test.js`):
 
 - JPEG, long side at most 1600 px, at most 600 KB. / JPEG, dłuższy bok maks. 1600 px, maks. 600 KB.
-- No location in the file (EXIF GPS removed). / Bez lokalizacji w pliku (usunięte EXIF GPS).
+- No EXIF or XMP metadata at all (location, phone model, serial number, time). / Bez żadnych metadanych EXIF i XMP
+  (lokalizacja, model telefonu, numer seryjny, czas).
 - Every photo here is shown in `README.md`. / Każde zdjęcie z tego folderu jest pokazane w `README.md`.
 
 Prepare a photo on Linux / Przygotowanie zdjęcia w Linuksie:

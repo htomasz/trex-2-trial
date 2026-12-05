@@ -110,6 +110,10 @@ At night the face is **amber** (warm orange, no blue light). When the watch wake
 **One tap** shows the full face in the same colour, so your eyes stay adapted to the dark.
 When the screen turns off, it goes back to time and date. Normal colours return at 06:00.
 
+<p align="center"><img src="docs/images/photos/noc-pelna.jpg" width="320" alt="Photo of a real T-Rex 2 at night: the whole amber face, version 1.6.8"></p>
+
+*The real watch at 0:47 at night, after a tap. A phone photo, colours not edited.*
+
 #### Why amber and not red
 
 - **Readability first.** Pure red protects night vision best, but on a small screen it is dark: the smaller text

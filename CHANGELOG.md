@@ -6,6 +6,28 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.6.9] - 2026-12-06
+
+### Added
+- The first photo of the real watch: the whole amber night face at 0:47, version 1.6.8
+  (`docs/images/photos/noc-pelna.jpg`), shown in the README next to the night screenshots.
+
+### Security
+- Release: building and publishing are separate jobs. npm, zeus-cli and Python run with a read-only token; the job
+  that signs the build provenance and creates the release runs no packages, only checks the files against their
+  checksums, signs and uploads them. The release no longer uses the npm cache.
+- npm never runs package install scripts in this repository (`.npmrc`), and CI checks the registry signatures of
+  every package (`npm audit signatures`).
+- Dependabot waits 7 days after a new version is published before proposing it (protects against hijacked
+  releases).
+- Installers: the Windows installer downloads Node.js into a new private temporary folder; both installers clean up
+  after a failed download.
+- Photos must have no EXIF or XMP metadata at all, not only no GPS.
+- New tests keep this in place: workflows have a read-only token by default, no `pull_request_target`/`workflow_run`,
+  no event data in scripts, `checkout` without a stored token; the release publish job runs no packages; every
+  locked npm package comes from registry.npmjs.org with a sha512 checksum; Dependabot has a cooldown.
+- `SECURITY.md` describes the protections and the known limits.
+
 ## [1.6.8] - 2026-12-05
 
 ### Added

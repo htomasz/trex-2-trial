@@ -250,6 +250,40 @@ test('GitHub Actions are pinned to commit SHAs', () => {
   }
 })
 
+test('workflows: least privilege, no untrusted triggers, signing kept apart from npm', () => {
+  const dir = join(root, '.github', 'workflows')
+  for (const f of readdirSync(dir).filter((n) => n.endsWith('.yml'))) {
+    const text = readFileSync(join(dir, f), 'utf8')
+    assert.match(text, /^permissions:( read-all|\n {2}contents: read$)/m, `${f}: read-only token by default`)
+    assert.doesNotMatch(text, /pull_request_target|workflow_run/, `${f}: no triggers that run fork code with secrets`)
+    // values an outsider can set (PR titles, branch names, issue text) must never be pasted into a script
+    assert.doesNotMatch(text, /\$\{\{\s*github\.(event\.|head_ref)/, `${f}: event data used in an expression`)
+    for (const m of text.matchAll(/actions\/checkout@\S+[^\n]*\n((?: {8}.*\n)*)/g)) {
+      assert.match(m[1], /persist-credentials: false/, `${f}: checkout keeps the token on disk`)
+    }
+  }
+  const release = readFileSync(join(dir, 'release.yml'), 'utf8')
+  const publish = release.slice(release.indexOf('\n  publish:'))
+  const build = release.slice(release.indexOf('\n  build:'), release.indexOf('\n  publish:'))
+  assert.ok(publish.length > 20 && build.length > 20, 'release has separate build and publish jobs')
+  assert.doesNotMatch(build, /write/, 'the build job has a read-only token')
+  assert.doesNotMatch(publish, /npm|pip |checkout|cache:/, 'the publish job (which can sign and release) runs no packages')
+  assert.doesNotMatch(release, /cache: npm/, 'no shared cache in a release')
+})
+
+test('dependencies: lockfile from the npm registry only, no install scripts, Dependabot cooldown', () => {
+  const lock = JSON.parse(readFileSync(join(root, 'package-lock.json'), 'utf8'))
+  for (const [name, p] of Object.entries(lock.packages)) {
+    if (!name) continue
+    assert.match(p.resolved ?? '', /^https:\/\/registry\.npmjs\.org\//, `${name}: not from registry.npmjs.org`)
+    assert.match(p.integrity ?? '', /^sha512-/, `${name}: no sha512 integrity`)
+  }
+  assert.match(readFileSync(join(root, '.npmrc'), 'utf8'), /^ignore-scripts=true$/m)
+  const dependabot = readFileSync(join(root, '.github', 'dependabot.yml'), 'utf8')
+  assert.equal(dependabot.match(/package-ecosystem:/g).length, dependabot.match(/default-days: [1-9]/g).length,
+    'every ecosystem waits a few days before a new version')
+})
+
 test('relative links and images in the documentation resolve', () => {
   const docs = ['README.md', 'README.en.md', 'CONTRIBUTING.md', 'SECURITY.md', 'CHANGELOG.md',
     ...readdirSync(join(root, 'docs')).filter((f) => f.endsWith('.md')).map((f) => `docs/${f}`)]
@@ -443,7 +477,7 @@ for (const variant of VARIANTS) {
   })
 }
 
-test('photos of the real watch: small, without location, all shown in README', async (t) => {
+test('photos of the real watch: small, without any EXIF/XMP metadata, all shown in README', async (t) => {
   const dir = join(root, 'docs', 'images', 'photos')
   const photos = readdirSync(dir).filter((n) => /\.(jpe?g|png)$/i.test(n))
   if (photos.length === 0) {
@@ -462,18 +496,19 @@ import sys, os
 from PIL import Image
 for path in sys.argv[1:]:
     im = Image.open(path)
-    gps = 34853 in im.getexif()
-    print(os.path.basename(path), max(im.size), os.path.getsize(path), gps)
+    exif = len(im.getexif()) > 0 or 'exif' in im.info
+    xmp = 'xmp' in im.info or b'http://ns.adobe.com/xap/' in open(path, 'rb').read()
+    print(os.path.basename(path), max(im.size), os.path.getsize(path), exif or xmp)
 `, ...photos.map((n) => join(dir, n))], { encoding: 'utf8' })
   } catch {
     t.skip('python3 with Pillow not available')
     return
   }
   for (const line of out.trim().split('\n')) {
-    const [name, side, bytes, gps] = line.split(' ')
+    const [name, side, bytes, meta] = line.split(' ')
     assert.ok(Number(side) <= 1600, `${name}: ${side} px, at most 1600`)
     assert.ok(Number(bytes) <= 600 * 1024, `${name}: ${bytes} bytes, at most 600 KB`)
-    assert.equal(gps, 'False', `${name} contains a GPS location`)
+    assert.equal(meta, 'False', `${name} has EXIF/XMP metadata (location, phone model, time): strip it`)
   }
 })
 

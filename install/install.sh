@@ -72,7 +72,7 @@ install_node() {
   url="https://nodejs.org/dist/${NODE_VERSION}/node-${NODE_VERSION}-${platform}.tar.gz"
   tmp="$(mktemp -d)"
   curl --proto '=https' --tlsv1.2 -fL --progress-bar "$url" -o "$tmp/node.tar.gz" ||
-    fail "nie udało się pobrać $url. Sprawdź internet."
+    { rm -rf "$tmp"; fail "nie udało się pobrać $url. Sprawdź internet."; }
   actual="$(sha256_of "$tmp/node.tar.gz")"
   if [ "$actual" != "$expected" ]; then
     rm -rf "$tmp"
@@ -80,7 +80,7 @@ install_node() {
   fi
   rm -rf "$TOOLS_DIR/node"
   mkdir -p "$TOOLS_DIR/node"
-  tar -xzf "$tmp/node.tar.gz" -C "$TOOLS_DIR/node" --strip-components=1
+  tar -xzf "$tmp/node.tar.gz" -C "$TOOLS_DIR/node" --strip-components=1 --no-same-owner
   rm -rf "$tmp"
   info "Node.js ${NODE_VERSION} gotowy (suma kontrolna zgodna)."
 }

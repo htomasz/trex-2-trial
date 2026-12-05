@@ -11,20 +11,21 @@ env:
   ZEUS_CLI_VERSION: 1.10.3
 
 jobs:
-  release:
+  # 1) Build with a read-only token. npm and zeus-cli (and everything they install) run only here,
+  #    so a bad package cannot create releases or sign attestations.
+  build:
+    name: Build release files
     runs-on: ubuntu-latest
     permissions:
-      contents: write # create the GitHub release
-      id-token: write # sign the build provenance
-      attestations: write
+      contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # no npm cache in a release: a cache written by another run must not reach release files
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
-          cache: npm
       - run: npm ci && npm test
 
       - name: Package the installer
@@ -56,6 +57,44 @@ jobs:
       - name: Checksums
         run: (cd dist && sha256sum ./*.zip ./*.zab 2>/dev/null > SHA256SUMS.txt; cat SHA256SUMS.txt)
 
+      - name: Release notes from CHANGELOG
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          awk -v v="$VERSION" '$0 ~ "^## \\[" v "\\]" {f=1; next} /^## \[/ {f=0} f' CHANGELOG.md > dist/notes.md
+          {
+            echo
+            echo "**Instalacja / Install:** pobierz \`Trail-T-Rex2-${VERSION}.zip\` i postępuj według [instrukcji](https://github.com/htomasz/trex-2-trial/blob/main/docs/install.md) · download it and follow the [guide](https://github.com/htomasz/trex-2-trial/blob/main/docs/install.en.md)."
+            echo "**Watch-face sites:** \`Trail-T-Rex2-${VERSION}-store.zip\` has the upload files (\`device.zip\`, \`.zab\`), previews and descriptions."
+          } >> dist/notes.md
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-files
+          path: |
+            dist/*.zip
+            dist/*.zab
+            dist/SHA256SUMS.txt
+            dist/notes.md
+          if-no-files-found: error
+          retention-days: 3
+
+  # 2) Sign and publish. No npm, no checkout of code that runs: only the files built above.
+  publish:
+    name: Sign and publish
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # create the GitHub release
+      id-token: write # sign the build provenance
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-files
+          path: dist
+      - name: Check the files against the checksums
+        run: (cd dist && cat SHA256SUMS.txt && sha256sum -c SHA256SUMS.txt)
+
       - name: Build provenance (verify with `gh attestation verify <file> -R htomasz/trex-2-trial`)
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
@@ -67,20 +106,11 @@ jobs:
         with:
           subject-path: dist/*.zab
 
-      - name: Release notes from CHANGELOG
-        run: |
-          VERSION="${GITHUB_REF_NAME#v}"
-          awk -v v="$VERSION" '$0 ~ "^## \\[" v "\\]" {f=1; next} /^## \[/ {f=0} f' CHANGELOG.md > notes.md
-          {
-            echo
-            echo "**Instalacja / Install:** pobierz \`Trail-T-Rex2-${VERSION}.zip\` i postępuj według [instrukcji](https://github.com/htomasz/trex-2-trial/blob/main/docs/install.md) · download it and follow the [guide](https://github.com/htomasz/trex-2-trial/blob/main/docs/install.en.md)."
-            echo "**Watch-face sites:** \`Trail-T-Rex2-${VERSION}-store.zip\` has the upload files (\`device.zip\`, \`.zab\`), previews and descriptions."
-          } >> notes.md
-
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }} # the code is not cloned in this job
         run: |
           shopt -s nullglob
           gh release create "$GITHUB_REF_NAME" dist/*.zip dist/*.zab dist/SHA256SUMS.txt \
-            --title "Trail $GITHUB_REF_NAME" --notes-file notes.md
+            --title "Trail $GITHUB_REF_NAME" --notes-file dist/notes.md

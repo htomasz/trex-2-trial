@@ -30,6 +30,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Packages are signed by the npm registry
+        run: npm audit signatures
       - run: npm run lint
       - run: npm test
       - name: Faces are in sync with src/

@@ -19,11 +19,30 @@ The installers never use `sudo`/administrator rights, `eval`, or pipe downloads 
 
 ## How the repository is protected
 
-- GitHub Actions are pinned to commit SHAs and run with read-only permissions by default.
+- GitHub Actions are pinned to commit SHAs and run with read-only permissions by default. No workflow uses
+  `pull_request_target` or `workflow_run`, none pastes pull-request text into a script, and `checkout` never
+  keeps the token on disk.
+- Releases are made in two jobs. The **build** job (npm, zeus-cli, Python) has a read-only token. The **publish**
+  job, the only one that can sign and create a release, runs no packages and no code from the repository: it checks
+  the built files against `SHA256SUMS.txt`, signs them and uploads them. Releases use no shared cache.
+- npm packages never run install scripts here (`.npmrc`: `ignore-scripts=true`); every package in
+  `package-lock.json` comes from registry.npmjs.org with a sha512 checksum, and CI checks the registry signatures
+  (`npm audit signatures`).
 - CodeQL scans JavaScript, Python and the workflows; OpenSSF Scorecard rates the setup.
 - Pull requests get a dependency review that blocks new dependencies with high-severity advisories.
-- Dependabot proposes monthly updates for npm, pip and GitHub Actions.
+- Dependabot proposes monthly updates for npm, pip and GitHub Actions, only for versions that have been public
+  for at least 7 days (a hijacked release is usually pulled within that time). Security fixes are not delayed.
 - The installer CI job downloads the pinned Node.js on Linux, macOS and Windows and verifies its checksum.
+- Photos in `docs/images/photos/` have no EXIF or XMP metadata (no location, phone model or time).
+- Tests check all of the above, so a change that weakens it fails CI.
+
+## Known limits
+
+- `zeus-cli` is pinned, but the packages it depends on are not (it is installed without a lockfile, and it needs
+  its install scripts). It comes from Zepp, through npm, which checks package integrity.
+- `tools/pin-node.mjs` trusts `SHASUMS256.txt` from nodejs.org over HTTPS. To check it more strongly, verify the
+  file's GPG signature against the [Node.js release keys](https://github.com/nodejs/node#release-keys) before
+  committing new sums.
 
 ## Reporting a vulnerability
 

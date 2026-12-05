@@ -1,4 +1,6 @@
 # One grouped pull request per ecosystem per month instead of one per package.
+# Cooldown: a new version is proposed only after it has been public for 7 days, so a hijacked release
+# (usually found and pulled within hours or days) never reaches this repository. Security fixes are not delayed.
 # ESLint packages must move together (@eslint/js N needs eslint N), so they share a group.
 version: 2
 updates:
@@ -6,6 +8,8 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 3
     groups:
       eslint:
@@ -18,6 +22,8 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 7
     groups:
       actions:
         patterns: ['*']
@@ -26,6 +32,8 @@ updates:
     directory: /tools
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 7
     groups:
       python:
         patterns: ['*']
