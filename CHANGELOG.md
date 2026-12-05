@@ -6,6 +6,12 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-05
+
+### Fixed
+- Sunrise time ran into the date on the watch: the watch gives every digit the same width, so narrow digits such as `1` left gaps (`1 029`, `1 5:32`) and rows were wider than designed. All digits are now drawn with equal width, and the sunrise, date and sunset row is laid out from those widths (26.6 px, with room for `15.12.2026`).
+- `hPa` overlapped the weather icon; pressure and steps moved slightly left.
+
 ## [1.1.0] - 2026-12-05
 
 ### Changed
@@ -33,6 +39,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - One-click installers for Windows, macOS and Linux.
 - Asset generator, simulator-based tests, preview renderer and CI.
 
-[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/htomasz/trex-2-trial/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/htomasz/trex-2-trial/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/htomasz/trex-2-trial/releases/tag/v1.0.0

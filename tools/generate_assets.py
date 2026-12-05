@@ -56,21 +56,22 @@ NIGHT_DOT = "#4a4636"
 L = {
     "time": {"baseline": 262, "hours_right": 213, "minutes_left": 242, "size": 102, "stroke": 1.6},
     "battery": {"icon": [195, 47], "text_x": 226, "baseline": 59, "size": 14},
-    "pressure": {"x": 149, "baseline": 111, "size": 26},
-    "weather_icon": {"center": [252, 102], "w": 48, "h": 44},
+    "pressure": {"x": 137, "baseline": 111, "size": 26},
+    "weather_icon": {"center": [255, 102], "w": 48, "h": 44},
     "temp": {"x": 287, "baseline": 113, "size": 28},
     # UV + humidity row (x positions are computed in place_rows())
     "uv": {"baseline": 160, "size": 21, "label_size": 13, "gap": 34},
     "humidity": {"baseline": 160, "size": 21},
     # sunrise left of the hours, sunset right of the minutes, in one row with the date
-    "sunrise": {"center_x": 84, "baseline": 295, "size": 32},
-    "sunset": {"center_x": 378, "baseline": 295, "size": 32},
+    "sunrise": {"baseline": 295, "size": 26.6},
+    "sunset": {"baseline": 295, "size": 26.6},
+    "sun_row": {"gap": 10},
     "alarm_icon": {"center": [396, 190.5]},
     # next alarm in two lines: hour above, minutes below (bold)
     "alarm_time": {"center_x": 396, "hour_baseline": 236, "minute_baseline": 261, "size": 22, "stroke": 0.5},
     "moon": {"center": [58, 190.5], "r": 9},
-    "date": {"baseline": 295, "size": 32, "h_space": 1},
-    "steps": {"x": 149, "baseline": 345, "size": 24},
+    "date": {"baseline": 295, "size": 26.6, "h_space": 1},
+    "steps": {"x": 144, "baseline": 345, "size": 24},
     "distance": {"x": 268, "baseline": 345, "size": 24},
     "heart": {"x": 162, "baseline": 396, "size": 24},
     "altitude": {"x": 264, "baseline": 396, "size": 24},
@@ -133,9 +134,12 @@ def glyph_image(text: str, size: float, color: str, cell_h: int, ascent: int, wi
     return big.resize((w, h), Image.LANCZOS)
 
 
-def digit_set(prefix: str, size: float, color: str, extra: dict[str, str] | None = None, tabular: bool = False,
+def digit_set(prefix: str, size: float, color: str, extra: dict[str, str] | None = None, tabular: bool = True,
               file: Path | None = None, stroke: float = 0) -> dict:
-    """Digits 0-9 (+ extra glyphs). Returns metrics: cell height and ascent (baseline offset)."""
+    """Digits 0-9 (+ extra glyphs). Returns metrics: cell height and ascent (baseline offset).
+
+    Digits are tabular (same width, glyph centred): the watch advances every digit of a
+    TEXT_IMG by one fixed width, so narrow digits such as "1" left gaps ("1 029")."""
     ch = cap_height(size, file) + int(math.ceil(2 * stroke))
     cell_h = ch + 4
     ascent = ch + 2 - int(math.ceil(stroke))
@@ -167,9 +171,11 @@ def text_w(text: str, size: float) -> float:
 
 
 def glyphs_w(text: str, size: float, h_space: float = 0) -> int:
-    """Width of `text` drawn as separate glyph images (each rounded up), as TEXT_IMG shows it."""
+    """Width of `text` drawn as separate glyph images, as TEXT_IMG shows it (digits are tabular)."""
     f = font(size)
-    return sum(int(math.ceil(f.getlength(ch) / SS)) for ch in text) + h_space * max(len(text) - 1, 0)
+    tab = int(math.ceil(max(f.getlength(str(i)) for i in range(10)) / SS))
+    return (sum(tab if ch.isdigit() else int(math.ceil(f.getlength(ch) / SS)) for ch in text)
+            + h_space * max(len(text) - 1, 0))
 
 
 def place_rows() -> None:
@@ -183,16 +189,17 @@ def place_rows() -> None:
     xb = x0 + a + u["gap"]
     h["icon"] = [rnd(xb + 7), h["baseline"] - 8]
     h["x"] = rnd(xb + 18)
-    for key in ("sunrise", "sunset"):
+    # one row: [arrow 07:44]  15.12.2026  [arrow 15:32], measured with the widest date
+    d, row = L["date"], L["sun_row"]
+    sun_w = 18 + glyphs_w("07:44", L["sunrise"]["size"])
+    date_w = glyphs_w("15.12.2026", d["size"], d["h_space"])
+    start = 227 - (2 * sun_w + date_w + 2 * row["gap"]) / 2
+    for key, x0 in (("sunrise", start), ("sunset", start + sun_w + row["gap"] + date_w + row["gap"])):
         r = L[key]
-        tw = glyphs_w("07:44", r["size"])
-        x0 = r["center_x"] - (tw + 18) / 2
-        r["arrow"] = [rnd(x0 + 6), r["baseline"] - 12]
+        r["arrow"] = [rnd(x0 + 6), r["baseline"] - r["size"] * 0.375]
         r["x"] = rnd(x0 + 18)
-    d = L["date"]
-    total = glyphs_w("5.12.2026", d["size"], d["h_space"])
-    start = 227 - total / 2
-    d["split_x"] = rnd(start + glyphs_w("5.12.", d["size"], d["h_space"]) + d["h_space"])
+    date_x = start + sun_w + row["gap"]
+    d["split_x"] = rnd(date_x + glyphs_w("15.12.", d["size"], d["h_space"]) + d["h_space"])
     al = L["alarm_time"]
     half = glyphs_w("30", al["size"]) / 2 + al["stroke"]
     al["left_x"], al["right_x"] = rnd(al["center_x"] - half), rnd(al["center_x"] + half)
@@ -363,7 +370,7 @@ def background_full() -> str:
         o.append(txt(f"{x:.1f}", f"{y+sz*0.36:.1f}", lab, sz, col))
     # top pill: pressure | weather
     o.append(f'<rect x="104" y="78" width="246" height="48" rx="24" fill="none" stroke="{SAND}" stroke-opacity=".3"/>')
-    o.append(ic_baro(130, 102, 1.15, SAND))
+    o.append(ic_baro(121, 102, 1.15, SAND))
     o.append(f'<line x1="227" y1="88" x2="227" y2="116" stroke="{SAND}" stroke-opacity=".3"/>')
     # info row: UV, humidity, sunrise, sunset
     u, h = L["uv"], L["humidity"]
@@ -377,7 +384,7 @@ def background_full() -> str:
     o.append(f'<circle cx="227" cy="210" r="4.5" fill="{ACC}"/><circle cx="227" cy="244" r="4.5" fill="{ACC}"/>')
     # steps | distance pill
     o.append(f'<rect x="106" y="312" width="242" height="48" rx="24" fill="none" stroke="{SAND}" stroke-opacity=".3"/>')
-    o.append(ic_steps(132, 336, 0.85, ACC))
+    o.append(ic_steps(128, 336, 0.85, ACC))
     o.append(f'<line x1="227" y1="322" x2="227" y2="350" stroke="{SAND}" stroke-opacity=".3"/>')
     o.append(ic_route(250, 336, 1.0, ACC))
     # heart | altitude pill
@@ -423,7 +430,7 @@ def main(variant: str = "color") -> None:
 
     # data digit sets
     m_p = digit_set("p", L["pressure"]["size"], SAND)
-    unit_image("p_unit.png", "hPa", 12, MOSS, m_p["cell_h"], m_p["ascent"])
+    unit_image("p_unit.png", "hPa", 12, MOSS, m_p["cell_h"], m_p["ascent"], pad_left=2)
     m_t = digit_set("t", L["temp"]["size"], SAND, extra={"minus": "-"})
     unit_image("t_unit.png", "°", L["temp"]["size"], SAND, m_t["cell_h"], m_t["ascent"], pad_left=1)
     glyph_image("--", L["temp"]["size"], SAND, m_t["cell_h"], m_t["ascent"]).save(OUT / "t_invalid.png")
