@@ -6,6 +6,17 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-05
+
+### Security
+- GitHub Actions pinned to commit SHAs, checkout without persisted credentials, least-privilege permissions per job.
+- CodeQL code scanning (JavaScript, Python, workflows) and OpenSSF Scorecard.
+- Releases include `SHA256SUMS.txt` and a signed build provenance attestation.
+- Pinned tool versions: `@zeppos/zeus-cli` 1.10.3 in installers and CI, exact Python packages, Node in `.nvmrc`.
+
+### Changed
+- SECURITY.md and CONTRIBUTING.md describe supported versions, private reporting, release verification and repository rules.
+
 ## [1.2.0] - 2026-12-05
 
 ### Added
@@ -62,7 +73,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - One-click installers for Windows, macOS and Linux.
 - Asset generator, simulator-based tests, preview renderer and CI.
 
-[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.2.1...HEAD
+[1.2.1]: https://github.com/htomasz/trex-2-trial/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/htomasz/trex-2-trial/compare/v1.1.3...v1.2.0
 [1.1.3]: https://github.com/htomasz/trex-2-trial/compare/v1.1.2...v1.1.3
 [1.1.2]: https://github.com/htomasz/trex-2-trial/compare/v1.1.1...v1.1.2

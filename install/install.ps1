@@ -16,6 +16,7 @@ $ProgressPreference = 'SilentlyContinue'
 $ToolsDir = if ($env:TRAIL_TOOLS_DIR) { $env:TRAIL_TOOLS_DIR } else { Join-Path $env:LOCALAPPDATA 'trail-watchface' }
 $RepoDir = Split-Path -Parent $PSScriptRoot
 $NodeMinMajor = 22
+$ZeusCliVersion = '1.10.3' # keep in sync with install.sh and .github/workflows
 
 function Say([string]$text) { Write-Host "  $text" }
 function Title([string]$text) { Write-Host ""; Write-Host $text -ForegroundColor Cyan }
@@ -68,7 +69,7 @@ $env:Path = "$nodeDir;$env:Path"
 $zeus = Join-Path $ToolsDir 'zeus\node_modules\.bin\zeus.cmd'
 if (-not (Test-Path $zeus)) {
   Title 'Instaluję narzędzie Zepp (zeus-cli)…'
-  & (Join-Path $nodeDir 'npm.cmd') install --prefix (Join-Path $ToolsDir 'zeus') --no-audit --no-fund --loglevel=error '@zeppos/zeus-cli' | Out-Null
+  & (Join-Path $nodeDir 'npm.cmd') install --prefix (Join-Path $ToolsDir 'zeus') --no-audit --no-fund --loglevel=error "@zeppos/zeus-cli@$ZeusCliVersion" | Out-Null
   if (-not (Test-Path $zeus)) { Fail 'nie udało się zainstalować zeus-cli.' }
 }
 

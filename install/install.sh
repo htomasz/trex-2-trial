@@ -14,6 +14,7 @@ set -euo pipefail
 TOOLS_DIR="${TRAIL_TOOLS_DIR:-$HOME/.trail-watchface}"
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 NODE_MIN_MAJOR=22
+ZEUS_CLI_VERSION=1.10.3 # keep in sync with install.ps1 and .github/workflows
 
 bold() { printf '\033[1m%s\033[0m\n' "$*"; }
 info() { printf '  %s\n' "$*"; }
@@ -84,7 +85,7 @@ main() {
 
   if [ ! -x "$TOOLS_DIR/zeus/node_modules/.bin/zeus" ]; then
     bold "Instaluję narzędzie Zepp (zeus-cli)…"
-    npm install --prefix "$TOOLS_DIR/zeus" --no-audit --no-fund --loglevel=error @zeppos/zeus-cli >/dev/null ||
+    npm install --prefix "$TOOLS_DIR/zeus" --no-audit --no-fund --loglevel=error "@zeppos/zeus-cli@$ZEUS_CLI_VERSION" >/dev/null ||
       fail "nie udało się zainstalować zeus-cli."
   fi
   local zeus="$TOOLS_DIR/zeus/node_modules/.bin/zeus"

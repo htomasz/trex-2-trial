@@ -9,6 +9,10 @@ on:
 permissions:
   contents: read
 
+env:
+  # keep in sync with install/install.sh and install/install.ps1
+  ZEUS_CLI_VERSION: 1.10.3
+
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
@@ -18,8 +22,10 @@ jobs:
     name: Lint and test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
@@ -37,12 +43,14 @@ jobs:
     name: Regenerate assets and previews
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
           cache: pip
@@ -53,7 +61,7 @@ jobs:
         run: mkdir -p ~/.fonts && cp tools/fonts/*.ttf ~/.fonts/ && fc-cache -f
       - run: npm run build:faces
       - run: npm test
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: previews
           path: docs/images/
@@ -68,7 +76,9 @@ jobs:
     env:
       TRAIL_DRY_RUN: '1'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Dry run (macOS / Linux)
         if: runner.os != 'Windows'
         run: TRAIL_TOOLS_DIR="$RUNNER_TEMP/trail" bash install/install.sh
@@ -89,15 +99,17 @@ jobs:
       matrix:
         variant: [color, mono]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
-      - run: npm install -g @zeppos/zeus-cli
+      - run: npm install -g @zeppos/zeus-cli@${{ env.ZEUS_CLI_VERSION }}
       - name: zeus build
         working-directory: faces/${{ matrix.variant }}
         run: zeus build
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: trail-${{ matrix.variant }}-zab
           path: faces/${{ matrix.variant }}/dist/*.zab

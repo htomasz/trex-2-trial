@@ -35,7 +35,16 @@ mkdir -p ~/.fonts && cp tools/fonts/*.ttf ~/.fonts/ && fc-cache -f
 
 Commits follow [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:` …).
 
+## Repository rules
+
+- `main` is protected: changes go through pull requests with green CI (lint, tests, assets, installers, CodeQL).
+- GitHub Actions are pinned to full commit SHAs (with the version in a comment); Dependabot updates them monthly.
+- Workflows get the least permissions they need (`contents: read` by default).
+- Tool versions are pinned in one place each: Node in `.nvmrc`, Python packages in `tools/requirements.txt`,
+  `@zeppos/zeus-cli` in `install/install.sh`, `install/install.ps1` and the workflows (a test checks they match).
+
 ## Releasing
 
 1. Bump `version` in `package.json`, run `npm run sync`, move the changelog entries to the new version.
-2. Tag `vX.Y.Z` and push the tag. The release workflow builds the installer package and attaches it.
+2. Tag `vX.Y.Z` and push the tag. The release workflow builds the installer package, attaches it with
+   `SHA256SUMS.txt` and signs a build provenance attestation (see [SECURITY.md](SECURITY.md)).

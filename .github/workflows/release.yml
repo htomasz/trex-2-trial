@@ -5,14 +5,23 @@ on:
     tags: ['v*.*.*']
 
 permissions:
-  contents: write
+  contents: read
+
+env:
+  ZEUS_CLI_VERSION: 1.10.3
 
 jobs:
   release:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # create the GitHub release
+      id-token: write # sign the build provenance
+      attestations: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
@@ -32,10 +41,24 @@ jobs:
       - name: Build .zab packages (best effort)
         continue-on-error: true
         run: |
-          npm install -g @zeppos/zeus-cli
+          npm install -g @zeppos/zeus-cli@${ZEUS_CLI_VERSION}
           for v in color mono; do
             (cd "faces/$v" && zeus build && cp dist/*.zab "../../dist/trail-$v.zab")
           done
+
+      - name: Checksums
+        run: (cd dist && sha256sum ./*.zip ./*.zab 2>/dev/null > SHA256SUMS.txt; cat SHA256SUMS.txt)
+
+      - name: Build provenance (verify with `gh attestation verify <file> -R htomasz/trex-2-trial`)
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: dist/*.zip
+
+      - name: Build provenance for .zab packages
+        if: hashFiles('dist/*.zab') != ''
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: dist/*.zab
 
       - name: Release notes from CHANGELOG
         run: |
@@ -46,5 +69,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" "$PKG" dist/*.zab --title "Trail $GITHUB_REF_NAME" --notes-file notes.md \
-            || gh release create "$GITHUB_REF_NAME" "$PKG" --title "Trail $GITHUB_REF_NAME" --notes-file notes.md
+          gh release create "$GITHUB_REF_NAME" "$PKG" dist/*.zab dist/SHA256SUMS.txt --title "Trail $GITHUB_REF_NAME" --notes-file notes.md \
+            || gh release create "$GITHUB_REF_NAME" "$PKG" dist/SHA256SUMS.txt --title "Trail $GITHUB_REF_NAME" --notes-file notes.md

@@ -145,3 +145,17 @@ test('variants have different app ids', () => {
   const ids = VARIANTS.map((v) => JSON.parse(readFileSync(join(root, 'faces', v, 'app.json'), 'utf8')).app.appId)
   assert.equal(new Set(ids).size, VARIANTS.length)
 })
+
+test('zeus-cli version is the same in installers and workflows', () => {
+  const files = ['install/install.sh', 'install/install.ps1', '.github/workflows/ci.yml', '.github/workflows/release.yml']
+  const versions = files.map((f) => readFileSync(join(root, f), 'utf8').match(/(?:ZEUS_CLI_VERSION|ZeusCliVersion)\s*[=:]\s*'?([\d.]+)/)?.[1])
+  assert.ok(versions.every(Boolean), `version not found in one of ${files.join(', ')}`)
+  assert.equal(new Set(versions).size, 1, `versions differ: ${versions.join(', ')}`)
+})
+
+test('GitHub Actions are pinned to commit SHAs', () => {
+  for (const f of ['ci.yml', 'release.yml', 'codeql.yml', 'scorecard.yml']) {
+    const text = readFileSync(join(root, '.github', 'workflows', f), 'utf8')
+    for (const [, ref] of text.matchAll(/uses:\s*\S+@(\S+)/g)) assert.match(ref, /^[0-9a-f]{40}$/, `${f}: ${ref}`)
+  }
+})
