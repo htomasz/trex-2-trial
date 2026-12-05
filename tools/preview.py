@@ -25,20 +25,28 @@ FONT = ROOT / "tools" / "fonts" / "Coda-Regular.ttf"
 
 SAMPLE = {  # data type -> sample value (string as the watch would format it)
     "D.BATTERY": "87", "D.STEP": "8342", "D.DISTANCE": "6.2", "D.HEART": "72", "D.WEATHER_CURRENT": "-3",
-    "D.ALTIMETER": "1013", "D.ALTITUDE": "412", "D.UVI": "3", "D.HUMIDITY": "82", "D.SUN_RISE": "7:42",
-    "D.SUN_SET": "15:24", "D.ALARM_CLOCK": "6:30",
+    "D.ALTIMETER": "1013", "D.ALTITUDE": "412", "D.UVI": "3", "D.HUMIDITY": "82", "D.SUN_RISE": "07:44",
+    "D.SUN_SET": "15:32", "D.ALARM_CLOCK": "7:30",
 }
 LEVEL = {"D.BATTERY": 4, "D.WEATHER_CURRENT": 0, "D.MOON": 10}
 TIME = {"day": (18, 45), "night": (23, 12)}
 ZONE_COLORS = ["#ff3b30", "#0a84ff", "#64d2ff", "#ffd60a", "#30d158", "#ffd60a", "#ffb340", "#64d2ff",
                "#bf5af2", "#ff375f", "#ff6961", "#5ac8fa"]
-ZONE_LABELS = ["ALARM", "TIMER", "BAROMETR", "POGODA", "BATERIA", "POGODA", "SŁOŃCE", "KALENDARZ",
+ZONE_LABELS = ["ALARM", "TIMER", "BAROMETR", "POGODA", "BATERIA", "POGODA", "WSCHÓD", "ZACHÓD", "KALENDARZ",
                "AKTYWNOŚĆ", "AKTYWNOŚĆ", "TĘTNO", "BAROMETR"]
 
 
 def simulate(variant: str, scene: str, action: str = "") -> list[dict]:
     args = ["node", str(ROOT / "tools" / "sim" / "simulate.mjs"), variant, scene] + ([action] if action else [])
     return json.loads(subprocess.check_output(args, cwd=ROOT))
+
+
+def put(canvas: Image.Image, im: Image.Image, x: float, y: float) -> None:
+    """alpha_composite that also accepts images partly (or fully) off the canvas."""
+    x, y = int(x), int(y)
+    box = (max(0, -x), max(0, -y), min(im.width, canvas.width - x), min(im.height, canvas.height - y))
+    if box[0] < box[2] and box[1] < box[3]:
+        canvas.alpha_composite(im.crop(box), (x + box[0], y + box[1]))
 
 
 def render(variant: str, scene: str, zones: bool = False, action: str = "") -> Image.Image:
@@ -76,9 +84,9 @@ def render(variant: str, scene: str, zones: bool = False, action: str = "") -> I
                 parts.append(o["unit_en"])
             ims = [img(p) for p in parts]
             total = sum(i.width for i in ims) + o.get("h_space", 0) * max(len(ims) - 1, 0)
-            x = o["x"] + ((o["w"] - total) / 2 if o.get("align_h") == "A.CENTER_H" else 0)
+            x = o["x"] + {"A.CENTER_H": (o["w"] - total) / 2, "A.RIGHT": o["w"] - total}.get(o.get("align_h"), 0)
             for im in ims:
-                canvas.alpha_composite(im, (int(x), int(o["y"])))
+                put(canvas, im, x, o["y"])
                 x += im.width + o.get("h_space", 0)
         elif t == "W.BUTTON":
             buttons.append(o)

@@ -31,8 +31,13 @@
    "tab_w": null
   },
   "s": {
-   "cell_h": 16,
-   "ascent": 14,
+   "cell_h": 20,
+   "ascent": 18,
+   "tab_w": null
+  },
+  "r": {
+   "cell_h": 28,
+   "ascent": 26,
    "tab_w": null
   },
   "d": {
@@ -46,16 +51,16 @@
    "tab_w": null
   },
   "a": {
-   "cell_h": 15,
-   "ascent": 13,
+   "cell_h": 21,
+   "ascent": 18,
    "tab_w": null
   },
+  "alarm_gap": 480,
   "dt": {
-   "cell_h": 16,
-   "ascent": 14,
+   "cell_h": 28,
+   "ascent": 26,
    "tab_w": null
-  },
-  "weekday_w": 137
+  }
  },
  "seconds": [
   [
@@ -335,24 +340,41 @@
    "size": 28
   },
   "uv": {
-   "x": 122,
-   "baseline": 156,
-   "size": 17
+   "baseline": 160,
+   "size": 21,
+   "label_size": 13,
+   "gap": 34,
+   "label_x": 157,
+   "x": 178
   },
   "humidity": {
-   "x": 164,
-   "baseline": 156,
-   "size": 17
+   "baseline": 160,
+   "size": 21,
+   "icon": [
+    231,
+    152
+   ],
+   "x": 242
   },
   "sunrise": {
-   "x": 236,
-   "baseline": 156,
-   "size": 17
+   "center_x": 84,
+   "baseline": 295,
+   "size": 32,
+   "arrow": [
+    43,
+    283
+   ],
+   "x": 55
   },
   "sunset": {
-   "x": 305,
-   "baseline": 156,
-   "size": 17
+   "center_x": 378,
+   "baseline": 295,
+   "size": 32,
+   "arrow": [
+    337,
+    283
+   ],
+   "x": 349
   },
   "alarm_icon": {
    "center": [
@@ -362,8 +384,12 @@
   },
   "alarm_time": {
    "center_x": 396,
-   "baseline": 220,
-   "size": 14
+   "hour_baseline": 236,
+   "minute_baseline": 261,
+   "size": 22,
+   "stroke": 0.5,
+   "left_x": 382,
+   "right_x": 410
   },
   "moon": {
    "center": [
@@ -373,9 +399,10 @@
    "r": 9
   },
   "date": {
-   "baseline": 299,
-   "size": 17,
-   "gap": 6
+   "baseline": 295,
+   "size": 32,
+   "h_space": 1,
+   "split_x": 222
   },
   "steps": {
    "x": 149,

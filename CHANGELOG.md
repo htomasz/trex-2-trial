@@ -6,6 +6,19 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-05
+
+### Changed
+- Sunrise and sunset moved next to the time (left of the hours, right of the minutes) and are much larger (32 px), with plain up/down arrows.
+- UV index and humidity have their own, larger row under the weather.
+- Next alarm time is larger and shown in two lines: hour above, minutes below.
+- Date is larger (32 px), shown as `5.12.2026` in one row with sunrise and sunset; the weekday name was removed.
+- Tap zones follow the new layout (separate zones for sunrise and sunset).
+
+### Fixed
+- The year in the date was cut off on the watch (`5.12.20`).
+- Humidity `100%` overlapped the sunrise time.
+
 ## [1.0.0] - 2026-12-05
 
 ### Added
@@ -20,5 +33,6 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - One-click installers for Windows, macOS and Linux.
 - Asset generator, simulator-based tests, preview renderer and CI.
 
-[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/htomasz/trex-2-trial/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/htomasz/trex-2-trial/releases/tag/v1.0.0

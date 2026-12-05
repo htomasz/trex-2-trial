@@ -34,14 +34,14 @@ SS = 4  # supersampling factor for text rendering
 
 # ---- palette (colour variant; the mono variant overrides it) -------------
 PALETTES = {
-    "color": dict(SAND="#e9dcc0", MOSS="#8fb37a", ACC="#e8ff6a", ORANGE="#ff8a3d", HEART="#ff5a5a",
+    "color": dict(ARROW="#e8ff6a", SAND="#e9dcc0", MOSS="#8fb37a", ACC="#e8ff6a", ORANGE="#ff8a3d", HEART="#ff5a5a",
                   WHITE_SOFT="#d6d6d6", SUNC="#f5c76b", RAIN="#9cc7ff", SNOW="#ffffff", DUST="#d9b98a",
                   GREY="#8d8676", LOW="#ff6a4a"),
-    "mono": dict(SAND="#e9dcc0", MOSS="#9b927f", ACC="#fff6e0", ORANGE="#ffffff", HEART="#e9dcc0",
+    "mono": dict(ARROW="#e9dcc0", SAND="#e9dcc0", MOSS="#9b927f", ACC="#fff6e0", ORANGE="#ffffff", HEART="#e9dcc0",
                  WHITE_SOFT="#d6d6d6", SUNC="#e9dcc0", RAIN="#e9dcc0", SNOW="#e9dcc0", DUST="#e9dcc0",
                  GREY="#8d8676", LOW="#e9dcc0"),
 }
-SAND = MOSS = ACC = ORANGE = HEART = WHITE_SOFT = SUNC = RAIN = SNOW = DUST = GREY = LOW = ""
+ARROW = SAND = MOSS = ACC = ORANGE = HEART = WHITE_SOFT = SUNC = RAIN = SNOW = DUST = GREY = LOW = ""
 
 
 def set_palette(name: str) -> None:
@@ -59,14 +59,17 @@ L = {
     "pressure": {"x": 149, "baseline": 111, "size": 26},
     "weather_icon": {"center": [252, 102], "w": 48, "h": 44},
     "temp": {"x": 287, "baseline": 113, "size": 28},
-    "uv": {"x": 122, "baseline": 156, "size": 17},
-    "humidity": {"x": 164, "baseline": 156, "size": 17},
-    "sunrise": {"x": 236, "baseline": 156, "size": 17},
-    "sunset": {"x": 305, "baseline": 156, "size": 17},
+    # UV + humidity row (x positions are computed in place_rows())
+    "uv": {"baseline": 160, "size": 21, "label_size": 13, "gap": 34},
+    "humidity": {"baseline": 160, "size": 21},
+    # sunrise left of the hours, sunset right of the minutes, in one row with the date
+    "sunrise": {"center_x": 84, "baseline": 295, "size": 32},
+    "sunset": {"center_x": 378, "baseline": 295, "size": 32},
     "alarm_icon": {"center": [396, 190.5]},
-    "alarm_time": {"center_x": 396, "baseline": 220, "size": 14},
+    # next alarm in two lines: hour above, minutes below (bold)
+    "alarm_time": {"center_x": 396, "hour_baseline": 236, "minute_baseline": 261, "size": 22, "stroke": 0.5},
     "moon": {"center": [58, 190.5], "r": 9},
-    "date": {"baseline": 299, "size": 17, "gap": 6},
+    "date": {"baseline": 295, "size": 32, "h_space": 1},
     "steps": {"x": 149, "baseline": 345, "size": 24},
     "distance": {"x": 268, "baseline": 345, "size": 24},
     "heart": {"x": 162, "baseline": 396, "size": 24},
@@ -158,7 +161,51 @@ def txt(x, y, s, size, col, anchor="middle"):
             f'text-anchor="{anchor}">{s}</text>')
 
 
+def text_w(text: str, size: float) -> float:
+    f = font(size)
+    return sum(f.getlength(ch) for ch in text) / SS
+
+
+def glyphs_w(text: str, size: float, h_space: float = 0) -> int:
+    """Width of `text` drawn as separate glyph images (each rounded up), as TEXT_IMG shows it."""
+    f = font(size)
+    return sum(int(math.ceil(f.getlength(ch) / SS)) for ch in text) + h_space * max(len(text) - 1, 0)
+
+
+def place_rows() -> None:
+    """Fill in x positions that depend on font metrics (sample values as shown on the watch)."""
+    u, h = L["uv"], L["humidity"]
+    a = text_w("UV", u["label_size"]) + 5 + glyphs_w("3", u["size"])
+    b = 18 + glyphs_w("100%", h["size"])
+    x0 = 227 - (a + u["gap"] + b) / 2
+    u["label_x"] = rnd(x0)
+    u["x"] = rnd(x0 + text_w("UV", u["label_size"]) + 5)
+    xb = x0 + a + u["gap"]
+    h["icon"] = [rnd(xb + 7), h["baseline"] - 8]
+    h["x"] = rnd(xb + 18)
+    for key in ("sunrise", "sunset"):
+        r = L[key]
+        tw = glyphs_w("07:44", r["size"])
+        x0 = r["center_x"] - (tw + 18) / 2
+        r["arrow"] = [rnd(x0 + 6), r["baseline"] - 12]
+        r["x"] = rnd(x0 + 18)
+    d = L["date"]
+    total = glyphs_w("5.12.2026", d["size"], d["h_space"])
+    start = 227 - total / 2
+    d["split_x"] = rnd(start + glyphs_w("5.12.", d["size"], d["h_space"]) + d["h_space"])
+    al = L["alarm_time"]
+    half = glyphs_w("30", al["size"]) / 2 + al["stroke"]
+    al["left_x"], al["right_x"] = rnd(al["center_x"] - half), rnd(al["center_x"] + half)
+
+
 # ---- vector icons (SVG snippets) -----------------------------------------
+def ic_arrow(x, y, col, up=True):
+    """Plain arrow for sunrise (up) / sunset (down): one shape, mirrored for sunset."""
+    flip = "" if up else " scale(1,-1)"
+    return (f'<path transform="translate({x},{y}){flip}" d="M0,11 V-11 M-6,-5 L0,-11 L6,-5" fill="none" '
+            f'stroke="{col}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>')
+
+
 def ic_baro(x, y, s, col):
     o = [f'<g transform="translate({x},{y}) scale({s})" fill="none" stroke="{col}" stroke-width="1.8" stroke-linecap="round">',
          '<path d="M-10,6 A11,11 0 1 1 10,6"/>']
@@ -189,13 +236,6 @@ def ic_heart(x, y, s):
 def ic_mtn(x, y, s, col):
     return (f'<g transform="translate({x},{y}) scale({s})" fill="none" stroke="{col}" stroke-width="1.8" stroke-linejoin="round" '
             'stroke-linecap="round"><path d="M-11,8 L-3,-6 L2,2 L5,-2 L11,8 Z"/><path d="M-5,-2.5 L-3,-1 L-1,-3" stroke-width="1.4"/></g>')
-
-
-def ic_sun_rs(x, y, s, col, up=True):
-    ar = "M0,-4 l-3,3 M0,-4 l3,3 M0,-4 v7" if up else "M0,3 l-3,-3 M0,3 l3,-3 M0,3 v-7"
-    return (f'<g transform="translate({x},{y}) scale({s})" fill="none" stroke="{col}" stroke-width="1.8" stroke-linecap="round">'
-            f'<path d="M-8,8 a8,8 0 0 1 16,0"/><line x1="-12" y1="8" x2="12" y2="8"/>'
-            f'<path transform="translate(0,-8)" d="{ar}" stroke="{ACC}"/></g>')
 
 
 def ic_drop(x, y, s, col):
@@ -326,10 +366,13 @@ def background_full() -> str:
     o.append(ic_baro(130, 102, 1.15, SAND))
     o.append(f'<line x1="227" y1="88" x2="227" y2="116" stroke="{SAND}" stroke-opacity=".3"/>')
     # info row: UV, humidity, sunrise, sunset
-    o.append(txt(104, 155, "UV", 11, MOSS, "start"))
-    o.append(ic_drop(154, 148, 0.85, SAND))
-    o.append(ic_sun_rs(222, 147, 0.8, SAND, True))
-    o.append(ic_sun_rs(291, 147, 0.8, SAND, False))
+    u, h = L["uv"], L["humidity"]
+    o.append(txt(u["label_x"], u["baseline"], "UV", u["label_size"], MOSS, "start"))
+    o.append(ic_drop(h["icon"][0], h["icon"][1], 0.95, SAND))
+    # sunrise / sunset arrows (same shape, mirrored)
+    for key, up in (("sunrise", True), ("sunset", False)):
+        ax, ay = L[key]["arrow"]
+        o.append(ic_arrow(ax, ay, ARROW, up))
     # colon
     o.append(f'<circle cx="227" cy="210" r="4.5" fill="{ACC}"/><circle cx="227" cy="244" r="4.5" fill="{ACC}"/>')
     # steps | distance pill
@@ -353,7 +396,7 @@ def background_night() -> str:
     return "".join(o)
 
 
-WEEKDAYS = ["PONIEDZIAŁEK", "WTOREK", "ŚRODA", "CZWARTEK", "PIĄTEK", "SOBOTA", "NIEDZIELA"]
+ALARM_GAP = 480  # px; wider than the distance from the alarm time to either screen edge
 
 
 def main(variant: str = "color") -> None:
@@ -364,6 +407,8 @@ def main(variant: str = "color") -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     for f in OUT.glob("*.png"):
         f.unlink()
+
+    place_rows()
 
     # backgrounds
     save_svg("bg.png", W, W, background_full())
@@ -382,28 +427,28 @@ def main(variant: str = "color") -> None:
     m_t = digit_set("t", L["temp"]["size"], SAND, extra={"minus": "-"})
     unit_image("t_unit.png", "°", L["temp"]["size"], SAND, m_t["cell_h"], m_t["ascent"], pad_left=1)
     glyph_image("--", L["temp"]["size"], SAND, m_t["cell_h"], m_t["ascent"]).save(OUT / "t_invalid.png")
-    m_s = digit_set("s", 17, SAND, extra={"colon": ":"})
-    unit_image("s_pct.png", "%", 17, SAND, m_s["cell_h"], m_s["ascent"], pad_left=1)
-    glyph_image("--", 17, SAND, m_s["cell_h"], m_s["ascent"]).save(OUT / "s_invalid.png")
+    su = L["uv"]["size"]
+    m_s = digit_set("s", su, SAND)
+    unit_image("s_pct.png", "%", su, SAND, m_s["cell_h"], m_s["ascent"], pad_left=1)
+    glyph_image("--", su, SAND, m_s["cell_h"], m_s["ascent"]).save(OUT / "s_invalid.png")
+    sr = L["sunrise"]["size"]
+    m_r = digit_set("r", sr, SAND, extra={"colon": ":"})
+    glyph_image("--:--", sr, SAND, m_r["cell_h"], m_r["ascent"]).save(OUT / "r_invalid.png")
     m_d = digit_set("d", 24, SAND, extra={"comma": ",", "minus": "-"})
     for name, text in (("d_km", "km"), ("d_bpm", "bpm"), ("d_m", "m")):
         unit_image(f"{name}.png", text, 12, MOSS, m_d["cell_h"], m_d["ascent"], pad_left=5)
     glyph_image("--", 24, SAND, m_d["cell_h"], m_d["ascent"]).save(OUT / "d_invalid.png")
     m_b = digit_set("b", 14, MOSS)
     unit_image("b_pct.png", "%", 14, MOSS, m_b["cell_h"], m_b["ascent"], pad_left=1)
-    m_a = digit_set("a", 14, SAND, extra={"colon": ":"})
-    glyph_image("", 14, SAND, m_a["cell_h"], m_a["ascent"], width=2).save(OUT / "a_invalid.png")
+    al = L["alarm_time"]
+    m_a = digit_set("a", al["size"], SAND, stroke=al["stroke"])
+    glyph_image("", al["size"], SAND, m_a["cell_h"], m_a["ascent"], width=2).save(OUT / "a_invalid.png")
+    # transparent "colon" that pushes the other half of "7:30" off the screen (see src/watchface)
+    Image.new("RGBA", (ALARM_GAP, m_a["cell_h"]), (0, 0, 0, 0)).save(OUT / "a_gap.png")
+    layout_out["images"]["alarm_gap"] = ALARM_GAP
 
-    # date: digits + dot, weekday names
-    m_dt = digit_set("dt", L["date"]["size"], MOSS, extra={"dot": "."})
-    wd_w = 0
-    for wd in WEEKDAYS:
-        f = font(L["date"]["size"])
-        wd_w = max(wd_w, int(math.ceil(sum(f.getlength(ch) for ch in wd) / SS + 2 * (len(wd) - 1))) + 2)
-    for i, wd in enumerate(WEEKDAYS):
-        glyph_image(wd, L["date"]["size"], MOSS, m_dt["cell_h"], m_dt["ascent"], width=wd_w, align="right",
-                    letter_spacing=2).save(OUT / f"wd_{i}.png")
-    layout_out["images"]["weekday_w"] = wd_w
+    # date: digits + dot (no weekday)
+    digit_set("dt", L["date"]["size"], MOSS, extra={"dot": "."})
 
     # battery level icons (6 levels)
     for i, pct in enumerate([5, 20, 40, 60, 80, 100]):

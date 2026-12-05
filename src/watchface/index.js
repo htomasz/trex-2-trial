@@ -35,14 +35,15 @@ const APPS = {
 
 /** Tap zones: [x, y, w, h, app]. Kept in sync with docs/images/zones.png. */
 const ZONES = [
-  [66, 166, 152, 114, APPS.alarm], // hours
-  [236, 166, 152, 114, APPS.timer], // minutes
+  [66, 166, 152, 98, APPS.alarm], // hours
+  [236, 166, 152, 98, APPS.timer], // minutes
   [102, 76, 123, 52, APPS.pressure], // air pressure
   [229, 76, 123, 52, APPS.weather], // weather + temperature
   [166, 30, 122, 44, APPS.battery], // battery
-  [98, 130, 104, 34, APPS.weather], // UV + humidity
-  [208, 130, 148, 34, APPS.sun], // sunrise / sunset
-  [110, 280, 234, 28, APPS.calendar], // date
+  [110, 134, 234, 34, APPS.weather], // UV + humidity
+  [30, 266, 106, 40, APPS.sun], // sunrise
+  [322, 266, 106, 40, APPS.sun], // sunset
+  [138, 266, 182, 40, APPS.calendar], // date
   [104, 310, 121, 52, APPS.activity], // steps
   [229, 310, 121, 52, APPS.activity], // distance
   [120, 364, 105, 46, APPS.heart], // heart rate
@@ -166,11 +167,13 @@ WatchFace({
       unit: 't_unit.png', negative: 't_minus.png', invalid: 't_invalid.png', w: 66
     }))
 
-    // --- info row: UV, humidity, sunrise, sunset ---------------------------------
-    add(full, numberWidget(L.uv.x, L.uv, 's', dataType('UVI'), { invalid: 's_invalid.png', w: 26 }))
-    add(full, numberWidget(L.humidity.x, L.humidity, 's', dataType('HUMIDITY'), { unit: 's_pct.png', invalid: 's_invalid.png', w: 46 }))
-    add(full, numberWidget(L.sunrise.x, L.sunrise, 's', dataType('SUN_RISE'), { dot: 's_colon.png', invalid: 's_invalid.png', w: 48 }))
-    add(full, numberWidget(L.sunset.x, L.sunset, 's', dataType('SUN_SET'), { dot: 's_colon.png', invalid: 's_invalid.png', w: 52 }))
+    // --- UV + humidity row -------------------------------------------------------
+    add(full, numberWidget(L.uv.x, L.uv, 's', dataType('UVI'), { invalid: 's_invalid.png', w: 40 }))
+    add(full, numberWidget(L.humidity.x, L.humidity, 's', dataType('HUMIDITY'), { unit: 's_pct.png', invalid: 's_invalid.png', w: 70 }))
+
+    // --- sunrise (left of the hours) and sunset (right of the minutes) -------------
+    add(full, numberWidget(L.sunrise.x, L.sunrise, 'r', dataType('SUN_RISE'), { dot: 'r_colon.png', invalid: 'r_invalid.png', w: 100 }))
+    add(full, numberWidget(L.sunset.x, L.sunset, 'r', dataType('SUN_SET'), { dot: 'r_colon.png', invalid: 'r_invalid.png', w: 100 }))
 
     // --- moon phase (left) and alarm indicator + next alarm time (right) ---------
     const moonType = dataType('MOON')
@@ -191,31 +194,37 @@ WatchFace({
       type: hmUI.system_status.CLOCK,
       show_level: NORMAL
     }))
-    add(full, numberWidget(L.alarm_time.center_x - 40, L.alarm_time, 'a', dataType('ALARM_CLOCK'), {
-      dot: 'a_colon.png', invalid: 'a_invalid.png', w: 80, align_h: hmUI.align.CENTER_H
-    }))
-
-    // --- date (visible by day and by night) -------------------------------------
-    const d = L.date
-    const dateTop = topOf(d, 'dt')
-    const weekday = hmUI.createWidget(hmUI.widget.IMG, {
-      x: Math.round(227 - d.gap - IMG.weekday_w),
-      y: dateTop,
-      src: 'wd_0.png',
-      show_level: NORMAL
+    // Next alarm in two lines. The watch gives it as one text ("7:30"), so both
+    // lines show that text with a very wide transparent colon: the hour line is
+    // left-aligned and its minutes land far right, off the screen; the minute
+    // line is right-aligned and its hour lands far left, off the screen.
+    const al = L.alarm_time
+    const alarmType = dataType('ALARM_CLOCK')
+    const alarmLine = (baseline, x, w, align) => numberWidget(x, { baseline }, 'a', alarmType, {
+      dot: 'a_gap.png', invalid: 'a_invalid.png', w, align_h: align
     })
-    const dateText = hmUI.createWidget(hmUI.widget.TEXT_IMG, {
-      x: 227 + d.gap,
-      y: dateTop,
-      w: 120,
+    const reach = 2 * IMG.alarm_gap
+    add(full, alarmLine(al.hour_baseline, al.left_x, reach, hmUI.align.LEFT))
+    add(full, alarmLine(al.minute_baseline, al.right_x - reach, reach, hmUI.align.RIGHT))
+
+    // --- date "5.12.2026" (visible by day and by night) ------------------------------
+    // Two short texts ("5.12." and "2026") that meet at split_x: one long text was
+    // cut off on the watch ("5.12.20").
+    const d = L.date
+    const dateText = (x, w, align) => hmUI.createWidget(hmUI.widget.TEXT_IMG, {
+      x,
+      y: topOf(d, 'dt'),
+      w,
       h: IMG.dt.cell_h + 4,
       font_array: digits('dt'),
       dot_image: 'dt_dot.png',
-      h_space: 0,
-      align_h: hmUI.align.LEFT,
+      h_space: d.h_space,
+      align_h: align,
       text: '',
       show_level: NORMAL
     })
+    const dayMonth = dateText(d.split_x - 120, 120, hmUI.align.RIGHT)
+    const year = dateText(d.split_x, 120, hmUI.align.LEFT)
 
     // --- steps | distance, heart rate | altitude ------------------------------------
     add(full, numberWidget(L.steps.x, L.steps, 'd', hmUI.data_type.STEP, { w: 76 }))
@@ -259,8 +268,8 @@ WatchFace({
     let nightMode = false
 
     const updateDate = () => {
-      weekday.setProperty(hmUI.prop.SRC, `wd_${(time.week + 6) % 7}.png`)
-      dateText.setProperty(hmUI.prop.TEXT, `${time.day}.${time.month}.${time.year}`)
+      dayMonth.setProperty(hmUI.prop.TEXT, `${time.day}.${time.month}.`)
+      year.setProperty(hmUI.prop.TEXT, `${time.year}`)
     }
 
     const showSecond = () => {

@@ -24,7 +24,6 @@ for (const variant of VARIANTS) {
     const dir = join(root, 'faces', variant, 'assets', 'trex2')
     const images = imagesOf(sim.widgets)
     for (let s = 0; s < 60; s++) images.add(`sec_${s}.png`)
-    for (let d = 0; d < 7; d++) images.add(`wd_${d}.png`)
     for (const name of images) assert.ok(existsSync(join(dir, name)), `missing ${name}`)
     assert.ok(existsSync(join(dir, 'icon.png')), 'missing icon.png')
   })
@@ -34,7 +33,7 @@ for (const variant of VARIANTS) {
     sim.tapAll()
     assert.deepEqual(sim.launched, [
       'AlarmInfoScreen', 'CountdownAppScreen', 'BaroAltimeterScreen', 'WeatherScreen',
-      'Settings_batteryManagerScreen', 'WeatherScreen', 'TideScreen', 'ScheduleCalScreen',
+      'Settings_batteryManagerScreen', 'WeatherScreen', 'TideScreen', 'TideScreen', 'ScheduleCalScreen',
       'activityAppScreen', 'activityAppScreen', 'heart_app_Screen', 'BaroAltimeterScreen'
     ])
   })
@@ -55,15 +54,30 @@ for (const variant of VARIANTS) {
     const types = visible.map((w) => w.type)
     assert.ok(visible.some((w) => w.opts.src === 'bg_night.png'))
     assert.equal(types.filter((t) => t === 'W.IMG_TIME').length, 1)
-    assert.ok(visible.some((w) => w.type === 'W.TEXT_IMG' && w.opts.text === '5.12.2026'))
+    const dateTexts = visible.filter((w) => w.type === 'W.TEXT_IMG' && 'text' in w.opts).map((w) => w.opts.text)
+    assert.deepEqual(dateTexts, ['5.12.', '2026'])
     assert.equal(types.filter((t) => t === 'W.BUTTON').length, 1, 'only the reveal button')
     assert.equal(sim.timers.filter((t) => !t.stopped).length, 0, 'no seconds timer at night')
 
     sim.widgets.find((w) => w.type === 'W.BUTTON' && w.visible).opts.click_func()
     assert.ok(sim.widgets.some((w) => w.visible && w.opts.src === 'bg.png'))
     assert.ok(!sim.widgets.some((w) => w.visible && w.opts.src === 'bg_night.png'))
-    assert.equal(sim.widgets.filter((w) => w.visible && w.type === 'W.BUTTON').length, 12)
+    assert.equal(sim.widgets.filter((w) => w.visible && w.type === 'W.BUTTON').length, 13)
     assert.equal(sim.timers.filter((t) => !t.stopped).length, 1)
+  })
+
+  test(`${variant}: next alarm is split into an hour line and a minute line`, () => {
+    const sim = simulate(variant, 'day')
+    const lines = sim.widgets.filter((w) => w.opts.type === 'D.ALARM_CLOCK')
+    assert.equal(lines.length, 2)
+    const [hour, minute] = lines
+    assert.equal(hour.opts.align_h, 'A.LEFT')
+    assert.equal(minute.opts.align_h, 'A.RIGHT')
+    assert.ok(minute.opts.y > hour.opts.y, 'minutes below the hour')
+    for (const w of lines) assert.equal(w.opts.dot_image, 'a_gap.png')
+    // the hidden half of "7:30" must land outside the 454 px screen
+    assert.ok(hour.opts.x + 2 * 13 + 480 > 454)
+    assert.ok(minute.opts.x + minute.opts.w - 2 * 13 - 480 < 0)
   })
 
   test(`${variant}: still builds when the firmware lacks optional data types`, () => {

@@ -20,10 +20,10 @@
 
 | | |
 | --- | --- |
-| **Czas** | Duże HH:MM. Sekundy na pierścieniu z 60 kreskami: kreska bieżącej sekundy jest o 25% dłuższa i zmienia kolor. |
-| **Pogoda** | Ikona i temperatura, ciśnienie (hPa), indeks UV, wilgotność, wschód i zachód słońca, faza księżyca |
+| **Czas** | Duże, pogrubione HH:MM. Sekundy na pierścieniu z 60 kreskami: kreska bieżącej sekundy jest o 25% dłuższa i zmienia kolor. |
+| **Pogoda** | Ikona i temperatura, ciśnienie (hPa), indeks UV, wilgotność, duże godziny wschodu i zachodu słońca obok czasu, faza księżyca |
 | **Aktywność** | Kroki, dystans (km), tętno, wysokość n.p.m. |
-| **Status** | Bateria, ikona włączonego alarmu z godziną najbliższego alarmu, data po polsku (`SOBOTA 5.12.2026`) |
+| **Status** | Bateria, ikona włączonego alarmu z godziną najbliższego alarmu (godzina nad minutami), duża data (`5.12.2026`) |
 
 ### Strefy dotyku
 
