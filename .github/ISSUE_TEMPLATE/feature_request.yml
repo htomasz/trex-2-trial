@@ -1,0 +1,14 @@
+name: Pomysł / Feature request
+description: Zaproponuj nowy element lub zmianę wyglądu
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Co dodać lub zmienić? / What should change?
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Do czego się przyda? / Why is it useful?

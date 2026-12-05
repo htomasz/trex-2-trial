@@ -1,0 +1,41 @@
+# Contributing
+
+Thanks for helping! Issues and pull requests are welcome in Polish or English.
+
+## Project layout
+
+| Path | What it is |
+| --- | --- |
+| `src/watchface/index.js` | Watch-face code (the only place to edit logic) |
+| `src/app.template.json` | `app.json` template shared by both variants |
+| `tools/generate_assets.py` | Draws every image (layout, palettes, icons) |
+| `tools/sync-faces.mjs` | Builds `faces/color` and `faces/mono` from `src/` |
+| `tools/preview.py` | Renders real previews into `docs/images/` |
+| `tools/sim/simulate.mjs` | Small Zepp OS simulator used by tests and previews |
+| `faces/<variant>/` | Ready-to-install Zepp OS projects (generated, committed) |
+| `install/` | Installers for non-technical users |
+| `test/` | `node:test` suite |
+
+## Setup
+
+```bash
+npm ci
+python3 -m pip install -r tools/requirements.txt
+# the asset generator needs the Coda font visible to fontconfig (Linux/macOS):
+mkdir -p ~/.fonts && cp tools/fonts/*.ttf ~/.fonts/ && fc-cache -f
+```
+
+## Workflow
+
+1. Edit `src/` (code) or `tools/generate_assets.py` (design).
+2. `npm run build:faces` – regenerates images, syncs both faces, renders previews.
+3. `npm run check` – lint and tests.
+4. Try it on a watch: `cd faces/color && npx zeus preview`.
+5. Add a line to `CHANGELOG.md` under **Unreleased**.
+
+Commits follow [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:` …).
+
+## Releasing
+
+1. Bump `version` in `package.json`, run `npm run sync`, move the changelog entries to the new version.
+2. Tag `vX.Y.Z` and push the tag. The release workflow builds the installer package and attaches it.

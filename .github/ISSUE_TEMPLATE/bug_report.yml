@@ -1,0 +1,36 @@
+name: Błąd / Bug report
+description: Coś nie działa na zegarku albo w instalatorze
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Dziękuję za zgłoszenie! / Thanks for the report!
+  - type: dropdown
+    id: variant
+    attributes:
+      label: Wersja tarczy / Variant
+      options: [Kolor / Colour, Monochrom / Mono, Obie / Both]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: Co się stało? / What happened?
+      description: Np. "kliknięcie w datę nic nie otwiera". Zdjęcie ekranu bardzo pomaga.
+    validations:
+      required: true
+  - type: input
+    id: firmware
+    attributes:
+      label: Wersja oprogramowania zegarka / Watch firmware
+      placeholder: Zepp → Profil → T-Rex 2 → Aktualizacja systemu
+  - type: dropdown
+    id: os
+    attributes:
+      label: System komputera (instalator) / Computer OS
+      options: [Windows, macOS, Linux, Nie dotyczy / N/A]
+  - type: textarea
+    id: log
+    attributes:
+      label: Komunikaty z okna instalatora / Installer output
+      render: text

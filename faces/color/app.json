@@ -1,0 +1,59 @@
+{
+  "configVersion": "v2",
+  "app": {
+    "appId": 1085517,
+    "appName": "Trail",
+    "appType": "watchface",
+    "version": {
+      "code": 10000,
+      "name": "1.0.0"
+    },
+    "icon": "icon.png",
+    "vender": "htomasz",
+    "description": "Outdoor watch face for Amazfit T-Rex 2"
+  },
+  "permissions": [
+    "data:user.hr",
+    "data:user.step"
+  ],
+  "runtime": {
+    "apiVersion": {
+      "compatible": "1.0.0",
+      "target": "1.0.1",
+      "minVersion": "1.0.0"
+    }
+  },
+  "i18n": {
+    "en-US": {
+      "appName": "Trail"
+    },
+    "pl-PL": {
+      "appName": "Trail"
+    }
+  },
+  "defaultLanguage": "en-US",
+  "debug": false,
+  "targets": {
+    "trex2": {
+      "module": {
+        "watchface": {
+          "path": "watchface/index",
+          "main": 1,
+          "editable": 0,
+          "lockscreen": 0
+        }
+      },
+      "platforms": [
+        {
+          "name": "trex2",
+          "deviceSource": 418
+        },
+        {
+          "name": "trex2-w",
+          "deviceSource": 419
+        }
+      ],
+      "designWidth": 454
+    }
+  }
+}

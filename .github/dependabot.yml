@@ -1,0 +1,31 @@
+# One grouped pull request per ecosystem per month instead of one per package.
+# ESLint packages must move together (@eslint/js N needs eslint N), so they share a group.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 3
+    groups:
+      eslint:
+        patterns: ['eslint', '@eslint/*', 'globals']
+      dev-dependencies:
+        dependency-type: development
+        exclude-patterns: ['eslint', '@eslint/*', 'globals']
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ['*']
+
+  - package-ecosystem: pip
+    directory: /tools
+    schedule:
+      interval: monthly
+    groups:
+      python:
+        patterns: ['*']

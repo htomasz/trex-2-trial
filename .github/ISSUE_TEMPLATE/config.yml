@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Instrukcja instalacji / Install guide
+    url: https://github.com/htomasz/trex-2-trial#instalacja
+    about: Najpierw sprawdź instrukcję i sekcję „Problemy”.

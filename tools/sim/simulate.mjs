@@ -1,0 +1,102 @@
+#!/usr/bin/env node
+// Minimal Zepp OS watch-face simulator: runs faces/<variant>/watchface/index.js
+// against stubbed hmUI / hmSensor / hmApp / timer and records every widget.
+// Used by the tests and by tools/preview.py (which draws the result).
+//
+//   node tools/sim/simulate.mjs color day   > widgets.json
+import { readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import vm from 'node:vm'
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
+
+const named = (prefix) => new Proxy({}, { get: (_, k) => (typeof k === 'string' ? `${prefix}.${k}` : undefined) })
+
+export const SCENES = {
+  day: { year: 2026, month: 12, day: 5, week: 6, hour: 18, minute: 45, second: 38 },
+  night: { year: 2026, month: 12, day: 5, week: 6, hour: 23, minute: 12, second: 7 }
+}
+
+export function simulate(variant = 'color', scene = 'day', { dataTypes } = {}) {
+  const t = SCENES[scene]
+  const widgets = []
+  const launched = []
+  const timers = []
+  let face = null
+
+  const dataTypeNames = dataTypes ||
+    ['BATTERY', 'STEP', 'DISTANCE', 'HEART', 'WEATHER_CURRENT', 'ALTIMETER', 'ALTITUDE', 'UVI', 'HUMIDITY',
+      'SUN_RISE', 'SUN_SET', 'ALARM_CLOCK', 'MOON']
+  const dataType = Object.fromEntries(dataTypeNames.map((n) => [n, `D.${n}`]))
+
+  const hmUI = {
+    widget: named('W'),
+    align: named('A'),
+    prop: named('P'),
+    data_type: dataType,
+    system_status: named('S'),
+    show_level: { ONLY_NORMAL: 1, ONLY_AOD: 2 },
+    createWidget(type, opts) {
+      const w = { type, opts: { ...opts }, visible: true }
+      widgets.push(w)
+      return {
+        setProperty(prop, value) {
+          if (prop === 'P.VISIBLE') w.visible = value
+          else if (prop === 'P.SRC') w.opts.src = value
+          else if (prop === 'P.TEXT') w.opts.text = value
+          else if (prop === 'P.MORE') Object.assign(w.opts, value)
+        },
+        getProperty: () => undefined
+      }
+    }
+  }
+  const timeSensor = {
+    ...t,
+    utc: Date.UTC(t.year, t.month - 1, t.day, t.hour, t.minute, t.second, 250),
+    event: { DAYCHANGE: 'DAYCHANGE', MINUTEEND: 'MINUTEEND' },
+    addEventListener() {}
+  }
+  const context = {
+    hmUI,
+    hmSensor: { id: { TIME: 'TIME' }, createSensor: () => timeSensor },
+    hmApp: { startApp: (o) => launched.push(o.url) },
+    timer: {
+      createTimer: (delay, period, cb) => timers.push({ delay, period, cb }) - 1,
+      stopTimer: (id) => { if (timers[id]) timers[id].stopped = true }
+    },
+    console: { log() {} },
+    App: () => {},
+    WatchFace: (f) => { face = f }
+  }
+  vm.createContext(context)
+  vm.runInContext(readFileSync(join(root, 'faces', variant, 'watchface', 'index.js'), 'utf8'), context)
+  face.build()
+
+  const find = (fn) => widgets.filter(fn)
+  return {
+    widgets,
+    launched,
+    timers,
+    face,
+    tapAll() {
+      for (const w of find((w) => w.type === 'W.BUTTON' && w.visible)) w.opts.click_func()
+    },
+    plain() {
+      return widgets.map(({ type, opts, visible }) => ({
+        type,
+        visible,
+        opts: Object.fromEntries(Object.entries(opts).filter(([, v]) => typeof v !== 'function'))
+      }))
+    }
+  }
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const [variant = 'color', scene = 'day', action] = process.argv.slice(2)
+  const sim = simulate(variant, scene)
+  if (action === 'reveal') {
+    sim.widgets.find((w) => w.type === 'W.BUTTON' && w.visible && w.opts.w === 454).opts.click_func()
+  }
+  process.stdout.write(JSON.stringify(sim.plain()))
+}

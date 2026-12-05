@@ -1,0 +1,93 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { existsSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { simulate } from '../tools/sim/simulate.mjs'
+
+const root = join(import.meta.dirname, '..')
+const VARIANTS = ['color', 'mono']
+
+const imagesOf = (widgets) => {
+  const found = new Set()
+  const walk = (v) => {
+    if (typeof v === 'string' && v.endsWith('.png')) found.add(v)
+    else if (Array.isArray(v)) v.forEach(walk)
+    else if (v && typeof v === 'object') Object.values(v).forEach(walk)
+  }
+  widgets.forEach((w) => walk(w.opts))
+  return found
+}
+
+for (const variant of VARIANTS) {
+  test(`${variant}: every referenced image exists`, () => {
+    const sim = simulate(variant, 'day')
+    const dir = join(root, 'faces', variant, 'assets', 'trex2')
+    const images = imagesOf(sim.widgets)
+    for (let s = 0; s < 60; s++) images.add(`sec_${s}.png`)
+    for (let d = 0; d < 7; d++) images.add(`wd_${d}.png`)
+    for (const name of images) assert.ok(existsSync(join(dir, name)), `missing ${name}`)
+    assert.ok(existsSync(join(dir, 'icon.png')), 'missing icon.png')
+  })
+
+  test(`${variant}: tap zones open the right apps`, () => {
+    const sim = simulate(variant, 'day')
+    sim.tapAll()
+    assert.deepEqual(sim.launched, [
+      'AlarmInfoScreen', 'CountdownAppScreen', 'BaroAltimeterScreen', 'WeatherScreen',
+      'Settings_batteryManagerScreen', 'WeatherScreen', 'TideScreen', 'ScheduleCalScreen',
+      'activityAppScreen', 'activityAppScreen', 'heart_app_Screen', 'BaroAltimeterScreen'
+    ])
+  })
+
+  test(`${variant}: daytime shows the full face and runs the seconds tick`, () => {
+    const sim = simulate(variant, 'day')
+    const visibleSrc = sim.widgets.filter((w) => w.visible && w.opts.src).map((w) => w.opts.src)
+    assert.ok(visibleSrc.includes('bg.png'))
+    assert.ok(!visibleSrc.includes('bg_night.png'))
+    assert.ok(visibleSrc.includes('sec_38.png'), 'tick of second 38 highlighted')
+    assert.equal(sim.timers.filter((t) => !t.stopped).length, 1)
+    assert.equal(sim.timers[0].period, 1000)
+  })
+
+  test(`${variant}: night mode shows only time and date until tapped`, () => {
+    const sim = simulate(variant, 'night')
+    const visible = sim.widgets.filter((w) => w.visible)
+    const types = visible.map((w) => w.type)
+    assert.ok(visible.some((w) => w.opts.src === 'bg_night.png'))
+    assert.equal(types.filter((t) => t === 'W.IMG_TIME').length, 1)
+    assert.ok(visible.some((w) => w.type === 'W.TEXT_IMG' && w.opts.text === '5.12.2026'))
+    assert.equal(types.filter((t) => t === 'W.BUTTON').length, 1, 'only the reveal button')
+    assert.equal(sim.timers.filter((t) => !t.stopped).length, 0, 'no seconds timer at night')
+
+    sim.widgets.find((w) => w.type === 'W.BUTTON' && w.visible).opts.click_func()
+    assert.ok(sim.widgets.some((w) => w.visible && w.opts.src === 'bg.png'))
+    assert.ok(!sim.widgets.some((w) => w.visible && w.opts.src === 'bg_night.png'))
+    assert.equal(sim.widgets.filter((w) => w.visible && w.type === 'W.BUTTON').length, 12)
+    assert.equal(sim.timers.filter((t) => !t.stopped).length, 1)
+  })
+
+  test(`${variant}: still builds when the firmware lacks optional data types`, () => {
+    const sim = simulate(variant, 'day', { dataTypes: ['BATTERY', 'STEP', 'WEATHER_CURRENT'] })
+    assert.ok(sim.widgets.length > 20)
+  })
+
+  test(`${variant}: app.json targets the T-Rex 2`, () => {
+    const app = JSON.parse(readFileSync(join(root, 'faces', variant, 'app.json'), 'utf8'))
+    assert.equal(app.app.appType, 'watchface')
+    const target = app.targets.trex2
+    assert.equal(target.designWidth, 454)
+    assert.deepEqual(target.platforms.map((p) => p.deviceSource).sort(), [418, 419])
+    assert.equal(app.app.version.name, JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version)
+  })
+
+  test(`${variant}: generated code matches src/`, () => {
+    const src = readFileSync(join(root, 'src', 'watchface', 'index.js'), 'utf8')
+    const built = readFileSync(join(root, 'faces', variant, 'watchface', 'index.js'), 'utf8')
+    assert.ok(built.endsWith(src), 'run `npm run sync` after editing src/')
+  })
+}
+
+test('variants have different app ids', () => {
+  const ids = VARIANTS.map((v) => JSON.parse(readFileSync(join(root, 'faces', v, 'app.json'), 'utf8')).app.appId)
+  assert.equal(new Set(ids).size, VARIANTS.length)
+})

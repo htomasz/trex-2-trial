@@ -1,0 +1,459 @@
+#!/usr/bin/env python3
+"""Generate every image used by the Trail watch face.
+
+Run from the repository root:
+
+    pip install -r tools/requirements.txt
+    python tools/generate_assets.py
+
+Outputs PNG files into faces/<variant>/assets/trex2/ (variants: color, mono) and a layout manifest (tools/layout.json)
+that the simulator and tests use. All drawing is done here, so the design can
+be tweaked in one place and regenerated.
+"""
+from __future__ import annotations
+
+import json
+import math
+import os
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFont
+
+try:
+    import cairosvg  # used for vector icons and the static background
+except ImportError as exc:  # pragma: no cover
+    raise SystemExit("cairosvg is required: pip install -r tools/requirements.txt") from exc
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "faces" / "color" / "assets" / "trex2"
+FONT_FILE = ROOT / "tools" / "fonts" / "Coda-Regular.ttf"
+
+W = 454
+C = W / 2
+SS = 4  # supersampling factor for text rendering
+
+# ---- palette (colour variant; the mono variant overrides it) -------------
+PALETTES = {
+    "color": dict(SAND="#e9dcc0", MOSS="#8fb37a", ACC="#e8ff6a", ORANGE="#ff8a3d", HEART="#ff5a5a",
+                  WHITE_SOFT="#d6d6d6", SUNC="#f5c76b", RAIN="#9cc7ff", SNOW="#ffffff", DUST="#d9b98a",
+                  GREY="#8d8676", LOW="#ff6a4a"),
+    "mono": dict(SAND="#e9dcc0", MOSS="#9b927f", ACC="#fff6e0", ORANGE="#ffffff", HEART="#e9dcc0",
+                 WHITE_SOFT="#d6d6d6", SUNC="#e9dcc0", RAIN="#e9dcc0", SNOW="#e9dcc0", DUST="#e9dcc0",
+                 GREY="#8d8676", LOW="#e9dcc0"),
+}
+SAND = MOSS = ACC = ORANGE = HEART = WHITE_SOFT = SUNC = RAIN = SNOW = DUST = GREY = LOW = ""
+
+
+def set_palette(name: str) -> None:
+    globals().update(PALETTES[name])
+
+
+NIGHT_H = "#6e6758"
+NIGHT_M = "#7a7a7a"
+NIGHT_DOT = "#4a4636"
+
+# ---- layout (single source of truth, also exported to tools/layout.json) --
+L = {
+    "time": {"baseline": 262, "hours_right": 213, "minutes_left": 242, "size": 102, "stroke": 1.6},
+    "battery": {"icon": [195, 47], "text_x": 226, "baseline": 59, "size": 14},
+    "pressure": {"x": 149, "baseline": 111, "size": 26},
+    "weather_icon": {"center": [252, 102], "w": 48, "h": 44},
+    "temp": {"x": 287, "baseline": 113, "size": 28},
+    "uv": {"x": 122, "baseline": 156, "size": 17},
+    "humidity": {"x": 164, "baseline": 156, "size": 17},
+    "sunrise": {"x": 236, "baseline": 156, "size": 17},
+    "sunset": {"x": 305, "baseline": 156, "size": 17},
+    "alarm_icon": {"center": [396, 190.5]},
+    "alarm_time": {"center_x": 396, "baseline": 220, "size": 14},
+    "moon": {"center": [58, 190.5], "r": 9},
+    "date": {"baseline": 299, "size": 17, "gap": 6},
+    "steps": {"x": 149, "baseline": 345, "size": 24},
+    "distance": {"x": 268, "baseline": 345, "size": 24},
+    "heart": {"x": 162, "baseline": 396, "size": 24},
+    "altitude": {"x": 264, "baseline": 396, "size": 24},
+    "night_moon": {"center": [227, 350]},
+    "seconds": {"outer": 224, "minor": 9, "major": 14, "grow": 1.25, "box": 26},
+}
+
+layout_out: dict = {"images": {}}
+
+
+# ---- helpers ---------------------------------------------------------------
+def P(angle_deg: float, r: float) -> tuple[float, float]:
+    a = math.radians(angle_deg - 90)
+    return C + r * math.cos(a), C + r * math.sin(a)
+
+
+def rnd(v: float) -> int:
+    """Round half up; mirrored in watchface/index.js (Math.floor(v + 0.5))."""
+    return int(math.floor(v + 0.5))
+
+
+def save_svg(name: str, w: int, h: int, body: str) -> None:
+    svg = f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">{body}</svg>'
+    cairosvg.svg2png(bytestring=svg.encode(), write_to=str(OUT / name), output_width=w, output_height=h)
+
+
+def font(size: float, file: Path | None = None) -> ImageFont.FreeTypeFont:
+    return ImageFont.truetype(str(file or FONT_FILE), int(round(size * SS)))
+
+
+def cap_height(size: float, file: Path | None = None) -> int:
+    f = ImageFont.truetype(str(file or FONT_FILE), int(round(size)))
+    top, bottom = f.getbbox("0")[1], f.getbbox("0")[3]
+    return bottom - top
+
+
+def glyph_image(text: str, size: float, color: str, cell_h: int, ascent: int, width: int | None = None,
+                pad_left: int = 0, extra_bottom: int = 0, align: str = "left", letter_spacing: float = 0,
+                file: Path | None = None, stroke: float = 0) -> Image.Image:
+    """Render text so that its baseline sits `ascent` px below the top of the image.
+
+    `stroke` (px) thickens the glyphs, used to make the time bolder."""
+    f = font(size, file)
+    adv = sum(f.getlength(ch) for ch in text) / SS + letter_spacing * max(len(text) - 1, 0)
+    w = width if width is not None else int(math.ceil(adv)) + pad_left
+    h = cell_h + extra_bottom
+    big = Image.new("RGBA", (w * SS, h * SS), (0, 0, 0, 0))
+    d = ImageDraw.Draw(big)
+    if align == "center":
+        x0 = (w * SS - adv * SS) / 2
+    elif align == "right":
+        x0 = w * SS - adv * SS
+    else:
+        x0 = pad_left * SS
+    x = x0
+    for ch in text:
+        d.text((x, ascent * SS), ch, font=f, fill=color, anchor="ls",
+               stroke_width=int(round(stroke * SS)), stroke_fill=color)
+        x += f.getlength(ch) + letter_spacing * SS
+    return big.resize((w, h), Image.LANCZOS)
+
+
+def digit_set(prefix: str, size: float, color: str, extra: dict[str, str] | None = None, tabular: bool = False,
+              file: Path | None = None, stroke: float = 0) -> dict:
+    """Digits 0-9 (+ extra glyphs). Returns metrics: cell height and ascent (baseline offset)."""
+    ch = cap_height(size, file) + int(math.ceil(2 * stroke))
+    cell_h = ch + 4
+    ascent = ch + 2 - int(math.ceil(stroke))
+    f = font(size, file)
+    tab_w = int(math.ceil(max(f.getlength(str(i)) for i in range(10)) / SS + 2 * stroke)) if tabular else None
+    for i in range(10):
+        glyph_image(str(i), size, color, cell_h, ascent, width=tab_w, align="center" if tabular else "left",
+                    file=file, stroke=stroke).save(OUT / f"{prefix}_{i}.png")
+    for name, text in (extra or {}).items():
+        glyph_image(text, size, color, cell_h, ascent).save(OUT / f"{prefix}_{name}.png")
+    meta = {"cell_h": cell_h, "ascent": ascent, "tab_w": tab_w}
+    layout_out["images"][prefix] = meta
+    return meta
+
+
+def unit_image(name: str, text: str, size: float, color: str, cell_h: int, ascent: int, pad_left: int = 4) -> None:
+    desc = int(math.ceil(size * 0.3))
+    glyph_image(text, size, color, cell_h, ascent, pad_left=pad_left, extra_bottom=desc).save(OUT / name)
+
+
+def txt(x, y, s, size, col, anchor="middle"):
+    return (f'<text x="{x}" y="{y}" font-family="Coda" font-size="{size}" fill="{col}" '
+            f'text-anchor="{anchor}">{s}</text>')
+
+
+# ---- vector icons (SVG snippets) -----------------------------------------
+def ic_baro(x, y, s, col):
+    o = [f'<g transform="translate({x},{y}) scale({s})" fill="none" stroke="{col}" stroke-width="1.8" stroke-linecap="round">',
+         '<path d="M-10,6 A11,11 0 1 1 10,6"/>']
+    for a in (-120, -60, 0, 60, 120):
+        r = math.radians(a - 90)
+        o.append(f'<line x1="{8*math.cos(r):.1f}" y1="{8*math.sin(r):.1f}" x2="{10.5*math.cos(r):.1f}" y2="{10.5*math.sin(r):.1f}" stroke-width="1.2"/>')
+    o.append(f'<line x1="0" y1="0" x2="4.5" y2="-4.5" stroke="{ACC}"/><circle cx="0" cy="0" r="1.6" fill="{col}"/></g>')
+    return "".join(o)
+
+
+def ic_steps(x, y, s, col, sw=2):
+    return (f'<g transform="translate({x},{y}) scale({s})" fill="none" stroke="{col}" stroke-width="{sw}">'
+            '<path d="M-7,-2 c-3,-6 -1,-13 3,-13 c4,0 5,7 3,13 z"/><path d="M-6.5,2 h5 v3 a2.5,2.5 0 0 1 -5,0z"/>'
+            '<path d="M7,-6 c3,-6 1,-13 -3,-13 c-4,0 -5,7 -3,13 z"/><path d="M6.5,-2 h-5 v3 a2.5,2.5 0 0 0 5,0z"/></g>')
+
+
+def ic_route(x, y, s, col):
+    return (f'<g transform="translate({x},{y}) scale({s})" fill="none" stroke="{col}" stroke-width="1.8" stroke-linecap="round">'
+            '<circle cx="-7" cy="7" r="2.5"/><path d="M-4.5,7 h6 a4,4 0 0 0 0,-8 h-3 a4,4 0 0 1 0,-8 h6"/>'
+            '<path d="M5,-13 l3,4 l3,-4 a3.5,3.5 0 1 0 -6,0z" stroke-width="1.5"/></g>')
+
+
+def ic_heart(x, y, s):
+    return (f'<path transform="translate({x},{y}) scale({s})" d="M0,6 C-9,0 -11,-6 -6,-9 C-3,-11 0,-9 0,-6 '
+            f'C0,-9 3,-11 6,-9 C11,-6 9,0 0,6z" fill="none" stroke="{HEART}" stroke-width="2" stroke-linejoin="round"/>')
+
+
+def ic_mtn(x, y, s, col):
+    return (f'<g transform="translate({x},{y}) scale({s})" fill="none" stroke="{col}" stroke-width="1.8" stroke-linejoin="round" '
+            'stroke-linecap="round"><path d="M-11,8 L-3,-6 L2,2 L5,-2 L11,8 Z"/><path d="M-5,-2.5 L-3,-1 L-1,-3" stroke-width="1.4"/></g>')
+
+
+def ic_sun_rs(x, y, s, col, up=True):
+    ar = "M0,-4 l-3,3 M0,-4 l3,3 M0,-4 v7" if up else "M0,3 l-3,-3 M0,3 l3,-3 M0,3 v-7"
+    return (f'<g transform="translate({x},{y}) scale({s})" fill="none" stroke="{col}" stroke-width="1.8" stroke-linecap="round">'
+            f'<path d="M-8,8 a8,8 0 0 1 16,0"/><line x1="-12" y1="8" x2="12" y2="8"/>'
+            f'<path transform="translate(0,-8)" d="{ar}" stroke="{ACC}"/></g>')
+
+
+def ic_drop(x, y, s, col):
+    return (f'<path transform="translate({x},{y}) scale({s})" d="M0,-9 C4,-3 7,0 7,4 a7,7 0 0 1 -14,0 C-7,0 -4,-3 0,-9z" '
+            f'fill="none" stroke="{col}" stroke-width="1.8" stroke-linejoin="round"/>')
+
+
+def ic_alarm(x, y, s, col):
+    return (f'<g transform="translate({x},{y}) scale({s})" fill="none" stroke="{col}" stroke-width="1.8" stroke-linecap="round">'
+            '<circle cx="0" cy="1" r="7.5"/><path d="M0,-3 v4 l3,2"/><path d="M-8,-7 l3,-3 M8,-7 l-3,-3 M-5,8 l-2,3 M5,8 l2,3"/></g>')
+
+
+def ic_moon_crescent(x, y, s, col):
+    return (f'<path transform="translate({x},{y}) scale({s})" d="M3,-9 a9,9 0 1 0 7,13 a7,7 0 0 1 -7,-13z" fill="none" '
+            f'stroke="{col}" stroke-width="2" stroke-linejoin="round"/>')
+
+
+def moon_phase_svg(cx, cy, r, phase, col):
+    """phase 0..1 (0 = new, 0.5 = full). Outline + lit area."""
+    o = [f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{col}" stroke-width="1.6"/>']
+    k = math.cos(2 * math.pi * phase)  # 1 new, -1 full
+    rx = abs(k) * r
+    if phase < 0.5:  # waxing: right side lit
+        sweep_outer, sweep_inner = 1, (0 if k > 0 else 1)
+    else:  # waning: left side lit
+        sweep_outer, sweep_inner = 0, (1 if k > 0 else 0)
+    if phase not in (0.0,):
+        o.append(f'<path d="M{cx},{cy-r} A{r},{r} 0 0 {sweep_outer} {cx},{cy+r} A{rx:.2f},{r} 0 0 {sweep_inner} {cx},{cy-r}z" fill="{col}"/>')
+    return "".join(o)
+
+
+# ---- weather icons (Zepp OS index 0-28) -----------------------------------
+
+
+def w_cloud(dx=0, dy=0, col=None):
+    col = col or SAND
+    return (f'<path transform="translate({dx},{dy})" d="M14,30 h18 a6,6 0 0 0 0,-12 a8.5,8.5 0 0 0 -16,-1 a6.5,6.5 0 0 0 -2,13z" '
+            f'fill="#000" stroke="{col}" stroke-width="1.8" stroke-linejoin="round"/>')
+
+
+def w_sun(cx, cy, r=6, col=None):
+    col = col or SUNC
+    o = [f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{col}" stroke-width="1.8"/>']
+    for i in range(8):
+        a = math.radians(i * 45)
+        o.append(f'<line x1="{cx+(r+3)*math.cos(a):.1f}" y1="{cy+(r+3)*math.sin(a):.1f}" x2="{cx+(r+6)*math.cos(a):.1f}" '
+                 f'y2="{cy+(r+6)*math.sin(a):.1f}" stroke="{col}" stroke-width="1.8" stroke-linecap="round"/>')
+    return "".join(o)
+
+
+def w_moon(cx, cy, r=8, col=None):
+    col = col or SAND
+    return (f'<path d="M{cx+2},{cy-r} a{r},{r} 0 1 0 {r-1},{r+4} a{r*0.8},{r*0.8} 0 0 1 {-r+1},{-r-4}z" fill="none" '
+            f'stroke="{col}" stroke-width="1.8" stroke-linejoin="round"/>')
+
+
+def w_drops(n, y=33):
+    xs = [16, 22, 28, 34][:n] if n < 4 else [14, 20, 26, 32]
+    return "".join(f'<line x1="{x}" y1="{y}" x2="{x-2}" y2="{y+5}" stroke="{RAIN}" stroke-width="1.8" stroke-linecap="round"/>' for x in xs)
+
+
+def w_flakes(n, y=35, xs=None):
+    xs = xs or [17, 24, 31][:n]
+    o = []
+    for x in xs:
+        for a in (0, 60, 120):
+            r = math.radians(a)
+            o.append(f'<line x1="{x-2.6*math.cos(r):.1f}" y1="{y-2.6*math.sin(r):.1f}" x2="{x+2.6*math.cos(r):.1f}" '
+                     f'y2="{y+2.6*math.sin(r):.1f}" stroke="{SNOW}" stroke-width="1.4" stroke-linecap="round"/>')
+    return "".join(o)
+
+
+def w_hail():
+    return "".join(f'<circle cx="{x}" cy="36" r="1.6" fill="{SNOW}"/>' for x in (18, 26))
+
+
+def w_bolt():
+    return f'<path d="M24,30 l-4,6 h4 l-3,5" fill="none" stroke="{ACC}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'
+
+
+def w_lines(ys, col=None):
+    col = col or SAND
+    return "".join(f'<line x1="{8+(i%2)*4}" y1="{y}" x2="{36-(i%2)*4}" y2="{y}" stroke="{col}" stroke-width="1.8" stroke-linecap="round"/>'
+                   for i, y in enumerate(ys))
+
+
+def w_wind():
+    return (f'<path d="M6,14 h22 a4,4 0 1 0 -4,-4 M6,21 h30 a4,4 0 1 1 -4,4 M6,28 h16" fill="none" stroke="{DUST}" '
+            'stroke-width="1.8" stroke-linecap="round"/>')
+
+
+def weather_icons() -> dict[int, str]:
+    up = w_cloud(0, -6)
+    return {
+        0: w_sun(13, 12, 5.5) + w_cloud(), 1: w_sun(13, 10, 5) + w_cloud(0, -4) + w_drops(2, 31),
+        2: w_sun(13, 10, 5) + w_cloud(0, -4) + w_flakes(2, 34), 3: w_sun(22, 20, 7),
+        4: w_cloud(-6, -9, GREY) + w_cloud(2, -3), 5: up + w_drops(2, 30), 6: up + w_flakes(1, 33),
+        7: up + w_drops(3, 30), 8: up + w_flakes(2, 33), 9: up + w_flakes(3, 33), 10: up + w_drops(4, 30),
+        11: w_wind(), 12: up + w_drops(1, 30) + w_flakes(1, 34, [27]), 13: w_lines([14, 20, 26, 32]),
+        14: w_sun(22, 14, 5) + w_lines([28, 34], GREY), 15: up + w_bolt(), 16: up + w_flakes(3, 33),
+        17: w_lines([16, 24, 32], DUST), 18: up + w_drops(4, 30), 19: up + w_drops(2, 30) + w_hail(),
+        20: up + w_bolt() + w_hail(), 21: up + w_drops(4, 30), 22: w_lines([16, 24, 32], DUST), 23: w_wind(),
+        24: up + w_drops(3, 30),
+        25: f'<text x="22" y="30" font-family="Coda" font-size="24" fill="{SAND}" text-anchor="middle">?</text>',
+        26: w_moon(12, 12, 7) + w_cloud(), 27: w_moon(12, 10, 6) + w_cloud(0, -4) + w_drops(2, 31), 28: w_moon(22, 20, 10),
+    }
+
+
+# ---- static backgrounds ---------------------------------------------------
+def background_full() -> str:
+    o = [f'<rect width="{W}" height="{W}" fill="#000"/>']
+    s = L["seconds"]
+    for i in range(60):
+        maj = i % 5 == 0
+        ln = s["major"] if maj else s["minor"]
+        a, b = P(i * 6, s["outer"] - ln), P(i * 6, s["outer"])
+        col = ACC if i == 0 else SAND
+        op = 1 if i == 0 else (0.9 if maj else 0.45)
+        sw = 2.6 if i == 0 else (2.4 if maj else 1.8)
+        o.append(f'<line x1="{a[0]:.1f}" y1="{a[1]:.1f}" x2="{b[0]:.1f}" y2="{b[1]:.1f}" stroke="{col}" '
+                 f'stroke-opacity="{op}" stroke-width="{sw}" stroke-linecap="round"/>')
+    for lab, ang, sz, col in (("N", 0, 16, ACC), ("E", 90, 16, SAND), ("S", 180, 16, SAND), ("W", 270, 16, SAND),
+                              ("NE", 45, 10, MOSS), ("SE", 135, 10, MOSS), ("SW", 225, 10, MOSS), ("NW", 315, 10, MOSS)):
+        x, y = P(ang, 194 if len(lab) == 1 else 192)
+        o.append(txt(f"{x:.1f}", f"{y+sz*0.36:.1f}", lab, sz, col))
+    # top pill: pressure | weather
+    o.append(f'<rect x="104" y="78" width="246" height="48" rx="24" fill="none" stroke="{SAND}" stroke-opacity=".3"/>')
+    o.append(ic_baro(130, 102, 1.15, SAND))
+    o.append(f'<line x1="227" y1="88" x2="227" y2="116" stroke="{SAND}" stroke-opacity=".3"/>')
+    # info row: UV, humidity, sunrise, sunset
+    o.append(txt(104, 155, "UV", 11, MOSS, "start"))
+    o.append(ic_drop(154, 148, 0.85, SAND))
+    o.append(ic_sun_rs(222, 147, 0.8, SAND, True))
+    o.append(ic_sun_rs(291, 147, 0.8, SAND, False))
+    # colon
+    o.append(f'<circle cx="227" cy="210" r="4.5" fill="{ACC}"/><circle cx="227" cy="244" r="4.5" fill="{ACC}"/>')
+    # steps | distance pill
+    o.append(f'<rect x="106" y="312" width="242" height="48" rx="24" fill="none" stroke="{SAND}" stroke-opacity=".3"/>')
+    o.append(ic_steps(132, 336, 0.85, ACC))
+    o.append(f'<line x1="227" y1="322" x2="227" y2="350" stroke="{SAND}" stroke-opacity=".3"/>')
+    o.append(ic_route(250, 336, 1.0, ACC))
+    # heart | altitude pill
+    o.append(f'<rect x="122" y="366" width="210" height="42" rx="21" fill="none" stroke="{SAND}" stroke-opacity=".3"/>')
+    o.append(ic_heart(146, 386, 1.05))
+    o.append(f'<line x1="227" y1="374" x2="227" y2="400" stroke="{SAND}" stroke-opacity=".3"/>')
+    o.append(ic_mtn(248, 386, 0.95, SAND))
+    return "".join(o)
+
+
+def background_night() -> str:
+    o = [f'<rect width="{W}" height="{W}" fill="#000"/>',
+         f'<circle cx="227" cy="210" r="4.5" fill="{NIGHT_DOT}"/><circle cx="227" cy="244" r="4.5" fill="{NIGHT_DOT}"/>']
+    x, y = L["night_moon"]["center"]
+    o.append(ic_moon_crescent(x, y, 0.8, NIGHT_DOT))
+    return "".join(o)
+
+
+WEEKDAYS = ["PONIEDZIAŁEK", "WTOREK", "ŚRODA", "CZWARTEK", "PIĄTEK", "SOBOTA", "NIEDZIELA"]
+
+
+def main(variant: str = "color") -> None:
+    global OUT
+    set_palette(variant)
+    OUT = ROOT / "faces" / variant / "assets" / "trex2"
+    layout_out["images"] = {}
+    OUT.mkdir(parents=True, exist_ok=True)
+    for f in OUT.glob("*.png"):
+        f.unlink()
+
+    # backgrounds
+    save_svg("bg.png", W, W, background_full())
+    save_svg("bg_night.png", W, W, background_night())
+
+    # time digits (tabular so the layout never jumps)
+    t = L["time"]
+    # bold time: Coda Regular thickened with a stroke of L["time"]["stroke"] px
+    bold = {"stroke": t.get("stroke", 0)}
+    for prefix, col in (("th", SAND), ("tm", WHITE_SOFT), ("nh", NIGHT_H), ("nm", NIGHT_M)):
+        digit_set(prefix, t["size"], col, tabular=True, **bold)
+
+    # data digit sets
+    m_p = digit_set("p", L["pressure"]["size"], SAND)
+    unit_image("p_unit.png", "hPa", 12, MOSS, m_p["cell_h"], m_p["ascent"])
+    m_t = digit_set("t", L["temp"]["size"], SAND, extra={"minus": "-"})
+    unit_image("t_unit.png", "°", L["temp"]["size"], SAND, m_t["cell_h"], m_t["ascent"], pad_left=1)
+    glyph_image("--", L["temp"]["size"], SAND, m_t["cell_h"], m_t["ascent"]).save(OUT / "t_invalid.png")
+    m_s = digit_set("s", 17, SAND, extra={"colon": ":"})
+    unit_image("s_pct.png", "%", 17, SAND, m_s["cell_h"], m_s["ascent"], pad_left=1)
+    glyph_image("--", 17, SAND, m_s["cell_h"], m_s["ascent"]).save(OUT / "s_invalid.png")
+    m_d = digit_set("d", 24, SAND, extra={"comma": ",", "minus": "-"})
+    for name, text in (("d_km", "km"), ("d_bpm", "bpm"), ("d_m", "m")):
+        unit_image(f"{name}.png", text, 12, MOSS, m_d["cell_h"], m_d["ascent"], pad_left=5)
+    glyph_image("--", 24, SAND, m_d["cell_h"], m_d["ascent"]).save(OUT / "d_invalid.png")
+    m_b = digit_set("b", 14, MOSS)
+    unit_image("b_pct.png", "%", 14, MOSS, m_b["cell_h"], m_b["ascent"], pad_left=1)
+    m_a = digit_set("a", 14, SAND, extra={"colon": ":"})
+    glyph_image("", 14, SAND, m_a["cell_h"], m_a["ascent"], width=2).save(OUT / "a_invalid.png")
+
+    # date: digits + dot, weekday names
+    m_dt = digit_set("dt", L["date"]["size"], MOSS, extra={"dot": "."})
+    wd_w = 0
+    for wd in WEEKDAYS:
+        f = font(L["date"]["size"])
+        wd_w = max(wd_w, int(math.ceil(sum(f.getlength(ch) for ch in wd) / SS + 2 * (len(wd) - 1))) + 2)
+    for i, wd in enumerate(WEEKDAYS):
+        glyph_image(wd, L["date"]["size"], MOSS, m_dt["cell_h"], m_dt["ascent"], width=wd_w, align="right",
+                    letter_spacing=2).save(OUT / f"wd_{i}.png")
+    layout_out["images"]["weekday_w"] = wd_w
+
+    # battery level icons (6 levels)
+    for i, pct in enumerate([5, 20, 40, 60, 80, 100]):
+        fill = LOW if i == 0 else MOSS
+        fw = 17 * pct / 100
+        save_svg(f"bat_{i}.png", 27, 13,
+                 f'<rect x="1" y="1" width="22" height="11" rx="2.5" fill="none" stroke="{MOSS}" stroke-width="1.5"/>'
+                 f'<rect x="24.5" y="4.5" width="2" height="4" rx="1" fill="{MOSS}"/>'
+                 f'<rect x="3.5" y="3.5" width="{fw:.1f}" height="6" rx="1" fill="{fill}"/>')
+
+    # weather icons 48x44 (drawn on a 44x40 grid, scaled 1.1)
+    for i, body in weather_icons().items():
+        save_svg(f"w_{i}.png", 48, 44, f'<g transform="scale(1.1)">{body}</g>')
+
+    # moon phases (30)
+    for i in range(30):
+        save_svg(f"moon_{i}.png", 22, 22, moon_phase_svg(11, 11, 9, i / 30, SAND))
+
+    # alarm-on indicator
+    save_svg("alarm_on.png", 26, 26, ic_alarm(13, 13, 1.0, SAND))
+
+    # current-second highlight: 60 small images, each centred on its tick
+    s = L["seconds"]
+    box = s["box"]
+    pos = []
+    for i in range(60):
+        maj = i % 5 == 0
+        ln = (s["major"] if maj else s["minor"]) * s["grow"]
+        mid = P(i * 6, s["outer"] - ln / 2)
+        x0, y0 = rnd(mid[0]) - box // 2, rnd(mid[1]) - box // 2
+        a, b = P(i * 6, s["outer"] - ln), P(i * 6, s["outer"])
+        sw = 3 if maj else 2.4
+        save_svg(f"sec_{i}.png", box, box,
+                 f'<line x1="{a[0]-x0:.2f}" y1="{a[1]-y0:.2f}" x2="{b[0]-x0:.2f}" y2="{b[1]-y0:.2f}" '
+                 f'stroke="{ORANGE}" stroke-width="{sw}" stroke-linecap="round"/>')
+        pos.append([x0, y0])
+    layout_out["seconds"] = pos
+
+    # transparent image for tap buttons
+    Image.new("RGBA", (4, 4), (0, 0, 0, 0)).save(OUT / "empty.png")
+
+    # store preview (306x306 per Zepp spec) is produced by tools/preview.py
+    layout_out["layout"] = L
+    (ROOT / "tools" / "layout.json").write_text(json.dumps(layout_out, indent=1) + "\n")
+    print(f"[{variant}] generated {len(list(OUT.glob('*.png')))} images in {OUT.relative_to(ROOT)}")
+
+
+if __name__ == "__main__":
+    import sys
+
+    os.chdir(ROOT)
+    for v in (sys.argv[1:] or ["color", "mono"]):
+        main(v)

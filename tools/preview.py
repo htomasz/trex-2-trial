@@ -1,0 +1,126 @@
+#!/usr/bin/env python3
+"""Render previews of the real watch face (not mockups).
+
+Runs the face in the Node simulator (tools/sim/simulate.mjs), then draws every
+recorded widget from the actual PNG assets with sample sensor values.
+
+Writes:
+  faces/<variant>/assets/trex2/icon.png   306x306 store/preview icon
+  docs/images/<variant>-day.png           full face
+  docs/images/<variant>-night.png         night mode (time + date only)
+  docs/images/<variant>-zones.png         tap zones overlay
+  docs/images/overview.png                everything side by side
+"""
+from __future__ import annotations
+
+import json
+import subprocess
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFont
+
+ROOT = Path(__file__).resolve().parent.parent
+DOCS = ROOT / "docs" / "images"
+FONT = ROOT / "tools" / "fonts" / "Coda-Regular.ttf"
+
+SAMPLE = {  # data type -> sample value (string as the watch would format it)
+    "D.BATTERY": "87", "D.STEP": "8342", "D.DISTANCE": "6.2", "D.HEART": "72", "D.WEATHER_CURRENT": "-3",
+    "D.ALTIMETER": "1013", "D.ALTITUDE": "412", "D.UVI": "3", "D.HUMIDITY": "82", "D.SUN_RISE": "7:42",
+    "D.SUN_SET": "15:24", "D.ALARM_CLOCK": "6:30",
+}
+LEVEL = {"D.BATTERY": 4, "D.WEATHER_CURRENT": 0, "D.MOON": 10}
+TIME = {"day": (18, 45), "night": (23, 12)}
+ZONE_COLORS = ["#ff3b30", "#0a84ff", "#64d2ff", "#ffd60a", "#30d158", "#ffd60a", "#ffb340", "#64d2ff",
+               "#bf5af2", "#ff375f", "#ff6961", "#5ac8fa"]
+ZONE_LABELS = ["ALARM", "TIMER", "BAROMETR", "POGODA", "BATERIA", "POGODA", "SŁOŃCE", "KALENDARZ",
+               "AKTYWNOŚĆ", "AKTYWNOŚĆ", "TĘTNO", "BAROMETR"]
+
+
+def simulate(variant: str, scene: str, action: str = "") -> list[dict]:
+    args = ["node", str(ROOT / "tools" / "sim" / "simulate.mjs"), variant, scene] + ([action] if action else [])
+    return json.loads(subprocess.check_output(args, cwd=ROOT))
+
+
+def render(variant: str, scene: str, zones: bool = False, action: str = "") -> Image.Image:
+    assets = ROOT / "faces" / variant / "assets" / "trex2"
+    img = lambda name: Image.open(assets / name).convert("RGBA")  # noqa: E731
+    canvas = Image.new("RGBA", (454, 454), (0, 0, 0, 255))
+    hh, mm = TIME[scene]
+    buttons = []
+    for w in simulate(variant, scene, action):
+        o, t = w["opts"], w["type"]
+        if not w["visible"]:
+            continue
+        if t in ("W.IMG", "W.IMG_STATUS"):
+            canvas.alpha_composite(img(o["src"]), (int(o["x"]), int(o["y"])))
+        elif t == "W.IMG_TIME":
+            for value, key in ((hh, "hour"), (mm, "minute")):
+                x = o[f"{key}_startX"]
+                for ch in f"{value:02d}":
+                    im = img(o[f"{key}_array"][int(ch)])
+                    canvas.alpha_composite(im, (int(x), int(o[f"{key}_startY"])))
+                    x += im.width + o.get(f"{key}_space", 0)
+        elif t == "W.IMG_LEVEL":
+            canvas.alpha_composite(img(o["image_array"][LEVEL.get(o["type"], 0)]), (int(o["x"]), int(o["y"])))
+        elif t == "W.TEXT_IMG":
+            text = o.get("text") if "type" not in o else SAMPLE.get(o["type"], "")
+            parts = []
+            for ch in text or "":
+                if ch == "-":
+                    parts.append(o["negative_image"])
+                elif ch in ".:":
+                    parts.append(o["dot_image"])
+                else:
+                    parts.append(o["font_array"][int(ch)])
+            if text and "unit_en" in o:
+                parts.append(o["unit_en"])
+            ims = [img(p) for p in parts]
+            total = sum(i.width for i in ims) + o.get("h_space", 0) * max(len(ims) - 1, 0)
+            x = o["x"] + ((o["w"] - total) / 2 if o.get("align_h") == "A.CENTER_H" else 0)
+            for im in ims:
+                canvas.alpha_composite(im, (int(x), int(o["y"])))
+                x += im.width + o.get("h_space", 0)
+        elif t == "W.BUTTON":
+            buttons.append(o)
+    if zones:
+        d = ImageDraw.Draw(canvas, "RGBA")
+        f = ImageFont.truetype(str(FONT), 11)
+        for i, o in enumerate(b for b in buttons if b["w"] < 454):
+            col = ZONE_COLORS[i % len(ZONE_COLORS)]
+            rgb = tuple(int(col[k:k + 2], 16) for k in (1, 3, 5))
+            box = [o["x"], o["y"], o["x"] + o["w"], o["y"] + o["h"]]
+            d.rectangle(box, fill=rgb + (45,), outline=rgb + (255,), width=2)
+            label = ZONE_LABELS[i]
+            tw = d.textlength(label, font=f)
+            cx, by = o["x"] + o["w"] / 2, o["y"] + o["h"] - 15
+            d.rectangle([cx - tw / 2 - 4, by, cx + tw / 2 + 4, by + 13], fill=rgb + (255,))
+            d.text((cx - tw / 2, by), label, font=f, fill=(0, 0, 0, 255))
+    mask = Image.new("L", (454, 454), 0)
+    ImageDraw.Draw(mask).ellipse([0, 0, 453, 453], fill=255)
+    out = Image.new("RGBA", (454, 454), (0, 0, 0, 0))
+    out.paste(canvas, (0, 0), mask)
+    return out
+
+
+def main() -> None:
+    DOCS.mkdir(parents=True, exist_ok=True)
+    shots = {}
+    for v in ("color", "mono"):
+        day = render(v, "day")
+        day.resize((306, 306), Image.LANCZOS).save(ROOT / "faces" / v / "assets" / "trex2" / "icon.png")
+        day.save(DOCS / f"{v}-day.png")
+        render(v, "night").save(DOCS / f"{v}-night.png")
+        render(v, "day", zones=True).save(DOCS / f"{v}-zones.png")
+        shots[v] = day
+    # overview: colour, mono, night, zones
+    tiles = [DOCS / "color-day.png", DOCS / "mono-day.png", DOCS / "color-night.png", DOCS / "color-zones.png"]
+    s, pad = 454, 24
+    sheet = Image.new("RGBA", (len(tiles) * (s + pad) + pad, s + 2 * pad), (17, 17, 17, 255))
+    for i, p in enumerate(tiles):
+        sheet.alpha_composite(Image.open(p).convert("RGBA"), (pad + i * (s + pad), pad))
+    sheet.convert("RGB").save(DOCS / "overview.png")
+    print("previews written to docs/images and faces/*/assets/trex2/icon.png")
+
+
+if __name__ == "__main__":
+    main()

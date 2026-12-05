@@ -1,0 +1,50 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci && npm test
+
+      - name: Package the installer
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          NAME="Trail-T-Rex2-${VERSION}"
+          mkdir -p "dist/$NAME"
+          cp -r README.md LICENSE NOTICE.md CHANGELOG.md Zainstaluj-Windows.bat Zainstaluj-macOS.command \
+            zainstaluj-linux.sh install faces "dist/$NAME/"
+          mkdir -p "dist/$NAME/docs/images" && cp docs/images/*.png "dist/$NAME/docs/images/"
+          (cd dist && zip -qr "$NAME.zip" "$NAME")
+          echo "PKG=dist/$NAME.zip" >> "$GITHUB_ENV"
+
+      - name: Build .zab packages (best effort)
+        continue-on-error: true
+        run: |
+          npm install -g @zeppos/zeus-cli
+          for v in color mono; do
+            (cd "faces/$v" && zeus build && cp dist/*.zab "../../dist/trail-$v.zab")
+          done
+
+      - name: Release notes from CHANGELOG
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          awk -v v="$VERSION" '$0 ~ "^## \\[" v "\\]" {f=1; next} /^## \[/ {f=0} f' CHANGELOG.md > notes.md
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "$PKG" dist/*.zab --title "Trail $GITHUB_REF_NAME" --notes-file notes.md \
+            || gh release create "$GITHUB_REF_NAME" "$PKG" --title "Trail $GITHUB_REF_NAME" --notes-file notes.md
