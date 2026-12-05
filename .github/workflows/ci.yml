@@ -18,8 +18,8 @@ jobs:
     name: Lint and test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -37,12 +37,12 @@ jobs:
     name: Regenerate assets and previews
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
           cache: pip
@@ -53,7 +53,7 @@ jobs:
         run: mkdir -p ~/.fonts && cp tools/fonts/*.ttf ~/.fonts/ && fc-cache -f
       - run: npm run build:faces
       - run: npm test
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: previews
           path: docs/images/
@@ -68,7 +68,7 @@ jobs:
     env:
       TRAIL_DRY_RUN: '1'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Dry run (macOS / Linux)
         if: runner.os != 'Windows'
         run: TRAIL_TOOLS_DIR="$RUNNER_TEMP/trail" bash install/install.sh
@@ -89,15 +89,15 @@ jobs:
       matrix:
         variant: [color, mono]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - run: npm install -g @zeppos/zeus-cli
       - name: zeus build
         working-directory: faces/${{ matrix.variant }}
         run: zeus build
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: trail-${{ matrix.variant }}-zab
           path: faces/${{ matrix.variant }}/dist/*.zab
