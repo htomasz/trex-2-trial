@@ -55,7 +55,7 @@ for (const variant of VARIANTS) {
     assert.ok(visible.some((w) => w.opts.src === 'bg_night.png'))
     assert.equal(types.filter((t) => t === 'W.IMG_TIME').length, 1)
     const dateTexts = visible.filter((w) => w.type === 'W.TEXT_IMG' && 'text' in w.opts).map((w) => w.opts.text)
-    assert.deepEqual(dateTexts, ['5.12.', '2026'])
+    assert.deepEqual(dateTexts, ['05.12.', '2026'])
     assert.equal(types.filter((t) => t === 'W.BUTTON').length, 1, 'only the reveal button')
     assert.equal(sim.timers.filter((t) => !t.stopped).length, 0, 'no seconds timer at night')
 

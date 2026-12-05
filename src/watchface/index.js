@@ -61,6 +61,7 @@ const IMG = LAYOUT.images
 const range = (n, fn) => Array.from({ length: n }, (_, i) => fn(i))
 const digits = (prefix) => range(10, (i) => `${prefix}_${i}.png`)
 const topOf = (block, set) => block.baseline - IMG[set].ascent
+const pad2 = (n) => (n < 10 ? `0${n}` : `${n}`)
 
 /** Returns hmUI.data_type[name], or null when this firmware does not have it. */
 function dataType(name) {
@@ -207,7 +208,7 @@ WatchFace({
     add(full, alarmLine(al.hour_baseline, al.left_x, reach, hmUI.align.LEFT))
     add(full, alarmLine(al.minute_baseline, al.right_x - reach, reach, hmUI.align.RIGHT))
 
-    // --- date "5.12.2026" (visible by day and by night) ------------------------------
+    // --- date "05.12.2026" (DD.MM.YYYY) (visible by day and by night) ------------------------------
     // Two short texts ("5.12." and "2026") that meet at split_x: one long text was
     // cut off on the watch ("5.12.20").
     const d = L.date
@@ -268,7 +269,7 @@ WatchFace({
     let nightMode = false
 
     const updateDate = () => {
-      dayMonth.setProperty(hmUI.prop.TEXT, `${time.day}.${time.month}.`)
+      dayMonth.setProperty(hmUI.prop.TEXT, `${pad2(time.day)}.${pad2(time.month)}.`)
       year.setProperty(hmUI.prop.TEXT, `${time.year}`)
     }
 
