@@ -30,7 +30,7 @@ easy to read, and every field opens the matching app on the watch. The face itse
 
 | No. | Part | What it shows |
 | :-: | --- | --- |
-| 1 | Seconds ring | 60 ticks. The tick of the current second is 25% longer and orange (white in mono), so you can spot it without telling colours apart. |
+| 1 | Seconds ring | 60 ticks. The tick of the current second is 25% longer and orange (white in mono), so you can spot it without telling colours apart. It runs for 10 seconds after the screen turns on, then hides to save battery. |
 | 2 | Battery | Icon, percent and an estimate of **days left** (`~9 dni`). |
 | 3 | Pressure | Air pressure in hPa and a **trend arrow** for the last 3 hours. |
 | 4 | Weather | Weather icon and temperature. |
@@ -114,7 +114,7 @@ Sources: [Penn State Deer Research: deer vision](https://www.deer.psu.edu/the-ey
 | ↑ | Pressure rose by 1 hPa or more in 3 hours. Usually improving weather. |
 | → | No significant change. |
 | ↓ | Falling by 1–3 hPa in 3 hours. The weather may get worse. |
-| **↓ with two heads** | Falling by **3 hPa or more** in 3 hours. The classic warning of a storm or strong wind: find shelter. |
+| **↓ with two heads** | Falling by **3 hPa or more** in 3 hours. The classic warning of a storm or strong wind: find shelter. A new warning makes the watch vibrate once. |
 
 The watch does not give watch faces a pressure history, so the face saves its own readings every time you look at it
 (at most every 10 minutes). For about 3 hours after installing, the barometer icon is shown instead of an arrow.
@@ -154,7 +154,8 @@ storm warning). **Monochrome** is calmer, in sand and white. You pick the varian
 
 - Black background: on AMOLED, black pixels are off and use no power.
 - Thin outlines instead of large bright areas.
-- The seconds ring runs only while the screen is on, and at night only after you tap the screen.
+- The seconds ring runs only for 10 seconds after the screen turns on (at night only after a tap), then hides;
+  time to dusk, trend and battery then refresh once a minute.
 - Extra data (trend, dusk or sunrise, battery days) is computed once a minute, only while the screen is on.
 - Amber at night, no compass and no map background.
 
@@ -169,10 +170,22 @@ then rebuild and reinstall (see [CONTRIBUTING.md](https://github.com/htomasz/tre
 | `TREND_HOURS` | 3 | Time window of the pressure trend |
 | `TREND_STEADY_HPA` | 1 | Change below which the trend is → |
 | `FAST_FALL_HPA` | 3 | Fall that shows the arrow with two heads |
+| `STORM_VIBRATE` | `true` | Vibrate on a new storm warning (`false` turns it off) |
+| `SECONDS_RUN_S` | 10 | How long the seconds ring runs after the screen turns on (`0` = always) |
 | `BATTERY_MIN_HOURS` | 6 | Hours after charging before battery days appear |
 | `APPS` | | Apps opened by the tap zones |
 
 ## FAQ
+
+**Will the watch warn me of a storm when I am not looking at it?**
+No. The face only runs while the screen is on. When a glance shows a new fast pressure fall, it vibrates once
+(four short pulses) and shows the arrow with two heads. It vibrates again only for a later fall, after the pressure
+has settled. A warning in the background would need a background service, which the T-Rex 2 (Zepp OS 2.1) does not
+support: background services start with Zepp OS 3.
+
+**Why does the seconds ring disappear?**
+To save battery. It runs for 10 seconds after the screen turns on, about as long as a glance. Change `SECONDS_RUN_S`
+(`0` = always) if you prefer.
 
 **Does it work without the phone?**
 Yes. Time, seconds, battery, steps, heart rate, altitude, pressure and the trend work without the phone.

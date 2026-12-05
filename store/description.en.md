@@ -1,7 +1,7 @@
 **Trail** is a free, open-source outdoor watch face for the Amazfit T-Rex 2, made to be read at a glance by anyone.
 
 - Large bold time, 60-tick seconds bezel
-- Pressure with a 3-hour trend arrow; an arrow with two heads warns of a fast fall (storm)
+- Pressure with a 3-hour trend arrow; an arrow with two heads and one vibration warn of a fast fall (storm)
 - Weather, UV, humidity, time until dusk, and at night time until sunrise
 - Large sunrise / sunset times, moon phase, date DD/MM/YY
 - Steps, heart rate, altitude; battery in % and estimated days left

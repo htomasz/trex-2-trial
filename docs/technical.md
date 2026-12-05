@@ -49,6 +49,35 @@ faces/* + tools/sim ────────► tools/preview.py ─────
 so the day and night faces are the same code. `setMode()` only toggles visibility. The `WIDGET_DELEGATE`
 `resume_call` re-evaluates the mode on every wake and `pause_call` stops the seconds timer.
 
+## Timers and battery
+
+| What | When it runs |
+| --- | --- |
+| Seconds ring | Every second for `SECONDS_RUN_S` (10) seconds after the screen turns on, then hidden |
+| Extras (trend, dusk/sunrise, battery days, storm check) | On wake, then on every full minute while the screen is on |
+| Everything else | Updated by the system (`IMG_TIME`, `TEXT_IMG` data types): weather, UV and humidity are not polled by the face |
+
+When the screen turns off (`pause_call`) every timer stops. Throttling weather refreshes further would save nothing,
+because the face never asks for them: the system pushes new values after a phone sync.
+
+## Storm vibration
+
+When the trend first becomes `fast`, the face stores the time in `history.storm` and vibrates once with the
+`VIBRATE` sensor (scene 9, four short pulses). A later `up`, `down` or `steady` reading resets `storm` to 0, so the
+next fall vibrates again; repeated wakes during the same fall stay silent. `STORM_VIBRATE = false` turns it off.
+
+The vibration can only happen while the face is on screen. A watch face cannot run in the background, and App
+Service (background tasks) needs Zepp OS 3; the T-Rex 2 has API level 2.1
+([device list](https://docs.zepp.com/docs/reference/related-resources/device-list/),
+[App Service](https://docs.zepp.com/docs/guides/framework/device/app-service/)).
+
+## Package size
+
+Colour and mono are separate apps (different app ids), so they cannot share images. Each package already contains
+only images the face uses (checked when the night assets were added: every generated PNG except the app icon is
+referenced). At build time Zepp converts every PNG to its own TGA format, so compressing the PNGs would not make the
+installed face smaller.
+
 ## Field features
 
 All computed on the watch, from data the face stores itself.

@@ -28,6 +28,12 @@ const TREND_HOURS = 3
 const TREND_STEADY_HPA = 1
 const FAST_FALL_HPA = 3
 
+/** Storm warning: vibrate once (four short pulses) when the face shows a new fast pressure fall. */
+const STORM_VIBRATE = true
+
+/** Seconds ring: runs for this many seconds after the screen turns on, then hides (0 = always runs). */
+const SECONDS_RUN_S = 10
+
 /** Battery days: estimated from the drain over at least the last 6 hours (up to 24 h). */
 const BATTERY_MIN_HOURS = 6
 const BATTERY_KEEP_HOURS = 24
@@ -441,6 +447,9 @@ WatchFace({
     const baro = createSensor('BARO')
     const weather = createSensor('WEATHER')
     let secTimer = null
+    let minuteTimer = null
+    let ticks = 0
+    let vibrate = null
     let mode = 'day' // 'day' | 'night' (minimal) | 'nightFull' (full face in amber)
     const active = () => (mode === 'nightFull' ? amber : day)
 
@@ -474,6 +483,12 @@ WatchFace({
         addReading(history.p, now, Math.round(hpa * 10) / 10, (TREND_HOURS + 2) * 60)
         const trend = pressureTrend(history.p, now, hpa)
         f.trendIcon.setProperty(hmUI.prop.SRC, f.p + (trend ? `trend_${trend}.png` : 'baro.png'))
+        if (trend === 'fast' && !history.storm) {
+          history.storm = now // warn once per fall
+          if (STORM_VIBRATE) buzz()
+        } else if (trend !== null && trend !== 'fast') {
+          history.storm = 0
+        }
       }
 
       const pct = battery ? battery.current : undefined
@@ -490,25 +505,55 @@ WatchFace({
       saveHistory(history)
     }
 
+    function buzz() {
+      try {
+        if (vibrate === null) vibrate = createSensor('VIBRATE') || false
+        if (!vibrate) return
+        vibrate.stop()
+        vibrate.scene = 9 // four short pulses
+        vibrate.start()
+      } catch (e) {
+        console.log(`[trail] cannot vibrate: ${e}`)
+      }
+    }
+
+    const stopTimers = () => {
+      if (secTimer !== null) timer.stopTimer(secTimer)
+      if (minuteTimer !== null) timer.stopTimer(minuteTimer)
+      secTimer = minuteTimer = null
+    }
+
+    /** After the seconds ring stops, extras still update once a minute (on the minute). */
+    const startMinutes = () => {
+      if (minuteTimer !== null) return
+      const delay = 60000 - (time.utc % 60000)
+      minuteTimer = timer.createTimer(delay, 60000, updateExtras, {})
+    }
+
     const showSecond = () => {
       const s = time.second % 60
       if (s === 0) updateExtras()
       const f = active()
+      if (SECONDS_RUN_S && ++ticks > SECONDS_RUN_S) {
+        show(f.secMark, false)
+        if (secTimer !== null) timer.stopTimer(secTimer)
+        secTimer = null
+        startMinutes()
+        return
+      }
+      show(f.secMark, true)
       f.secMark.setProperty(hmUI.prop.MORE, { x: LAYOUT.seconds[s][0], y: LAYOUT.seconds[s][1], src: `${f.p}sec_${s}.png` })
     }
 
     const startSeconds = () => {
       if (secTimer !== null) return
+      ticks = 0
       showSecond()
       const delay = 1000 - (time.utc % 1000)
       secTimer = timer.createTimer(delay, 1000, showSecond, {})
     }
 
-    const stopSeconds = () => {
-      if (secTimer === null) return
-      timer.stopTimer(secTimer)
-      secTimer = null
-    }
+    const stopSeconds = stopTimers
 
     function setMode(next) {
       mode = next

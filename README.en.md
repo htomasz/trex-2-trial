@@ -35,7 +35,7 @@ Details in the [user manual](docs/manual.en.md#what-is-on-the-face).
 
 | No. | Element | Tap opens |
 | :-: | --- | --- |
-| 1 | Seconds bezel (current second longer) | |
+| 1 | Seconds bezel (current second longer, for 10 s after the screen turns on) | |
 | 2 | Battery: percent and `~9 dni` (days) | Battery |
 | 3 | Pressure with trend arrow (two heads = storm) | Barometer |
 | 4 | Weather and temperature | Weather |
@@ -66,7 +66,7 @@ The labels on the watch are in Polish (`dni` = days); everything else is numbers
 
 - **Pressure trend.** An arrow before “hPa”: ↑ rising, ↓ falling, → steady (compared with about 3 hours ago).
   A **down arrow with two arrowheads** (orange in the colour face) is a fall of 3 hPa or more in 3 hours, the classic sign of an
-  incoming storm. The watch does not give watch faces a pressure history, so the face records readings itself whenever
+  incoming storm. A new warning makes the watch **vibrate once** (four short pulses) when you look at it. The watch does not give watch faces a pressure history, so the face records readings itself whenever
   you look at it. For the first ~3 hours after installing, a barometer icon is shown instead of the arrow.
 - **Time until dusk and sunrise.** By day `☾ 2h15` is the time left until sunset: how much light you have to pitch camp.
   After sunset a rising-sun icon shows the time until sunrise instead, e.g. `8h32`.
@@ -125,8 +125,9 @@ bright for every type of colour blindness, including protanopia, where pure red 
 
 ### Battery saving
 
-Black background (black AMOLED pixels draw no power), thin outlines instead of fills, seconds only while the screen is
-on (at night only after a tap), amber face at night, no power-hungry compass.
+Black background (black AMOLED pixels draw no power), thin outlines instead of fills, the seconds ring runs only for **10 seconds**
+after the screen turns on (at night only after a tap), then data refreshes once a minute; amber face at night,
+no power-hungry compass.
 
 | Colour | Monochrome |
 | :---: | :---: |

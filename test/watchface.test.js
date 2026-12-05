@@ -121,6 +121,36 @@ print(sum(x != y for x, y in zip(a, b)))`, join(root, 'faces', variant, 'assets'
     assert.ok(minute.opts.x + minute.opts.w - 2 * 13 - 480 < 0)
   })
 
+  test(`${variant}: the seconds ring runs 10 s after a wake, then hides; extras keep updating every minute`, () => {
+    const sim = simulate(variant, 'day')
+    const running = () => sim.timers.filter((t) => !t.stopped)
+    const mark = sim.widgets.find((w) => /^sec_\d+\.png$/.test(w.opts.src ?? ''))
+    assert.equal(running().length, 1)
+    for (let i = 0; i < 9; i++) running()[0].cb()
+    assert.ok(mark.visible, 'still ticking after 10 s')
+    running()[0].cb()
+    assert.ok(!mark.visible, 'hidden after 10 s')
+    assert.deepEqual(running().map((t) => t.period), [60000], 'a minute timer replaces the seconds timer')
+    sim.widgets.find((w) => w.type === 'W.WIDGET_DELEGATE').opts.pause_call()
+    assert.equal(running().length, 0, 'screen off: no timers')
+    sim.widgets.find((w) => w.type === 'W.WIDGET_DELEGATE').opts.resume_call()
+    assert.ok(mark.visible, 'back on the next wake')
+    assert.deepEqual(running().map((t) => t.period), [1000])
+  })
+
+  test(`${variant}: a fast pressure fall vibrates once, not on every wake`, () => {
+    const sim = simulate(variant, 'day')
+    assert.deepEqual(sim.vibrations, [9], 'four short pulses on the first wake with a fast fall')
+    const delegate = sim.widgets.find((w) => w.type === 'W.WIDGET_DELEGATE').opts
+    delegate.pause_call()
+    delegate.resume_call()
+    assert.deepEqual(sim.vibrations, [9], 'no second buzz for the same fall')
+    assert.ok(JSON.parse(sim.store.get('trail.history')).storm > 0)
+    const calm = simulate(variant, 'day', { sensors: { pressure: 1013, pressure3hAgo: 1013, battery: 87, sunset: { hour: 15, minute: 32 } } })
+    assert.deepEqual(calm.vibrations, [], 'steady pressure: no vibration')
+    assert.equal(JSON.parse(calm.store.get('trail.history')).storm, 0, 'a calm reading re-arms the warning')
+  })
+
   test(`${variant}: pressure trend, time to dusk and battery days`, () => {
     const sim = simulate(variant, 'day')
     const visible = sim.widgets.filter((w) => w.visible)

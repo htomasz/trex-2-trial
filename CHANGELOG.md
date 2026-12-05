@@ -6,6 +6,19 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-05
+
+### Added
+- Storm warning vibration: when a glance shows a new fast pressure fall, the watch vibrates once (four short pulses).
+  It does not repeat for the same fall. `STORM_VIBRATE` turns it off. Background alerts are not possible on the
+  T-Rex 2 (Zepp OS 2.1 has no background services).
+
+### Changed
+- Battery: the seconds ring runs for 10 seconds after the screen turns on (`SECONDS_RUN_S`), then hides; extras
+  refresh on every full minute instead. All timers stop when the screen turns off.
+- Technical docs explain timers, why weather refreshes are not throttled (the system pushes them) and why colour and
+  mono cannot share images (separate apps).
+
 ## [1.5.0] - 2026-12-05
 
 ### Changed
@@ -137,7 +150,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - One-click installers for Windows, macOS and Linux.
 - Asset generator, simulator-based tests, preview renderer and CI.
 
-[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.5.0...HEAD
+[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/htomasz/trex-2-trial/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/htomasz/trex-2-trial/compare/v1.4.1...v1.5.0
 [1.4.1]: https://github.com/htomasz/trex-2-trial/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/htomasz/trex-2-trial/compare/v1.3.1...v1.4.0

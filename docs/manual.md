@@ -29,7 +29,7 @@ baterię w dniach i aktywność. Wszystko jest duże i czytelne, a każde pole o
 
 | Nr | Element | Co pokazuje |
 | :-: | --- | --- |
-| 1 | Pierścień sekund | 60 kresek. Kreska bieżącej sekundy jest o 25% dłuższa i pomarańczowa (w mono biała), więc widać ją też bez rozróżniania kolorów. |
+| 1 | Pierścień sekund | 60 kresek. Kreska bieżącej sekundy jest o 25% dłuższa i pomarańczowa (w mono biała), więc widać ją też bez rozróżniania kolorów. Chodzi przez 10 sekund po włączeniu ekranu, potem znika, żeby oszczędzać baterię. |
 | 2 | Bateria | Ikona, procent i szacunek **na ile dni** wystarczy (`~9 dni`). |
 | 3 | Ciśnienie | Ciśnienie w hPa i **strzałka trendu** z ostatnich 3 godzin. |
 | 4 | Pogoda | Ikona pogody i temperatura. |
@@ -113,7 +113,7 @@ Od **22:00 do 6:00** tarcza jest **bursztynowa** (ciepły pomarańcz, bez niebie
 | ↑ | Ciśnienie rośnie o 1 hPa lub więcej w 3 godziny. Zwykle poprawa pogody. |
 | → | Bez większych zmian. |
 | ↓ | Spada o 1–3 hPa w 3 godziny. Pogoda może się pogorszyć. |
-| **↓ z dwoma grotami** | Spada o **3 hPa lub więcej** w 3 godziny. Klasyczne ostrzeżenie przed burzą lub silnym wiatrem: znajdź schronienie. |
+| **↓ z dwoma grotami** | Spada o **3 hPa lub więcej** w 3 godziny. Klasyczne ostrzeżenie przed burzą lub silnym wiatrem: znajdź schronienie. Przy nowym ostrzeżeniu zegarek raz wibruje. |
 
 Zegarek nie podaje tarczy historii ciśnienia, więc tarcza zapisuje odczyty sama, za każdym razem, gdy na nią patrzysz
 (nie częściej niż co 10 minut). Przez pierwsze około 3 godziny po instalacji zamiast strzałki widać ikonę barometru.
@@ -156,7 +156,8 @@ Wersję wybierasz w instalatorze. Możesz mieć obie i przełączać je w zegark
 
 - Czarne tło: na ekranie AMOLED czarne piksele nie świecą i nie zużywają prądu.
 - Cienkie kontury zamiast dużych, jasnych powierzchni.
-- Pierścień sekund działa tylko przy włączonym ekranie, a w nocy dopiero po dotknięciu ekranu.
+- Pierścień sekund chodzi tylko przez 10 sekund po włączeniu ekranu (w nocy dopiero po dotknięciu), potem znika,
+  a czas do zmroku, trend i bateria odświeżają się raz na minutę.
 - Dodatkowe dane (trend, zmrok lub wschód, dni baterii) liczone są raz na minutę, tylko gdy ekran jest włączony.
 - Brak kompasu i brak tła z mapą.
 
@@ -171,10 +172,22 @@ Tarcza nie ma menu ustawień na zegarku. Kilka wartości można zmienić na pocz
 | `TREND_HOURS` | 3 | Z ilu godzin liczony jest trend ciśnienia |
 | `TREND_STEADY_HPA` | 1 | Zmiana, poniżej której trend to → |
 | `FAST_FALL_HPA` | 3 | Spadek, od którego strzałka ma dwa groty |
+| `STORM_VIBRATE` | `true` | Wibracja przy nowym ostrzeżeniu burzowym (`false` wyłącza) |
+| `SECONDS_RUN_S` | 10 | Ile sekund chodzi pierścień sekund po włączeniu ekranu (`0` = cały czas) |
 | `BATTERY_MIN_HOURS` | 6 | Po ilu godzinach od ładowania pokazać dni baterii |
 | `APPS` | | Aplikacje otwierane przez strefy dotyku |
 
 ## Najczęstsze pytania
+
+**Czy zegarek ostrzeże mnie przed burzą, gdy na niego nie patrzę?**
+Nie. Tarcza działa tylko wtedy, gdy ekran jest włączony. Gdy przy spojrzeniu wykryje nowy szybki spadek ciśnienia,
+zawibruje raz (4 krótkie impulsy) i pokaże strzałkę z dwoma grotami. Następna wibracja będzie dopiero przy kolejnym
+spadku, po tym jak ciśnienie się uspokoi. Ostrzeżenie w tle wymagałoby usługi działającej w tle, a T-Rex 2
+(Zepp OS 2.1) jej nie obsługuje: usługi w tle są dopiero od Zepp OS 3.
+
+**Dlaczego pierścień sekund znika?**
+Żeby oszczędzać baterię. Chodzi przez 10 sekund po włączeniu ekranu, bo tyle zwykle trwa spojrzenie.
+Możesz to zmienić w `SECONDS_RUN_S` (`0` = cały czas).
 
 **Czy tarcza działa bez telefonu?**
 Tak. Czas, sekundy, bateria, kroki, tętno, wysokość, ciśnienie i trend działają bez telefonu.

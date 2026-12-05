@@ -35,7 +35,7 @@ Szczegóły w [instrukcji obsługi](docs/manual.md#co-jest-na-tarczy).
 
 | Nr | Element | Dotknięcie otwiera |
 | :-: | --- | --- |
-| 1 | Pierścień sekund (bieżąca sekunda dłuższa) | |
+| 1 | Pierścień sekund (bieżąca sekunda dłuższa, przez 10 s po włączeniu ekranu) | |
 | 2 | Bateria: procent i `~9 dni` | Bateria |
 | 3 | Ciśnienie ze strzałką trendu (dwa groty = burza) | Barometr |
 | 4 | Pogoda i temperatura | Pogoda |
@@ -64,6 +64,7 @@ Szczegóły w [instrukcji obsługi](docs/manual.md#co-jest-na-tarczy).
 
 - **Trend ciśnienia.** Przed „hPa” stoi strzałka: ↑ rośnie, ↓ spada, → bez zmian (porównanie z odczytem sprzed około 3 godzin).
   **Strzałka w dół z dwoma grotami** (w kolorze pomarańczowa) to spadek o 3 hPa lub więcej w 3 godziny, klasyczny znak nadchodzącej burzy.
+  Gdy pojawi się nowe ostrzeżenie, zegarek **raz zawibruje** (4 krótkie impulsy) przy spojrzeniu na tarczę.
   Zegarek nie podaje historii ciśnienia tarczy, więc tarcza zapisuje odczyty sama, przy każdym spojrzeniu na zegarek.
   Przez pierwsze około 3 godziny po instalacji zamiast strzałki widać ikonę barometru.
 - **Czas do zmroku i do wschodu.** W dzień `☾ 2h15` to czas do zachodu słońca, czyli ile światła zostało na rozbicie obozu.
@@ -125,7 +126,8 @@ które słabo widzą czystą czerwień.
 ### Oszczędzanie baterii
 
 Czarne tło (na AMOLED czarne piksele nie zużywają prądu), cienkie kontury zamiast wypełnień,
-sekundy liczone tylko przy włączonym ekranie (w nocy dopiero po dotknięciu), bursztynowa tarcza w nocy, brak obciążającego kompasu.
+pierścień sekund chodzi tylko przez **10 sekund** po włączeniu ekranu (w nocy dopiero po dotknięciu), potem dane odświeżają się
+raz na minutę; bursztynowa tarcza w nocy, brak obciążającego kompasu.
 
 | Kolor | Monochrom |
 | :---: | :---: |

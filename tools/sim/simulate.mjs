@@ -26,6 +26,7 @@ export function simulate(variant = 'color', scene = 'day', { dataTypes, sensors 
   const widgets = []
   const launched = []
   const timers = []
+  const vibrations = []
   let face = null
 
   const dataTypeNames = dataTypes ||
@@ -73,6 +74,7 @@ export function simulate(variant = 'color', scene = 'day', { dataTypes, sensors 
     TIME: timeSensor,
     BATTERY: { current: sensors.battery },
     BARO: { airPressure: sensors.pressure },
+    VIBRATE: { scene: 0, start() { vibrations.push(this.scene) }, stop() {} },
     WEATHER: {
       getForecastWeather: () => ({ tideData: { count: 1, data: [{ sunrise: { hour: 7, minute: 44 }, sunset: sensors.sunset }] } })
     }
@@ -80,7 +82,7 @@ export function simulate(variant = 'color', scene = 'day', { dataTypes, sensors 
   const context = {
     hmUI,
     hmSensor: {
-      id: { TIME: 'TIME', BATTERY: 'BATTERY', BARO: 'BARO', WEATHER: 'WEATHER' },
+      id: { TIME: 'TIME', BATTERY: 'BATTERY', BARO: 'BARO', WEATHER: 'WEATHER', VIBRATE: 'VIBRATE' },
       createSensor: (id) => sensorObjects[id]
     },
     hmFS: {
@@ -105,6 +107,7 @@ export function simulate(variant = 'color', scene = 'day', { dataTypes, sensors 
     /** the face's global scope: top-level functions (pressureTrend, sunCountdown, …) for unit tests */
     context,
     widgets,
+    vibrations,
     launched,
     store,
     timers,
