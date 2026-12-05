@@ -6,6 +6,16 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.6.5] - 2026-12-05
+
+### Changed
+- Battery: saved readings (pressure trend, battery days, storm flag) are read from flash once and written only when
+  they change, about once every 10 minutes instead of every minute while the screen is on.
+- Battery: a wake in the same mode no longer sets the visibility of all ~70 widgets again (only the few that change).
+- Docs: the numbered face legend lists the version mark (18); CONTRIBUTING says to run `npm run build:faces` when
+  releasing (needed for the version mark); test descriptions are up to date.
+- Tests: flash writes and per-wake updates are counted in the simulator, and a calm reading re-arms the storm warning.
+
 ## [1.6.4] - 2026-12-05
 
 ### Changed
@@ -184,7 +194,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - One-click installers for Windows, macOS and Linux.
 - Asset generator, simulator-based tests, preview renderer and CI.
 
-[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.6.4...HEAD
+[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.6.5...HEAD
+[1.6.5]: https://github.com/htomasz/trex-2-trial/compare/v1.6.4...v1.6.5
 [1.6.4]: https://github.com/htomasz/trex-2-trial/compare/v1.6.3...v1.6.4
 [1.6.3]: https://github.com/htomasz/trex-2-trial/compare/v1.6.2...v1.6.3
 [1.6.2]: https://github.com/htomasz/trex-2-trial/compare/v1.6.1...v1.6.2

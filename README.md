@@ -52,6 +52,7 @@ Szczegóły w [instrukcji obsługi](docs/manual.md#co-jest-na-tarczy).
 | 15 | Kroki | Aktywność dziś |
 | 16 | Tętno | Tętno |
 | 17 | Wysokość | Barometr / wysokościomierz |
+| 18 | Numer wersji (przez 10 s po wybudzeniu) | |
 
 | | |
 | --- | --- |

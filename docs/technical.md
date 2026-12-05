@@ -56,6 +56,8 @@ so the day and night faces are the same code. `setMode()` only toggles visibilit
 | Seconds ring | Every second for `SECONDS_RUN_S` (10) seconds after the screen turns on, then hidden |
 | Version mark | Shown on wake, hidden on the tick after `VERSION_SHOW_S` (10) seconds, together with the seconds ring; one image, `version.png`, generated from `package.json` |
 | Extras (trend, dusk/sunrise, battery days, storm check) | On wake, then on every full minute while the screen is on |
+| Saved readings (flash) | Read once per face start, written only when a new reading is added (about every 10 minutes) or the storm flag changes; before 1.6.5 every minute |
+| Visibility of ~70 widgets | Only when the mode changes (day, night, amber); a wake in the same mode skips it |
 | Everything else | Updated by the system (`IMG_TIME`, `TEXT_IMG` data types): weather, UV and humidity are not polled by the face |
 
 When the screen turns off (`pause_call`) every timer stops. Throttling weather refreshes further would save nothing,
@@ -139,8 +141,10 @@ so the screenshots in the docs are made from the shipped images.
 - `test/logic.test.js`: unit tests for every rule above (thresholds, window edges, midnight, polar day/night,
   missing or broken sensor data, corrupted storage), worst-case widths (`188 bpm`, `2499 m`, `1032 hPa`, `-27°`,
   `23456` steps) and installer safety (pinned Node.js with SHA-256, HTTPS only, no `sudo`/`eval`).
-- `test/watchface.test.js`: the whole face in both variants: modes, tap zones, images, night colours without blue,
-  storm arrow shape, alarm split, generated files in sync with `src/`, pinned tools and actions, documentation links.
+- `test/watchface.test.js`: the whole face in both variants: modes, tap zones (size, no overlap, docs tables match the
+  code), images, night colours without blue, bolder amber text, storm arrow shape and vibration, seconds ring and
+  version mark timing, battery (no flash write without new data, no redundant visibility updates on a wake), alarm
+  split, generated files in sync with `src/`, pinned tools and actions, documentation links.
 
 ## Supply chain
 

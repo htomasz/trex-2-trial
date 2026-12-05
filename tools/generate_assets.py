@@ -88,7 +88,7 @@ L = {
     "heart": {"x": 144, "baseline": 396, "size": 24},
     "altitude": {"x": 261, "baseline": 396, "size": 24},
     "night_moon": {"center": [227, 350]},
-    # version "v1.6.4" right of the S, shown for a few seconds after a wake (src/watchface: VERSION_SHOW_S)
+    # version "v1.6.5" right of the S, shown for a few seconds after a wake (src/watchface: VERSION_SHOW_S)
     "version": {"x": 238, "baseline": 431, "size": 14},
     "seconds": {"outer": 224, "minor": 9, "major": 14, "grow": 1.25, "box": 26},
 }

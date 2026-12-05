@@ -57,13 +57,14 @@ Commits follow [Conventional Commits](https://www.conventionalcommits.org/) (`fe
 | File | What it covers |
 | --- | --- |
 | `test/logic.test.js` | Unit tests of the face logic: night hours, pressure trend thresholds, battery-days estimate, time to dusk and sunrise (midnight, polar day/night, missing data), sensor readers, saved history, worst-case widths of every value, installer safety |
-| `test/watchface.test.js` | The whole face in the simulator: modes, tap zones, night images without blue, storm arrow shape, alarm split, generated files in sync, pinned actions and tools, documentation links |
+| `test/watchface.test.js` | The whole face in the simulator: modes, tap zones (size, no overlap, docs tables match), night images without blue, bolder amber text, storm arrow shape and vibration, seconds ring and version mark timing, battery (flash writes, redundant updates), alarm split, generated files in sync, pinned actions and tools, documentation links |
 
 Tests that need Python with Pillow skip themselves when it is missing; CI runs them in the assets job.
 
 ## Releasing
 
-1. Bump `version` in `package.json`, run `npm run sync`, move the changelog entries to the new version.
+1. Bump `version` in `package.json`, run `npm run build:faces` (it also redraws the `vX.Y.Z` mark on the face; a test
+   fails if you forget), move the changelog entries to the new version.
 2. Tag `vX.Y.Z` and push the tag. The release workflow builds the installer package, attaches it with
    `SHA256SUMS.txt` and signs a build provenance attestation (see [SECURITY.md](SECURITY.md)).
 

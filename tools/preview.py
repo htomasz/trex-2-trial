@@ -133,6 +133,7 @@ ANATOMY = [
     (15, (150, 336)),  # steps
     (16, (100, 372)),  # heart rate
     (17, (354, 372)),  # altitude
+    (18, (300, 416)),  # version mark (shown 10 s after a wake)
 ]
 
 

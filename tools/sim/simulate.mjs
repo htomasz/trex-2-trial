@@ -46,6 +46,7 @@ export function simulate(variant = 'color', scene = 'day', { dataTypes, sensors 
       widgets.push(w)
       return {
         setProperty(prop, value) {
+          calls.setProperty++
           if (prop === 'P.VISIBLE') w.visible = value
           else if (prop === 'P.SRC') w.opts.src = value
           else if (prop === 'P.TEXT') w.opts.text = value
@@ -63,6 +64,7 @@ export function simulate(variant = 'color', scene = 'day', { dataTypes, sensors 
   }
   const nowMin = Math.floor(timeSensor.utc / 60000)
   const store = new Map()
+  const calls = { setProperty: 0, storageWrites: 0 }
   const seeded = history !== undefined
     ? history
     : {
@@ -87,7 +89,7 @@ export function simulate(variant = 'color', scene = 'day', { dataTypes, sensors 
     },
     hmFS: {
       SysProGetChars: (k) => store.get(k),
-      SysProSetChars: (k, v) => { store.set(k, v); return 0 }
+      SysProSetChars: (k, v) => { calls.storageWrites++; store.set(k, v); return 0 }
     },
     hmApp: { startApp: (o) => launched.push(o.url) },
     timer: {
@@ -110,6 +112,8 @@ export function simulate(variant = 'color', scene = 'day', { dataTypes, sensors 
     vibrations,
     launched,
     store,
+    /** counters for battery tests: widget property updates and writes to flash storage */
+    calls,
     timers,
     face,
     tapAll() {

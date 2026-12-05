@@ -31,7 +31,7 @@ const STORM_VIBRATE = true
 /** Seconds ring: runs for this many seconds after the screen turns on, then hides (0 = always runs). */
 const SECONDS_RUN_S = 10
 
-/** Version mark ("v1.6.4" right of the S): shown for this many seconds after a wake, then hidden (0 = never).
+/** Version mark ("v1.6.5" right of the S): shown for this many seconds after a wake, then hidden (0 = never).
  *  10 = as long as the seconds ring, so it costs no extra timer. */
 const VERSION_SHOW_S = 10
 
@@ -110,11 +110,20 @@ function saveHistory(h) {
   }
 }
 
-/** Adds [minute, value] at most every 10 minutes and drops readings older than keepMinutes. */
+/**
+ * Adds [minute, value] at most every 10 minutes and drops readings older than keepMinutes.
+ * Returns true when the list changed (so it has to be saved).
+ */
 function addReading(list, now, value, keepMinutes) {
+  const before = list.length
   const last = list[list.length - 1]
-  if (!last || now - last[0] >= 10) list.push([now, value])
+  let changed = false
+  if (!last || now - last[0] >= 10) {
+    list.push([now, value])
+    changed = true
+  }
   while (list.length && now - list[0][0] > keepMinutes) list.shift()
+  return changed || list.length !== before
 }
 
 /** 'up' | 'down' | 'fast' | 'steady', or null when there is no reading from about 3 hours ago. */
@@ -455,7 +464,9 @@ WatchFace({
     let minuteTimer = null
     let ticks = 0
     let vibrate = null
+    let history = null // saved readings, read from flash once and written only when they change
     let mode = 'day' // 'day' | 'night' (minimal) | 'nightFull' (full face in amber)
+    let shown = null // the mode whose widgets are currently visible
     const active = () => (mode === 'nightFull' ? amber : day)
 
     const show = (w, visible) => w.setProperty(hmUI.prop.VISIBLE, visible)
@@ -473,7 +484,8 @@ WatchFace({
       if (mode === 'night') return
       const f = active()
       const now = Math.floor(time.utc / 60000)
-      const history = loadHistory()
+      if (history === null) history = loadHistory()
+      let changed = false
 
       const sun = sunCountdown(weather && readSun(weather), time.hour, time.minute)
       if (sun !== null) {
@@ -485,14 +497,16 @@ WatchFace({
 
       const hpa = readPressure(baro)
       if (hpa !== null) {
-        addReading(history.p, now, Math.round(hpa * 10) / 10, (TREND_HOURS + 2) * 60)
+        changed = addReading(history.p, now, Math.round(hpa * 10) / 10, (TREND_HOURS + 2) * 60) || changed
         const trend = pressureTrend(history.p, now, hpa)
         f.trendIcon.setProperty(hmUI.prop.SRC, f.p + (trend ? `trend_${trend}.png` : 'baro.png'))
         if (trend === 'fast' && !history.storm) {
           history.storm = now // warn once per fall
+          changed = true
           if (STORM_VIBRATE) buzz()
-        } else if (trend !== null && trend !== 'fast') {
+        } else if (trend !== null && trend !== 'fast' && history.storm) {
           history.storm = 0
+          changed = true
         }
       }
 
@@ -501,13 +515,13 @@ WatchFace({
       if (typeof pct === 'number') {
         const last = history.b[history.b.length - 1]
         if (last && pct > last[1]) history.b = [] // charged: start again
-        addReading(history.b, now, pct, BATTERY_KEEP_HOURS * 60)
+        changed = addReading(history.b, now, pct, BATTERY_KEEP_HOURS * 60) || changed
         days = batteryDays(history.b, now, pct)
         if (days !== null) f.batteryDays.setProperty(hmUI.prop.TEXT, `${days}.`)
       }
       show(f.batteryTilde, days !== null && days >= 2)
       show(f.batteryDays, days !== null && days >= 2)
-      saveHistory(history)
+      if (changed) saveHistory(history) // flash writes cost energy: about once per 10 minutes, not every minute
     }
 
     function buzz() {
@@ -565,10 +579,13 @@ WatchFace({
 
     function setMode(next) {
       mode = next
-      day.all.forEach((w) => show(w, mode === 'day'))
-      amber.all.forEach((w) => show(w, mode === 'nightFull'))
-      night.forEach((w) => show(w, mode === 'night'))
-      zones.forEach((w) => show(w, mode !== 'night'))
+      if (shown !== mode) { // a wake in the same mode skips about 70 visibility updates
+        day.all.forEach((w) => show(w, mode === 'day'))
+        amber.all.forEach((w) => show(w, mode === 'nightFull'))
+        night.forEach((w) => show(w, mode === 'night'))
+        zones.forEach((w) => show(w, mode !== 'night'))
+        shown = mode
+      }
       faces.forEach((f) => show(f.version, VERSION_SHOW_S > 0 && f === active() && mode !== 'night'))
       stopSeconds()
       if (mode !== 'night') {

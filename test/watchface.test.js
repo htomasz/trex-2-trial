@@ -148,7 +148,13 @@ print(sum(x != y for x, y in zip(a, b)))`, join(root, 'faces', variant, 'assets'
     assert.ok(JSON.parse(sim.store.get('trail.history')).storm > 0)
     const calm = simulate(variant, 'day', { sensors: { pressure: 1013, pressure3hAgo: 1013, battery: 87, sunset: { hour: 15, minute: 32 } } })
     assert.deepEqual(calm.vibrations, [], 'steady pressure: no vibration')
-    assert.equal(JSON.parse(calm.store.get('trail.history')).storm, 0, 'a calm reading re-arms the warning')
+    assert.ok(!JSON.parse(calm.store.get('trail.history')).storm, 'no warning stored')
+    const nowMin = Math.floor(Date.UTC(2026, 11, 5, 13, 17) / 60000)
+    const rearm = simulate(variant, 'day', {
+      sensors: { pressure: 1013, battery: 87 },
+      history: { p: [[nowMin - 180, 1013]], b: [], storm: nowMin - 60 }
+    })
+    assert.equal(JSON.parse(rearm.store.get('trail.history')).storm, 0, 'a calm reading re-arms the warning')
   })
 
   test(`${variant}: pressure trend, time to dusk and battery days`, () => {
@@ -382,3 +388,25 @@ for name in ("d_8.png", "s_8.png", "p_8.png"):
   }
   for (const line of out.trim().split('\n')) assert.match(line, / True True$/, line)
 })
+
+for (const variant of VARIANTS) {
+  test(`${variant}: battery: saved readings go to flash only when they change, not every minute`, () => {
+    const sim = simulate(variant, 'day')
+    const minute = () => sim.timers.find((t) => !t.stopped && t.period === 60000)
+    for (let i = 0; i < 10; i++) sim.timers.find((t) => !t.stopped).cb() // seconds ring ends
+    const before = sim.calls.storageWrites
+    for (let i = 0; i < 9; i++) minute().cb() // same clock: nothing new to store
+    assert.equal(sim.calls.storageWrites, before, 'no flash writes while nothing changed')
+  })
+
+  test(`${variant}: battery: a wake in the same mode does not redo every visibility update`, () => {
+    const sim = simulate(variant, 'day')
+    const delegate = sim.widgets.find((w) => w.type === 'W.WIDGET_DELEGATE').opts
+    delegate.pause_call()
+    const before = sim.calls.setProperty
+    delegate.resume_call()
+    const perWake = sim.calls.setProperty - before
+    assert.ok(perWake < 30, `${perWake} property updates on a wake`)
+    assert.ok(sim.widgets.some((w) => w.visible && w.opts.src === 'bg.png'), 'face still shown')
+  })
+}

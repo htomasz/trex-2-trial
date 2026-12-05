@@ -52,6 +52,7 @@ Details in the [user manual](docs/manual.en.md#what-is-on-the-face).
 | 15 | Steps | Today's activity |
 | 16 | Heart rate | Heart rate |
 | 17 | Altitude | Barometer / altimeter |
+| 18 | Version mark (10 s after a wake) | |
 
 | | |
 | --- | --- |
