@@ -12,6 +12,8 @@ time, weather with the pressure trend, daylight left, battery in days and activi
 easy to read, and every field opens the matching app on the watch. The face itself is in Polish
 (`dni` = days); the numbers and symbols are universal.
 
+Installing and updating: [step-by-step installation guide](install.en.md).
+
 - [What is on the face](#what-is-on-the-face)
 - [Tap zones](#tap-zones)
 - [Night mode](#night-mode)
@@ -48,7 +50,7 @@ easy to read, and every field opens the matching app on the watch. The face itse
 | 15 | Steps | Steps today. |
 | 16 | Heart rate | Last heart-rate reading. |
 | 17 | Altitude | Altitude in metres. |
-| 18 | Version | A small version mark, e.g. `v1.6.7`. Shows for 10 s after a wake, then hides. |
+| 18 | Version | A small version mark, e.g. `v1.6.8`. Shows for 10 s after a wake, then hides. |
 
 The **N, E, S, W** letters on the rim are decorative. There is no live compass:
 running the magnetometer all the time drains the battery.
@@ -200,8 +202,8 @@ To save battery. It runs for 10 seconds after the screen turns on, about as long
 (`0` = always) if you prefer.
 
 **How do I see which version is on the watch?**
-Right after the screen turns on (at night: after you tap the screen), for 10 seconds, a small mark such as `v1.6.7`
-shows next to the S at the bottom. It hides together with the seconds ring. The installer prints the version too, e.g. `[Trail Mono - 1.6.7]`.
+Right after the screen turns on (at night: after you tap the screen), for 10 seconds, a small mark such as `v1.6.8`
+shows next to the S at the bottom. It hides together with the seconds ring. The installer prints the version too, e.g. `[Trail Mono - 1.6.8]`.
 
 **Does it work without the phone?**
 Yes. Time, seconds, battery, steps, heart rate, altitude, pressure and the trend work without the phone.

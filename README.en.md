@@ -17,7 +17,7 @@
 [![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-fe5196?logo=conventionalcommits&logoColor=white)](https://www.conventionalcommits.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-[Polski](README.md) · **English** · [User manual](docs/manual.en.md) · [Project site](https://htomasz.github.io/trex-2-trial/)
+[Polski](README.md) · **English** · **[How to install](docs/install.en.md)** · [User manual](docs/manual.en.md) · [Project site](https://htomasz.github.io/trex-2-trial/)
 
 ![Trail: colour, monochrome, night mode, full face at night](docs/images/overview.png)
 
@@ -146,24 +146,30 @@ no power-hungry compass.
 
 ## Installation
 
-No skills needed. You need a computer (Windows, Mac or Linux), a phone with the **Zepp** app and the watch paired with
-the phone.
+> **[Full step-by-step installation guide →](docs/install.en.md)** Windows, macOS and Linux, updating to a new
+> version, removing, and fixes for common problems. No git or GitHub account needed.
 
-1. **Download.** Open **[Releases → latest](https://github.com/htomasz/trex-2-trial/releases/latest)**, download
-   `Trail-T-Rex2-….zip` and unzip it.
-2. **Enable developer mode in Zepp (once).** Zepp → **Profile** → **Settings** → **About** → tap the Zepp logo **7 times**.
-3. **Run the installer.**
+You need a computer (Windows, Mac or Linux), a phone with the **Zepp** app and the watch paired with the phone.
+In short:
+
+1. **Developer mode (once):** Zepp → **Profile** → **Settings** → **About** → tap the Zepp icon **7 times**.
+2. **Download** `Trail-T-Rex2-X.Y.Z.zip` from the **[latest release](https://github.com/htomasz/trex-2-trial/releases/latest)**
+   (under *Assets*) and unzip it.
+3. **Run the installer** from the unzipped folder:
 
    | System | What to do |
    | --- | --- |
-   | **Windows** | Double-click **`Zainstaluj-Windows.bat`**. If “Windows protected your PC” appears, click *More info → Run anyway*. |
+   | **Windows** | Double-click **`Zainstaluj-Windows.bat`**. If "Windows protected your PC" appears: *More info → Run anyway*. |
    | **macOS** | Right-click **`Zainstaluj-macOS.command`** → *Open* → *Open* (first time only). |
-   | **Linux** | Double-click **`zainstaluj-linux.sh`** → *Run in terminal* (or `./zainstaluj-linux.sh`). |
+   | **Linux** | Double-click **`zainstaluj-linux.sh`** → *Run in terminal*, or in a terminal: `bash zainstaluj-linux.sh`. |
 
-   The installer downloads the tools into a private folder (no admin password, nothing changed in the system),
-   asks for the version (**1 – colour**, **2 – mono**), opens a browser to sign in with your **Zepp account** and
-   shows a **QR code**.
-4. **Scan the QR code.** Zepp → **Profile** → **Settings** → **Developer mode** → **Scan**. Done!
+4. **Choose the version** (1 – colour, 2 – mono) and sign in in the browser with your **Zepp account** (the same as on
+   the phone).
+5. **Scan the QR code:** Zepp → **Profile** → **Settings** → **Developer mode** → **Scan**. Done!
+   For 10 s after a wake the version number shows next to the S.
+
+**Updating:** download the new `.zip`, run the installer from the new folder and scan the new QR code. No need to
+remove the old version.
 
 > **Removing the tools:** delete `%LOCALAPPDATA%\trail-watchface` (Windows) or `~/.trail-watchface` (Mac, Linux).
 

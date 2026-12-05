@@ -6,6 +6,15 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.6.8] - 2026-12-05
+
+### Added
+- `docs/install.md` and `docs/install.en.md`: a step-by-step installation guide for everyone, without git: developer
+  mode in Zepp, which file to download, Windows, macOS and Linux (with what to do when the system blocks the file),
+  choosing colour or mono, signing in, scanning the QR code, checking the version on the watch, updating, removing,
+  and a table of installation problems. The README links it at the top; the release package and release notes
+  include it.
+
 ## [1.6.7] - 2026-12-05
 
 ### Added
@@ -213,7 +222,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - One-click installers for Windows, macOS and Linux.
 - Asset generator, simulator-based tests, preview renderer and CI.
 
-[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.6.7...HEAD
+[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.6.8...HEAD
+[1.6.8]: https://github.com/htomasz/trex-2-trial/compare/v1.6.7...v1.6.8
 [1.6.7]: https://github.com/htomasz/trex-2-trial/compare/v1.6.6...v1.6.7
 [1.6.6]: https://github.com/htomasz/trex-2-trial/compare/v1.6.5...v1.6.6
 [1.6.5]: https://github.com/htomasz/trex-2-trial/compare/v1.6.4...v1.6.5

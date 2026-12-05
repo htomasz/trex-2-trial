@@ -17,13 +17,13 @@ bateria w dniach, kroki, tętno i wysokość. Duże, czytelne cyfry, bursztynowy
 
 - [Instrukcja obsługi](manual.md): co jest na tarczy, strefy dotyku, tryb nocny, pytania i problemy
 - [Pobierz najnowszą wersję](https://github.com/htomasz/trex-2-trial/releases/latest)
-- [Instalacja krok po kroku](https://github.com/htomasz/trex-2-trial#instalacja)
+- [Instalacja krok po kroku](install.md): Windows, macOS, Linux, aktualizacja, problemy
 
 ## English
 
 - [User manual](manual.en.md): what is on the face, tap zones, night mode, FAQ and troubleshooting
 - [Download the latest release](https://github.com/htomasz/trex-2-trial/releases/latest)
-- [Installation](https://github.com/htomasz/trex-2-trial/blob/main/README.en.md#installation)
+- [Installation step by step](install.en.md): Windows, macOS, Linux, updating, problems
 - [Technical documentation](technical.md) for developers
 
 | Kolor · Colour | Monochrom · Mono | Noc · Night |

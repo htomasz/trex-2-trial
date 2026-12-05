@@ -519,3 +519,18 @@ test('diagnostics text without any sensor data', () => {
   assert.deepEqual(JSON.parse(JSON.stringify(lines.slice(1, 9))), ['Ciśnienie: brak danych', 'czujnik podaje: brak', '3 h temu: za mało danych',
     'Słońce z pogody', 'brak danych pogody', 'jutro: brak danych', 'Bateria: brak danych', '0 odczytów z 0 h'])
 })
+
+test('install guides: name the real installer files and the same Zepp steps as the installers', () => {
+  const installers = ['Zainstaluj-Windows.bat', 'Zainstaluj-macOS.command', 'zainstaluj-linux.sh']
+  for (const f of installers) assert.ok(existsSync(join(root, f)), `${f} missing`)
+  const sh = readFileSync(join(root, 'install', 'install.sh'), 'utf8')
+  assert.match(sh, /O aplikacji → stuknij 7 razy/, 'installer still explains developer mode the same way')
+  for (const doc of ['docs/install.md', 'docs/install.en.md', 'README.md', 'README.en.md']) {
+    const text = readFileSync(join(root, doc), 'utf8')
+    for (const f of installers) assert.ok(text.includes(f), `${doc} does not mention ${f}`)
+    assert.ok(text.includes('releases/latest'), `${doc} does not link the latest release`)
+    assert.match(text, /7 (razy|times)/, `${doc} does not explain developer mode`)
+  }
+  const release = readFileSync(join(root, '.github', 'workflows', 'release.yml'), 'utf8')
+  assert.match(release, /cp docs\/install\.md docs\/install\.en\.md/, 'the release package ships the install guides')
+})

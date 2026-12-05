@@ -17,7 +17,7 @@
 [![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-fe5196?logo=conventionalcommits&logoColor=white)](https://www.conventionalcommits.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-**Polski** · [English](README.en.md) · [Instrukcja obsługi](docs/manual.md) · [Strona projektu](https://htomasz.github.io/trex-2-trial/)
+**Polski** · [English](README.en.md) · **[Jak zainstalować](docs/install.md)** · [Instrukcja obsługi](docs/manual.md) · [Strona projektu](https://htomasz.github.io/trex-2-trial/)
 
 ![Trail: kolor, monochrom, tryb nocny, cała tarcza nocą](docs/images/overview.png)
 
@@ -146,37 +146,29 @@ raz na minutę; bursztynowa tarcza w nocy, brak obciążającego kompasu.
 
 ## Instalacja
 
-Nie trzeba nic umieć. Potrzebny jest komputer (Windows, Mac albo Linux), telefon z aplikacją **Zepp**
-i zegarek połączony z telefonem.
+> **[Pełna instrukcja instalacji krok po kroku →](docs/install.md)** Windows, macOS i Linux, aktualizacja do nowej
+> wersji, usuwanie i rozwiązania typowych problemów. Nie trzeba znać gita ani mieć konta na GitHubie.
 
-### 1. Pobierz paczkę
+Potrzebny jest komputer (Windows, Mac albo Linux), telefon z aplikacją **Zepp** i zegarek połączony z telefonem.
+W skrócie:
 
-Wejdź w **[Releases → najnowsza wersja](https://github.com/htomasz/trex-2-trial/releases/latest)**,
-pobierz plik `Trail-T-Rex2-….zip` i rozpakuj go (prawy przycisk → *Wyodrębnij wszystkie* / dwuklik na Macu).
+1. **Tryb dewelopera (raz):** Zepp → **Profil** → **Ustawienia** → **O aplikacji** → stuknij **7 razy** w ikonę Zepp.
+2. **Pobierz:** ze strony **[najnowszego wydania](https://github.com/htomasz/trex-2-trial/releases/latest)** plik
+   `Trail-T-Rex2-X.Y.Z.zip` (w sekcji *Assets*) i rozpakuj go.
+3. **Uruchom instalator** z rozpakowanego folderu:
 
-### 2. Włącz tryb dewelopera w aplikacji Zepp (jednorazowo)
+   | System | Co zrobić |
+   | --- | --- |
+   | **Windows** | Dwuklik na **`Zainstaluj-Windows.bat`**. Przy „System Windows ochronił komputer”: *Więcej informacji → Uruchom mimo to*. |
+   | **macOS** | Prawy przycisk na **`Zainstaluj-macOS.command`** → *Otwórz* → *Otwórz* (tylko za pierwszym razem). |
+   | **Linux** | Dwuklik na **`zainstaluj-linux.sh`** → *Uruchom w terminalu*, albo w terminalu: `bash zainstaluj-linux.sh`. |
 
-Zepp → **Profil** → **Ustawienia** → **O aplikacji** → stuknij **7 razy** w logo Zepp.
+4. **Wybierz wersję** (1 – kolor, 2 – monochrom), zaloguj się w przeglądarce **kontem Zepp** (tym samym co w telefonie).
+5. **Zeskanuj kod QR:** Zepp → **Profil** → **Ustawienia** → **Tryb dewelopera** → **Skanuj**. Gotowe!
+   Przez 10 s po wybudzeniu przy literze S widać numer wersji.
 
-### 3. Uruchom instalator
-
-| System | Co zrobić |
-| --- | --- |
-| **Windows** | Dwuklik na **`Zainstaluj-Windows.bat`**. Jeśli pojawi się „System Windows ochronił komputer”, kliknij *Więcej informacji → Uruchom mimo to*. |
-| **macOS** | Prawy przycisk na **`Zainstaluj-macOS.command`** → *Otwórz* → *Otwórz* (tylko za pierwszym razem). |
-| **Linux** | Dwuklik na **`zainstaluj-linux.sh`** → *Uruchom w terminalu* (albo w terminalu: `./zainstaluj-linux.sh`). |
-
-Instalator:
-
-1. pobierze potrzebne narzędzia do prywatnego folderu (bez hasła administratora, nic nie zmienia w systemie),
-2. zapyta, którą wersję chcesz: **1 – kolor**, **2 – monochrom**,
-3. otworzy przeglądarkę, żeby zalogować się **kontem Zepp** (tym samym co w telefonie),
-4. pokaże **kod QR**.
-
-### 4. Zeskanuj kod QR
-
-Zepp → **Profil** → **Ustawienia** → **Tryb dewelopera** → **Skanuj** i zeskanuj kod z okna instalatora.
-Tarcza zainstaluje się na zegarku. Gotowe!
+**Aktualizacja:** pobierz nowy plik `.zip`, uruchom instalator z nowego folderu i zeskanuj nowy kod QR.
+Starej wersji nie trzeba usuwać.
 
 > **Usuwanie narzędzi:** skasuj folder `%LOCALAPPDATA%\trail-watchface` (Windows) albo `~/.trail-watchface` (Mac, Linux).
 

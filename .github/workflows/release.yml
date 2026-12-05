@@ -35,6 +35,7 @@ jobs:
           cp -r README.md LICENSE NOTICE.md CHANGELOG.md Zainstaluj-Windows.bat Zainstaluj-macOS.command \
             zainstaluj-linux.sh install faces "dist/$NAME/"
           mkdir -p "dist/$NAME/docs/images" && cp docs/images/*.png "dist/$NAME/docs/images/"
+          cp docs/install.md docs/install.en.md docs/manual.md docs/manual.en.md "dist/$NAME/docs/"
           (cd dist && zip -qr "$NAME.zip" "$NAME")
           echo "PKG=dist/$NAME.zip" >> "$GITHUB_ENV"
 
@@ -72,7 +73,7 @@ jobs:
           awk -v v="$VERSION" '$0 ~ "^## \\[" v "\\]" {f=1; next} /^## \[/ {f=0} f' CHANGELOG.md > notes.md
           {
             echo
-            echo "**Install:** download \`Trail-T-Rex2-${VERSION}.zip\` and follow the README."
+            echo "**Instalacja / Install:** pobierz \`Trail-T-Rex2-${VERSION}.zip\` i postępuj według [instrukcji](https://github.com/htomasz/trex-2-trial/blob/main/docs/install.md) · download it and follow the [guide](https://github.com/htomasz/trex-2-trial/blob/main/docs/install.en.md)."
             echo "**Watch-face sites:** \`Trail-T-Rex2-${VERSION}-store.zip\` has the upload files (\`device.zip\`, \`.zab\`), previews and descriptions."
           } >> notes.md
 
