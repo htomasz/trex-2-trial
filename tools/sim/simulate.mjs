@@ -24,6 +24,7 @@ export const SENSORS = { pressure: 1009.4, pressure3hAgo: 1013.0, battery: 87, b
 export function simulate(variant = 'color', scene = 'day', { dataTypes, sensors = SENSORS, history } = {}) {
   const t = typeof scene === 'string' ? SCENES[scene] : { ...SCENES.day, ...scene }
   const widgets = []
+  const handles = new Map() // widget handle -> recorded widget (for deleteWidget)
   const launched = []
   const timers = []
   const vibrations = []
@@ -41,19 +42,26 @@ export function simulate(variant = 'color', scene = 'day', { dataTypes, sensors 
     data_type: dataType,
     system_status: named('S'),
     show_level: { ONLY_NORMAL: 1, ONLY_AOD: 2 },
+    deleteWidget(handle) {
+      const i = widgets.indexOf(handles.get(handle))
+      if (i >= 0) widgets.splice(i, 1)
+    },
     createWidget(type, opts) {
       const w = { type, opts: { ...opts }, visible: true }
       widgets.push(w)
-      return {
+      const handle = {
         setProperty(prop, value) {
           calls.setProperty++
           if (prop === 'P.VISIBLE') w.visible = value
           else if (prop === 'P.SRC') w.opts.src = value
           else if (prop === 'P.TEXT') w.opts.text = value
           else if (prop === 'P.MORE') Object.assign(w.opts, value)
+          else if (prop === 'P.COLOR') w.opts.color = value
         },
         getProperty: () => undefined
       }
+      handles.set(handle, w)
+      return handle
     }
   }
   const timeSensor = {
@@ -134,6 +142,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const sim = simulate(variant, scene)
   if (action === 'reveal') {
     sim.widgets.find((w) => w.type === 'W.BUTTON' && w.visible && w.opts.w === 454).opts.click_func()
+  } else if (action === 'diagnostics') {
+    const [x, y] = [20, 200] // the moon phase zone
+    sim.widgets.find((w) => w.type === 'W.BUTTON' && w.visible && w.opts.x <= x && x < w.opts.x + w.opts.w &&
+      w.opts.y <= y && y < w.opts.y + w.opts.h).opts.click_func()
   }
   process.stdout.write(JSON.stringify(sim.plain()))
 }

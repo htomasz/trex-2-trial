@@ -31,7 +31,7 @@ const STORM_VIBRATE = true
 /** Seconds ring: runs for this many seconds after the screen turns on, then hides (0 = always runs). */
 const SECONDS_RUN_S = 10
 
-/** Version mark ("v1.6.6" right of the S): shown for this many seconds after a wake, then hidden (0 = never).
+/** Version mark ("v1.6.7" right of the S): shown for this many seconds after a wake, then hidden (0 = never).
  *  10 = as long as the seconds ring, so it costs no extra timer. */
 const VERSION_SHOW_S = 10
 
@@ -69,7 +69,8 @@ const ZONES = [
   [150, 262, 154, 48, APPS.calendar], // date
   [62, 310, 330, 54, APPS.activity], // steps: the whole pill (large zones: easy to hit with gloves)
   [84, 366, 141, 62, APPS.heart], // heart rate
-  [229, 366, 141, 62, APPS.pressure] // altitude
+  [229, 366, 141, 62, APPS.pressure], // altitude
+  [14, 178, 52, 84, 'diagnostics'] // moon phase: the hidden diagnostics screen (raw sensor data)
 ]
 
 // ---------------------------------------------------------------------------
@@ -167,6 +168,40 @@ function sunCountdown(sun, hour, minute) {
   if (now < set) return { kind: 'dusk', minutes: set - now }
   const next = sun.nextSunrise ? sun.nextSunrise.hour * 60 + sun.nextSunrise.minute : rise
   return { kind: 'dawn', minutes: next + 1440 - now }
+}
+
+/** The saved reading closest to `minutes` ago (within an hour of it), or null. */
+function readingNear(list, now, minutes) {
+  let best = null
+  for (const r of list) {
+    const off = Math.abs(now - r[0] - minutes)
+    if (off <= 60 && (!best || off < Math.abs(now - best[0] - minutes))) best = r
+  }
+  return best
+}
+
+const hhmm = (t) => (t && typeof t.hour === 'number' ? `${pad2(t.hour)}:${pad2(t.minute)}` : '--:--')
+
+/**
+ * Text lines of the diagnostics screen: what the sensors really return, so the pressure trend,
+ * the sun times and the battery estimate can be checked on the watch.
+ */
+function diagLines({ raw, hpa, old, sun, pct, days, readings, hours, version }) {
+  const num = (v) => (typeof v === 'number' ? `${v}` : 'brak')
+  return [
+    'DIAGNOSTYKA',
+    hpa === null ? 'Ciśnienie: brak danych' : `Ciśnienie ${hpa.toFixed(1)} hPa`,
+    `czujnik podaje: ${num(raw)}`,
+    old === null || hpa === null
+      ? '3 h temu: za mało danych'
+      : `3 h temu ${old.toFixed(1)}, zmiana ${(hpa - old).toFixed(1)}`,
+    'Słońce z pogody',
+    sun ? `wsch. ${hhmm(sun.sunrise)}  zach. ${hhmm(sun.sunset)}` : 'brak danych pogody',
+    sun && sun.nextSunrise ? `jutro wsch. ${hhmm(sun.nextSunrise)}` : 'jutro: brak danych',
+    typeof pct === 'number' ? `Bateria ${pct}%${days !== null ? `  ~${days} dni` : ''}` : 'Bateria: brak danych',
+    `${readings} odczytów z ${hours} h`,
+    `${version} · dotknij, aby zamknąć`
+  ]
 }
 
 function readPressure(baro) {
@@ -442,7 +477,7 @@ WatchFace({
       text: '',
       normal_src: 'empty.png',
       press_src: 'empty.png',
-      click_func: () => openApp(url),
+      click_func: () => (url === 'diagnostics' ? openDiagnostics() : openApp(url)),
       show_level: NORMAL
     }))
     zones.push(...makeZones())
@@ -579,11 +614,71 @@ WatchFace({
 
     const stopSeconds = stopTimers
 
+    // --- diagnostics: raw sensor data on a black screen, built on the first tap of the moon --
+    let diag = null
+    const DIAG_TOP = 52
+    const DIAG_ROWS = [[26, 'hi'], [24, 'v'], [20, 'lo'], [24, 'v'], [20, 'mid'], [24, 'v'], [24, 'v'], [24, 'v'], [20, 'lo'], [18, 'lo']]
+    const diagColors = () => (mode === 'nightFull'
+      ? { hi: 0xffb000, v: 0xff9800, mid: 0xff9800, lo: 0xa86400 }
+      : { hi: 0xe8ff6a, v: 0xe9dcc0, mid: 0x8fb37a, lo: 0x8d8676 })
+
+    function openDiagnostics() {
+      if (diag === null) {
+        diag = { all: [], rows: [] }
+        diag.all.push(hmUI.createWidget(hmUI.widget.FILL_RECT, { x: 0, y: 0, w: 454, h: 454, color: 0x000000, show_level: NORMAL }))
+        let y = DIAG_TOP
+        for (const [size] of DIAG_ROWS) {
+          const row = hmUI.createWidget(hmUI.widget.TEXT, {
+            x: 30, y, w: 394, h: size + 12, text: '', text_size: size, color: 0xe9dcc0,
+            align_h: hmUI.align.CENTER_H, align_v: hmUI.align.CENTER_V, show_level: NORMAL
+          })
+          diag.rows.push(row)
+          diag.all.push(row)
+          y += size + 14
+        }
+        diag.all.push(hmUI.createWidget(hmUI.widget.BUTTON, {
+          x: 0, y: 0, w: 454, h: 454, text: '', normal_src: 'empty.png', press_src: 'empty.png',
+          click_func: closeDiagnostics, show_level: NORMAL
+        }))
+      }
+      if (history === null) history = loadHistory()
+      const now = Math.floor(time.utc / 60000)
+      const hpa = readPressure(baro)
+      const near = readingNear(history.p, now, TREND_HOURS * 60)
+      const pct = battery ? battery.current : undefined
+      const oldest = history.b[0]
+      const lines = diagLines({
+        raw: baro ? baro.airPressure : undefined,
+        hpa,
+        old: near ? near[1] : null,
+        sun: weather ? readSun(weather) : null,
+        pct,
+        days: typeof pct === 'number' ? batteryDays(history.b, now, pct) : null,
+        readings: history.b.length,
+        hours: oldest ? Math.floor((now - oldest[0]) / 60) : 0,
+        version: IMG.version.text
+      })
+      const colors = diagColors()
+      diag.rows.forEach((row, i) => {
+        row.setProperty(hmUI.prop.TEXT, lines[i])
+        row.setProperty(hmUI.prop.COLOR, colors[DIAG_ROWS[i][1]])
+      })
+      diag.all.forEach((w) => show(w, true))
+    }
+
+    function closeDiagnostics() {
+      if (diag !== null) diag.all.forEach((w) => show(w, false))
+    }
+
     /** Builds the amber face (and its tap zones) the first time it is needed. */
     function amberFace() {
       if (amber === null) {
         amber = buildFace('night/')
         amberZones = makeZones()
+        if (diag !== null) { // keep the diagnostics screen on top: build it again next time
+          diag.all.forEach((w) => hmUI.deleteWidget(w))
+          diag = null
+        }
         faces.push(amber)
         shown = null // the new widgets start visible: set every visibility again
         updateDate()
@@ -592,6 +687,7 @@ WatchFace({
     }
 
     function setMode(next) {
+      closeDiagnostics()
       mode = next
       if (mode === 'nightFull') amberFace()
       if (shown !== mode) { // a wake in the same mode skips every visibility update
@@ -627,7 +723,7 @@ WatchFace({
     })
 
     onWake()
-    this._trail = { reveal, stopSeconds, mode: () => mode }
+    this._trail = { reveal, stopSeconds, mode: () => mode, diagnostics: () => diag }
   },
 
   onInit() {},

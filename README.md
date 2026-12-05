@@ -42,7 +42,7 @@ Szczegóły w [instrukcji obsługi](docs/manual.md#co-jest-na-tarczy).
 | 5 | UV | Pogoda |
 | 6 | Wilgotność | Pogoda |
 | 7 | Do zmroku, w nocy do wschodu | Pogoda |
-| 8 | Faza księżyca | |
+| 8 | Faza księżyca | Diagnostyka (surowe dane czujników) |
 | 9 | Godziny | Alarm |
 | 10 | Minuty | Odliczanie (timer) |
 | 11 | Najbliższy alarm (godzina nad minutami) | |
@@ -92,6 +92,7 @@ Szczegóły w [instrukcji obsługi](docs/manual.md#co-jest-na-tarczy).
 | kroki (cała pigułka) | Aktywność dzisiaj | 330 × 54 |
 | tętno | Tętno | 141 × 62 |
 | wysokość | Barometr / wysokościomierz | 141 × 62 |
+| fazę księżyca | Diagnostyka: surowe dane czujników (dotknij znowu, by zamknąć) | 52 × 84 |
 
 Tarcza ma 454 × 454 px. Strefy się nie nakładają, a między sąsiednimi wierszami są najwyżej 2 px przerwy, więc dotyk
 między wierszami prawie zawsze coś otwiera. Testy pilnują przy każdej zmianie, że strefy się nie nakładają i że ta tabela zgadza się z kodem.

@@ -42,7 +42,7 @@ Details in the [user manual](docs/manual.en.md#what-is-on-the-face).
 | 5 | UV | Weather |
 | 6 | Humidity | Weather |
 | 7 | Until dusk, at night until sunrise | Weather |
-| 8 | Moon phase | |
+| 8 | Moon phase | Diagnostics (raw sensor data) |
 | 9 | Hours | Alarm |
 | 10 | Minutes | Countdown timer |
 | 11 | Next alarm (hour above minutes) | |
@@ -93,6 +93,7 @@ The labels on the watch are in Polish (`dni` = days); everything else is numbers
 | steps (the whole pill) | Today's activity | 330 × 54 |
 | heart rate | Heart rate | 141 × 62 |
 | altitude | Barometer / altimeter | 141 × 62 |
+| moon phase | Diagnostics: raw sensor data (tap again to close) | 52 × 84 |
 
 The screen is 454 × 454 px. Zones never overlap and neighbouring rows are at most 2 px apart, so a tap between rows
 almost always opens something. Tests check on every change that zones do not overlap and that this table matches the code.

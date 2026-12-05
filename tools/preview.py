@@ -9,6 +9,7 @@ Writes:
   docs/images/<variant>-day.png           full face
   docs/images/<variant>-night.png         night mode (time + date only)
   docs/images/<variant>-zones.png         tap zones overlay
+  docs/images/diagnostics.png             the diagnostics screen (tap on the moon phase)
   docs/images/overview.png                everything side by side
 """
 from __future__ import annotations
@@ -31,9 +32,9 @@ SAMPLE = {  # data type -> sample value (string as the watch would format it)
 LEVEL = {"D.BATTERY": 4, "D.WEATHER_CURRENT": 0, "D.MOON": 10}
 TIME = {"day": (13, 17), "night": (23, 12)}
 ZONE_COLORS = ["#ff3b30", "#0a84ff", "#64d2ff", "#ffd60a", "#30d158", "#ffd60a", "#ffb340", "#64d2ff",
-               "#bf5af2", "#ff375f", "#ff6961", "#5ac8fa"]
+               "#bf5af2", "#ff375f", "#ff6961", "#5ac8fa", "#e8ff6a"]
 ZONE_LABELS = ["ALARM", "TIMER", "BAROMETR", "POGODA", "BATERIA", "POGODA", "WSCHÓD", "ZACHÓD", "KALENDARZ",
-               "AKTYWNOŚĆ", "TĘTNO", "BAROMETR"]
+               "AKTYWNOŚĆ", "TĘTNO", "BAROMETR", "DIAG"]
 
 
 def simulate(variant: str, scene: str, action: str = "") -> list[dict]:
@@ -92,6 +93,16 @@ def render(variant: str, scene: str, zones: bool = False, action: str = "") -> I
                 if im.width:
                     put(canvas, im, x, o["y"])
                 x += im.width + o.get("h_space", 0)
+        elif t == "W.FILL_RECT":
+            col = o["color"]
+            ImageDraw.Draw(canvas).rectangle([o["x"], o["y"], o["x"] + o["w"], o["y"] + o["h"]],
+                                             fill=((col >> 16) & 255, (col >> 8) & 255, col & 255, 255))
+        elif t == "W.TEXT":
+            # the watch uses its system font; Coda is close enough for a preview
+            col = o["color"]
+            f = ImageFont.truetype(str(FONT), int(o["text_size"]))
+            ImageDraw.Draw(canvas).text((o["x"] + o["w"] / 2, o["y"] + o["h"] / 2), o.get("text", ""), font=f,
+                                        fill=((col >> 16) & 255, (col >> 8) & 255, col & 255, 255), anchor="mm")
         elif t == "W.BUTTON":
             buttons.append(o)
     if zones:
@@ -162,6 +173,7 @@ def main() -> None:
         render(v, "night", action="reveal").save(DOCS / f"{v}-night-full.png")
         render(v, "day", zones=True).save(DOCS / f"{v}-zones.png")
         shots[v] = day
+    render("color", "day", action="diagnostics").save(DOCS / "diagnostics.png")
     # overview: colour, mono, night, zones
     tiles = [DOCS / "color-day.png", DOCS / "mono-day.png", DOCS / "color-night.png", DOCS / "color-night-full.png"]
     s, pad = 454, 24

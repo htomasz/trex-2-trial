@@ -6,6 +6,15 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.6.7] - 2026-12-05
+
+### Added
+- Diagnostics: tap the moon phase to see the raw sensor data on a black screen: pressure in hPa and the raw sensor
+  value, the saved reading from 3 hours ago and the change, sunrise and sunset from the weather (today and
+  tomorrow), battery percent and days, and how many battery readings are saved. A tap closes it, and so does the
+  next wake. Built only on the first tap. Amber at night, without blue. The manual (PL/EN) explains every line and
+  `docs/images/diagnostics.png` shows it. 13 tap zones (12 open apps).
+
 ## [1.6.6] - 2026-12-05
 
 ### Changed
@@ -204,7 +213,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - One-click installers for Windows, macOS and Linux.
 - Asset generator, simulator-based tests, preview renderer and CI.
 
-[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.6.6...HEAD
+[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.6.7...HEAD
+[1.6.7]: https://github.com/htomasz/trex-2-trial/compare/v1.6.6...v1.6.7
 [1.6.6]: https://github.com/htomasz/trex-2-trial/compare/v1.6.5...v1.6.6
 [1.6.5]: https://github.com/htomasz/trex-2-trial/compare/v1.6.4...v1.6.5
 [1.6.4]: https://github.com/htomasz/trex-2-trial/compare/v1.6.3...v1.6.4

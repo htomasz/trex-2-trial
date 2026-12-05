@@ -57,7 +57,8 @@ so the day and night faces are the same code. `setMode()` only toggles visibilit
 | Version mark | Shown on wake, hidden on the tick after `VERSION_SHOW_S` (10) seconds, together with the seconds ring; one image, `version.png`, generated from `package.json` |
 | Extras (trend, dusk/sunrise, battery days, storm check) | On wake, then on every full minute while the screen is on |
 | Saved readings (flash) | Read once per face start, written only when a new reading is added (about every 10 minutes) or the storm flag changes; before 1.6.5 every minute |
-| Amber night face (27 widgets + its 12 tap zones) | Built only on the first night tap, not at start; its tap zones are created after it, so they stay on top |
+| Amber night face (27 widgets + its 13 tap zones) | Built only on the first night tap, not at start; its tap zones are created after it, so they stay on top |
+| Diagnostics screen (12 widgets) | Built on the first tap of the moon phase, filled on each opening, hidden on the next wake; rebuilt if the amber face is built later, so it stays on top |
 | Visibility of all widgets | Only when the mode changes (day, night, amber); a wake in the same mode skips it |
 | Everything else | Updated by the system (`IMG_TIME`, `TEXT_IMG` data types): weather, UV and humidity are not polled by the face |
 

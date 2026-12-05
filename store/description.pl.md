@@ -8,6 +8,7 @@
 - Najbliższy alarm
 - Tryb nocny 22:00–6:00 w bursztynie (bez niebieskiego światła): godzina i data, jedno dotknięcie pokazuje całą tarczę
 - 12 stref dotyku otwiera odpowiednie aplikacje; duże pola na dole, wygodne w rękawicach
+- Dotknięcie fazy księżyca pokazuje diagnostykę: surowe dane czujników
 - Przyjazna dla daltonistów: nic nie zależy od samego koloru
 
 Trend ciśnienia i dni baterii tarcza liczy z własnych odczytów, więc pojawiają się po kilku godzinach.

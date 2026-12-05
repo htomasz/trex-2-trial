@@ -19,6 +19,7 @@ baterię w dniach i aktywność. Wszystko jest duże i czytelne, a każde pole o
 - [Bateria: jak tarcza oszczędza prąd](#bateria-jak-tarcza-oszczędza-prąd)
 - [Ustawienia](#ustawienia)
 - [Najczęstsze pytania](#najczęstsze-pytania)
+- [Diagnostyka](#diagnostyka)
 - [Rozwiązywanie problemów](#rozwiązywanie-problemów)
 
 ---
@@ -36,7 +37,7 @@ baterię w dniach i aktywność. Wszystko jest duże i czytelne, a każde pole o
 | 5 | UV | Indeks UV (0–11+). |
 | 6 | Wilgotność | Wilgotność powietrza w %. |
 | 7 | Do zmroku / do wschodu | W dzień czas do zachodu słońca (`☾ 2h15`), w nocy czas do wschodu (`8h32` z ikoną wschodzącego słońca). |
-| 8 | Faza księżyca | Aktualna faza księżyca. |
+| 8 | Faza księżyca | Aktualna faza księżyca. Dotknięcie otwiera [diagnostykę](#diagnostyka). |
 | 9 | Godziny | Duże, pogrubione cyfry. |
 | 10 | Minuty | Duże, pogrubione cyfry. |
 | 11 | Alarm | Ikona budzika, gdy alarm jest włączony, a pod nią godzina najbliższego alarmu (godzina nad minutami). |
@@ -46,7 +47,7 @@ baterię w dniach i aktywność. Wszystko jest duże i czytelne, a każde pole o
 | 15 | Kroki | Kroki dzisiaj. |
 | 16 | Tętno | Ostatni pomiar tętna. |
 | 17 | Wysokość | Wysokość n.p.m. w metrach. |
-| 18 | Wersja | Mały numer wersji, np. `v1.6.6`. Widać go 10 s po wybudzeniu, potem znika. |
+| 18 | Wersja | Mały numer wersji, np. `v1.6.7`. Widać go 10 s po wybudzeniu, potem znika. |
 
 Litery **N, E, S, W** na brzegu to ozdobne oznaczenia stron świata.
 Tarcza nie ma kompasu, bo ciągły pomiar magnetometrem zjada baterię.
@@ -69,6 +70,7 @@ Tarcza nie ma kompasu, bo ciągły pomiar magnetometrem zjada baterię.
 | kroki (cała pigułka) | Aktywność dzisiaj | 330 × 54 |
 | tętno | Tętno | 141 × 62 |
 | wysokość | Barometr / wysokościomierz | 141 × 62 |
+| fazę księżyca | Diagnostyka: surowe dane czujników (dotknij znowu, by zamknąć) | 52 × 84 |
 
 Tarcza ma 454 × 454 px. Strefy się nie nakładają, a między sąsiednimi wierszami są najwyżej 2 px przerwy, więc dotyk
 między wierszami prawie zawsze coś otwiera. Testy pilnują przy każdej zmianie, że strefy się nie nakładają i że ta tabela zgadza się z kodem.
@@ -201,8 +203,8 @@ Możesz to zmienić w `SECONDS_RUN_S` (`0` = cały czas).
 
 **Jak sprawdzić, która wersja jest na zegarku?**
 Zaraz po włączeniu ekranu (w nocy: po dotknięciu ekranu), przez 10 sekund, obok litery S na dole widać mały napis,
-np. `v1.6.6`. Znika razem z pierścieniem sekund.
-Instalator też wypisuje wersję, np. `[Trail Mono - 1.6.6]`.
+np. `v1.6.7`. Znika razem z pierścieniem sekund.
+Instalator też wypisuje wersję, np. `[Trail Mono - 1.6.7]`.
 
 **Czy tarcza działa bez telefonu?**
 Tak. Czas, sekundy, bateria, kroki, tętno, wysokość, ciśnienie i trend działają bez telefonu.
@@ -220,6 +222,24 @@ Nie bez zmian: układ jest dopasowany do okrągłego ekranu 454×454 T-Rex 2.
 
 **Dlaczego data jest w formacie 05/12/26?**
 Przy dużych cyfrach pełna data nie mieści się między godzinami wschodu i zachodu słońca.
+
+## Diagnostyka
+
+<p align="center"><img src="images/diagnostics.png" width="300" alt="Ekran diagnostyki z surowymi danymi czujników"></p>
+
+**Dotknij fazy księżyca** (z lewej strony godziny), a zobaczysz, co naprawdę podają czujniki zegarka.
+Dotknięcie w dowolnym miejscu zamyka ekran; zamyka się też sam, gdy ekran zgaśnie.
+
+| Wiersz | Co znaczy |
+| --- | --- |
+| Ciśnienie | Ciśnienie w hPa, tak jak liczy je tarcza. `brak danych` = zegarek nie daje odczytu barometru. |
+| czujnik podaje | Surowa wartość z czujnika (niektóre wersje oprogramowania podają Pa zamiast hPa). |
+| 3 h temu, zmiana | Zapisany odczyt sprzed około 3 godzin i różnica. Z niej powstaje strzałka trendu. |
+| Słońce z pogody | Wschód i zachód z prognozy pogody w zegarku, dziś i jutro. `brak` = brak synchronizacji z telefonem. |
+| Bateria | Procent i szacunek w dniach. |
+| odczytów z … h | Ile odczytów baterii jest zapisanych i z jakiego czasu (szacunek wymaga co najmniej 6 h). |
+
+Zrób zdjęcie tego ekranu, gdy coś na tarczy wygląda źle: to najszybszy sposób, żeby sprawdzić, skąd bierze się błąd.
 
 ## Rozwiązywanie problemów
 

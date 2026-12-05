@@ -20,6 +20,7 @@ easy to read, and every field opens the matching app on the watch. The face itse
 - [Battery: how the face saves power](#battery-how-the-face-saves-power)
 - [Settings](#settings)
 - [FAQ](#faq)
+- [Diagnostics](#diagnostics)
 - [Troubleshooting](#troubleshooting)
 
 ---
@@ -37,7 +38,7 @@ easy to read, and every field opens the matching app on the watch. The face itse
 | 5 | UV | UV index (0–11+). |
 | 6 | Humidity | Relative humidity in %. |
 | 7 | Until dusk / sunrise | By day the time until sunset (`☾ 2h15`), at night the time until sunrise (`8h32` with a rising-sun icon). |
-| 8 | Moon phase | Current moon phase. |
+| 8 | Moon phase | Current moon phase. A tap opens [diagnostics](#diagnostics). |
 | 9 | Hours | Large bold digits. |
 | 10 | Minutes | Large bold digits. |
 | 11 | Alarm | Alarm-clock icon when an alarm is on, and the next alarm below it (hour above minutes). |
@@ -47,7 +48,7 @@ easy to read, and every field opens the matching app on the watch. The face itse
 | 15 | Steps | Steps today. |
 | 16 | Heart rate | Last heart-rate reading. |
 | 17 | Altitude | Altitude in metres. |
-| 18 | Version | A small version mark, e.g. `v1.6.6`. Shows for 10 s after a wake, then hides. |
+| 18 | Version | A small version mark, e.g. `v1.6.7`. Shows for 10 s after a wake, then hides. |
 
 The **N, E, S, W** letters on the rim are decorative. There is no live compass:
 running the magnetometer all the time drains the battery.
@@ -70,6 +71,7 @@ running the magnetometer all the time drains the battery.
 | steps (the whole pill) | Today's activity | 330 × 54 |
 | heart rate | Heart rate | 141 × 62 |
 | altitude | Barometer / altimeter | 141 × 62 |
+| moon phase | Diagnostics: raw sensor data (tap again to close) | 52 × 84 |
 
 The screen is 454 × 454 px. Zones never overlap and neighbouring rows are at most 2 px apart, so a tap between rows
 almost always opens something. Tests check on every change that zones do not overlap and that this table matches the code.
@@ -198,8 +200,8 @@ To save battery. It runs for 10 seconds after the screen turns on, about as long
 (`0` = always) if you prefer.
 
 **How do I see which version is on the watch?**
-Right after the screen turns on (at night: after you tap the screen), for 10 seconds, a small mark such as `v1.6.6`
-shows next to the S at the bottom. It hides together with the seconds ring. The installer prints the version too, e.g. `[Trail Mono - 1.6.6]`.
+Right after the screen turns on (at night: after you tap the screen), for 10 seconds, a small mark such as `v1.6.7`
+shows next to the S at the bottom. It hides together with the seconds ring. The installer prints the version too, e.g. `[Trail Mono - 1.6.7]`.
 
 **Does it work without the phone?**
 Yes. Time, seconds, battery, steps, heart rate, altitude, pressure and the trend work without the phone.
@@ -217,6 +219,25 @@ Not without changes: the layout is made for the round 454×454 screen of the T-R
 
 **Why is the date 05/12/26?**
 With large digits a full date does not fit between the sunrise and sunset times.
+
+## Diagnostics
+
+<p align="center"><img src="images/diagnostics.png" width="300" alt="Diagnostics screen with raw sensor data"></p>
+
+**Tap the moon phase** (left of the hours) to see what the watch sensors really return. A tap anywhere closes it;
+it also closes when the screen turns off.
+
+| Line | Meaning |
+| --- | --- |
+| Ciśnienie (pressure) | Pressure in hPa as the face uses it. `brak danych` = the watch gives no barometer reading. |
+| czujnik podaje (sensor value) | The raw sensor value (some firmware reports Pa instead of hPa). |
+| 3 h temu, zmiana (3 h ago, change) | The saved reading from about 3 hours ago and the difference; the trend arrow comes from it. |
+| Słońce z pogody (sun from weather) | Sunrise and sunset from the watch weather forecast, today and tomorrow. `brak` = not synced with the phone. |
+| Bateria (battery) | Percent and the estimate in days. |
+| odczytów z … h (readings over … h) | How many battery readings are saved and over what time (the estimate needs at least 6 h). |
+
+The screen is in Polish, like the face labels. Take a photo of it when something on the face looks wrong: it is the
+quickest way to find out where the problem comes from.
 
 ## Troubleshooting
 

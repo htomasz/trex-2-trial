@@ -8,6 +8,7 @@
 - Next alarm
 - Night mode 22:00–06:00 in amber (no blue light): time and date, one tap shows the whole face
 - 12 tap zones open the matching watch apps; large zones at the bottom for gloves
+- Tap the moon phase for a diagnostics screen with the raw sensor data
 - Colour-blind friendly: nothing relies on colour alone
 
 Pressure trend and battery days are computed by the face from its own readings, so they appear after a few hours.

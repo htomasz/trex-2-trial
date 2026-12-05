@@ -69,7 +69,7 @@ for (const variant of VARIANTS) {
     assert.ok(!shown.some((w) => w.opts.src === 'bg.png' || w.opts.src === 'bg_night.png'))
     const images = imagesOf(shown).values().filter((n) => n !== 'empty.png')
     for (const name of images) assert.ok(name.startsWith('night/'), `not a night image: ${name}`)
-    assert.equal(shown.filter((w) => w.type === 'W.BUTTON').length, 12)
+    assert.equal(shown.filter((w) => w.type === 'W.BUTTON').length, 13)
     assert.equal(sim.timers.filter((t) => !t.stopped).length, 1)
   })
 
@@ -305,7 +305,7 @@ for (const variant of VARIANTS) {
   test(`${variant}: tap zones are large and do not overlap`, () => {
     const sim = simulate(variant, 'day')
     const zones = sim.widgets.filter((w) => w.type === 'W.BUTTON' && w.opts.w < 454).map((w) => w.opts)
-    assert.equal(zones.length, 12)
+    assert.equal(zones.length, 13)
     const inside = (x, y) => (x - 227) ** 2 + (y - 227) ** 2 <= 227 ** 2
     for (const z of zones) {
       assert.ok(z.h >= 44, `zone at ${z.x},${z.y} is only ${z.h} px tall`)
@@ -427,7 +427,7 @@ for (const variant of VARIANTS) {
     // its tap zones are created after (on top of) its images and open the apps
     const lastImage = sim.widgets.findLastIndex((w) => (w.opts.src ?? '').startsWith('night/'))
     const buttons = sim.widgets.map((w, i) => [w, i]).filter(([w]) => w.type === 'W.BUTTON' && w.visible)
-    assert.equal(buttons.length, 12)
+    assert.equal(buttons.length, 13)
     for (const [, i] of buttons) assert.ok(i > lastImage, 'tap zone above the amber images')
     assert.ok(sim.widgets.some((w) => w.visible && /^night\/dt_\d\.png$/.test((w.opts.font_array ?? [])[0] ?? '') && w.opts.text),
       'date filled in on the new face')
@@ -475,4 +475,47 @@ for path in sys.argv[1:]:
     assert.ok(Number(bytes) <= 600 * 1024, `${name}: ${bytes} bytes, at most 600 KB`)
     assert.equal(gps, 'False', `${name} contains a GPS location`)
   }
+})
+
+for (const variant of VARIANTS) {
+  test(`${variant}: tapping the moon phase opens the diagnostics screen; a tap closes it`, () => {
+    const sim = simulate(variant, 'day')
+    const at = (x, y) => sim.widgets.filter((w) => w.type === 'W.BUTTON' && w.visible &&
+      w.opts.x <= x && x < w.opts.x + w.opts.w && w.opts.y <= y && y < w.opts.y + w.opts.h).at(-1)
+    const texts = () => sim.widgets.filter((w) => w.type === 'W.TEXT' && w.visible).map((w) => w.opts.text)
+    assert.equal(texts().length, 0, 'nothing built before the tap')
+    at(20, 200).opts.click_func()
+    const lines = texts()
+    assert.equal(lines[0], 'DIAGNOSTYKA')
+    assert.ok(lines.includes('Ciśnienie 1009.4 hPa'), lines.join(' | '))
+    assert.ok(lines.includes('wsch. 07:44  zach. 15:32'))
+    assert.ok(lines.at(-1).startsWith(`v${JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version}`))
+    assert.deepEqual(sim.launched, [], 'opens no app')
+    at(227, 227).opts.click_func() // anywhere closes it
+    assert.equal(texts().length, 0)
+    at(20, 200).opts.click_func()
+    const delegate = sim.widgets.find((w) => w.type === 'W.WIDGET_DELEGATE').opts
+    delegate.pause_call()
+    delegate.resume_call()
+    assert.equal(texts().length, 0, 'the next wake shows the face, not diagnostics')
+  })
+
+  test(`${variant}: diagnostics stay on top after the amber face is built`, () => {
+    const sim = simulate(variant, 'night')
+    sim.widgets.find((w) => w.type === 'W.BUTTON' && w.visible).opts.click_func() // amber face
+    const moon = sim.widgets.filter((w) => w.type === 'W.BUTTON' && w.visible && w.opts.x === 14).at(-1)
+    moon.opts.click_func()
+    const lastAmber = sim.widgets.findLastIndex((w) => (w.opts.src ?? '').startsWith('night/'))
+    const firstText = sim.widgets.findIndex((w) => w.type === 'W.TEXT' && w.visible)
+    assert.ok(firstText > lastAmber, 'diagnostics drawn above the amber face')
+    const colors = sim.widgets.filter((w) => w.type === 'W.TEXT').map((w) => w.opts.color)
+    for (const c of colors) assert.equal(c & 0xff, 0, 'amber diagnostics: no blue')
+  })
+}
+
+test('diagnostics text without any sensor data', () => {
+  const { context } = simulate('color', 'day')
+  const lines = context.diagLines({ raw: undefined, hpa: null, old: null, sun: null, pct: undefined, days: null, readings: 0, hours: 0, version: 'v0' })
+  assert.deepEqual(JSON.parse(JSON.stringify(lines.slice(1, 9))), ['Ciśnienie: brak danych', 'czujnik podaje: brak', '3 h temu: za mało danych',
+    'Słońce z pogody', 'brak danych pogody', 'jutro: brak danych', 'Bateria: brak danych', '0 odczytów z 0 h'])
 })
