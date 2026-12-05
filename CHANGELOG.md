@@ -6,6 +6,16 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-05
+
+### Added
+- `npm run pack:store` (`tools/pack_store.py`): builds both variants and writes store upload packages to `dist/store/`
+  (`.zab`, the `device.zip` inside it, previews, descriptions, tags, changes), for sites such as amazfitwatchfaces.com.
+- Every GitHub release attaches the store kit `Trail-T-Rex2-X.Y.Z-store.zip` (with checksums and provenance), so
+  publishing a new version on a watch-face site is a manual upload of ready files. Those sites have no public
+  upload API, so this step cannot be automated safely.
+- Store listing texts in `store/` (EN, PL, tags).
+
 ## [1.4.0] - 2026-12-05
 
 ### Added
@@ -119,7 +129,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - One-click installers for Windows, macOS and Linux.
 - Asset generator, simulator-based tests, preview renderer and CI.
 
-[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.4.1...HEAD
+[1.4.1]: https://github.com/htomasz/trex-2-trial/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/htomasz/trex-2-trial/compare/v1.3.1...v1.4.0
 [1.3.1]: https://github.com/htomasz/trex-2-trial/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/htomasz/trex-2-trial/compare/v1.2.1...v1.3.0

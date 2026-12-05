@@ -46,6 +46,12 @@ jobs:
             (cd "faces/$v" && zeus build && cp dist/*.zab "../../dist/trail-$v.zab")
           done
 
+      - name: Store kit for watch-face sites (upload files, previews, texts)
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          python3 tools/pack_store.py --skip-build --if-built --out dist/store
+          (cd dist/store && zip -q "../Trail-T-Rex2-${VERSION}-store.zip" ./*)
+
       - name: Checksums
         run: (cd dist && sha256sum ./*.zip ./*.zab 2>/dev/null > SHA256SUMS.txt; cat SHA256SUMS.txt)
 
@@ -64,10 +70,16 @@ jobs:
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
           awk -v v="$VERSION" '$0 ~ "^## \\[" v "\\]" {f=1; next} /^## \[/ {f=0} f' CHANGELOG.md > notes.md
+          {
+            echo
+            echo "**Install:** download \`Trail-T-Rex2-${VERSION}.zip\` and follow the README."
+            echo "**Watch-face sites:** \`Trail-T-Rex2-${VERSION}-store.zip\` has the upload files (\`device.zip\`, \`.zab\`), previews and descriptions."
+          } >> notes.md
 
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" "$PKG" dist/*.zab dist/SHA256SUMS.txt --title "Trail $GITHUB_REF_NAME" --notes-file notes.md \
-            || gh release create "$GITHUB_REF_NAME" "$PKG" dist/SHA256SUMS.txt --title "Trail $GITHUB_REF_NAME" --notes-file notes.md
+          shopt -s nullglob
+          gh release create "$GITHUB_REF_NAME" dist/*.zip dist/*.zab dist/SHA256SUMS.txt \
+            --title "Trail $GITHUB_REF_NAME" --notes-file notes.md

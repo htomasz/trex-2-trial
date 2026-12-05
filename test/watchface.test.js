@@ -226,3 +226,38 @@ test('relative links and images in the documentation resolve', () => {
   }
   assert.deepEqual(missing, [])
 })
+
+test('store packer extracts device.zip from a .zab', async (t) => {
+  const { execFileSync } = await import('node:child_process')
+  const { mkdtempSync } = await import('node:fs')
+  const { tmpdir } = await import('node:os')
+  const dir = mkdtempSync(join(tmpdir(), 'trail-pack-'))
+  const make = `
+import io, sys, zipfile, pathlib
+d = pathlib.Path(sys.argv[1])
+for v in ('color', 'mono'):
+    zpk = io.BytesIO()
+    with zipfile.ZipFile(zpk, 'w') as z:
+        z.writestr('device.zip', 'DEVICE-' + v)
+        z.writestr('app-side.zip', 'SIDE')
+    (d / 'faces' / v / 'dist').mkdir(parents=True)
+    with zipfile.ZipFile(d / 'faces' / v / 'dist' / 'x.zab', 'w') as z:
+        z.writestr('trail.zpk', zpk.getvalue())
+        z.writestr('manifest.json', '{}')`
+  try {
+    execFileSync('python3', ['-c', make, dir], { stdio: 'pipe' })
+  } catch {
+    t.skip('needs python3')
+    return
+  }
+  execFileSync('python3', ['tools/pack_store.py', '--skip-build', '--faces', join(dir, 'faces'), '--out', join(dir, 'out')],
+    { cwd: root, stdio: 'pipe' })
+  const version = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version
+  for (const v of ['color', 'mono']) {
+    assert.equal(readFileSync(join(dir, 'out', `Trail-${v}-${version}-device.zip`), 'utf8'), `DEVICE-${v}`)
+    assert.ok(existsSync(join(dir, 'out', `Trail-${v}-${version}.zab`)))
+    assert.ok(existsSync(join(dir, 'out', `Trail-${v}-preview-day.png`)))
+  }
+  for (const f of ['description.en.md', 'description.pl.md', 'tags.txt']) assert.ok(existsSync(join(dir, 'out', f)), f)
+  assert.match(readFileSync(join(dir, 'out', 'CHANGES.md'), 'utf8'), new RegExp(`^## \\[${version.replaceAll('.', '\\.')}\\]`))
+})

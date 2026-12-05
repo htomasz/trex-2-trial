@@ -179,6 +179,7 @@ npm ci
 python3 -m pip install -r tools/requirements.txt
 npm run build:faces    # grafiki → faces/color, faces/mono → podglądy w docs/images
 npm run check          # ESLint + testy (symulator Zepp OS w Node)
+npm run pack:store     # paczki .zab i device.zip do sklepów z tarczami → dist/store
 cd faces/color && npx zeus preview
 ```
 

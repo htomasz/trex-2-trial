@@ -12,6 +12,7 @@ Thanks for helping! Issues and pull requests are welcome in Polish or English.
 | `tools/sync-faces.mjs` | Builds `faces/color` and `faces/mono` from `src/` |
 | `tools/preview.py` | Renders real previews into `docs/images/` |
 | `tools/sim/simulate.mjs` | Small Zepp OS simulator used by tests and previews |
+| `tools/pack_store.py` | Builds store upload packages (`npm run pack:store`) |
 | `tools/pin-node.mjs` | Pins the Node.js version and SHA-256 sums used by the installers |
 | `faces/<variant>/` | Ready-to-install Zepp OS projects (generated, committed) |
 | `install/` | Installers for non-technical users |
@@ -65,3 +66,11 @@ Tests that need Python with Pillow skip themselves when it is missing; CI runs t
 1. Bump `version` in `package.json`, run `npm run sync`, move the changelog entries to the new version.
 2. Tag `vX.Y.Z` and push the tag. The release workflow builds the installer package, attaches it with
    `SHA256SUMS.txt` and signs a build provenance attestation (see [SECURITY.md](SECURITY.md)).
+
+## Publishing on watch-face stores
+
+`npm run pack:store` builds both variants with `zeus build` (needs a Zepp login, which the installer sets up) and
+writes to `dist/store/`: the `.zab` packages, the `device.zip` inside them (what amazfitwatchfaces.com asks for)
+454×454 previews and the listing texts from `store/`. `npm run pack:store -- --skip-build` only repacks existing builds.
+Every GitHub release attaches the same kit as `Trail-T-Rex2-X.Y.Z-store.zip`. amazfitwatchfaces.com has no public
+upload API, so the upload itself is manual: download the kit from the release and upload `device.zip` there.

@@ -168,6 +168,7 @@ npm ci
 python3 -m pip install -r tools/requirements.txt
 npm run build:faces    # images → faces/color, faces/mono → previews in docs/images
 npm run check          # ESLint + tests (Zepp OS simulator in Node)
+npm run pack:store     # .zab and device.zip for watch-face stores → dist/store
 cd faces/color && npx zeus preview
 ```
 
