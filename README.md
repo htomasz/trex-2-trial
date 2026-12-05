@@ -31,13 +31,33 @@
 
 <p align="center"><img src="docs/images/anatomy.png" width="420" alt="Elementy tarczy z numerami"></p>
 
-Numery są opisane w [instrukcji obsługi](docs/manual.md#co-jest-na-tarczy).
+Szczegóły w [instrukcji obsługi](docs/manual.md#co-jest-na-tarczy).
+
+| Nr | Element | Dotknięcie otwiera |
+| :-: | --- | --- |
+| 1 | Pierścień sekund (bieżąca sekunda dłuższa) | |
+| 2 | Bateria: procent i `~9 dni` | Bateria |
+| 3 | Ciśnienie ze strzałką trendu (dwa groty = burza) | Barometr |
+| 4 | Pogoda i temperatura | Pogoda |
+| 5 | UV | Pogoda |
+| 6 | Wilgotność | Pogoda |
+| 7 | Do zmroku, w nocy do wschodu | Pogoda |
+| 8 | Faza księżyca | |
+| 9 | Godziny | Alarm |
+| 10 | Minuty | Odliczanie (timer) |
+| 11 | Najbliższy alarm (godzina nad minutami) | |
+| 12 | Wschód słońca | Słońce i księżyc |
+| 13 | Data `DD/MM/RR` | Kalendarz |
+| 14 | Zachód słońca | Słońce i księżyc |
+| 15 | Kroki | Aktywność dziś |
+| 16 | Tętno | Tętno |
+| 17 | Wysokość | Barometr / wysokościomierz |
 
 | | |
 | --- | --- |
 | **Czas** | Duże, pogrubione HH:MM. Sekundy na pierścieniu z 60 kreskami: kreska bieżącej sekundy jest o 25% dłuższa i zmienia kolor. |
 | **Pogoda** | Ikona i temperatura, ciśnienie (hPa) ze **strzałką trendu**, indeks UV, wilgotność, **czas do zmroku**, a w nocy **do wschodu słońca** (`☾ 2h15`), duże godziny wschodu i zachodu słońca obok czasu, faza księżyca |
-| **Aktywność** | Kroki, dystans (km), tętno, wysokość n.p.m. |
+| **Aktywność** | Kroki, tętno, wysokość n.p.m. |
 | **Status** | Bateria w procentach i **w dniach** (`87% ~9 dni`), ikona włączonego alarmu z godziną najbliższego alarmu (godzina nad minutami), duża data (`05/12/26`) |
 
 ### Na wyjazd w teren
@@ -51,7 +71,7 @@ Numery są opisane w [instrukcji obsługi](docs/manual.md#co-jest-na-tarczy).
   Godziny wschodu i zachodu pochodzą z danych pogodowych zegarka (wymaga połączenia z telefonem co jakiś czas).
 - **Bateria w dniach.** `~9 dni` to **szacunek** z tempa rozładowania w ostatniej dobie (co najmniej 6 godzin danych).
   Po naładowaniu liczenie zaczyna się od nowa, a do tego czasu widać same procenty. Poniżej 2 dni szacunek się chowa.
-- **Duże strefy dotyku na dole.** Kroki, dystans, tętno i wysokość mają duże pola dotyku, łatwe do trafienia w rękawicach.
+- **Duże strefy dotyku na dole.** Kroki (cała pigułka), tętno i wysokość mają duże pola dotyku, łatwe do trafienia w rękawicach.
 
 ### Strefy dotyku
 
@@ -64,7 +84,7 @@ Numery są opisane w [instrukcji obsługi](docs/manual.md#co-jest-na-tarczy).
 | ciśnienie, wysokość | Barometr / wysokościomierz |
 | pogodę, UV, wilgotność | Pogoda |
 | wschód / zachód | Słońce i księżyc |
-| kroki, dystans | Aktywność dziś |
+| kroki | Aktywność dziś |
 | tętno | Tętno |
 
 <p align="center"><img src="docs/images/color-zones.png" width="320" alt="Strefy dotyku zaznaczone kolorami"></p>

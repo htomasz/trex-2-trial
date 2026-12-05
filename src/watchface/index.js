@@ -57,8 +57,7 @@ const ZONES = [
   [30, 266, 106, 40, APPS.sun], // sunrise
   [322, 266, 106, 40, APPS.sun], // sunset
   [138, 266, 182, 40, APPS.calendar], // date
-  [62, 306, 163, 58, APPS.activity], // steps (large zones: easy to hit with gloves)
-  [229, 306, 163, 58, APPS.activity], // distance
+  [62, 306, 330, 58, APPS.activity], // steps: the whole pill (large zones: easy to hit with gloves)
   [84, 366, 141, 62, APPS.heart], // heart rate
   [229, 366, 141, 62, APPS.pressure] // altitude
 ]
@@ -348,9 +347,8 @@ function buildFace(p) {
     textWidget(d.split_x, d, 'dt', 120, { dot: 'dt_slash.png', h_space: d.h_space })
   ]
 
-  // --- steps | distance, heart rate | altitude --------------------------------------
-  add(numberWidget(p, L.steps.x, L.steps, 'd', hmUI.data_type.STEP, { w: 76 }))
-  add(numberWidget(p, L.distance.x, L.distance, 'd', dataType('DISTANCE'), { dot: 'd_comma.png', unit: 'd_km.png', w: 76 }))
+  // --- steps, heart rate | altitude --------------------------------------
+  add(numberWidget(p, L.steps.x, L.steps, 'd', hmUI.data_type.STEP, { w: 100 }))
   add(numberWidget(p, L.heart.x, L.heart, 'd', dataType('HEART'), { unit: 'd_bpm.png', invalid: 'd_invalid.png', w: 78 }))
   add(numberWidget(p, L.altitude.x, L.altitude, 'd', dataType('ALTITUDE'), {
     unit: 'd_m.png', negative: 'd_minus.png', invalid: 'd_invalid.png', w: 88

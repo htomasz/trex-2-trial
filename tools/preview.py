@@ -24,7 +24,7 @@ DOCS = ROOT / "docs" / "images"
 FONT = ROOT / "tools" / "fonts" / "Coda-Regular.ttf"
 
 SAMPLE = {  # data type -> sample value (string as the watch would format it)
-    "D.BATTERY": "87", "D.STEP": "8342", "D.DISTANCE": "6.2", "D.HEART": "72", "D.WEATHER_CURRENT": "-3",
+    "D.BATTERY": "87", "D.STEP": "8342", "D.HEART": "72", "D.WEATHER_CURRENT": "-3",
     "D.ALTIMETER": "1009", "D.ALTITUDE": "412", "D.UVI": "3", "D.HUMIDITY": "82", "D.SUN_RISE": "07:44",
     "D.SUN_SET": "15:32", "D.ALARM_CLOCK": "7:30",
 }
@@ -33,7 +33,7 @@ TIME = {"day": (13, 17), "night": (23, 12)}
 ZONE_COLORS = ["#ff3b30", "#0a84ff", "#64d2ff", "#ffd60a", "#30d158", "#ffd60a", "#ffb340", "#64d2ff",
                "#bf5af2", "#ff375f", "#ff6961", "#5ac8fa"]
 ZONE_LABELS = ["ALARM", "TIMER", "BAROMETR", "POGODA", "BATERIA", "POGODA", "WSCHÓD", "ZACHÓD", "KALENDARZ",
-               "AKTYWNOŚĆ", "AKTYWNOŚĆ", "TĘTNO", "BAROMETR"]
+               "AKTYWNOŚĆ", "TĘTNO", "BAROMETR"]
 
 
 def simulate(variant: str, scene: str, action: str = "") -> list[dict]:
@@ -130,10 +130,9 @@ ANATOMY = [
     (12, (60, 316)),  # sunrise
     (13, (227, 316)),  # date
     (14, (392, 316)),  # sunset
-    (15, (110, 336)),  # steps
-    (16, (345, 336)),  # distance
-    (17, (100, 372)),  # heart rate
-    (18, (354, 372)),  # altitude
+    (15, (150, 336)),  # steps
+    (16, (100, 372)),  # heart rate
+    (17, (354, 372)),  # altitude
 ]
 
 

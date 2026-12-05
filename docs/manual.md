@@ -44,11 +44,10 @@ baterię w dniach i aktywność. Wszystko jest duże i czytelne, a każde pole o
 | 13 | Data | `DD/MM/RR`, np. `05/12/26`. |
 | 14 | Zachód słońca | Godzina zachodu (strzałka w dół). |
 | 15 | Kroki | Kroki dzisiaj. |
-| 16 | Dystans | Dystans dzisiaj w km. |
-| 17 | Tętno | Ostatni pomiar tętna. |
-| 18 | Wysokość | Wysokość n.p.m. w metrach. |
+| 16 | Tętno | Ostatni pomiar tętna. |
+| 17 | Wysokość | Wysokość n.p.m. w metrach. |
 
-Litery **N, E, S, W** (i małe NE, SE, SW, NW) na brzegu to ozdobne oznaczenia stron świata.
+Litery **N, E, S, W** na brzegu to ozdobne oznaczenia stron świata.
 Tarcza nie ma kompasu, bo ciągły pomiar magnetometrem zjada baterię.
 
 ## Strefy dotyku
@@ -64,10 +63,10 @@ Tarcza nie ma kompasu, bo ciągły pomiar magnetometrem zjada baterię.
 | pogodę, UV, wilgotność, czas do zmroku | Pogoda |
 | wschód lub zachód słońca | Słońce i księżyc |
 | datę | Kalendarz |
-| kroki, dystans | Aktywność dzisiaj |
+| kroki | Aktywność dzisiaj |
 | tętno | Tętno |
 
-Strefy na dole (kroki, dystans, tętno, wysokość) są duże i sięgają prawie do brzegu tarczy,
+Strefy na dole (kroki na całą szerokość, tętno, wysokość) są duże i sięgają prawie do brzegu tarczy,
 żeby łatwo było w nie trafić w rękawicach. Ikona alarmu tylko informuje, nie reaguje na dotyk.
 
 ## Tryb nocny

@@ -82,8 +82,7 @@ L = {
     "alarm_time": {"center_x": 396, "hour_baseline": 236, "minute_baseline": 261, "size": 22, "stroke": 0.5},
     "moon": {"center": [58, 190.5], "r": 9},
     "date": {"baseline": 295, "size": 26.6, "h_space": 1},
-    "steps": {"x": 144, "baseline": 345, "size": 24},
-    "distance": {"x": 268, "baseline": 345, "size": 24},
+    "steps": {"x": 210, "baseline": 345, "size": 24},
     "heart": {"x": 144, "baseline": 396, "size": 24},
     "altitude": {"x": 261, "baseline": 396, "size": 24},
     "night_moon": {"center": [227, 350]},
@@ -250,12 +249,6 @@ def ic_steps(x, y, s, col, sw=2):
             '<path d="M7,-6 c3,-6 1,-13 -3,-13 c-4,0 -5,7 -3,13 z"/><path d="M6.5,-2 h-5 v3 a2.5,2.5 0 0 0 5,0z"/></g>')
 
 
-def ic_route(x, y, s, col):
-    return (f'<g transform="translate({x},{y}) scale({s})" fill="none" stroke="{col}" stroke-width="1.8" stroke-linecap="round">'
-            '<circle cx="-7" cy="7" r="2.5"/><path d="M-4.5,7 h6 a4,4 0 0 0 0,-8 h-3 a4,4 0 0 1 0,-8 h6"/>'
-            '<path d="M5,-13 l3,4 l3,-4 a3.5,3.5 0 1 0 -6,0z" stroke-width="1.5"/></g>')
-
-
 def ic_heart(x, y, s):
     return (f'<path transform="translate({x},{y}) scale({s})" d="M0,6 C-9,0 -11,-6 -6,-9 C-3,-11 0,-9 0,-6 '
             f'C0,-9 3,-11 6,-9 C11,-6 9,0 0,6z" fill="none" stroke="{HEART}" stroke-width="2" stroke-linejoin="round"/>')
@@ -395,8 +388,7 @@ def background_full() -> str:
         sw = 2.6 if i == 0 else (2.4 if maj else 1.8)
         o.append(f'<line x1="{a[0]:.1f}" y1="{a[1]:.1f}" x2="{b[0]:.1f}" y2="{b[1]:.1f}" stroke="{col}" '
                  f'stroke-opacity="{op}" stroke-width="{sw}" stroke-linecap="round"/>')
-    for lab, ang, sz, col in (("N", 0, 16, ACC), ("E", 90, 16, SAND), ("S", 180, 16, SAND), ("W", 270, 16, SAND),
-                              ("NE", 45, 10, MOSS), ("SE", 135, 10, MOSS), ("SW", 225, 10, MOSS), ("NW", 315, 10, MOSS)):
+    for lab, ang, sz, col in (("N", 0, 16, ACC), ("E", 90, 16, SAND), ("S", 180, 16, SAND), ("W", 270, 16, SAND)):
         x, y = P(ang, 194 if len(lab) == 1 else 192)
         o.append(txt(f"{x:.1f}", f"{y+sz*0.36:.1f}", lab, sz, col))
     # top pill: pressure | weather
@@ -412,11 +404,9 @@ def background_full() -> str:
         o.append(ic_arrow(ax, ay, ARROW, up))
     # colon
     o.append(f'<circle cx="227" cy="210" r="4.5" fill="{ACC}"/><circle cx="227" cy="244" r="4.5" fill="{ACC}"/>')
-    # steps | distance pill
+    # steps pill (one value, icon + number centred)
     o.append(f'<rect x="106" y="312" width="242" height="48" rx="24" fill="none" stroke="{SAND}" stroke-opacity=".3"/>')
-    o.append(ic_steps(128, 336, 0.85, ACC))
-    o.append(f'<line x1="227" y1="322" x2="227" y2="350" stroke="{SAND}" stroke-opacity=".3"/>')
-    o.append(ic_route(250, 336, 1.0, ACC))
+    o.append(ic_steps(192, 336, 0.85, ACC))
     # heart | altitude pill
     # wide enough for the worst case: "188 bpm" | "2499 m"
     o.append(f'<rect x="104" y="366" width="246" height="42" rx="21" fill="none" stroke="{SAND}" stroke-opacity=".3"/>')
@@ -494,8 +484,8 @@ def face_assets(night_screen: bool) -> None:
     sr = L["sunrise"]["size"]
     m_r = digit_set("r", sr, SAND, extra={"colon": ":"})
     glyph_image("--:--", sr, SAND, m_r["cell_h"], m_r["ascent"]).save(OUT / "r_invalid.png")
-    m_d = digit_set("d", 24, SAND, extra={"comma": ",", "minus": "-"})
-    for name, text in (("d_km", "km"), ("d_bpm", "bpm"), ("d_m", "m")):
+    m_d = digit_set("d", 24, SAND, extra={"minus": "-"})
+    for name, text in (("d_bpm", "bpm"), ("d_m", "m")):
         unit_image(f"{name}.png", text, 12, MOSS, m_d["cell_h"], m_d["ascent"], pad_left=5)
     glyph_image("--", 24, SAND, m_d["cell_h"], m_d["ascent"]).save(OUT / "d_invalid.png")
     bs = L["battery"]["size"]

@@ -6,6 +6,14 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-05
+
+### Changed
+- Less clutter: the distance field and the small NE/SE/SW/NW rim letters are gone.
+  Steps sit alone in the middle of their pill, and the whole pill is one tap zone for Activity (twice as large).
+  12 tap zones instead of 13; all the others are unchanged.
+- README: a legend under the numbered face picture lists every element and what tapping it opens.
+
 ## [1.4.1] - 2026-12-05
 
 ### Added
@@ -129,7 +137,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - One-click installers for Windows, macOS and Linux.
 - Asset generator, simulator-based tests, preview renderer and CI.
 
-[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.4.1...HEAD
+[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/htomasz/trex-2-trial/compare/v1.4.1...v1.5.0
 [1.4.1]: https://github.com/htomasz/trex-2-trial/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/htomasz/trex-2-trial/compare/v1.3.1...v1.4.0
 [1.3.1]: https://github.com/htomasz/trex-2-trial/compare/v1.3.0...v1.3.1

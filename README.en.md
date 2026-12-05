@@ -31,13 +31,33 @@
 
 <p align="center"><img src="docs/images/anatomy.png" width="420" alt="Numbered parts of the face"></p>
 
-The numbers are explained in the [user manual](docs/manual.en.md#what-is-on-the-face).
+Details in the [user manual](docs/manual.en.md#what-is-on-the-face).
+
+| No. | Element | Tap opens |
+| :-: | --- | --- |
+| 1 | Seconds bezel (current second longer) | |
+| 2 | Battery: percent and `~9 dni` (days) | Battery |
+| 3 | Pressure with trend arrow (two heads = storm) | Barometer |
+| 4 | Weather and temperature | Weather |
+| 5 | UV | Weather |
+| 6 | Humidity | Weather |
+| 7 | Until dusk, at night until sunrise | Weather |
+| 8 | Moon phase | |
+| 9 | Hours | Alarm |
+| 10 | Minutes | Countdown timer |
+| 11 | Next alarm (hour above minutes) | |
+| 12 | Sunrise | Sun and moon |
+| 13 | Date `DD/MM/YY` | Calendar |
+| 14 | Sunset | Sun and moon |
+| 15 | Steps | Today's activity |
+| 16 | Heart rate | Heart rate |
+| 17 | Altitude | Barometer / altimeter |
 
 | | |
 | --- | --- |
 | **Time** | Large bold HH:MM. Seconds on a 60-tick bezel: the current tick is 25% longer and changes colour. |
 | **Weather** | Icon and temperature, pressure (hPa) with a **trend arrow**, UV index, humidity, **time until dusk**, and at night **until sunrise** (`☾ 2h15`), large sunrise and sunset times next to the time, moon phase |
-| **Activity** | Steps, distance (km), heart rate, altitude |
+| **Activity** | Steps, heart rate, altitude |
 | **Status** | Battery in percent and **in days** (`87% ~9 dni`), alarm icon with the next alarm (hour above minutes), large date (`05/12/26`) |
 
 The labels on the watch are in Polish (`dni` = days); everything else is numbers and icons.
@@ -53,7 +73,7 @@ The labels on the watch are in Polish (`dni` = days); everything else is numbers
   Sunrise and sunset come from the watch's weather data (sync with the phone now and then).
 - **Battery in days.** `~9 dni` is an **estimate** from the discharge rate over the last day (at least 6 hours of data).
   It restarts after charging; until then only the percentage is shown. Below 2 days the estimate hides.
-- **Large tap zones at the bottom.** Steps, distance, heart rate and altitude have big zones, easy to hit with gloves.
+- **Large tap zones at the bottom.** Steps (the whole pill), heart rate and altitude have big zones, easy to hit with gloves.
 
 ### Tap zones
 
@@ -66,7 +86,7 @@ The labels on the watch are in Polish (`dni` = days); everything else is numbers
 | pressure, altitude | Barometer / altimeter |
 | weather, UV, humidity | Weather |
 | sunrise / sunset | Sun and moon |
-| steps, distance | Today's activity |
+| steps | Today's activity |
 | heart rate | Heart rate |
 
 <p align="center"><img src="docs/images/color-zones.png" width="320" alt="Tap zones marked in colour"></p>

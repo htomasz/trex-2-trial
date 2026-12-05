@@ -34,7 +34,7 @@ for (const variant of VARIANTS) {
     assert.deepEqual(sim.launched, [
       'AlarmInfoScreen', 'CountdownAppScreen', 'BaroAltimeterScreen', 'WeatherScreen',
       'Settings_batteryManagerScreen', 'WeatherScreen', 'TideScreen', 'TideScreen', 'ScheduleCalScreen',
-      'activityAppScreen', 'activityAppScreen', 'heart_app_Screen', 'BaroAltimeterScreen'
+      'activityAppScreen', 'heart_app_Screen', 'BaroAltimeterScreen'
     ])
   })
 
@@ -66,7 +66,7 @@ for (const variant of VARIANTS) {
     assert.ok(!shown.some((w) => w.opts.src === 'bg.png' || w.opts.src === 'bg_night.png'))
     const images = imagesOf(shown).values().filter((n) => n !== 'empty.png')
     for (const name of images) assert.ok(name.startsWith('night/'), `not a night image: ${name}`)
-    assert.equal(shown.filter((w) => w.type === 'W.BUTTON').length, 13)
+    assert.equal(shown.filter((w) => w.type === 'W.BUTTON').length, 12)
     assert.equal(sim.timers.filter((t) => !t.stopped).length, 1)
   })
 

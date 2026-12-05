@@ -45,11 +45,10 @@ easy to read, and every field opens the matching app on the watch. The face itse
 | 13 | Date | `DD/MM/YY`, e.g. `05/12/26`. |
 | 14 | Sunset | Sunset time (down arrow). |
 | 15 | Steps | Steps today. |
-| 16 | Distance | Distance today in km. |
-| 17 | Heart rate | Last heart-rate reading. |
-| 18 | Altitude | Altitude in metres. |
+| 16 | Heart rate | Last heart-rate reading. |
+| 17 | Altitude | Altitude in metres. |
 
-The **N, E, S, W** letters (and small NE, SE, SW, NW) on the rim are decorative. There is no live compass:
+The **N, E, S, W** letters on the rim are decorative. There is no live compass:
 running the magnetometer all the time drains the battery.
 
 ## Tap zones
@@ -65,10 +64,10 @@ running the magnetometer all the time drains the battery.
 | weather, UV, humidity, time to dusk | Weather |
 | sunrise or sunset | Sun and moon |
 | date | Calendar |
-| steps, distance | Today's activity |
+| steps | Today's activity |
 | heart rate | Heart rate |
 
-The bottom zones (steps, distance, heart rate, altitude) are large and reach almost to the rim, so they are easy
+The bottom zones (steps across the whole pill, heart rate, altitude) are large and reach almost to the rim, so they are easy
 to hit with gloves. The alarm icon is an indicator only.
 
 ## Night mode

@@ -155,11 +155,11 @@ describe('saved history', () => {
 })
 
 describe('layout: worst-case values fit their fields', () => {
-  // digits, plus which extra image is drawn: e.g. "-27°", "1032 hPa", "188 bpm", "2499 m", "23456", "18,4 km"
+  // digits, plus which extra image is drawn: e.g. "-27°", "1032 hPa", "188 bpm", "2499 m", "23456"
   const WORST = {
     'D.BATTERY': [3], 'D.ALTIMETER': [4], 'D.WEATHER_CURRENT': [2, 'negative_image'], 'D.UVI': [2],
     'D.HUMIDITY': [3], 'D.SUN_RISE': [4, 'dot_image'], 'D.SUN_SET': [4, 'dot_image'], 'D.STEP': [5],
-    'D.DISTANCE': [3, 'dot_image'], 'D.HEART': [3], 'D.ALTITUDE': [4]
+    'D.HEART': [3], 'D.ALTITUDE': [4]
   }
   const width = (variant, file) => readFileSync(join(root, 'faces', variant, 'assets', 'trex2', file)).readUInt32BE(16)
   for (const variant of ['color', 'mono']) {
@@ -176,7 +176,7 @@ describe('layout: worst-case values fit their fields', () => {
       }
       const right = (type) => { const o = fields.find((w) => w.opts.type === type).opts; return o.x + o.w }
       assert.ok(right('D.ALTIMETER') <= 227 + 1, 'pressure stays left of the divider')
-      assert.ok(right('D.STEP') <= 227, 'steps stay left of the divider')
+      assert.ok(right('D.STEP') <= 348, 'steps stay inside their pill (106–348)')
       assert.ok(right('D.HEART') <= 227, 'heart rate stays left of the divider')
     })
   }

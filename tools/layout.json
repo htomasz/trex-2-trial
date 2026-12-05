@@ -440,12 +440,7 @@
    "split_x": 256
   },
   "steps": {
-   "x": 144,
-   "baseline": 345,
-   "size": 24
-  },
-  "distance": {
-   "x": 268,
+   "x": 210,
    "baseline": 345,
    "size": 24
   },
