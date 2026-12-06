@@ -285,7 +285,7 @@ Otwierasz ją przyciskiem ze słońcem na stronie TEREN. Wszystko liczy zegarek 
 | `dziś w górę 412 m, w dół 380 m` | Przewyższenie dnia z wysokości barometrycznej (liczone przy włączonym ekranie, zmiany od 5 m). Zmiana pogody też zmienia wysokość barometryczną (około 8 m na 1 hPa), więc to szacunek. Gdy siedzisz w miejscu, zostaje 0 m. |
 | `najwyżej 1245 m` | Najwyższa wysokość dzisiaj, tak jak podaje ją zegarek (ujemna = wysokość nieskalibrowana, patrz Rozwiązywanie problemów). |
 
-Przyciski: strzałka wraca do strony TEREN, „i” otwiera diagnostykę.
+Strona nie ma przycisków: dotknięcie w dowolnym miejscu ją zamyka (wracasz do tarczy). Zamyka się też sama, gdy ekran zgaśnie.
 
 ## Diagnostyka
 

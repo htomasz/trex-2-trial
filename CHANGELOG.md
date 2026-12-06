@@ -6,6 +6,12 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.9.2] - 2026-12-06
+
+### Changed
+- NIEBO page: no back and diagnostics buttons any more (asked for on the watch). A tap anywhere closes the page and
+  shows the face; diagnostics open from the "i" button on TEREN.
+
 ## [1.9.1] - 2026-12-06
 
 ### Fixed
@@ -406,7 +412,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - One-click installers for Windows, macOS and Linux.
 - Asset generator, simulator-based tests, preview renderer and CI.
 
-[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.9.1...HEAD
+[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.9.2...HEAD
+[1.9.2]: https://github.com/htomasz/trex-2-trial/compare/v1.9.1...v1.9.2
 [1.9.1]: https://github.com/htomasz/trex-2-trial/compare/v1.9.0...v1.9.1
 [1.9.0]: https://github.com/htomasz/trex-2-trial/compare/v1.8.4...v1.9.0
 [1.8.4]: https://github.com/htomasz/trex-2-trial/compare/v1.8.3...v1.8.4

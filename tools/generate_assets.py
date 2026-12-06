@@ -565,7 +565,6 @@ def face_assets(night_screen: bool) -> None:
              '<rect x="23.5" y="28.5" width="9" height="16.5" rx="1.5"/><line x1="26.5" y1="34" x2="29.5" y2="34"/></g>')
     save_svg("b_diag.png", 56, 56, ring(GREY) + f'<circle cx="28" cy="18" r="2.4" fill="{SAND}"/>'
              f'<line x1="28" y1="25" x2="28" y2="39" stroke="{SAND}" stroke-width="3.2" stroke-linecap="round"/>')
-    save_svg("b_back.png", 56, 56, ring(GREY) + f'<g {stroke}><path d="M32,17 L21,28 L32,39" stroke-width="3"/></g>')
     # NIEBO page: a compass dial with N E S W, the sun now and where it sets
     dial = (f'<circle cx="62" cy="62" r="59" fill="none" stroke="{GREY}" stroke-width="2"/>'
             + "".join(f'<line x1="{62 + 53 * math.sin(math.radians(a)):.1f}" y1="{62 - 53 * math.cos(math.radians(a)):.1f}" '

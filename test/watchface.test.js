@@ -604,6 +604,8 @@ for (const variant of VARIANTS) {
     assert.ok(sim.widgets.some((w) => w.type === 'W.TEXT' && w.visible && w.opts.text === 'słońce i księżyc'), 'NIEBO, amber too')
     const sky = sim.widgets.slice(amberEnd).filter((w) => w.visible && 'color' in w.opts).map((w) => w.opts.color)
     for (const c of sky) assert.equal(c & 0xff, 0, 'amber NIEBO: no blue')
+    sim.widgets.filter((w) => w.type === 'W.BUTTON' && w.visible && w.opts.w === 454).at(-1).opts.click_func() // closes NIEBO
+    moon.opts.click_func()
     icon('night/b_diag.png').opts.click_func()
     assert.equal(sim.widgets.filter((w) => w.type === 'W.TEXT' && w.visible)[0].opts.text, 'DIAGNOSTYKA')
     const colors = sim.widgets.slice(amberEnd).filter((w) => w.visible && 'color' in w.opts).map((w) => w.opts.color)
@@ -867,7 +869,10 @@ test('NIEBO: the sun and the sunset point differ by shape (mono, night), with a 
   const imgs = sim.widgets.filter((w) => w.type === 'W.IMG' && w.visible).map((w) => w.opts.src)
   assert.equal(imgs.filter((x) => x === 'n_sun.png').length, 2, 'sun on the dial and in the legend')
   assert.equal(imgs.filter((x) => x === 'n_set.png').length, 2, 'sunset ring on the dial and in the legend')
-  tap(162 + 28, 372 + 28) // back to TEREN
+  assert.ok(!sim.widgets.some((w) => w.type === 'W.BUTTON' && w.visible && w.opts.w === 56), 'NIEBO has no buttons')
+  tap(227, 400) // a tap anywhere closes it
+  assert.equal(sim.widgets.filter((w) => w.type === 'W.TEXT' && w.visible).length, 0, 'back to the face')
+  tap(20, 200)
   tap(406, 196) // NIEBO again: the dots are drawn again, not added twice
   const again = sim.widgets.filter((w) => w.type === 'W.IMG' && w.visible).map((w) => w.opts.src)
   assert.equal(again.filter((x) => x === 'n_sun.png').length, 2)

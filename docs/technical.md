@@ -136,7 +136,7 @@ Tests compare these with the values above (`test/watchface.test.js`, *sky*).
   the moon altitude every 10 min from civil dusk to civil dawn; under 25 % lit counts as dark.
 - **Climb**: `climbStep` keeps `history.c = {day, up, down, max, ref}` and counts a change only when it reaches
   `CLIMB_STEP_M` (5 m) from the last counted point; a new day starts at 0. Saved only when it changes.
-- **Buttons** are 56 × 56 `BUTTON`s with pictures only (`b_start`, `b_sky`, `b_torch`, `b_diag`, `b_back`, `b_sos`): BUTTON
+- **Buttons** are 56 × 56 `BUTTON`s with pictures only (`b_start`, `b_sky`, `b_torch`, `b_diag`, `b_sos`); NIEBO has none (a tap anywhere closes it): BUTTON
   text uses the system font, which is wider than Coda and scrolls when it does not fit.
 
 ## Zepp OS findings (tested on a real T-Rex 2)

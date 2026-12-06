@@ -285,7 +285,7 @@ approximate position (from sunrise and sunset, see 7), without GPS.
 | `dziś w górę 412 m, w dół 380 m` | Today's climb and descent from the barometric altitude (counted while the screen is on, steps of 5 m or more). Weather also moves the barometric altitude (about 8 m per hPa), so it is an estimate. |
 | `najwyżej 1245 m` | Highest altitude today, as the watch gives it (negative = altitude not calibrated, see Troubleshooting). |
 
-Buttons: the arrow goes back to TEREN, “i” opens diagnostics.
+The page has no buttons: a tap anywhere closes it (back to the face). It also closes when the screen turns off.
 
 ## Diagnostics
 
