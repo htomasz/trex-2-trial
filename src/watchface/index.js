@@ -31,7 +31,7 @@ const STORM_VIBRATE = true
 /** Seconds ring: runs for this many seconds after the screen turns on, then hides (0 = always runs). */
 const SECONDS_RUN_S = 10
 
-/** Version mark (e.g. "v1.7.5" right of the S): shown for this many seconds after a wake, then hidden (0 = never).
+/** Version mark (e.g. "v1.7.6" right of the S): shown for this many seconds after a wake, then hidden (0 = never).
  *  10 = as long as the seconds ring, so it costs no extra timer. */
 const VERSION_SHOW_S = 10
 
@@ -51,6 +51,7 @@ const APPS = {
   pressure: 'BaroAltimeterScreen',
   battery: 'Settings_batteryManagerScreen',
   activity: 'activityAppScreen',
+  compass: 'CompassScreen',
   heart: 'heart_app_Screen',
   sun: 'TideScreen',
   calendar: 'ScheduleCalScreen'
@@ -67,7 +68,8 @@ const ZONES = [
   [26, 262, 124, 48, APPS.sun], // sunrise
   [304, 262, 124, 48, APPS.sun], // sunset
   [150, 262, 154, 48, APPS.calendar], // date
-  [62, 310, 330, 54, APPS.activity], // steps: the whole pill (large zones: easy to hit with gloves)
+  [62, 310, 226, 54, APPS.activity], // steps: the pill left of the compass icon (large: easy to hit with gloves)
+  [288, 310, 104, 54, APPS.compass], // compass icon at the right end of the steps pill: the watch's Compass app
   [84, 366, 141, 62, APPS.heart], // heart rate
   [229, 366, 141, 62, APPS.pressure], // altitude
   [14, 178, 52, 84, 'diagnostics'] // moon phase: the hidden diagnostics screen (raw sensor data)
@@ -413,7 +415,7 @@ function buildFace(p) {
   ]
 
   // --- steps, heart rate | altitude --------------------------------------
-  add(numberWidget(p, L.steps.x, L.steps, 'st', hmUI.data_type.STEP, { w: 130 }))
+  add(numberWidget(p, L.steps.x, L.steps, 'st', hmUI.data_type.STEP, { w: 120 }))
   add(numberWidget(p, L.heart.x, L.heart, 'hb', dataType('HEART'), { invalid: 'hb_invalid.png', w: 88 }))
   add(numberWidget(p, L.altitude.x, L.altitude, 'd', dataType('ALTITUDE'), {
     negative: 'd_minus.png', invalid: 'd_invalid.png', w: 92

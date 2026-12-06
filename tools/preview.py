@@ -32,9 +32,9 @@ SAMPLE = {  # data type -> sample value (string as the watch would format it)
 LEVEL = {"D.BATTERY": 4, "D.WEATHER_CURRENT": 0, "D.MOON": 10}
 TIME = {"day": (13, 17), "night": (23, 12)}
 ZONE_COLORS = ["#ff3b30", "#0a84ff", "#64d2ff", "#ffd60a", "#30d158", "#ffd60a", "#ffb340", "#64d2ff",
-               "#bf5af2", "#ff375f", "#ff6961", "#5ac8fa", "#e8ff6a"]
+               "#bf5af2", "#ff375f", "#ff9f0a", "#ff6961", "#5ac8fa", "#e8ff6a"]
 ZONE_LABELS = ["ALARM", "TIMER", "BAROMETR", "POGODA", "BATERIA", "POGODA", "WSCHÓD", "ZACHÓD", "KALENDARZ",
-               "AKTYWNOŚĆ", "TĘTNO", "BAROMETR", "DIAG"]
+               "AKTYWNOŚĆ", "KOMPAS", "TĘTNO", "BAROMETR", "DIAG"]
 
 
 def simulate(variant: str, scene: str, action: str = "") -> list[dict]:
@@ -128,23 +128,24 @@ def render(variant: str, scene: str, zones: bool = False, action: str = "") -> I
 # numbered badges for the user manual (docs/manual.md lists what each number is)
 ANATOMY = [
     (1, (80, 390)),  # seconds bezel (badge next to the highlighted tick)
-    (2, (160, 54)),   # battery % and days left
-    (3, (121, 72)),   # pressure + trend arrow
-    (4, (300, 72)),   # weather + temperature
-    (5, (150, 140)),  # UV index
-    (6, (226, 140)),  # humidity
-    (7, (300, 140)),  # time to sunset (at night: to sunrise)
-    (8, (58, 160)),   # moon phase
+    (2, (104, 60)),   # battery % and days left
+    (3, (92, 82)),   # pressure + trend arrow
+    (4, (362, 82)),   # weather + temperature
+    (5, (52, 154)),  # UV index
+    (6, (160, 134)),  # humidity
+    (7, (282, 134)),  # time to sunset (at night: to sunrise)
+    (8, (34, 186)),   # moon phase
     (9, (150, 180)),  # hours
     (10, (300, 180)),  # minutes
     (11, (430, 200)),  # alarm on + next alarm
     (12, (60, 316)),  # sunrise
     (13, (227, 316)),  # date
     (14, (392, 316)),  # sunset
-    (15, (150, 336)),  # steps
+    (15, (118, 336)),  # steps
     (16, (100, 372)),  # heart rate
     (17, (354, 372)),  # altitude
     (18, (300, 416)),  # version mark (shown 10 s after a wake)
+    (19, (358, 336)),  # compass shortcut
 ]
 
 

@@ -50,9 +50,11 @@ Instalacja i aktualizacja: [instrukcja instalacji krok po kroku](install.md).
 | 16 | Tętno | Ostatni pomiar tętna (uderzeń na minutę). Bez napisu „bpm”, ikona serca mówi, co to jest. |
 | 17 | Wysokość | Wysokość n.p.m. w metrach (bez litery „m”, ikona góry mówi, co to jest), tak jak liczy ją zegarek z ciśnienia. Bez kalibracji może być zła, nawet ujemna: zobacz [Rozwiązywanie problemów](#rozwiązywanie-problemów). |
 | 18 | Wersja | Mały numer wersji, np. `v1.6.8`. Widać go 10 s po wybudzeniu, potem znika. |
+| 19 | Kompas | Ikona kompasu na prawym końcu pigułki kroków. Dotknięcie otwiera systemową aplikację Kompas. |
 
 Litery **N, E, S, W** na brzegu to ozdobne oznaczenia stron świata.
-Tarcza nie ma kompasu, bo ciągły pomiar magnetometrem zjada baterię.
+Tarcza sama nie mierzy kierunku, bo ciągły pomiar magnetometrem zjada baterię. Gdy potrzebujesz kompasu,
+dotknij ikony kompasu w pigułce kroków: otworzy się systemowa aplikacja Kompas.
 
 ## Strefy dotyku
 
@@ -69,7 +71,8 @@ Tarcza nie ma kompasu, bo ciągły pomiar magnetometrem zjada baterię.
 | wschód słońca | Słońce i księżyc | 124 × 48 |
 | datę | Kalendarz | 154 × 48 |
 | zachód słońca | Słońce i księżyc | 124 × 48 |
-| kroki (cała pigułka) | Aktywność dzisiaj | 330 × 54 |
+| kroki (pigułka bez ikony kompasu) | Aktywność dzisiaj | 226 × 54 |
+| ikona kompasu (prawy koniec pigułki kroków) | Kompas | 104 × 54 |
 | tętno | Tętno | 141 × 62 |
 | wysokość | Barometr / wysokościomierz | 141 × 62 |
 | fazę księżyca | Diagnostyka: surowe dane czujników (dotknij znowu, by zamknąć) | 52 × 84 |
@@ -77,7 +80,7 @@ Tarcza nie ma kompasu, bo ciągły pomiar magnetometrem zjada baterię.
 Tarcza ma 454 × 454 px. Strefy się nie nakładają, a między sąsiednimi wierszami są najwyżej 2 px przerwy, więc dotyk
 między wierszami prawie zawsze coś otwiera. Testy pilnują przy każdej zmianie, że strefy się nie nakładają i że ta tabela zgadza się z kodem.
 
-Strefy na dole (kroki na całą szerokość, tętno, wysokość) są duże i sięgają prawie do brzegu tarczy,
+Strefy na dole (kroki, kompas, tętno, wysokość) są duże i sięgają prawie do brzegu tarczy,
 żeby łatwo było w nie trafić w rękawicach. Cienkie wiersze tekstu też mają wysokie strefy (co najmniej 48 px):
 cały wiersz UV, wilgotności i czasu do zmroku to jedna strefa, a wschód, data i zachód stykają się ze sobą bez przerw. Ikona alarmu tylko informuje, nie reaguje na dotyk.
 
@@ -172,7 +175,7 @@ Wersję wybierasz w instalatorze. Możesz mieć obie i przełączać je w zegark
 - Pierścień sekund chodzi tylko przez 10 sekund po włączeniu ekranu (w nocy dopiero po dotknięciu), potem znika,
   a czas do zmroku, trend i bateria odświeżają się raz na minutę.
 - Dodatkowe dane (trend, zmrok lub wschód, dni baterii) liczone są raz na minutę, tylko gdy ekran jest włączony.
-- Brak kompasu i brak tła z mapą.
+- Kompas tylko jako skrót do aplikacji (magnetometr nie działa w tle) i brak tła z mapą.
 
 ## Ustawienia
 

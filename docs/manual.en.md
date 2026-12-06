@@ -51,9 +51,11 @@ Installing and updating: [step-by-step installation guide](install.en.md).
 | 16 | Heart rate | Last heart-rate reading (beats per minute). No "bpm" label: the heart icon says what it is. |
 | 17 | Altitude | Altitude in metres (no "m" label: the mountain icon says what it is), as the watch calculates it from air pressure. Without calibration it can be wrong, even below zero: see [Troubleshooting](#troubleshooting). |
 | 18 | Version | A small version mark, e.g. `v1.6.8`. Shows for 10 s after a wake, then hides. |
+| 19 | Compass | Compass icon at the right end of the steps pill. Tap it to open the watch's Compass app. |
 
-The **N, E, S, W** letters on the rim are decorative. There is no live compass:
-running the magnetometer all the time drains the battery.
+The **N, E, S, W** letters on the rim are decorative. The face does not measure direction itself:
+running the magnetometer all the time drains the battery. When you need a compass, tap the compass icon in the
+steps pill: the watch's Compass app opens.
 
 ## Tap zones
 
@@ -70,7 +72,8 @@ running the magnetometer all the time drains the battery.
 | sunrise | Sun and moon | 124 × 48 |
 | date | Calendar | 154 × 48 |
 | sunset | Sun and moon | 124 × 48 |
-| steps (the whole pill) | Today's activity | 330 × 54 |
+| steps (the pill without the compass icon) | Today's activity | 226 × 54 |
+| compass icon (right end of the steps pill) | Compass | 104 × 54 |
 | heart rate | Heart rate | 141 × 62 |
 | altitude | Barometer / altimeter | 141 × 62 |
 | moon phase | Diagnostics: raw sensor data (tap again to close) | 52 × 84 |
@@ -78,7 +81,7 @@ running the magnetometer all the time drains the battery.
 The screen is 454 × 454 px. Zones never overlap and neighbouring rows are at most 2 px apart, so a tap between rows
 almost always opens something. Tests check on every change that zones do not overlap and that this table matches the code.
 
-The bottom zones (steps across the whole pill, heart rate, altitude) are large and reach almost to the rim, so they are easy
+The bottom zones (steps, compass, heart rate, altitude) are large and reach almost to the rim, so they are easy
 to hit with gloves. The thin text rows have tall zones too (at least 48 px): the whole UV, humidity and sun
 countdown row is one zone, and sunrise, date and sunset touch each other with no gaps. The alarm icon is an indicator only.
 
@@ -170,7 +173,7 @@ storm warning). **Monochrome** is calmer, in sand and white. You pick the varian
 - The seconds ring runs only for 10 seconds after the screen turns on (at night only after a tap), then hides;
   time to dusk, trend and battery then refresh once a minute.
 - Extra data (trend, dusk or sunrise, battery days) is computed once a minute, only while the screen is on.
-- Amber at night, no compass and no map background.
+- Amber at night, the compass is only a shortcut to the app (no magnetometer in the background), no map background.
 
 ## Settings
 

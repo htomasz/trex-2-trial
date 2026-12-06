@@ -6,6 +6,18 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.7.6] - 2026-12-06
+
+### Added
+- Compass shortcut: a compass icon at the right end of the steps pill (behind a thin divider) opens the watch's
+  Compass app (`CompassScreen`). The face itself still does not run the magnetometer. Its tap zone is 104 × 54;
+  the steps zone is now 226 × 54 and the steps moved left. 14 tap zones; README and manual (PL/EN) updated,
+  anatomy badge 19 (the other badges moved next to the bigger values).
+
+### Fixed
+- Mono: the battery percent was dim grey (the label colour), while "~9 dni" next to it was bright. It now has the
+  same colour as the other values (palette key `BATT`; colour stays green, night stays amber).
+
 ## [1.7.5] - 2026-12-06
 
 ### Changed
@@ -303,7 +315,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - One-click installers for Windows, macOS and Linux.
 - Asset generator, simulator-based tests, preview renderer and CI.
 
-[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.7.5...HEAD
+[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.7.6...HEAD
+[1.7.6]: https://github.com/htomasz/trex-2-trial/compare/v1.7.5...v1.7.6
 [1.7.5]: https://github.com/htomasz/trex-2-trial/compare/v1.7.4...v1.7.5
 [1.7.4]: https://github.com/htomasz/trex-2-trial/compare/v1.7.3...v1.7.4
 [1.7.3]: https://github.com/htomasz/trex-2-trial/compare/v1.7.2...v1.7.3

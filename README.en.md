@@ -53,6 +53,7 @@ Details in the [user manual](docs/manual.en.md#what-is-on-the-face).
 | 16 | Heart rate | Heart rate |
 | 17 | Altitude | Barometer / altimeter |
 | 18 | Version mark (10 s after a wake) | |
+| 19 | Compass icon in the steps pill | Compass |
 
 | | |
 | --- | --- |
@@ -74,7 +75,7 @@ The labels on the watch are in Polish (`dni` = days); everything else is numbers
   Sunrise and sunset come from the watch's weather data (sync with the phone now and then).
 - **Battery in days.** `~9 dni` is an **estimate** from the discharge rate over the last day (at least 6 hours of data).
   It restarts after charging; until then only the percentage is shown. Below 2 days the estimate hides.
-- **Large tap zones.** Steps (the whole pill), heart rate and altitude have big zones, easy to hit with gloves.
+- **Large tap zones.** Steps, the compass icon, heart rate and altitude have big zones, easy to hit with gloves.
   The thin text rows (UV and humidity; sunrise, date and sunset) have zones at least 48 px tall, with no gaps between them.
 
 ### Tap zones
@@ -90,7 +91,8 @@ The labels on the watch are in Polish (`dni` = days); everything else is numbers
 | sunrise | Sun and moon | 124 × 48 |
 | date | Calendar | 154 × 48 |
 | sunset | Sun and moon | 124 × 48 |
-| steps (the whole pill) | Today's activity | 330 × 54 |
+| steps (the pill without the compass icon) | Today's activity | 226 × 54 |
+| compass icon (right end of the steps pill) | Compass | 104 × 54 |
 | heart rate | Heart rate | 141 × 62 |
 | altitude | Barometer / altimeter | 141 × 62 |
 | moon phase | Diagnostics: raw sensor data (tap again to close) | 52 × 84 |
@@ -140,7 +142,7 @@ bright for every type of colour blindness, including protanopia, where pure red 
 
 Black background (black AMOLED pixels draw no power), thin outlines instead of fills, the seconds ring runs only for **10 seconds**
 after the screen turns on (at night only after a tap), then data refreshes once a minute; amber face at night,
-no power-hungry compass.
+the compass is only a shortcut to the app (the face does not measure direction itself).
 
 | Colour | Monochrome |
 | :---: | :---: |

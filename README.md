@@ -53,6 +53,7 @@ Szczegóły w [instrukcji obsługi](docs/manual.md#co-jest-na-tarczy).
 | 16 | Tętno | Tętno |
 | 17 | Wysokość | Barometr / wysokościomierz |
 | 18 | Numer wersji (przez 10 s po wybudzeniu) | |
+| 19 | Ikona kompasu w pigułce kroków | Kompas |
 
 | | |
 | --- | --- |
@@ -73,7 +74,7 @@ Szczegóły w [instrukcji obsługi](docs/manual.md#co-jest-na-tarczy).
   Godziny wschodu i zachodu pochodzą z danych pogodowych zegarka (wymaga połączenia z telefonem co jakiś czas).
 - **Bateria w dniach.** `~9 dni` to **szacunek** z tempa rozładowania w ostatniej dobie (co najmniej 6 godzin danych).
   Po naładowaniu liczenie zaczyna się od nowa, a do tego czasu widać same procenty. Poniżej 2 dni szacunek się chowa.
-- **Duże strefy dotyku.** Kroki (cała pigułka), tętno i wysokość mają duże pola dotyku, łatwe do trafienia w rękawicach.
+- **Duże strefy dotyku.** Kroki, ikona kompasu, tętno i wysokość mają duże pola dotyku, łatwe do trafienia w rękawicach.
   Cienkie wiersze (UV i wilgotność, wschód, data i zachód) mają strefy wysokie na co najmniej 48 px, bez przerw między nimi.
 
 ### Strefy dotyku
@@ -89,7 +90,8 @@ Szczegóły w [instrukcji obsługi](docs/manual.md#co-jest-na-tarczy).
 | wschód słońca | Słońce i księżyc | 124 × 48 |
 | datę | Kalendarz | 154 × 48 |
 | zachód słońca | Słońce i księżyc | 124 × 48 |
-| kroki (cała pigułka) | Aktywność dzisiaj | 330 × 54 |
+| kroki (pigułka bez ikony kompasu) | Aktywność dzisiaj | 226 × 54 |
+| ikona kompasu (prawy koniec pigułki kroków) | Kompas | 104 × 54 |
 | tętno | Tętno | 141 × 62 |
 | wysokość | Barometr / wysokościomierz | 141 × 62 |
 | fazę księżyca | Diagnostyka: surowe dane czujników (dotknij znowu, by zamknąć) | 52 × 84 |
@@ -140,7 +142,7 @@ które słabo widzą czystą czerwień.
 
 Czarne tło (na AMOLED czarne piksele nie zużywają prądu), cienkie kontury zamiast wypełnień,
 pierścień sekund chodzi tylko przez **10 sekund** po włączeniu ekranu (w nocy dopiero po dotknięciu), potem dane odświeżają się
-raz na minutę; bursztynowa tarcza w nocy, brak obciążającego kompasu.
+raz na minutę; bursztynowa tarcza w nocy, kompas tylko jako skrót do aplikacji (tarcza sama nie mierzy kierunku).
 
 | Kolor | Monochrom |
 | :---: | :---: |

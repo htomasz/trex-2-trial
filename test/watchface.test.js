@@ -37,7 +37,7 @@ for (const variant of VARIANTS) {
     assert.deepEqual(sim.launched, [
       'AlarmInfoScreen', 'CountdownAppScreen', 'BaroAltimeterScreen', 'WeatherScreen',
       'Settings_batteryManagerScreen', 'WeatherScreen', 'TideScreen', 'TideScreen', 'ScheduleCalScreen',
-      'activityAppScreen', 'heart_app_Screen', 'BaroAltimeterScreen'
+      'activityAppScreen', 'CompassScreen', 'heart_app_Screen', 'BaroAltimeterScreen'
     ])
   })
 
@@ -69,7 +69,7 @@ for (const variant of VARIANTS) {
     assert.ok(!shown.some((w) => w.opts.src === 'bg.png' || w.opts.src === 'bg_night.png'))
     const images = imagesOf(shown).values().filter((n) => n !== 'empty.png')
     for (const name of images) assert.ok(name.startsWith('night/'), `not a night image: ${name}`)
-    assert.equal(shown.filter((w) => w.type === 'W.BUTTON').length, 13)
+    assert.equal(shown.filter((w) => w.type === 'W.BUTTON').length, 14)
     assert.equal(sim.timers.filter((t) => !t.stopped).length, 1)
   })
 
@@ -351,7 +351,7 @@ for (const variant of VARIANTS) {
   test(`${variant}: tap zones are large and do not overlap`, () => {
     const sim = simulate(variant, 'day')
     const zones = sim.widgets.filter((w) => w.type === 'W.BUTTON' && w.opts.w < 454).map((w) => w.opts)
-    assert.equal(zones.length, 13)
+    assert.equal(zones.length, 14)
     const inside = (x, y) => (x - 227) ** 2 + (y - 227) ** 2 <= 227 ** 2
     for (const z of zones) {
       assert.ok(z.h >= 44, `zone at ${z.x},${z.y} is only ${z.h} px tall`)
@@ -473,7 +473,7 @@ for (const variant of VARIANTS) {
     // its tap zones are created after (on top of) its images and open the apps
     const lastImage = sim.widgets.findLastIndex((w) => (w.opts.src ?? '').startsWith('night/'))
     const buttons = sim.widgets.map((w, i) => [w, i]).filter(([w]) => w.type === 'W.BUTTON' && w.visible)
-    assert.equal(buttons.length, 13)
+    assert.equal(buttons.length, 14)
     for (const [, i] of buttons) assert.ok(i > lastImage, 'tap zone above the amber images')
     assert.ok(sim.widgets.some((w) => w.visible && /^night\/dt_\d\.png$/.test((w.opts.font_array ?? [])[0] ?? '') && w.opts.text),
       'date filled in on the new face')
@@ -618,4 +618,17 @@ test('v1.7.5: every value except the time is 32 px (battery 27, alarm 22) and st
   const daysEnd = bt.days_x + img.bd.tilde_w + 2 * img.bd.tab_w + 44 // bd_unit.png (" dni") is 44 px wide
   assert.ok(daysEnd <= 227 + half, '"~25 dni" reaches the rim ticks')
   assert.ok(bt.baseline <= 72, 'battery row runs into the pressure pill')
+})
+
+test('v1.7.6: compass shortcut in the steps pill, battery percent as bright as the rest in mono', () => {
+  const sim = simulate('mono', 'day')
+  const zones = sim.widgets.filter((w) => w.type === 'W.BUTTON' && w.opts.w < 454).map((w) => w.opts)
+  const compass = zones.find((z) => z.x === 288 && z.y === 310)
+  assert.ok(compass, 'compass zone at the right end of the steps pill')
+  compass.click_func()
+  assert.deepEqual(sim.launched.slice(-1), ['CompassScreen'])
+  const gen = readFileSync(join(root, 'tools', 'generate_assets.py'), 'utf8')
+  const mono = gen.match(/"mono": dict\(([^)]*)\)/)[1]
+  assert.match(mono, /SAND="(#[0-9a-f]+)"[\s\S]*BATT="\1"/, 'mono battery percent uses the same colour as the other values')
+  assert.match(gen, /digit_set\("b", bs, BATT\)/)
 })

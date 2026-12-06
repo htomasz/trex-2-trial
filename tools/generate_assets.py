@@ -33,21 +33,22 @@ C = W / 2
 SS = 4  # supersampling factor for text rendering
 
 # ---- palette (colour variant; the mono variant overrides it) -------------
+# BATT: battery percent (green in colour, as bright as the other values in mono, amber at night)
 PALETTES = {
     "color": dict(ARROW="#e8ff6a", SAND="#e9dcc0", MOSS="#8fb37a", ACC="#e8ff6a", ORANGE="#ff8a3d", HEART="#ff5a5a",
                   WHITE_SOFT="#d6d6d6", SUNC="#f5c76b", RAIN="#9cc7ff", SNOW="#ffffff", DUST="#d9b98a",
-                  GREY="#8d8676", LOW="#ff6a4a", VER="#aaa08c", BOLD=0),
+                  GREY="#8d8676", LOW="#ff6a4a", VER="#aaa08c", BOLD=0, BATT="#8fb37a"),
     "mono": dict(ARROW="#e9dcc0", SAND="#e9dcc0", MOSS="#9b927f", ACC="#fff6e0", ORANGE="#ffffff", HEART="#e9dcc0",
                  WHITE_SOFT="#d6d6d6", SUNC="#e9dcc0", RAIN="#e9dcc0", SNOW="#e9dcc0", DUST="#e9dcc0",
-                 GREY="#8d8676", LOW="#e9dcc0", VER="#aaa08c", BOLD=0),
+                 GREY="#8d8676", LOW="#e9dcc0", VER="#aaa08c", BOLD=0, BATT="#e9dcc0"),
     # full face during night hours: amber (no blue light), full brightness for every value so it stays readable;
     # GREY only for outlines and bezel ticks. Brighter amber for highlights. BOLD thickens all small text (px)
     # so it looks as bright as the bold time; units use the same amber as the values.
     "night": dict(ARROW="#ff9800", SAND="#ff9800", MOSS="#ff9800", ACC="#ffb000", ORANGE="#ffb000", HEART="#ff9800",
                   WHITE_SOFT="#ff9800", SUNC="#ff9800", RAIN="#ff9800", SNOW="#ff9800", DUST="#ff9800",
-                  GREY="#a86400", LOW="#ffb000", VER="#b86e00", BOLD=0.5),
+                  GREY="#a86400", LOW="#ffb000", VER="#b86e00", BOLD=0.5, BATT="#ff9800"),
 }
-ARROW = SAND = MOSS = ACC = ORANGE = HEART = WHITE_SOFT = SUNC = RAIN = SNOW = DUST = GREY = LOW = VER = ""
+ARROW = SAND = MOSS = BATT = ACC = ORANGE = HEART = WHITE_SOFT = SUNC = RAIN = SNOW = DUST = GREY = LOW = VER = ""
 BOLD = 0.0
 
 
@@ -88,7 +89,7 @@ L = {
     "alarm_time": {"center_x": 396, "hour_baseline": 236, "minute_baseline": 261, "size": 22, "stroke": 0.5},
     "moon": {"center": [58, 190.5], "r": 9},
     "date": {"baseline": 298, "size": 32, "h_space": 1},
-    "steps": {"x": 212, "baseline": 348, "size": 32},
+    "steps": {"x": 162, "baseline": 348, "size": 32},
     "heart": {"x": 136, "baseline": 399, "size": 32},
     "altitude": {"x": 254, "baseline": 399, "size": 32},
     "night_moon": {"center": [227, 350]},
@@ -258,6 +259,14 @@ def ic_steps(x, y, s, col, sw=2):
             '<path d="M7,-6 c3,-6 1,-13 -3,-13 c-4,0 -5,7 -3,13 z"/><path d="M6.5,-2 h-5 v3 a2.5,2.5 0 0 0 5,0z"/></g>')
 
 
+def ic_compass(x, y, s):
+    """Compass: ring + needle; the north half is solid orange, the south half an outline (shape, not only colour)."""
+    return (f'<g transform="translate({x},{y}) scale({s})">'
+            f'<circle r="12" fill="none" stroke="{SAND}" stroke-width="2"/>'
+            f'<path d="M0,-9 L4,0 L-4,0 Z" fill="{ORANGE}" stroke="{ORANGE}" stroke-width="1.2" stroke-linejoin="round"/>'
+            f'<path d="M0,9 L4,0 L-4,0 Z" fill="none" stroke="{SAND}" stroke-width="1.6" stroke-linejoin="round"/></g>')
+
+
 def ic_heart(x, y, s):
     return (f'<path transform="translate({x},{y}) scale({s})" d="M0,6 C-9,0 -11,-6 -6,-9 C-3,-11 0,-9 0,-6 '
             f'C0,-9 3,-11 6,-9 C11,-6 9,0 0,6z" fill="none" stroke="{HEART}" stroke-width="2" stroke-linejoin="round"/>')
@@ -415,7 +424,10 @@ def background_full() -> str:
     o.append(f'<circle cx="227" cy="210" r="4.5" fill="{ACC}"/><circle cx="227" cy="244" r="4.5" fill="{ACC}"/>')
     # steps pill (one value, icon + number centred)
     o.append(f'<rect x="106" y="312" width="242" height="48" rx="24" fill="none" stroke="{SAND}" stroke-opacity=".3"/>')
-    o.append(ic_steps(192, 336, 0.85, ACC))
+    # steps on the left, compass shortcut on the right (opens the watch's Compass app)
+    o.append(ic_steps(144, 336, 0.85, ACC))
+    o.append(f'<line x1="288" y1="320" x2="288" y2="352" stroke="{SAND}" stroke-opacity=".3"/>')
+    o.append(ic_compass(318, 336, 1.15))
     # heart | altitude pill
     # wide enough for the worst case: "188 bpm" | "2499 m"
     o.append(f'<rect x="104" y="366" width="246" height="42" rx="21" fill="none" stroke="{SAND}" stroke-opacity=".3"/>')
@@ -501,8 +513,8 @@ def face_assets(night_screen: bool) -> None:
     m_h = digit_set("hb", L["heart"]["size"], SAND)
     glyph_image("--", L["heart"]["size"], SAND, m_h["cell_h"], m_h["ascent"]).save(OUT / "hb_invalid.png")
     bs = L["battery"]["size"]
-    m_b = digit_set("b", bs, MOSS)
-    unit_image("b_pct.png", "%", bs, MOSS, m_b["cell_h"], m_b["ascent"], pad_left=1)
+    m_b = digit_set("b", bs, BATT)
+    unit_image("b_pct.png", "%", bs, BATT, m_b["cell_h"], m_b["ascent"], pad_left=1)
     # estimated days left "~9 dni": a "~" image, then "9." with the "." drawn as " dni"
     m_bd = digit_set("bd", bs, SAND)
     tilde = glyph_image("~", bs, SAND, m_bd["cell_h"], m_bd["ascent"], pad_left=0)

@@ -176,7 +176,7 @@ describe('layout: worst-case values fit their fields', () => {
       }
       const right = (type) => { const o = fields.find((w) => w.opts.type === type).opts; return o.x + o.w }
       assert.ok(right('D.ALTIMETER') <= 227 + 1, 'pressure stays left of the divider')
-      assert.ok(right('D.STEP') <= 348, 'steps stay inside their pill (106–348)')
+      assert.ok(right('D.STEP') <= 288, 'steps stay left of the compass divider (x = 288)')
       assert.ok(right('D.HEART') <= 227, 'heart rate stays left of the divider')
     })
   }
