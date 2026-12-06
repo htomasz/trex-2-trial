@@ -12,6 +12,7 @@
 - Latarka (biały ekran) z SOS alfabetem Morse'a
 - Tryb nocny 22:00–6:00 w bursztynie (bez niebieskiego światła): godzina i data, jedno dotknięcie pokazuje całą tarczę
 - 14 stref dotyku otwiera odpowiednie aplikacje; duże pola, wygodne w rękawicach
+- Napisy po polsku albo po angielsku, automatycznie według języka zegarka
 - Przyjazna dla daltonistów i w monochromie: nic nie zależy od samego koloru
 
 Trend ciśnienia i dni baterii tarcza liczy z własnych odczytów, więc pojawiają się po kilku godzinach.

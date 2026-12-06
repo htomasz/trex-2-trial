@@ -28,7 +28,7 @@ export const SENSORS = {
 export const pressureDay = (nowMin, current = SENSORS.pressure) =>
   Array.from({ length: 25 }, (_, i) => [nowMin - (24 - i) * 60, Math.round((current + 3.4 * ((24 - i) / 24) ** 1.3) * 10) / 10])
 
-export function simulate(variant = 'color', scene = 'day', { dataTypes, sensors = SENSORS, history } = {}) {
+export function simulate(variant = 'color', scene = 'day', { dataTypes, sensors = SENSORS, history, language = 9 } = {}) {
   const t = typeof scene === 'string' ? SCENES[scene] : { ...SCENES.day, ...scene }
   const widgets = []
   const handles = new Map() // widget handle -> recorded widget (for deleteWidget)
@@ -115,6 +115,7 @@ export function simulate(variant = 'color', scene = 'day', { dataTypes, sensors 
     },
     hmApp: { startApp: (o) => launched.push(o.url) },
     hmSetting: {
+      getLanguage: () => language, // Zepp OS code: 9 = Polish, 2 = English (US)
       getBrightness: () => screen.brightness,
       getScreenAutoBright: () => screen.auto,
       setBrightness: (v) => { screen.brightness = v; return 0 },
@@ -163,6 +164,7 @@ export function simulate(variant = 'color', scene = 'day', { dataTypes, sensors 
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [variant = 'color', scene = 'day', action] = process.argv.slice(2)
+  const language = process.env.TRAIL_LANG === 'en' ? 2 : 9
   const t = SCENES[scene]
   const nowMin = Math.floor(Date.UTC(t.year, t.month - 1, t.day, t.hour, t.minute) / 60000)
   const page = ['terrain', 'diagnostics', 'torch', 'sky', 'sos'].includes(action)
@@ -173,7 +175,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
         b: [[nowMin - 1440, SENSORS.battery24hAgo]],
         start: nowMin - 117, // a trip started at 11:20 (the day scene is 13:17)
         c: { day: `${t.year}-${t.month}-${t.day}`, up: 412, down: 380, max: 1245, ref: 410 }
-      }
+      },
+      language
     })
     : ['trip', 'back'].includes(action)
         ? simulate(variant, scene, {
@@ -182,9 +185,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
             b: [[nowMin - 1440, SENSORS.battery24hAgo]],
             // trip: started 11:20, turn back at 13:47 (the day scene is 13:17); back: started 09:17, turn back at 12:45
             start: action === 'trip' ? nowMin - 117 : nowMin - (t.hour * 60 + t.minute) + 557
-          }
+          },
+          language
         })
-        : simulate(variant, scene)
+        : simulate(variant, scene, { language })
   const tap = (x, y) => sim.widgets.findLast((w) => w.type === 'W.BUTTON' && w.visible && w.opts.x <= x &&
     x < w.opts.x + w.opts.w && w.opts.y <= y && y < w.opts.y + w.opts.h).opts.click_func()
   if (action === 'reveal' || ((action === 'trip' || action === 'back') && scene === 'night')) {

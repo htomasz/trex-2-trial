@@ -12,6 +12,7 @@
 - Flashlight (white screen) with Morse SOS
 - Night mode 22:00–06:00 in amber (no blue light): time and date, one tap shows the whole face
 - 14 tap zones open the matching watch apps; large zones, easy with gloves
+- Texts in English (or Polish on a Polish watch), chosen automatically from the watch language
 - Colour-blind and mono friendly: nothing relies on colour alone
 
 Pressure trend and battery days are computed by the face from its own readings, so they appear after a few hours.

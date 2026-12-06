@@ -18,6 +18,7 @@ Writes:
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 from pathlib import Path
 
@@ -40,9 +41,10 @@ ZONE_LABELS = ["ALARM", "TIMER", "BAROMETR", "POGODA", "BATERIA", "POGODA", "WSC
                "AKTYWNOŚĆ", "KOMPAS", "TĘTNO", "BAROMETR", "TEREN"]
 
 
-def simulate(variant: str, scene: str, action: str = "") -> list[dict]:
+def simulate(variant: str, scene: str, action: str = "", lang: str = "pl") -> list[dict]:
     args = ["node", str(ROOT / "tools" / "sim" / "simulate.mjs"), variant, scene] + ([action] if action else [])
-    return json.loads(subprocess.check_output(args, cwd=ROOT))
+    env = {**os.environ, "TRAIL_LANG": lang}
+    return json.loads(subprocess.check_output(args, cwd=ROOT, env=env))
 
 
 def put(canvas: Image.Image, im: Image.Image, x: float, y: float) -> None:
@@ -53,13 +55,13 @@ def put(canvas: Image.Image, im: Image.Image, x: float, y: float) -> None:
         canvas.alpha_composite(im.crop(box), (x + box[0], y + box[1]))
 
 
-def render(variant: str, scene: str, zones: bool = False, action: str = "") -> Image.Image:
+def render(variant: str, scene: str, zones: bool = False, action: str = "", lang: str = "pl") -> Image.Image:
     assets = ROOT / "faces" / variant / "assets" / "trex2"
     img = lambda name: Image.open(assets / name).convert("RGBA")  # noqa: E731
     canvas = Image.new("RGBA", (454, 454), (0, 0, 0, 255))
     hh, mm = TIME[scene]
     buttons = []
-    for w in simulate(variant, scene, action):
+    for w in simulate(variant, scene, action, lang):
         o, t = w["opts"], w["type"]
         if not w["visible"]:
             continue
@@ -196,6 +198,11 @@ def main() -> None:
     render("color", "day", action="back").save(DOCS / "trip-back.png")
     render("mono", "day", action="back").save(DOCS / "trip-back-mono.png")
     render("color", "night", action="back").save(DOCS / "trip-back-night.png")
+    # English (every watch language except Polish): the main face, TEREN, NIEBO, go back now
+    render("mono", "day", action="back", lang="en").save(DOCS / "en-trip-back.png")
+    render("mono", "day", action="terrain", lang="en").save(DOCS / "en-terrain.png")
+    render("mono", "day", action="sky", lang="en").save(DOCS / "en-sky.png")
+    render("mono", "day", action="diagnostics", lang="en").save(DOCS / "en-diagnostics.png")
     # the start flag's two states (mono, as most watches run it), twice the real size, for the manuals
     for name, src in (("flag-off.png", "b_start.png"), ("flag-on.png", "b_start_on.png")):
         icon = Image.open(ROOT / "faces" / "mono" / "assets" / "trex2" / src).convert("RGBA")

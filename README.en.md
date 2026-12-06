@@ -111,6 +111,16 @@ The sun button opens the NIEBO page: [manual, NIEBO page](docs/manual.en.md#nieb
 | :-: | :-: | :-: |
 | <img src="docs/images/sky.png" width="260" alt="NIEBO page in colour: direction dial with the sun, solar noon, moon, climb"> | <img src="docs/images/sky-mono.png" width="260" alt="NIEBO page in mono"> | <img src="docs/images/sky-night.png" width="260" alt="NIEBO page at night, amber"> |
 
+### Language
+
+The texts on the watch (TEREN, NIEBO, diagnostics, flashlight, WRACAJ TERAZ, "~9 dni") are in Polish when the watch is
+set to Polish and in English for every other language. The face checks this itself when it starts; there is nothing
+to set. After changing the watch language, go back to the face (or select it again).
+
+| Face | TEREN | NIEBO | Diagnostics |
+| :-: | :-: | :-: | :-: |
+| <img src="docs/images/en-trip-back.png" width="200" alt="The face in English: GO BACK NOW and ~9 days"> | <img src="docs/images/en-terrain.png" width="200" alt="TEREN in English"> | <img src="docs/images/en-sky.png" width="200" alt="NIEBO in English"> | <img src="docs/images/en-diagnostics.png" width="200" alt="Diagnostics in English"> |
+
 ### Tap zones
 
 | Tap | Opens | Zone (w × h, px) |

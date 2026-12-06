@@ -127,6 +127,10 @@ Tests compare these with the values above (`test/watchface.test.js`, *sky*).
 
 ### TEREN and NIEBO (1.9.0)
 
+- **Language**: `init_view` reads `hmSetting.getLanguage()` (Zepp OS code, 9 = pl-PL per docs.zepp.com
+  "Multilingual Mapping"); Polish -> `STR.pl`, anything else -> `STR.en`. Every text on the watch goes through
+  `tx()`; pictures with words have an `_en` copy (`back_en.png`, `bd_unit_en.png`) picked by `langImg()`. A test checks
+  that both languages have the same keys and that the English screens have no Polish letters.
 - **Main face during a trip**: `updateExtras` puts `turn.png` + the time to the turnaround in the dusk slot; after it
   `back.png` (296 × 52, filled, over the pressure pill) is shown and `buzz()` runs once per trip (`history.turnBuzz` =
   the start it buzzed for; `TURN_VIBRATE`). The flag button calls `updateExtras` so the face changes at once.

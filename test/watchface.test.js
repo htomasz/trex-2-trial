@@ -972,3 +972,40 @@ test('store descriptions are current: zone count, TEREN, NIEBO, flashlight', () 
     for (const w of words) assert.ok(text.includes(w), `store/${file} does not mention "${w}"`)
   }
 })
+
+test('language: Polish watch -> Polish texts, any other language -> English texts and pictures', () => {
+  const nowMin = Math.floor(Date.UTC(2026, 11, 5, 13, 17) / 60000)
+  const run = (language) => simulate('mono', 'day', { language, history: { p: [], b: [], start: nowMin - 240 } })
+  const pl = run(9)
+  const en = run(2) // en-US
+  const de = run(7) // de-DE: no German texts, so English
+  const src = (sim, re) => sim.widgets.filter((w) => w.visible && re.test(w.opts.src || w.opts.dot_image || '')).map((w) => w.opts.src || w.opts.dot_image)
+  assert.deepEqual(src(pl, /^back/), ['back.png'])
+  assert.deepEqual(src(en, /^back/), ['back_en.png'], 'GO BACK NOW')
+  assert.deepEqual(src(de, /^back/), ['back_en.png'])
+  const tap = (sim, x, y) => sim.widgets.filter((w) => w.type === 'W.BUTTON' && w.visible &&
+    w.opts.x <= x && x < w.opts.x + w.opts.w && w.opts.y <= y && y < w.opts.y + w.opts.h).at(-1).opts.click_func()
+  const texts = (sim) => sim.widgets.filter((w) => w.type === 'W.TEXT' && w.visible).map((w) => w.opts.text)
+  tap(pl, 20, 200)
+  tap(en, 20, 200)
+  assert.ok(texts(pl).includes('wracaj teraz') && texts(pl).includes('ciśnienie 24 h'))
+  assert.ok(texts(en).includes('go back now') && texts(en).includes('pressure 24 h'), texts(en).join(' | '))
+  assert.ok(texts(en).includes('light till 16:14'))
+  assert.ok(!texts(en).some((t) => /[ąćęłńóśźż]/i.test(t)), 'no Polish letters in English')
+  tap(en, 406, 196) // NIEBO
+  assert.ok(texts(en).includes('sun and moon'), texts(en).join(' | '))
+  assert.ok(!texts(en).some((t) => /[ąćęłńóśźż]|wsch\.|zach\./i.test(t)), texts(en).join(' | '))
+  // every Polish text has an English one, with the same kind (text or function)
+  const { context: c } = en
+  for (const [k, v] of Object.entries(c.langTexts('pl'))) assert.equal(typeof c.langTexts('en')[k], typeof v, `STR.en.${k}`)
+  for (const name of ['en-trip-back.png', 'en-terrain.png', 'en-sky.png', 'en-diagnostics.png']) {
+    for (const doc of ['README.md', 'README.en.md', 'docs/manual.en.md']) {
+      assert.ok(readFileSync(join(root, doc), 'utf8').includes(`images/${name}`), `${name} is not shown in ${doc}`)
+    }
+  }
+  for (const name of ['back_en.png', 'bd_unit_en.png']) {
+    for (const dir of ['', 'night/']) {
+      for (const v of ['color', 'mono']) assert.ok(existsSync(join(root, 'faces', v, 'assets', 'trex2', dir, name)), `${v}/${dir}${name}`)
+    }
+  }
+})

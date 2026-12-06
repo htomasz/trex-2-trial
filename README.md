@@ -110,6 +110,16 @@ Przycisk ze słońcem otwiera stronę NIEBO: [instrukcja, Strona NIEBO](docs/man
 | :-: | :-: | :-: |
 | <img src="docs/images/sky.png" width="260" alt="Strona NIEBO w kolorze: tarcza kierunków ze słońcem, południe, księżyc, przewyższenie"> | <img src="docs/images/sky-mono.png" width="260" alt="Strona NIEBO w monochromie"> | <img src="docs/images/sky-night.png" width="260" alt="Strona NIEBO nocą, bursztynowa"> |
 
+### Język napisów
+
+Napisy na zegarku (TEREN, NIEBO, diagnostyka, latarka, WRACAJ TERAZ, „~9 dni”) są po polsku, gdy zegarek jest
+ustawiony na polski, a przy każdym innym języku po angielsku. Tarcza sprawdza to sama przy starcie, nic nie trzeba ustawiać.
+Po zmianie języka w zegarku wystarczy wrócić do tarczy (albo wybrać ją ponownie).
+
+| Tarcza | TEREN | NIEBO | Diagnostyka |
+| :-: | :-: | :-: | :-: |
+| <img src="docs/images/en-trip-back.png" width="200" alt="Tarcza po angielsku: GO BACK NOW i ~9 days"> | <img src="docs/images/en-terrain.png" width="200" alt="TEREN in English"> | <img src="docs/images/en-sky.png" width="200" alt="NIEBO in English"> | <img src="docs/images/en-diagnostics.png" width="200" alt="Diagnostics in English"> |
+
 ### Strefy dotyku
 
 | Dotknij | Otwiera | Strefa (szer. × wys., px) |

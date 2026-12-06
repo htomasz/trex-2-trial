@@ -166,6 +166,13 @@ W lesie i w dolinach robi się ciemno wcześniej. Za kołem podbiegunowym, gdy s
 szacunek dopasuje się po kilku godzinach. Po naładowaniu liczenie zaczyna się od nowa.
 Poniżej 2 dni szacunek się chowa: wtedy patrz na procenty i naładuj zegarek.
 
+## Język
+
+Gdy zegarek jest ustawiony na **polski**, napisy na tarczy są po polsku. Przy **każdym innym języku** są po angielsku:
+`GO BACK NOW` zamiast `WRACAJ TERAZ`, `~9 days` zamiast `~9 dni`, a strony TEREN, NIEBO, diagnostyka i latarka po angielsku.
+Tarcza sprawdza język przy starcie. Po zmianie języka w zegarku wróć do tarczy albo wybierz ją jeszcze raz.
+Ten opis (kroki, nazwy wierszy) używa napisów polskich; angielskie znaczą to samo.
+
 ## Kolor czy monochrom
 
 | Kolor | Monochrom |

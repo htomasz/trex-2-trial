@@ -528,6 +528,8 @@ def face_assets(night_screen: bool) -> None:
     tilde.save(OUT / "bd_tilde.png")
     m_bd["tilde_w"] = tilde.width
     glyph_image(" dni", bs, SAND, m_bd["cell_h"], m_bd["ascent"]).save(OUT / "bd_unit.png")
+    # watch not in Polish; room below the baseline for the "y"
+    glyph_image(" days", bs, SAND, m_bd["cell_h"], m_bd["ascent"], extra_bottom=int(math.ceil(bs * 0.25))).save(OUT / "bd_unit_en.png")
     al = L["alarm_time"]
     m_a = digit_set("a", al["size"], SAND, stroke=al["stroke"])
     glyph_image("", al["size"], SAND, m_a["cell_h"], m_a["ascent"], width=2).save(OUT / "a_invalid.png")
@@ -556,8 +558,11 @@ def face_assets(night_screen: bool) -> None:
     back = Image.new("RGBA", (296 * SS, 52 * SS), (0, 0, 0, 0))
     bd = ImageDraw.Draw(back)
     bd.rounded_rectangle([0, 0, 296 * SS - 1, 52 * SS - 1], radius=26 * SS, fill=ACC)
+    pill = back.copy()
     bd.text((148 * SS, 26 * SS), "WRACAJ TERAZ", font=font(34), fill=(0, 0, 0, 255), anchor="mm")
     back.resize((296, 52), Image.LANCZOS).save(OUT / "back.png")
+    ImageDraw.Draw(pill).text((148 * SS, 26 * SS), "GO BACK NOW", font=font(34), fill=(0, 0, 0, 255), anchor="mm")
+    pill.resize((296, 52), Image.LANCZOS).save(OUT / "back_en.png")  # watch not in Polish
 
     # TEREN page (tap on the moon phase): rise / set arrows, a moon icon and the outline of its two buttons
     save_svg("t_moon.png", 24, 24, moon_phase_svg(12, 12, 10, 0.25, SAND))

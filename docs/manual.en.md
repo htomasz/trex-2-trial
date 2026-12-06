@@ -168,6 +168,18 @@ your phone. North of the Arctic Circle, when the sun does not rise or set, the f
 at most the last 24 hours). If you change how you use the watch (e.g. turn on GPS), the estimate adapts within a few
 hours. After charging it starts again. Below 2 days the estimate is hidden: look at the percent and charge the watch.
 
+## Language
+
+When the watch is set to **Polish**, the face shows Polish texts. With **any other language** it shows English:
+`GO BACK NOW` instead of `WRACAJ TERAZ`, `~9 days` instead of `~9 dni`, and the TEREN, NIEBO, diagnostics and flashlight
+screens in English (`turn back 13:47`, `light till 16:14`, `go back now`, `after dusk`, …). The face checks the language when
+it starts; after changing it on the watch, go back to the face or select it again. This manual quotes the Polish texts
+(with the English meaning in brackets); on an English watch you see the English ones.
+
+| Face | TEREN | NIEBO | Diagnostics |
+| :-: | :-: | :-: | :-: |
+| <img src="images/en-trip-back.png" width="180" alt="The face in English"> | <img src="images/en-terrain.png" width="180" alt="TEREN in English"> | <img src="images/en-sky.png" width="180" alt="NIEBO in English"> | <img src="images/en-diagnostics.png" width="180" alt="Diagnostics in English"> |
+
 ## Colour or monochrome
 
 | Colour | Monochrome |

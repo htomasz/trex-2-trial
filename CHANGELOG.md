@@ -6,6 +6,17 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.9.9] - 2026-12-06
+
+### Added
+- English on the watch: when the watch language is not Polish (`hmSetting.getLanguage()` other than 9), every text
+  (TEREN, NIEBO, diagnostics, flashlight) is in English, and the pictures with words too (`GO BACK NOW`, `~9 days`).
+  Polish watches see no change. English previews `docs/images/en-*.png` in README and the manuals.
+
+### Changed
+- TEREN: the "light until" and "turn back" lines are 294 px wide (was 280) and the line under them 360 px (was 300),
+  so longer texts fit.
+
 ## [1.9.8] - 2026-12-06
 
 ### Fixed
@@ -458,7 +469,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - One-click installers for Windows, macOS and Linux.
 - Asset generator, simulator-based tests, preview renderer and CI.
 
-[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.9.8...HEAD
+[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.9.9...HEAD
+[1.9.9]: https://github.com/htomasz/trex-2-trial/compare/v1.9.8...v1.9.9
 [1.9.8]: https://github.com/htomasz/trex-2-trial/compare/v1.9.7...v1.9.8
 [1.9.7]: https://github.com/htomasz/trex-2-trial/compare/v1.9.6...v1.9.7
 [1.9.6]: https://github.com/htomasz/trex-2-trial/compare/v1.9.5...v1.9.6
