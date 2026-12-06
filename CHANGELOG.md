@@ -6,6 +6,13 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.9.3] - 2026-12-06
+
+### Fixed
+- CI: the "Dependency review" job failed pull requests with "Forbidden" when GitHub's dependency graph was not
+  available to it (graph turned off, or a token without access, as on some Dependabot pull requests). The job now
+  asks the dependency graph first and, if it refuses, skips the review with a warning that says what to turn on.
+
 ## [1.9.2] - 2026-12-06
 
 ### Changed
@@ -412,7 +419,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - One-click installers for Windows, macOS and Linux.
 - Asset generator, simulator-based tests, preview renderer and CI.
 
-[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.9.2...HEAD
+[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.9.3...HEAD
+[1.9.3]: https://github.com/htomasz/trex-2-trial/compare/v1.9.2...v1.9.3
 [1.9.2]: https://github.com/htomasz/trex-2-trial/compare/v1.9.1...v1.9.2
 [1.9.1]: https://github.com/htomasz/trex-2-trial/compare/v1.9.0...v1.9.1
 [1.9.0]: https://github.com/htomasz/trex-2-trial/compare/v1.8.4...v1.9.0

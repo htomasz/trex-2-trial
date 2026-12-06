@@ -877,3 +877,11 @@ test('NIEBO: the sun and the sunset point differ by shape (mono, night), with a 
   const again = sim.widgets.filter((w) => w.type === 'W.IMG' && w.visible).map((w) => w.opts.src)
   assert.equal(again.filter((x) => x === 'n_sun.png').length, 2)
 })
+
+test('CI: dependency review is skipped with a warning (not "Forbidden") when the dependency graph is not available', () => {
+  const ci = readFileSync(join(root, '.github', 'workflows', 'ci.yml'), 'utf8')
+  const job = ci.slice(ci.indexOf('  dependency-review:'), ci.indexOf('  installer:'))
+  assert.match(job, /dependency-graph\/compare/, 'checks the API first')
+  assert.match(job, /::warning::Dependency review skipped/)
+  assert.match(job, /- if: steps\.graph\.outputs\.ok == 'true'\n\s+uses: actions\/dependency-review-action@[0-9a-f]{40}/)
+})
