@@ -31,7 +31,7 @@ const STORM_VIBRATE = true
 /** Seconds ring: runs for this many seconds after the screen turns on, then hides (0 = always runs). */
 const SECONDS_RUN_S = 10
 
-/** Version mark (e.g. "v1.7.1" right of the S): shown for this many seconds after a wake, then hidden (0 = never).
+/** Version mark (e.g. "v1.7.2" right of the S): shown for this many seconds after a wake, then hidden (0 = never).
  *  10 = as long as the seconds ring, so it costs no extra timer. */
 const VERSION_SHOW_S = 10
 
@@ -60,9 +60,9 @@ const APPS = {
 const ZONES = [
   [66, 178, 152, 84, APPS.alarm], // hours
   [236, 178, 152, 84, APPS.timer], // minutes
-  [102, 76, 123, 52, APPS.pressure], // air pressure
-  [229, 76, 123, 52, APPS.weather], // weather + temperature
-  [166, 30, 122, 44, APPS.battery], // battery
+  [88, 76, 137, 52, APPS.pressure], // air pressure
+  [229, 76, 137, 52, APPS.weather], // weather + temperature
+  [136, 30, 182, 46, APPS.battery], // battery
   [54, 128, 346, 50, APPS.weather], // UV + humidity + sun countdown: the whole row
   [26, 262, 124, 48, APPS.sun], // sunrise
   [304, 262, 124, 48, APPS.sun], // sunset
@@ -343,13 +343,13 @@ function buildFace(p) {
     type: hmUI.data_type.BATTERY,
     show_level: NORMAL
   }))
-  add(numberWidget(p, L.battery.text_x, L.battery, 'b', hmUI.data_type.BATTERY, { unit: 'b_pct.png', w: 60 }))
+  add(numberWidget(p, L.battery.text_x, L.battery, 'b', hmUI.data_type.BATTERY, { unit: 'b_pct.png', w: 80 }))
   const batteryTilde = img(L.battery.days_x, topOf(L.battery, 'bd'), 'bd_tilde.png')
   const batteryDays = textWidget(L.battery.days_x + IMG.bd.tilde_w, L.battery, 'bd', 90, { dot: 'bd_unit.png' })
 
   // --- pressure (gauge icon until there are 3 hours of readings, then the trend arrow) | weather
   const trendIcon = img(L.trend.center[0] - 15, L.trend.center[1] - 15, 'baro.png')
-  add(numberWidget(p, L.pressure.x, L.pressure, 'p', dataType('ALTIMETER'), { unit: 'p_unit.png', w: 90 }))
+  add(numberWidget(p, L.pressure.x, L.pressure, 'p', dataType('ALTIMETER'), { unit: 'p_unit.png', w: 103 }))
   const wi = L.weather_icon
   add(hmUI.createWidget(hmUI.widget.IMG_LEVEL, {
     x: wi.center[0] - wi.w / 2,
@@ -364,10 +364,10 @@ function buildFace(p) {
   }))
 
   // --- UV, humidity, time to dusk or (at night) to sunrise ("2h15" is the text "2.15" with the "." drawn as "h")
-  add(numberWidget(p, L.uv.x, L.uv, 's', dataType('UVI'), { invalid: 's_invalid.png', w: 40 }))
-  add(numberWidget(p, L.humidity.x, L.humidity, 's', dataType('HUMIDITY'), { unit: 's_pct.png', invalid: 's_invalid.png', w: 70 }))
+  add(numberWidget(p, L.uv.x, L.uv, 's', dataType('UVI'), { invalid: 's_invalid.png', w: 50 }))
+  add(numberWidget(p, L.humidity.x, L.humidity, 's', dataType('HUMIDITY'), { unit: 's_pct.png', invalid: 's_invalid.png', w: 95 }))
   const duskIcon = img(L.dusk.icon[0] - 11, L.dusk.icon[1] - 11, 'dusk.png')
-  const duskText = textWidget(L.dusk.x, L.dusk, 'k', 90, { dot: 'k_h.png' })
+  const duskText = textWidget(L.dusk.x, L.dusk, 'k', 105, { dot: 'k_h.png' })
 
   // --- sunrise (left of the hours) and sunset (right of the minutes) ---------------
   add(numberWidget(p, L.sunrise.x, L.sunrise, 'r', dataType('SUN_RISE'), { dot: 'r_colon.png', invalid: 'r_invalid.png', w: 100 }))
@@ -413,8 +413,8 @@ function buildFace(p) {
   ]
 
   // --- steps, heart rate | altitude --------------------------------------
-  add(numberWidget(p, L.steps.x, L.steps, 'd', hmUI.data_type.STEP, { w: 100 }))
-  add(numberWidget(p, L.heart.x, L.heart, 'd', dataType('HEART'), { unit: 'd_bpm.png', invalid: 'd_invalid.png', w: 78 }))
+  add(numberWidget(p, L.steps.x, L.steps, 'st', hmUI.data_type.STEP, { w: 130 }))
+  add(numberWidget(p, L.heart.x, L.heart, 'hb', dataType('HEART'), { unit: 'hb_bpm.png', invalid: 'hb_invalid.png', w: 90 }))
   add(numberWidget(p, L.altitude.x, L.altitude, 'd', dataType('ALTITUDE'), {
     unit: 'd_m.png', negative: 'd_minus.png', invalid: 'd_invalid.png', w: 88
   }))

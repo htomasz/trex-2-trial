@@ -21,9 +21,9 @@
    "tab_w": 66
   },
   "p": {
-   "cell_h": 23,
-   "ascent": 21,
-   "tab_w": 16
+   "cell_h": 26,
+   "ascent": 24,
+   "tab_w": 19
   },
   "t": {
    "cell_h": 25,
@@ -31,9 +31,9 @@
    "tab_w": 18
   },
   "s": {
-   "cell_h": 20,
-   "ascent": 18,
-   "tab_w": 13
+   "cell_h": 25,
+   "ascent": 23,
+   "tab_w": 18
   },
   "r": {
    "cell_h": 24,
@@ -45,16 +45,26 @@
    "ascent": 19,
    "tab_w": 15
   },
+  "st": {
+   "cell_h": 30,
+   "ascent": 28,
+   "tab_w": 23
+  },
+  "hb": {
+   "cell_h": 26,
+   "ascent": 24,
+   "tab_w": 19
+  },
   "b": {
-   "cell_h": 15,
-   "ascent": 13,
-   "tab_w": 10
+   "cell_h": 20,
+   "ascent": 18,
+   "tab_w": 14
   },
   "bd": {
-   "cell_h": 15,
-   "ascent": 13,
-   "tab_w": 10,
-   "tilde_w": 8
+   "cell_h": 20,
+   "ascent": 18,
+   "tab_w": 14,
+   "tilde_w": 11
   },
   "a": {
    "cell_h": 21,
@@ -73,13 +83,13 @@
    "tab_w": 17
   },
   "k": {
-   "cell_h": 20,
-   "ascent": 18,
-   "tab_w": 13,
-   "h_w": 13
+   "cell_h": 25,
+   "ascent": 23,
+   "tab_w": 18,
+   "h_w": 17
   },
   "version": {
-   "text": "v1.7.1",
+   "text": "v1.7.2",
    "ascent": 13
   }
  },
@@ -334,20 +344,20 @@
    "stroke": 1.6
   },
   "battery": {
-   "baseline": 60,
-   "size": 15,
+   "baseline": 63,
+   "size": 22,
    "gap": 12,
    "icon": [
-    166,
-    48
+    142,
+    49
    ],
-   "text_x": 198,
-   "days_x": 247
+   "text_x": 174,
+   "days_x": 252
   },
   "pressure": {
-   "x": 137,
-   "baseline": 111,
-   "size": 26
+   "x": 122,
+   "baseline": 113,
+   "size": 30
   },
   "weather_icon": {
    "center": [
@@ -363,34 +373,34 @@
    "size": 28
   },
   "uv": {
-   "baseline": 160,
-   "size": 21,
-   "label_size": 13,
+   "baseline": 164,
+   "size": 28,
+   "label_size": 17,
    "gap": 24,
-   "label_x": 111,
-   "x": 132
+   "label_x": 75,
+   "x": 102
   },
   "humidity": {
-   "baseline": 160,
-   "size": 21,
+   "baseline": 164,
+   "size": 28,
    "icon": [
-    176,
-    152
+    169,
+    154
    ],
-   "x": 187
+   "x": 180
   },
   "dusk": {
-   "baseline": 160,
-   "size": 21,
+   "baseline": 164,
+   "size": 28,
    "icon": [
-    280,
-    152
+    296,
+    154
    ],
-   "x": 292
+   "x": 308
   },
   "trend": {
    "center": [
-    121,
+    108,
     102
    ]
   },
@@ -444,14 +454,14 @@
    "split_x": 256
   },
   "steps": {
-   "x": 210,
-   "baseline": 345,
-   "size": 24
+   "x": 212,
+   "baseline": 349,
+   "size": 36
   },
   "heart": {
-   "x": 144,
-   "baseline": 396,
-   "size": 24
+   "x": 136,
+   "baseline": 398,
+   "size": 30
   },
   "altitude": {
    "x": 261,

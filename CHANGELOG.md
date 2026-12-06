@@ -6,6 +6,18 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.7.2] - 2026-12-06
+
+### Changed
+- Bigger digits for battery (15 -> 22 px), air pressure (26 -> 30 px), steps (24 -> 36 px), heart rate
+  (24 -> 30 px) and the UV, humidity and time-to-dusk (or sunrise) row (21 -> 28 px, "UV" label 13 -> 17 px), so they
+  are easier to read at any age. The time, date, sunrise/sunset, alarm and altitude keep their size. Steps and
+  heart rate have their own digit sets; altitude keeps the old one.
+- To make room: the pressure | weather pill is 28 px wider (trend arrow and pressure moved left), the battery row is
+  sized for "100%", the UV row for "UV 11" and "100%", and the heart icon moved 8 px left. Nothing overlaps, also
+  with the longest values (UV 11, 100%, 1038 hPa, 28888 steps, 188 bpm).
+- Tap zones follow the bigger text: battery 182 × 46, pressure and weather 137 × 52 each.
+
 ## [1.7.1] - 2026-12-06
 
 ### Added
@@ -263,7 +275,11 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - One-click installers for Windows, macOS and Linux.
 - Asset generator, simulator-based tests, preview renderer and CI.
 
-[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.6.8...HEAD
+[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.7.2...HEAD
+[1.7.2]: https://github.com/htomasz/trex-2-trial/compare/v1.7.1...v1.7.2
+[1.7.1]: https://github.com/htomasz/trex-2-trial/compare/v1.7.0...v1.7.1
+[1.7.0]: https://github.com/htomasz/trex-2-trial/compare/v1.6.9...v1.7.0
+[1.6.9]: https://github.com/htomasz/trex-2-trial/compare/v1.6.8...v1.6.9
 [1.6.8]: https://github.com/htomasz/trex-2-trial/compare/v1.6.7...v1.6.8
 [1.6.7]: https://github.com/htomasz/trex-2-trial/compare/v1.6.6...v1.6.7
 [1.6.6]: https://github.com/htomasz/trex-2-trial/compare/v1.6.5...v1.6.6

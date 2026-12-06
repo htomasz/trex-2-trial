@@ -81,9 +81,9 @@ The labels on the watch are in Polish (`dni` = days); everything else is numbers
 
 | Tap | Opens | Zone (w × h, px) |
 | --- | --- | --- |
-| battery | Battery settings | 122 × 44 |
-| pressure | Barometer / altimeter | 123 × 52 |
-| weather and temperature | Weather | 123 × 52 |
+| battery | Battery settings | 182 × 46 |
+| pressure | Barometer / altimeter | 137 × 52 |
+| weather and temperature | Weather | 137 × 52 |
 | the whole UV, humidity and time-to-dusk (or sunrise) row | Weather | 346 × 50 |
 | hours | Alarm | 152 × 84 |
 | minutes | Countdown timer | 152 × 84 |

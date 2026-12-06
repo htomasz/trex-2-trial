@@ -582,3 +582,25 @@ test('install guides: name the real installer files and the same Zepp steps as t
   const release = readFileSync(join(root, '.github', 'workflows', 'release.yml'), 'utf8')
   assert.match(release, /cp docs\/install\.md docs\/install\.en\.md/, 'the release package ships the install guides')
 })
+
+test('v1.7.2: battery, pressure, steps, heart rate and the UV row use the bigger digits and stay in their place', () => {
+  const sim = simulate('color', 'day')
+  const L = JSON.parse(readFileSync(join(root, 'tools', 'layout.json'), 'utf8'))
+  const size = L.layout
+  assert.ok(size.battery.size >= 22 && size.pressure.size >= 30 && size.steps.size >= 36 && size.heart.size >= 30)
+  assert.ok(size.uv.size >= 28 && size.humidity.size >= 28 && size.dusk.size >= 28 && size.uv.label_size >= 17)
+  const byType = (t) => sim.widgets.find((w) => w.type === 'W.TEXT_IMG' && String(w.opts.type) === t)
+  const pressure = byType('D.ALTIMETER')
+  const heart = byType('D.HEART')
+  const steps = byType('D.STEP')
+  assert.equal(steps.opts.font_array[0], 'st_0.png')
+  assert.equal(heart.opts.font_array[0], 'hb_0.png')
+  // the longest values fit their widget and stay left of the pill divider (x = 227)
+  const img = L.images
+  const w = (set, digits, unitW) => digits * img[set].tab_w + unitW // unit images: hPa 23 px, bpm 30 px wide
+  assert.ok(pressure.opts.x + pressure.opts.w <= 227, 'pressure widget crosses the divider')
+  assert.ok(heart.opts.x + heart.opts.w <= 227, 'heart-rate widget crosses the divider')
+  assert.ok(w('p', 4, 23) <= pressure.opts.w, '"1038 hPa" does not fit')
+  assert.ok(w('hb', 3, 30) <= heart.opts.w, '"188 bpm" does not fit')
+  assert.ok(w('st', 5, 0) <= steps.opts.w, '"28888" steps do not fit')
+})

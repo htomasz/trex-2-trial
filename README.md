@@ -80,9 +80,9 @@ Szczegóły w [instrukcji obsługi](docs/manual.md#co-jest-na-tarczy).
 
 | Dotknij | Otwiera | Strefa (szer. × wys., px) |
 | --- | --- | --- |
-| baterię | Ustawienia baterii | 122 × 44 |
-| ciśnienie | Barometr / wysokościomierz | 123 × 52 |
-| pogodę i temperaturę | Pogoda | 123 × 52 |
+| baterię | Ustawienia baterii | 182 × 46 |
+| ciśnienie | Barometr / wysokościomierz | 137 × 52 |
+| pogodę i temperaturę | Pogoda | 137 × 52 |
 | cały wiersz UV, wilgotności i czasu do zmroku lub wschodu | Pogoda | 346 × 50 |
 | godziny | Alarm | 152 × 84 |
 | minuty | Odliczanie (timer) | 152 × 84 |

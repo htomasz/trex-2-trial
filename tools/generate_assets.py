@@ -65,16 +65,18 @@ NIGHT_DOT = "#ffb000"
 # ---- layout (single source of truth, also exported to tools/layout.json) --
 L = {
     "time": {"baseline": 262, "hours_right": 213, "minutes_left": 242, "size": 102, "stroke": 1.6},
-    # battery: icon, percent and estimated days left (x positions computed in place_rows())
-    "battery": {"baseline": 60, "size": 15, "gap": 12},
-    "pressure": {"x": 137, "baseline": 111, "size": 26},
+    # battery: icon, percent and estimated days left (x positions computed in place_rows(), room for "100%")
+    # v1.7.2: battery, pressure, steps and heart rate in bigger digits (easier to read at any age)
+    "battery": {"baseline": 63, "size": 22, "gap": 12},
+    # pressure: the top pill is 28 px wider than before so "1038 hPa" fits next to the trend arrow
+    "pressure": {"x": 122, "baseline": 113, "size": 30},
     "weather_icon": {"center": [255, 102], "w": 48, "h": 44},
     "temp": {"x": 287, "baseline": 113, "size": 28},
-    # UV + humidity + time to dusk row (x positions are computed in place_rows())
-    "uv": {"baseline": 160, "size": 21, "label_size": 13, "gap": 24},
-    "humidity": {"baseline": 160, "size": 21},
-    "dusk": {"baseline": 160, "size": 21},
-    "trend": {"center": [121, 102]},
+    # UV + humidity + time to dusk row (x positions are computed in place_rows(), room for "11" and "100%")
+    "uv": {"baseline": 164, "size": 28, "label_size": 17, "gap": 24},
+    "humidity": {"baseline": 164, "size": 28},
+    "dusk": {"baseline": 164, "size": 28},
+    "trend": {"center": [108, 102]},
     # sunrise left of the hours, sunset right of the minutes, in one row with the date
     "sunrise": {"baseline": 295, "size": 26.6},
     "sunset": {"baseline": 295, "size": 26.6},
@@ -84,8 +86,8 @@ L = {
     "alarm_time": {"center_x": 396, "hour_baseline": 236, "minute_baseline": 261, "size": 22, "stroke": 0.5},
     "moon": {"center": [58, 190.5], "r": 9},
     "date": {"baseline": 295, "size": 26.6, "h_space": 1},
-    "steps": {"x": 210, "baseline": 345, "size": 24},
-    "heart": {"x": 144, "baseline": 396, "size": 24},
+    "steps": {"x": 212, "baseline": 349, "size": 36},
+    "heart": {"x": 136, "baseline": 398, "size": 30},
     "altitude": {"x": 261, "baseline": 396, "size": 24},
     "night_moon": {"center": [227, 350]},
     # version "v1.6.8" right of the S, shown for a few seconds after a wake (src/watchface: VERSION_SHOW_S)
@@ -196,23 +198,23 @@ def glyphs_w(text: str, size: float, h_space: float = 0) -> int:
 def place_rows() -> None:
     """Fill in x positions that depend on font metrics (sample values as shown on the watch)."""
     bt = L["battery"]
-    a = 27 + 5 + glyphs_w("87%", bt["size"]) + bt["gap"] + glyphs_w("~9", bt["size"]) + text_w(" dni", bt["size"])
+    a = 27 + 5 + glyphs_w("100%", bt["size"]) + bt["gap"] + glyphs_w("~9", bt["size"]) + text_w(" dni", bt["size"])
     x0 = 227 - a / 2
-    bt["icon"] = [rnd(x0), bt["baseline"] - 12]
+    bt["icon"] = [rnd(x0), rnd(bt["baseline"] - cap_height(bt["size"]) / 2 - 6.5)]
     bt["text_x"] = rnd(x0 + 32)
-    bt["days_x"] = rnd(x0 + 32 + glyphs_w("87%", bt["size"]) + bt["gap"])
+    bt["days_x"] = rnd(x0 + 32 + glyphs_w("100%", bt["size"]) + bt["gap"])
     u, h, k = L["uv"], L["humidity"], L["dusk"]
-    a = text_w("UV", u["label_size"]) + 5 + glyphs_w("3", u["size"])
+    a = text_w("UV", u["label_size"]) + 5 + glyphs_w("11", u["size"])
     b = 18 + glyphs_w("100%", h["size"])
     c = 19 + glyphs_w("2", k["size"]) + text_w("h", k["size"]) + glyphs_w("15", k["size"])
     x0 = 227 - (a + b + c + 2 * u["gap"]) / 2
     u["label_x"] = rnd(x0)
     u["x"] = rnd(x0 + text_w("UV", u["label_size"]) + 5)
     xb = x0 + a + u["gap"]
-    h["icon"] = [rnd(xb + 7), h["baseline"] - 8]
+    h["icon"] = [rnd(xb + 7), rnd(h["baseline"] - cap_height(h["size"]) / 2)]
     h["x"] = rnd(xb + 18)
     xc = xb + b + u["gap"]
-    k["icon"] = [rnd(xc + 7), k["baseline"] - 8]
+    k["icon"] = [rnd(xc + 7), rnd(k["baseline"] - cap_height(k["size"]) / 2)]
     k["x"] = rnd(xc + 19)
     # one row: [arrow 07:44]  05/12/26  [arrow 15:32] (the "." of the date is drawn as a slash)
     d, row = L["date"], L["sun_row"]
@@ -397,7 +399,7 @@ def background_full() -> str:
         x, y = P(ang, 194 if len(lab) == 1 else 192)
         o.append(txt(f"{x:.1f}", f"{y+sz*0.36:.1f}", lab, sz, col))
     # top pill: pressure | weather
-    o.append(f'<rect x="104" y="78" width="246" height="48" rx="24" fill="none" stroke="{SAND}" stroke-opacity=".3"/>')
+    o.append(f'<rect x="90" y="78" width="274" height="48" rx="24" fill="none" stroke="{SAND}" stroke-opacity=".3"/>')
     o.append(f'<line x1="227" y1="88" x2="227" y2="116" stroke="{SAND}" stroke-opacity=".3"/>')
     # info row: UV, humidity, sunrise, sunset
     u, h = L["uv"], L["humidity"]
@@ -415,7 +417,7 @@ def background_full() -> str:
     # heart | altitude pill
     # wide enough for the worst case: "188 bpm" | "2499 m"
     o.append(f'<rect x="104" y="366" width="246" height="42" rx="21" fill="none" stroke="{SAND}" stroke-opacity=".3"/>')
-    o.append(ic_heart(128, 386, 1.05))
+    o.append(ic_heart(120, 386, 1.05))
     o.append(f'<line x1="227" y1="374" x2="227" y2="400" stroke="{SAND}" stroke-opacity=".3"/>')
     o.append(ic_mtn(246, 386, 0.95, SAND))
     return "".join(o)
@@ -490,9 +492,13 @@ def face_assets(night_screen: bool) -> None:
     m_r = digit_set("r", sr, SAND, extra={"colon": ":"})
     glyph_image("--:--", sr, SAND, m_r["cell_h"], m_r["ascent"]).save(OUT / "r_invalid.png")
     m_d = digit_set("d", 24, SAND, extra={"minus": "-"})
-    for name, text in (("d_bpm", "bpm"), ("d_m", "m")):
-        unit_image(f"{name}.png", text, 12, MOSS, m_d["cell_h"], m_d["ascent"], pad_left=5)
+    unit_image("d_m.png", "m", 12, MOSS, m_d["cell_h"], m_d["ascent"], pad_left=5)
     glyph_image("--", 24, SAND, m_d["cell_h"], m_d["ascent"]).save(OUT / "d_invalid.png")
+    # steps and heart rate: their own, bigger digit sets (altitude keeps the "d" set)
+    digit_set("st", L["steps"]["size"], SAND)
+    m_h = digit_set("hb", L["heart"]["size"], SAND)
+    unit_image("hb_bpm.png", "bpm", 12, MOSS, m_h["cell_h"], m_h["ascent"], pad_left=5)
+    glyph_image("--", L["heart"]["size"], SAND, m_h["cell_h"], m_h["ascent"]).save(OUT / "hb_invalid.png")
     bs = L["battery"]["size"]
     m_b = digit_set("b", bs, MOSS)
     unit_image("b_pct.png", "%", bs, MOSS, m_b["cell_h"], m_b["ascent"], pad_left=1)
