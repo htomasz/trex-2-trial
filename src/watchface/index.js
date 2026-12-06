@@ -33,7 +33,7 @@ const TURN_VIBRATE = true
 /** Seconds ring: runs for this many seconds after the screen turns on, then hides (0 = always runs). */
 const SECONDS_RUN_S = 10
 
-/** Version mark (e.g. "v1.9.7" right of the S): shown for this many seconds after a wake, then hidden (0 = never).
+/** Version mark (e.g. "v1.9.8" right of the S): shown for this many seconds after a wake, then hidden (0 = never).
  *  10 = as long as the seconds ring, so it costs no extra timer. */
 const VERSION_SHOW_S = 10
 

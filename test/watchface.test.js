@@ -962,3 +962,13 @@ test('trip on the main face: flag + time to the turnaround, then "WRACAJ TERAZ" 
     }
   }
 })
+
+test('store descriptions are current: zone count, TEREN, NIEBO, flashlight', () => {
+  const src = readFileSync(join(root, 'src', 'watchface', 'index.js'), 'utf8')
+  const zones = src.slice(src.indexOf('const ZONES = ['), src.indexOf(']\n', src.indexOf('const ZONES = ['))).split('\n').filter((l) => /^\s+\[\d/.test(l)).length
+  for (const [file, words] of [['description.pl.md', ['TEREN', 'NIEBO', 'Latarka', 'SOS', `${zones} stref`]],
+    ['description.en.md', ['TEREN', 'NIEBO', 'Flashlight', 'SOS', `${zones} tap zones`]]]) {
+    const text = readFileSync(join(root, 'store', file), 'utf8')
+    for (const w of words) assert.ok(text.includes(w), `store/${file} does not mention "${w}"`)
+  }
+})

@@ -6,6 +6,13 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.9.8] - 2026-12-06
+
+### Fixed
+- Store texts (`store/description.*.md`, `tags.txt`) were from 1.6: they still said the moon opens diagnostics and
+  listed 12 zones. Now they describe TEREN, the trip flag and WRACAJ TERAZ, NIEBO, the flashlight with SOS, the
+  compass shortcut and 14 zones. A test keeps the zone count and the pages in them.
+
 ## [1.9.7] - 2026-12-06
 
 ### Changed
@@ -451,7 +458,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - One-click installers for Windows, macOS and Linux.
 - Asset generator, simulator-based tests, preview renderer and CI.
 
-[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.9.7...HEAD
+[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.9.8...HEAD
+[1.9.8]: https://github.com/htomasz/trex-2-trial/compare/v1.9.7...v1.9.8
 [1.9.7]: https://github.com/htomasz/trex-2-trial/compare/v1.9.6...v1.9.7
 [1.9.6]: https://github.com/htomasz/trex-2-trial/compare/v1.9.5...v1.9.6
 [1.9.5]: https://github.com/htomasz/trex-2-trial/compare/v1.9.4...v1.9.5

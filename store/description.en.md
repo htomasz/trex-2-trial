@@ -2,14 +2,17 @@
 
 - Large bold time, 60-tick seconds bezel
 - Pressure with a 3-hour trend arrow; an arrow with two heads and one vibration warn of a fast fall (storm)
-- Weather, UV, humidity, time until dusk, and at night time until sunrise
+- Weather, UV, humidity, time until civil dusk, and at night time until civil dawn
 - Large sunrise / sunset times, moon phase, date DD/MM/YY
-- Steps, heart rate, altitude; battery in % and estimated days left
+- Steps, heart rate, altitude, compass shortcut; battery in % and estimated days left
 - Next alarm
+- TEREN page (tap the moon): 24-hour pressure chart, light until, 3-day forecast, SpO2 and stress
+- Trip flag: "turn back by …" to be back before dark; then a big WRACAJ TERAZ (go back now) on the face and one vibration
+- NIEBO (sky) page: sun and sunset direction, solar noon, moon and whether the night will be dark, climb of the day
+- Flashlight (white screen) with Morse SOS
 - Night mode 22:00–06:00 in amber (no blue light): time and date, one tap shows the whole face
-- 12 tap zones open the matching watch apps; large zones at the bottom for gloves
-- Tap the moon phase for a diagnostics screen with the raw sensor data
-- Colour-blind friendly: nothing relies on colour alone
+- 14 tap zones open the matching watch apps; large zones, easy with gloves
+- Colour-blind and mono friendly: nothing relies on colour alone
 
 Pressure trend and battery days are computed by the face from its own readings, so they appear after a few hours.
 Source code, manual (EN/PL) and issues: https://github.com/htomasz/trex-2-trial
