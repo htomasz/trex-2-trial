@@ -21,6 +21,7 @@ Instalacja i aktualizacja: [instrukcja instalacji krok po kroku](install.md).
 - [Bateria: jak tarcza oszczędza prąd](#bateria-jak-tarcza-oszczędza-prąd)
 - [Ustawienia](#ustawienia)
 - [Najczęstsze pytania](#najczęstsze-pytania)
+- [Strona TEREN](#strona-teren)
 - [Diagnostyka](#diagnostyka)
 - [Rozwiązywanie problemów](#rozwiązywanie-problemów)
 
@@ -38,8 +39,8 @@ Instalacja i aktualizacja: [instrukcja instalacji krok po kroku](install.md).
 | 4 | Pogoda | Ikona pogody i temperatura. |
 | 5 | UV | Indeks UV (0–11+). |
 | 6 | Wilgotność | Wilgotność powietrza w %. |
-| 7 | Do zmroku / do wschodu | W dzień czas do zachodu słońca (`☾ 2h15`), w nocy czas do wschodu (`8h32` z ikoną wschodzącego słońca). |
-| 8 | Faza księżyca | Aktualna faza księżyca. Dotknięcie otwiera [diagnostykę](#diagnostyka). |
+| 7 | Do zmierzchu / do świtu | W dzień czas do zmierzchu cywilnego (`2h57`, słońce pod horyzontem), w nocy czas do świtu cywilnego (`14h02` z ikoną wschodzącego słońca). |
+| 8 | Faza księżyca | Aktualna faza księżyca. Dotknięcie otwiera [stronę TEREN](#strona-teren). |
 | 9 | Godziny | Duże, pogrubione cyfry. |
 | 10 | Minuty | Duże, pogrubione cyfry. |
 | 11 | Alarm | Ikona budzika, gdy alarm jest włączony, a pod nią godzina najbliższego alarmu (godzina nad minutami). |
@@ -75,7 +76,7 @@ dotknij ikony kompasu w pigułce kroków: otworzy się systemowa aplikacja Kompa
 | ikona kompasu (prawy koniec pigułki kroków) | Kompas | 104 × 54 |
 | tętno | Tętno | 141 × 62 |
 | wysokość | Barometr / wysokościomierz | 141 × 62 |
-| fazę księżyca | Diagnostyka: surowe dane czujników (dotknij znowu, by zamknąć) | 52 × 84 |
+| fazę księżyca | Strona TEREN, a z niej latarka i diagnostyka (dotknij poza przyciskami, by zamknąć) | 52 × 84 |
 
 Tarcza ma 454 × 454 px. Strefy się nie nakładają, a między sąsiednimi wierszami są najwyżej 2 px przerwy, więc dotyk
 między wierszami prawie zawsze coś otwiera. Testy pilnują przy każdej zmianie, że strefy się nie nakładają i że ta tabela zgadza się z kodem.
@@ -140,16 +141,22 @@ Trend jest najbardziej wiarygodny, gdy stoisz w jednym miejscu, np. w obozie.
 Ostrzeżenie burzowe to **strzałka z dwoma grotami**, nie tylko inny kolor (w kolorze jest jeszcze pomarańczowa).
 Rozpoznasz ją w monochromie, w nocy w bursztynie i przy daltonizmie.
 
-### Czas do zmroku i do wschodu (nr 7)
+### Czas do zmierzchu i do świtu (nr 7)
+
+Od wersji 1.8.0 tarcza liczy do **zmierzchu cywilnego**, a nie do zachodu słońca. Zmierzch cywilny to chwila,
+gdy słońce jest 6° pod horyzontem: na otwartym terenie da się jeszcze iść i pracować bez latarki, potem robi się ciemno.
+W Polsce to zwykle 35–60 minut po zachodzie (najdłużej w czerwcu).
 
 | Kiedy | Ikona | Co znaczy |
 | --- | --- | --- |
-| od wschodu do zachodu słońca | księżyc | `2h15` do zachodu: ile światła zostało na dojście do obozu, rozbicie namiotu czy zebranie drewna |
-| po zachodzie i przed świtem | wschodzące słońce (pół słońca nad horyzontem) | `8h32` do wschodu: ile jeszcze potrwa noc |
+| od świtu do zmierzchu cywilnego | słońce tuż pod linią horyzontu | `2h57` do zmierzchu: ile światła zostało na dojście do obozu, rozbicie namiotu czy zebranie drewna |
+| po zmierzchu i przed świtem | wschodzące słońce (pół słońca nad horyzontem) | `14h02` do świtu cywilnego: ile jeszcze potrwa noc |
 
-Pamiętaj, że w lesie i w dolinach robi się ciemno wcześniej niż o godzinie zachodu.
-Godziny wschodu i zachodu zegarek bierze z danych pogodowych z telefonu. Za kołem podbiegunowym, gdy słońce
-nie wschodzi albo nie zachodzi, pole jest puste.
+Zegarek nie podaje tarczy pozycji GPS. Tarcza bierze godziny wschodu i zachodu z danych pogodowych z telefonu,
+z długości dnia wylicza przybliżoną szerokość geograficzną, a z niej zmierzch i świt cywilny (dokładność około 1–2 minut).
+Przez około 3 tygodnie wokół równonocy (marzec, wrzesień) długość dnia nie zdradza szerokości; wtedy tarcza używa
+ostatnio wyliczonej (domyślnie 50°, środek Polski).
+W lesie i w dolinach robi się ciemno wcześniej. Za kołem podbiegunowym, gdy słońce nie wschodzi albo nie zachodzi, pole jest puste.
 
 ### Bateria w dniach (nr 2)
 
@@ -228,11 +235,31 @@ Nie bez zmian: układ jest dopasowany do okrągłego ekranu 454×454 T-Rex 2.
 **Dlaczego data jest w formacie 05/12/26?**
 Przy dużych cyfrach pełna data nie mieści się między godzinami wschodu i zachodu słońca.
 
+## Strona TEREN
+
+<p align="center"><img src="images/terrain.png" width="300" alt="Strona TEREN: wykres ciśnienia z 24 godzin, jasno do, księżyc, jutro, SpO2 i stres"></p>
+
+**Dotknij fazy księżyca** (z lewej strony godziny). Dotknięcie w dowolnym miejscu poza przyciskami zamyka stronę;
+zamyka się też sama, gdy ekran zgaśnie.
+
+| Wiersz | Co znaczy |
+| --- | --- |
+| `1009 hPa · -3.4 / 24 h` | Ciśnienie teraz i zmiana od najstarszego odczytu na wykresie. |
+| wykres | Jeden słupek na godzinę, od 24 h temu (z lewej) do teraz (z prawej, wyróżniony). Wysokość słupka = ciśnienie; skala to co najmniej 4 hPa, żeby drobne wahania nie wyglądały jak burza. Pusty słupek = w tej godzinie nikt nie patrzył na zegarek (tarcza zapisuje ciśnienie tylko przy włączonym ekranie). |
+| `jasno do 16:14` | Godzina zmierzchu cywilnego; w nocy `jasno od 07:02` (świt cywilny). Pod spodem ile czasu zostało. |
+| księżyc ↑ ↓ | Godzina wschodu i zachodu księżyca dziś. `--:--` = dziś nie wschodzi albo nie zachodzi. Liczone na zegarku z przybliżonego położenia (patrz nr 7), dokładność kilku minut. |
+| jutro | Najwyższa i najniższa temperatura jutro z prognozy pogody. |
+| SpO2, stres | Ostatnie pomiary zegarka. `--` = brak pomiaru albo oprogramowanie nie podaje ich tarczy. |
+| **latarka** | Otwiera latarkę zegarka (biały ekran). |
+| **diag.** | Otwiera [diagnostykę](#diagnostyka). |
+
+W nocy (22–6) strona jest bursztynowa jak cała tarcza.
+
 ## Diagnostyka
 
 <p align="center"><img src="images/diagnostics.png" width="300" alt="Ekran diagnostyki z surowymi danymi czujników"></p>
 
-**Dotknij fazy księżyca** (z lewej strony godziny), a zobaczysz, co naprawdę podają czujniki zegarka.
+**Dotknij fazy księżyca, a potem przycisku „diag.”**, a zobaczysz, co naprawdę podają czujniki zegarka.
 Dotknięcie w dowolnym miejscu zamyka ekran; zamyka się też sam, gdy ekran zgaśnie.
 
 | Wiersz | Co znaczy |

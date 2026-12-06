@@ -9,7 +9,8 @@ Writes:
   docs/images/<variant>-day.png           full face
   docs/images/<variant>-night.png         night mode (time + date only)
   docs/images/<variant>-zones.png         tap zones overlay
-  docs/images/diagnostics.png             the diagnostics screen (tap on the moon phase)
+  docs/images/diagnostics.png             the diagnostics screen (TEREN page -> diag.)
+  docs/images/terrain*.png                the TEREN page (tap on the moon phase): colour, mono, night
   docs/images/overview.png                everything side by side
 """
 from __future__ import annotations
@@ -34,7 +35,7 @@ TIME = {"day": (13, 17), "night": (23, 12)}
 ZONE_COLORS = ["#ff3b30", "#0a84ff", "#64d2ff", "#ffd60a", "#30d158", "#ffd60a", "#ffb340", "#64d2ff",
                "#bf5af2", "#ff375f", "#ff9f0a", "#ff6961", "#5ac8fa", "#e8ff6a"]
 ZONE_LABELS = ["ALARM", "TIMER", "BAROMETR", "POGODA", "BATERIA", "POGODA", "WSCHÓD", "ZACHÓD", "KALENDARZ",
-               "AKTYWNOŚĆ", "KOMPAS", "TĘTNO", "BAROMETR", "DIAG"]
+               "AKTYWNOŚĆ", "KOMPAS", "TĘTNO", "BAROMETR", "TEREN"]
 
 
 def simulate(variant: str, scene: str, action: str = "") -> list[dict]:
@@ -104,6 +105,13 @@ def render(variant: str, scene: str, zones: bool = False, action: str = "") -> I
             ImageDraw.Draw(canvas).text((o["x"] + o["w"] / 2, o["y"] + o["h"] / 2), o.get("text", ""), font=f,
                                         fill=((col >> 16) & 255, (col >> 8) & 255, col & 255, 255), anchor="mm")
         elif t == "W.BUTTON":
+            if o.get("normal_src", "empty.png") != "empty.png":  # a visible button (TEREN page): image + label
+                im = img(o["normal_src"])
+                canvas.alpha_composite(im, (int(o["x"]), int(o["y"])))
+                col = o.get("color", 0xFFFFFF)
+                f = ImageFont.truetype(str(FONT), int(o.get("text_size", 18)))
+                ImageDraw.Draw(canvas).text((o["x"] + o["w"] / 2, o["y"] + o["h"] / 2), o.get("text", ""), font=f,
+                                            fill=((col >> 16) & 255, (col >> 8) & 255, col & 255, 255), anchor="mm")
             buttons.append(o)
     if zones:
         d = ImageDraw.Draw(canvas, "RGBA")
@@ -175,6 +183,9 @@ def main() -> None:
         render(v, "day", zones=True).save(DOCS / f"{v}-zones.png")
         shots[v] = day
     render("color", "day", action="diagnostics").save(DOCS / "diagnostics.png")
+    render("color", "day", action="terrain").save(DOCS / "terrain.png")
+    render("mono", "day", action="terrain").save(DOCS / "terrain-mono.png")
+    render("color", "night", action="terrain").save(DOCS / "terrain-night.png")
     # overview: colour, mono, night, zones
     tiles = [DOCS / "color-day.png", DOCS / "mono-day.png", DOCS / "color-night.png", DOCS / "color-night-full.png"]
     s, pad = 454, 24

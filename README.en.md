@@ -41,8 +41,8 @@ Details in the [user manual](docs/manual.en.md#what-is-on-the-face).
 | 4 | Weather and temperature | Weather |
 | 5 | UV | Weather |
 | 6 | Humidity | Weather |
-| 7 | Until dusk, at night until sunrise | Weather |
-| 8 | Moon phase | Diagnostics (raw sensor data) |
+| 7 | Until civil dusk, at night until civil dawn | Weather |
+| 8 | Moon phase | TEREN page (24 h pressure, light until, moon, tomorrow, flashlight, diagnostics) |
 | 9 | Hours | Alarm |
 | 10 | Minutes | Countdown timer |
 | 11 | Next alarm (hour above minutes) | |
@@ -58,7 +58,7 @@ Details in the [user manual](docs/manual.en.md#what-is-on-the-face).
 | | |
 | --- | --- |
 | **Time** | Large bold HH:MM. Seconds on a 60-tick bezel: the current tick is 25% longer and changes colour. |
-| **Weather** | Icon and temperature, pressure (hPa) with a **trend arrow**, UV index, humidity, **time until dusk**, and at night **until sunrise** (`☾ 2h15`), large sunrise and sunset times next to the time, moon phase |
+| **Weather** | Icon and temperature, pressure (hPa) with a **trend arrow**, UV index, humidity, **time until civil dusk**, and at night **until civil dawn** (`2h57`), large sunrise and sunset times next to the time, moon phase |
 | **Activity** | Steps, heart rate, altitude |
 | **Status** | Battery in percent and **in days** (`87% ~9 dni`), alarm icon with the next alarm (hour above minutes), large date (`05/12/26`), a small version mark next to the S for 10 s after the screen turns on |
 
@@ -70,9 +70,13 @@ The labels on the watch are in Polish (`dni` = days); everything else is numbers
   A **down arrow with two arrowheads** (orange in the colour face) is a fall of 3 hPa or more in 3 hours, the classic sign of an
   incoming storm. A new warning makes the watch **vibrate once** (four short pulses) when you look at it. The watch does not give watch faces a pressure history, so the face records readings itself whenever
   you look at it. For the first ~3 hours after installing, a barometer icon is shown instead of the arrow.
-- **Time until dusk and sunrise.** By day `☾ 2h15` is the time left until sunset: how much light you have to pitch camp.
-  After sunset a rising-sun icon shows the time until sunrise instead, e.g. `8h32`.
-  Sunrise and sunset come from the watch's weather data (sync with the phone now and then).
+- **Time until dusk and dawn.** By day `2h57` (icon: the sun just below the horizon) is the time until **civil dusk**,
+  when it really gets dark without a torch (sun 6° below the horizon, usually 35–60 min after sunset).
+  After dusk a rising-sun icon shows the time until **civil dawn**, e.g. `14h02`.
+  The face calculates this itself from the sunrise and sunset in the watch's weather data (sync with the phone now and then).
+- **TEREN page** (Polish for terrain). Tap the moon phase: a 24-hour pressure chart (one bar per hour), “jasno do 16:14”
+  (light until), moonrise and moonset, tomorrow's high/low, SpO2 and stress, and the **latarka** (flashlight) and **diag.** buttons.
+  A tap outside the buttons closes it.
 - **Battery in days.** `~9 dni` is an **estimate** from the discharge rate over the last day (at least 6 hours of data).
   It restarts after charging; until then only the percentage is shown. Below 2 days the estimate hides.
 - **Large tap zones.** Steps, the compass icon, heart rate and altitude have big zones, easy to hit with gloves.
@@ -95,7 +99,7 @@ The labels on the watch are in Polish (`dni` = days); everything else is numbers
 | compass icon (right end of the steps pill) | Compass | 104 × 54 |
 | heart rate | Heart rate | 141 × 62 |
 | altitude | Barometer / altimeter | 141 × 62 |
-| moon phase | Diagnostics: raw sensor data (tap again to close) | 52 × 84 |
+| moon phase | TEREN page, with the flashlight and diagnostics (tap outside the buttons to close) | 52 × 84 |
 
 The screen is 454 × 454 px. Zones never overlap and neighbouring rows are at most 2 px apart, so a tap between rows
 almost always opens something. Tests check on every change that zones do not overlap and that this table matches the code.

@@ -25,7 +25,7 @@ const header =
 for (const [variant, meta] of Object.entries(VARIANTS)) {
   const dir = join(root, 'faces', variant)
   mkdirSync(join(dir, 'watchface'), { recursive: true })
-  writeFileSync(join(dir, 'watchface', 'index.js'), header + source)
+  writeFileSync(join(dir, 'watchface', 'index.js'), header + `const VARIANT = '${variant}'\n\n` + source)
   writeFileSync(join(dir, 'app.js'), read('src/app.js'))
 
   const app = JSON.parse(read('src/app.template.json'))

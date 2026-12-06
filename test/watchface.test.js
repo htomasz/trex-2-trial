@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { simulate } from '../tools/sim/simulate.mjs'
+import { pressureDay, simulate } from '../tools/sim/simulate.mjs'
 
 const root = join(import.meta.dirname, '..')
 const VARIANTS = ['color', 'mono']
@@ -165,18 +165,22 @@ print(sum(x != y for x, y in zip(a, b)))`, join(root, 'faces', variant, 'assets'
     const visible = sim.widgets.filter((w) => w.visible)
     assert.ok(visible.some((w) => w.opts.src === 'trend_fast.png'), 'fast fall shown in orange')
     const texts = visible.filter((w) => w.type === 'W.TEXT_IMG' && 'text' in w.opts)
-    assert.ok(texts.some((w) => w.opts.text === '2.15' && w.opts.dot_image === 'k_h.png'), '13:17 -> sunset 15:32 = 2h15')
+    assert.ok(visible.some((w) => w.opts.src === 'civil.png'), 'civil dusk icon')
+    assert.ok(texts.some((w) => w.opts.text === '2.57' && w.opts.dot_image === 'k_h.png'), '13:17 -> civil dusk 16:14 (sunset 15:32 + 42 min) = 2h57')
     assert.ok(texts.some((w) => w.opts.text === '9.' && w.opts.dot_image === 'bd_unit.png'), '~9 dni')
     assert.ok(texts.some((w) => w.opts.text === '05.12.') && texts.some((w) => w.opts.text === '26'))
   })
 
-  test(`${variant}: after sunset the row shows time to sunrise`, () => {
-    const sim = simulate(variant, 'day', { sensors: { pressure: 1013, battery: 87, sunset: { hour: 12, minute: 0 } } })
+  test(`${variant}: after civil dusk the row shows time to civil dawn`, () => {
+    const dusk = simulate(variant, { hour: 16, minute: 0 })
+    const before = dusk.widgets.filter((w) => w.visible && w.type === 'W.TEXT_IMG' && w.opts.dot_image === 'k_h.png')
+    assert.deepEqual(before.map((w) => w.opts.text), ['0.14'], 'after sunset 15:32 it still counts to civil dusk 16:14')
+    const sim = simulate(variant, { hour: 17, minute: 0 })
     const visible = sim.widgets.filter((w) => w.visible)
-    assert.ok(visible.some((w) => w.opts.src === 'dawn.png'), 'sunrise icon instead of the moon')
-    assert.ok(!visible.some((w) => w.opts.src === 'dusk.png'))
+    assert.ok(visible.some((w) => w.opts.src === 'dawn.png'), 'dawn icon instead of the dusk icon')
+    assert.ok(!visible.some((w) => w.opts.src === 'civil.png'))
     const texts = visible.filter((w) => w.type === 'W.TEXT_IMG' && w.opts.dot_image === 'k_h.png')
-    assert.deepEqual(texts.map((w) => w.opts.text), ['18.27'], '13:17 -> sunrise 7:44 tomorrow = 18h27')
+    assert.deepEqual(texts.map((w) => w.opts.text), ['14.02'], '17:00 -> civil dawn 7:02 (sunrise 7:44 - 42 min) = 14h02')
   })
 
   test(`${variant}: extras stay hidden without enough data`, () => {
@@ -525,41 +529,93 @@ for path in sys.argv[1:]:
 })
 
 for (const variant of VARIANTS) {
-  test(`${variant}: tapping the moon phase opens the diagnostics screen; a tap closes it`, () => {
-    const sim = simulate(variant, 'day')
+  test(`${variant}: tapping the moon phase opens TEREN; its buttons open the flashlight and diagnostics`, () => {
+    const sim = simulate(variant, 'day', { history: { p: pressureDay(Math.floor(Date.UTC(2026, 11, 5, 13, 17) / 60000)), b: [] } })
     const at = (x, y) => sim.widgets.filter((w) => w.type === 'W.BUTTON' && w.visible &&
       w.opts.x <= x && x < w.opts.x + w.opts.w && w.opts.y <= y && y < w.opts.y + w.opts.h).at(-1)
     const texts = () => sim.widgets.filter((w) => w.type === 'W.TEXT' && w.visible).map((w) => w.opts.text)
     assert.equal(texts().length, 0, 'nothing built before the tap')
     at(20, 200).opts.click_func()
     const lines = texts()
-    assert.equal(lines[0], 'DIAGNOSTYKA')
-    assert.ok(lines.includes('Ciśnienie 1009.4 hPa'), lines.join(' | '))
-    assert.ok(lines.includes('czujnik 1009.4 · wys. 412 m'), lines.join(' | '))
-    assert.ok(lines.includes('wsch. 07:44  zach. 15:32'))
-    assert.ok(lines.at(-1).startsWith(`v${JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version}`))
+    assert.equal(lines[0], 'TEREN · ciśnienie 24 h')
+    assert.equal(lines[1], '1009 hPa · -3.4 / 24 h', lines.join(' | '))
+    assert.ok(lines.includes('jasno do 16:14'), 'civil dusk = sunset 15:32 + 42 min')
+    assert.ok(lines.includes('zmierzch cywilny za 2h57'))
+    assert.ok(lines.includes('jutro') && lines.includes('2°') && lines.includes('-6°'), 'tomorrow high/low')
+    assert.ok(lines.includes('SpO2 97% · stres 32'))
+    assert.ok(lines.filter((t) => /^\d\d:\d\d$/.test(t)).length === 2, 'moonrise and moonset')
+    const bars = sim.widgets.filter((w) => w.type === 'W.FILL_RECT' && w.visible && w.opts.w < 20)
+    assert.equal(bars.length, 25, 'one bar per hour, -24 h .. now')
     assert.deepEqual(sim.launched, [], 'opens no app')
+    at(170, 395).opts.click_func()
+    assert.deepEqual(sim.launched, ['FlashLightScreen'], 'latarka')
+    assert.equal(texts().length, 0, 'latarka closes TEREN, so the face is back after the flashlight')
+    at(20, 200).opts.click_func()
+    at(270, 395).opts.click_func()
+    const diag = texts()
+    assert.equal(diag[0], 'DIAGNOSTYKA')
+    assert.ok(diag.includes('czujnik 1009.4 · wys. 412 m'), diag.join(' | '))
+    assert.ok(diag.includes('wsch. 07:44  zach. 15:32'))
+    assert.ok(diag.at(-1).startsWith(`v${JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version}`))
     at(227, 227).opts.click_func() // anywhere closes it
+    assert.equal(texts().length, 0)
+    at(20, 200).opts.click_func()
+    at(227, 100).opts.click_func() // anywhere outside the buttons closes TEREN
     assert.equal(texts().length, 0)
     at(20, 200).opts.click_func()
     const delegate = sim.widgets.find((w) => w.type === 'W.WIDGET_DELEGATE').opts
     delegate.pause_call()
     delegate.resume_call()
-    assert.equal(texts().length, 0, 'the next wake shows the face, not diagnostics')
+    assert.equal(texts().length, 0, 'the next wake shows the face, not TEREN')
   })
 
-  test(`${variant}: diagnostics stay on top after the amber face is built`, () => {
+  test(`${variant}: TEREN and diagnostics stay on top after the amber face is built`, () => {
     const sim = simulate(variant, 'night')
     sim.widgets.find((w) => w.type === 'W.BUTTON' && w.visible).opts.click_func() // amber face
+    const amberEnd = sim.widgets.length
     const moon = sim.widgets.filter((w) => w.type === 'W.BUTTON' && w.visible && w.opts.x === 14).at(-1)
     moon.opts.click_func()
-    const lastAmber = sim.widgets.findLastIndex((w) => (w.opts.src ?? '').startsWith('night/'))
     const firstText = sim.widgets.findIndex((w) => w.type === 'W.TEXT' && w.visible)
-    assert.ok(firstText > lastAmber, 'diagnostics drawn above the amber face')
-    const colors = sim.widgets.filter((w) => w.type === 'W.TEXT').map((w) => w.opts.color)
+    assert.ok(firstText >= amberEnd, 'TEREN drawn above the amber face')
+    assert.ok(sim.widgets.some((w) => w.type === 'W.TEXT' && w.visible && w.opts.text.startsWith('jasno od')), 'at night: light from civil dawn')
+    const page = sim.widgets.slice(amberEnd).filter((w) => w.visible && 'color' in w.opts).map((w) => w.opts.color)
+    for (const c of page) assert.equal(c & 0xff, 0, 'amber TEREN (texts, bars, axis, buttons): no blue')
+    sim.widgets.filter((w) => w.type === 'W.BUTTON' && w.visible && w.opts.text === 'diag.').at(-1).opts.click_func()
+    assert.equal(sim.widgets.filter((w) => w.type === 'W.TEXT' && w.visible)[0].opts.text, 'DIAGNOSTYKA')
+    const colors = sim.widgets.slice(amberEnd).filter((w) => w.visible && 'color' in w.opts).map((w) => w.opts.color)
     for (const c of colors) assert.equal(c & 0xff, 0, 'amber diagnostics: no blue')
   })
 }
+
+test('sky: place, civil twilight and moon times from sunrise and sunset', () => {
+  const { context: c } = simulate('color', 'day')
+  c.toMin = (t) => t.hour * 60 + t.minute
+  // Szczecin 53.43 N 14.55 E, 2026-12-06 (CET, UTC+1): sunrise 08:02, sunset 15:44; civil dawn 07:18, civil dusk 16:27
+  const d = c.j2000(Date.UTC(2026, 11, 6, 12))
+  const place = c.placeFromSun(8 * 60 + 2, 15 * 60 + 44, d, 60)
+  assert.ok(Math.abs(place.lat - 53.43) < 0.5, `lat ${place.lat}`)
+  assert.ok(Math.abs(place.lon - 14.55) < 0.5, `lon ${place.lon}`)
+  const civil = c.civilTimes({ sunrise: { hour: 8, minute: 2 }, sunset: { hour: 15, minute: 44 } }, place.lat, d)
+  assert.ok(Math.abs(c.toMin(civil.sunrise) - (7 * 60 + 18)) <= 2, `civil dawn ${JSON.stringify(civil.sunrise)}`)
+  assert.ok(Math.abs(c.toMin(civil.sunset) - (16 * 60 + 27)) <= 2, `civil dusk ${JSON.stringify(civil.sunset)}`)
+  assert.equal(c.placeFromSun(6 * 60, 18 * 60, c.j2000(Date.UTC(2026, 2, 20, 12)), 0).lat, null,
+    'equinox: day length says nothing about latitude')
+  // Warsaw 52.23 N 21.01 E, 2026-12-06 (UTC+1): moonrise 05:01, moonset 13:21 per timeanddate.com
+  const m = c.moonTimes(Date.UTC(2026, 11, 5, 23), 52.23, 21.01)
+  assert.ok(Math.abs(c.toMin(m.rise) - (5 * 60 + 1)) <= 6, `moonrise ${JSON.stringify(m.rise)}`)
+  assert.ok(Math.abs(c.toMin(m.set) - (13 * 60 + 21)) <= 6, `moonset ${JSON.stringify(m.set)}`)
+})
+
+test('TEREN pressure bars: one per hour, empty hours stay empty', () => {
+  const { context: c } = simulate('color', 'day')
+  const now = 1000000
+  const bars = c.pressureBars([[now - 1440, 1015], [now - 600, 1012], [now, 1009]], now)
+  assert.equal(bars.length, 25)
+  assert.equal(bars[0], 1015)
+  assert.equal(bars[14], 1012)
+  assert.equal(bars[24], 1009)
+  assert.equal(bars.filter((b) => b === null).length, 22)
+})
 
 test('diagnostics text without any sensor data', () => {
   const { context } = simulate('color', 'day')

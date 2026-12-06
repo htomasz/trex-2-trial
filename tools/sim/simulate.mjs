@@ -19,7 +19,14 @@ export const SCENES = {
 }
 
 /** Sample sensor readings: pressure falling fast, ~9 days of battery, sunset 15:32. */
-export const SENSORS = { pressure: 1009.4, pressure3hAgo: 1013.0, battery: 87, battery24hAgo: 97, altitude: 412.3, sunset: { hour: 15, minute: 32 } }
+export const SENSORS = {
+  pressure: 1009.4, pressure3hAgo: 1013.0, battery: 87, battery24hAgo: 97, altitude: 412.3, sunset: { hour: 15, minute: 32 },
+  spo2: 97, stress: 32, tomorrow: { high: 2, low: -6, index: 4 }
+}
+
+/** 25 hourly pressure readings (24 h ago .. now) (for the TEREN chart in previews): slowly falling, then faster. */
+export const pressureDay = (nowMin, current = SENSORS.pressure) =>
+  Array.from({ length: 25 }, (_, i) => [nowMin - (24 - i) * 60, Math.round((current + 3.4 * ((24 - i) / 24) ** 1.3) * 10) / 10])
 
 export function simulate(variant = 'color', scene = 'day', { dataTypes, sensors = SENSORS, history } = {}) {
   const t = typeof scene === 'string' ? SCENES[scene] : { ...SCENES.day, ...scene }
@@ -85,14 +92,19 @@ export function simulate(variant = 'color', scene = 'day', { dataTypes, sensors 
     BATTERY: { current: sensors.battery },
     BARO: { airPressure: sensors.pressure, altitude: sensors.altitude },
     VIBRATE: { scene: 0, start() { vibrations.push(this.scene) }, stop() {} },
+    SPO2: { current: sensors.spo2 },
+    STRESS: { current: sensors.stress },
     WEATHER: {
-      getForecastWeather: () => ({ tideData: { count: 1, data: [{ sunrise: { hour: 7, minute: 44 }, sunset: sensors.sunset }] } })
+      getForecastWeather: () => ({
+        tideData: { count: 1, data: [{ sunrise: { hour: 7, minute: 44 }, sunset: sensors.sunset }] },
+        forecastData: { count: 2, data: [{ high: 1, low: -4, index: 4 }, sensors.tomorrow] }
+      })
     }
   }
   const context = {
     hmUI,
     hmSensor: {
-      id: { TIME: 'TIME', BATTERY: 'BATTERY', BARO: 'BARO', WEATHER: 'WEATHER', VIBRATE: 'VIBRATE' },
+      id: { TIME: 'TIME', BATTERY: 'BATTERY', BARO: 'BARO', WEATHER: 'WEATHER', VIBRATE: 'VIBRATE', SPO2: 'SPO2', STRESS: 'STRESS' },
       createSensor: (id) => sensorObjects[id]
     },
     hmFS: {
@@ -139,13 +151,19 @@ export function simulate(variant = 'color', scene = 'day', { dataTypes, sensors 
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [variant = 'color', scene = 'day', action] = process.argv.slice(2)
-  const sim = simulate(variant, scene)
+  const t = SCENES[scene]
+  const nowMin = Math.floor(Date.UTC(t.year, t.month - 1, t.day, t.hour, t.minute) / 60000)
+  const sim = action === 'terrain' || action === 'diagnostics'
+    ? simulate(variant, scene, { history: { p: pressureDay(nowMin), b: [[nowMin - 1440, SENSORS.battery24hAgo]] } })
+    : simulate(variant, scene)
+  const tap = (x, y) => sim.widgets.findLast((w) => w.type === 'W.BUTTON' && w.visible && w.opts.x <= x &&
+    x < w.opts.x + w.opts.w && w.opts.y <= y && y < w.opts.y + w.opts.h).opts.click_func()
   if (action === 'reveal') {
     sim.widgets.find((w) => w.type === 'W.BUTTON' && w.visible && w.opts.w === 454).opts.click_func()
-  } else if (action === 'diagnostics') {
-    const [x, y] = [20, 200] // the moon phase zone
-    sim.widgets.find((w) => w.type === 'W.BUTTON' && w.visible && w.opts.x <= x && x < w.opts.x + w.opts.w &&
-      w.opts.y <= y && y < w.opts.y + w.opts.h).opts.click_func()
+  } else if (action === 'terrain' || action === 'diagnostics') {
+    if (sim.widgets.some((w) => w.type === 'W.BUTTON' && w.visible && w.opts.w === 454)) tap(227, 227) // night: wake the full face
+    tap(20, 200) // the moon phase zone opens the TEREN page
+    if (action === 'diagnostics') tap(277, 396) // its "diag." button
   }
   process.stdout.write(JSON.stringify(sim.plain()))
 }

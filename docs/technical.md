@@ -55,10 +55,11 @@ so the day and night faces are the same code. `setMode()` only toggles visibilit
 | --- | --- |
 | Seconds ring | Every second for `SECONDS_RUN_S` (10) seconds after the screen turns on, then hidden |
 | Version mark | Shown on wake, hidden on the tick after `VERSION_SHOW_S` (10) seconds, together with the seconds ring; one image, `version.png`, generated from `package.json` |
-| Extras (trend, dusk/sunrise, battery days, storm check) | On wake, then on every full minute while the screen is on |
+| Extras (trend, civil dusk/dawn, battery days, storm check) | On wake, then on every full minute while the screen is on |
 | Saved readings (flash) | Read once per face start, written only when a new reading is added (about every 10 minutes) or the storm flag changes; before 1.6.5 every minute |
 | Amber night face (27 widgets + its 14 tap zones) | Built only on the first night tap, not at start; its tap zones are created after it, so they stay on top |
-| Diagnostics screen (12 widgets) | Built on the first tap of the moon phase, filled on each opening, hidden on the next wake; rebuilt if the amber face is built later, so it stays on top |
+| TEREN page (47 widgets) | Built on the first tap of the moon phase, filled on each opening (moonrise/moonset calculated once a day), hidden on the next wake; rebuilt when the amber face is built later or the mode changes, so it stays on top and in the right colours |
+| Diagnostics screen (12 widgets) | Built on the first tap of the TEREN page's diag. button, filled on each opening, hidden on the next wake; rebuilt if the amber face is built later, so it stays on top |
 | Visibility of all widgets | Only when the mode changes (day, night, amber); a wake in the same mode skips it |
 | Everything else | Updated by the system (`IMG_TIME`, `TEXT_IMG` data types): weather, UV and humidity are not polled by the face |
 
@@ -90,14 +91,32 @@ All computed on the watch, from data the face stores itself.
 | Feature | Source | Rule |
 | --- | --- | --- |
 | Pressure trend | `hmSensor BARO.airPressure` | Compare with a reading taken 3 h ± 1 h ago: ≥ +1 hPa ↑, ≤ −1 ↓, ≤ −3 ↓ with two heads (`fast`), else → |
-| Time until dusk / sunrise | `WEATHER.getForecastWeather().tideData.data[0..1]` | Before sunrise: to today's sunrise; by day: to sunset (moon icon); after sunset: to tomorrow's sunrise (rising-sun icon). Hidden without data or in polar day/night |
+| Time until civil dusk / dawn | `WEATHER.getForecastWeather().tideData.data[0..1]` + own astronomy (below) | Before civil dawn: to today's civil dawn; by day: to civil dusk (`civil.png`, sun below the horizon); after dusk: to tomorrow's civil dawn (`dawn.png`). Hidden without data or in polar day/night |
 | Battery in days | `BATTERY.current` | Drain since the oldest reading (≥ 6 h, ≥ 2%), extrapolated to 0%, clamped 1–99 |
 
 History is kept in `hmFS.SysProGetChars/SysProSetChars('trail.history')` as JSON
 `{"p": [[minute, hPa], …], "b": [[minute, %], …]}`. A reading is added at most every 10 minutes, only while the
-screen is on; pressure is kept for `TREND_HOURS + 2` hours (5 h), battery for 24 h and cleared when the level
+screen is on; pressure is kept for `PRESSURE_KEEP_HOURS` (25 h, for the TEREN chart), battery for 24 h and cleared when the level
 rises (charging).
 Every sensor call is wrapped in `try`: if the firmware lacks a sensor, the field is simply hidden.
+
+### Sun and moon without GPS
+
+Watch faces get no position, so `index.js` (section *Sky*) works it out from the weather service's sunrise and sunset:
+
+- **Sun**: declination and equation of time from the low-precision almanac formulas (~0.01°).
+- **Latitude**: bisection on the day length with the sun at −0.833° (refraction + disc). `null` when |declination| < 3°
+  (about 3 weeks around each equinox); then the last saved value (`history.lat`, default `DEFAULT_LATITUDE` = 50) is used.
+  Saved only when it moves by ≥ 0.5°, so flash is not rewritten every minute.
+- **Longitude**: from solar noon ((sunrise + sunset) / 2), the equation of time and the watch's time zone.
+- **Civil dusk / dawn**: sunset + (half-day at −6° − half-day at −0.833°), sunrise − the same. Checked against
+  timeanddate.com for Szczecin on 2026-12-06: estimated 53.4° N 14.5° E (true 53.43, 14.55), civil 07:18 / 16:27 (true 07:18 / 16:27).
+- **Moon**: low-precision lunar theory (main Meeus terms, ~0.3°), altitude every 10 min of the local day, crossings of
+  +0.125° interpolated. Warsaw 2026-12-06: 05:04 / 13:21 vs 05:01 / 13:21. Calculated once a day (cached per date and place).
+- **SpO2 / stress**: `hmSensor.id.SPO2` (`current`) and `hmSensor.id.STRESS` (`current`); `--` when missing (not yet verified on a T-Rex 2).
+- **Flashlight**: `hmApp.startApp({ url: 'FlashLightScreen' })`, the name used by common watch-face editors (not yet verified on a T-Rex 2).
+
+Tests compare these with the values above (`test/watchface.test.js`, *sky*).
 
 ## Zepp OS findings (tested on a real T-Rex 2)
 

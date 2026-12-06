@@ -41,8 +41,8 @@ Szczegóły w [instrukcji obsługi](docs/manual.md#co-jest-na-tarczy).
 | 4 | Pogoda i temperatura | Pogoda |
 | 5 | UV | Pogoda |
 | 6 | Wilgotność | Pogoda |
-| 7 | Do zmroku, w nocy do wschodu | Pogoda |
-| 8 | Faza księżyca | Diagnostyka (surowe dane czujników) |
+| 7 | Do zmierzchu cywilnego, w nocy do świtu | Pogoda |
+| 8 | Faza księżyca | Strona TEREN (ciśnienie 24 h, jasno do, księżyc, jutro, latarka, diagnostyka) |
 | 9 | Godziny | Alarm |
 | 10 | Minuty | Odliczanie (timer) |
 | 11 | Najbliższy alarm (godzina nad minutami) | |
@@ -58,7 +58,7 @@ Szczegóły w [instrukcji obsługi](docs/manual.md#co-jest-na-tarczy).
 | | |
 | --- | --- |
 | **Czas** | Duże, pogrubione HH:MM. Sekundy na pierścieniu z 60 kreskami: kreska bieżącej sekundy jest o 25% dłuższa i zmienia kolor. |
-| **Pogoda** | Ikona i temperatura, ciśnienie (hPa) ze **strzałką trendu**, indeks UV, wilgotność, **czas do zmroku**, a w nocy **do wschodu słońca** (`☾ 2h15`), duże godziny wschodu i zachodu słońca obok czasu, faza księżyca |
+| **Pogoda** | Ikona i temperatura, ciśnienie (hPa) ze **strzałką trendu**, indeks UV, wilgotność, **czas do zmierzchu cywilnego**, a w nocy **do świtu** (`2h57`), duże godziny wschodu i zachodu słońca obok czasu, faza księżyca |
 | **Aktywność** | Kroki, tętno, wysokość n.p.m. |
 | **Status** | Bateria w procentach i **w dniach** (`87% ~9 dni`), ikona włączonego alarmu z godziną najbliższego alarmu (godzina nad minutami), duża data (`05/12/26`), przez 10 s po włączeniu ekranu mały numer wersji przy S |
 
@@ -69,9 +69,13 @@ Szczegóły w [instrukcji obsługi](docs/manual.md#co-jest-na-tarczy).
   Gdy pojawi się nowe ostrzeżenie, zegarek **raz zawibruje** (4 krótkie impulsy) przy spojrzeniu na tarczę.
   Zegarek nie podaje historii ciśnienia tarczy, więc tarcza zapisuje odczyty sama, przy każdym spojrzeniu na zegarek.
   Przez pierwsze około 3 godziny po instalacji zamiast strzałki widać ikonę barometru.
-- **Czas do zmroku i do wschodu.** W dzień `☾ 2h15` to czas do zachodu słońca, czyli ile światła zostało na rozbicie obozu.
-  Po zachodzie w tym miejscu pojawia się ikona wschodzącego słońca i czas do wschodu, np. `8h32`.
-  Godziny wschodu i zachodu pochodzą z danych pogodowych zegarka (wymaga połączenia z telefonem co jakiś czas).
+- **Czas do zmierzchu i do świtu.** W dzień `2h57` (ikona: słońce tuż pod horyzontem) to czas do **zmierzchu cywilnego**,
+  czyli do chwili, gdy bez latarki robi się naprawdę ciemno (słońce 6° pod horyzontem, zwykle 35–60 min po zachodzie).
+  Po zmierzchu pojawia się ikona wschodzącego słońca i czas do **świtu cywilnego**, np. `14h02`.
+  Tarcza liczy to sama z godzin wschodu i zachodu z danych pogodowych zegarka (wymaga połączenia z telefonem co jakiś czas).
+- **Strona TEREN.** Dotknij fazy księżyca: wykres ciśnienia z 24 godzin (słupek co godzinę), „jasno do 16:14”,
+  wschód i zachód księżyca, prognoza na jutro (max/min), SpO2 i stres oraz przyciski **latarka** i **diag.**
+  Dotknięcie poza przyciskami zamyka stronę.
 - **Bateria w dniach.** `~9 dni` to **szacunek** z tempa rozładowania w ostatniej dobie (co najmniej 6 godzin danych).
   Po naładowaniu liczenie zaczyna się od nowa, a do tego czasu widać same procenty. Poniżej 2 dni szacunek się chowa.
 - **Duże strefy dotyku.** Kroki, ikona kompasu, tętno i wysokość mają duże pola dotyku, łatwe do trafienia w rękawicach.
@@ -94,7 +98,7 @@ Szczegóły w [instrukcji obsługi](docs/manual.md#co-jest-na-tarczy).
 | ikona kompasu (prawy koniec pigułki kroków) | Kompas | 104 × 54 |
 | tętno | Tętno | 141 × 62 |
 | wysokość | Barometr / wysokościomierz | 141 × 62 |
-| fazę księżyca | Diagnostyka: surowe dane czujników (dotknij znowu, by zamknąć) | 52 × 84 |
+| fazę księżyca | Strona TEREN, a z niej latarka i diagnostyka (dotknij poza przyciskami, by zamknąć) | 52 × 84 |
 
 Tarcza ma 454 × 454 px. Strefy się nie nakładają, a między sąsiednimi wierszami są najwyżej 2 px przerwy, więc dotyk
 między wierszami prawie zawsze coś otwiera. Testy pilnują przy każdej zmianie, że strefy się nie nakładają i że ta tabela zgadza się z kodem.

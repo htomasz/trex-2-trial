@@ -292,6 +292,13 @@ def ic_moon_crescent(x, y, s, col):
             f'stroke="{col}" stroke-width="2" stroke-linejoin="round"/>')
 
 
+def ic_civil_dusk(x, y, col):
+    """Civil dusk: a horizon line with the sun just below it (no rays): real daylight left."""
+    return (f'<g fill="none" stroke="{col}" stroke-width="2" stroke-linecap="round">'
+            f'<line x1="{x - 10}" y1="{y}" x2="{x + 10}" y2="{y}"/>'
+            f'<path d="M{x - 5.5},{y + 3} A5.5,5.5 0 0 0 {x + 5.5},{y + 3}"/></g>')
+
+
 def ic_sunrise(x, y, col):
     """Half sun over a horizon line with three rays: time until sunrise."""
     rays = "".join(f'<line x1="{x + 7.5 * math.cos(math.radians(a)):.1f}" y1="{y - 7.5 * math.sin(math.radians(a)):.1f}" '
@@ -539,6 +546,14 @@ def face_assets(night_screen: bool) -> None:
     save_svg("dusk.png", 22, 22, ic_moon_crescent(11, 11, 0.85, ARROW))
     # time to sunrise (shown after sunset instead of time to dusk): half sun rising over the horizon
     save_svg("dawn.png", 22, 22, ic_sunrise(11, 17, ARROW))
+    # time to civil dusk (the end of real daylight, about 40 min after sunset): the sun just below the horizon
+    save_svg("civil.png", 22, 22, ic_civil_dusk(11, 9, ARROW))
+
+    # TEREN page (tap on the moon phase): rise / set arrows, a moon icon and the outline of its two buttons
+    save_svg("t_up.png", 16, 24, ic_arrow(8, 12, ARROW, True))
+    save_svg("t_down.png", 16, 24, ic_arrow(8, 12, ARROW, False))
+    save_svg("t_moon.png", 24, 24, moon_phase_svg(12, 12, 10, 0.25, SAND))
+    save_svg("t_btn.png", 96, 36, f'<rect x="1" y="1" width="94" height="34" rx="17" fill="none" stroke="{GREY}" stroke-width="1.5"/>')
 
     # pressure: gauge icon until there is enough history, then a trend arrow
     save_svg("baro.png", 30, 30, ic_baro(15, 15, 1.15, SAND))

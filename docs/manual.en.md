@@ -22,6 +22,7 @@ Installing and updating: [step-by-step installation guide](install.en.md).
 - [Battery: how the face saves power](#battery-how-the-face-saves-power)
 - [Settings](#settings)
 - [FAQ](#faq)
+- [TEREN page](#teren-page)
 - [Diagnostics](#diagnostics)
 - [Troubleshooting](#troubleshooting)
 
@@ -39,8 +40,8 @@ Installing and updating: [step-by-step installation guide](install.en.md).
 | 4 | Weather | Weather icon and temperature. |
 | 5 | UV | UV index (0–11+). |
 | 6 | Humidity | Relative humidity in %. |
-| 7 | Until dusk / sunrise | By day the time until sunset (`☾ 2h15`), at night the time until sunrise (`8h32` with a rising-sun icon). |
-| 8 | Moon phase | Current moon phase. A tap opens [diagnostics](#diagnostics). |
+| 7 | Until dusk / dawn | By day the time until civil dusk (`2h57`, sun below the horizon), at night the time until civil dawn (`14h02` with a rising-sun icon). |
+| 8 | Moon phase | Current moon phase. A tap opens the [TEREN page](#teren-page). |
 | 9 | Hours | Large bold digits. |
 | 10 | Minutes | Large bold digits. |
 | 11 | Alarm | Alarm-clock icon when an alarm is on, and the next alarm below it (hour above minutes). |
@@ -76,7 +77,7 @@ steps pill: the watch's Compass app opens.
 | compass icon (right end of the steps pill) | Compass | 104 × 54 |
 | heart rate | Heart rate | 141 × 62 |
 | altitude | Barometer / altimeter | 141 × 62 |
-| moon phase | Diagnostics: raw sensor data (tap again to close) | 52 × 84 |
+| moon phase | TEREN page, with the flashlight and diagnostics (tap outside the buttons to close) | 52 × 84 |
 
 The screen is 454 × 454 px. Zones never overlap and neighbouring rows are at most 2 px apart, so a tap between rows
 almost always opens something. Tests check on every change that zones do not overlap and that this table matches the code.
@@ -141,12 +142,21 @@ not change. The trend is most reliable when you stay in one place, e.g. at camp.
 The storm warning is an **arrow with two heads**, not just a different colour (in the colour face it is also orange).
 You can recognise it in mono, in the amber night face and with colour blindness.
 
-### Time until dusk and sunrise (7)
+### Time until dusk and dawn (7)
+
+Since 1.8.0 the face counts to **civil dusk**, not to sunset. Civil dusk is when the sun is 6° below the horizon:
+in open terrain you can still walk and work without a torch, after that it gets dark. In Poland it is usually
+35–60 minutes after sunset (longest in June).
 
 | When | Icon | Meaning |
 | --- | --- | --- |
-| from sunrise to sunset | moon | `2h15` until sunset: how much light is left to reach camp, pitch the tent or collect firewood |
-| after sunset and before dawn | rising sun (half sun over the horizon) | `8h32` until sunrise: how long the night still lasts |
+| from civil dawn to civil dusk | sun just below the horizon line | `2h57` until dusk: how much light is left to reach camp, pitch the tent or collect firewood |
+| after dusk and before dawn | rising sun (half sun over the horizon) | `14h02` until civil dawn: how long the night still lasts |
+
+The watch does not give watch faces a GPS position. The face takes sunrise and sunset from the weather data, works out
+the approximate latitude from the day length and from it civil dusk and dawn (accurate to about 1–2 minutes).
+For about 3 weeks around the equinoxes (March, September) the day length says nothing about latitude; the face then
+uses the last one it worked out (50° by default, central Poland).
 
 In forests and valleys it gets dark earlier than sunset. Sunrise and sunset come from the weather data synced from
 your phone. North of the Arctic Circle, when the sun does not rise or set, the field stays empty.
@@ -225,11 +235,31 @@ Not without changes: the layout is made for the round 454×454 screen of the T-R
 **Why is the date 05/12/26?**
 With large digits a full date does not fit between the sunrise and sunset times.
 
+## TEREN page
+
+<p align="center"><img src="images/terrain.png" width="300" alt="TEREN page: 24-hour pressure chart, light until, moon, tomorrow, SpO2 and stress"></p>
+
+**Tap the moon phase** (left of the hours). A tap anywhere outside the buttons closes the page; it also closes when
+the screen turns off. TEREN is Polish for terrain; the page is in Polish like the face labels.
+
+| Line | Meaning |
+| --- | --- |
+| `1009 hPa · -3.4 / 24 h` | Pressure now and the change since the oldest reading on the chart. |
+| chart | One bar per hour, from 24 h ago (left) to now (right, highlighted). Bar height = pressure; the scale is at least 4 hPa, so small wobbles do not look like a storm. A missing bar = nobody looked at the watch in that hour (the face records pressure only while the screen is on). |
+| `jasno do 16:14` (light until) | Civil dusk; at night `jasno od 07:02` (light from, civil dawn). Below: how much time is left. |
+| moon ↑ ↓ | Today's moonrise and moonset. `--:--` = it does not rise or set today. Calculated on the watch from the approximate position (see 7), accurate to a few minutes. |
+| jutro (tomorrow) | Tomorrow's high and low temperature from the weather forecast. |
+| SpO2, stres (stress) | The watch's latest measurements. `--` = no measurement, or the firmware does not give them to watch faces. |
+| **latarka** | Opens the watch flashlight (white screen). |
+| **diag.** | Opens [diagnostics](#diagnostics). |
+
+At night (22–6) the page is amber like the whole face.
+
 ## Diagnostics
 
 <p align="center"><img src="images/diagnostics.png" width="300" alt="Diagnostics screen with raw sensor data"></p>
 
-**Tap the moon phase** (left of the hours) to see what the watch sensors really return. A tap anywhere closes it;
+**Tap the moon phase, then the “diag.” button** to see what the watch sensors really return. A tap anywhere closes it;
 it also closes when the screen turns off.
 
 | Line | Meaning |

@@ -6,6 +6,25 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-06
+
+### Added
+- TEREN page: a tap on the moon phase opens a full-screen page with a 24-hour pressure chart (one bar per hour,
+  "1009 hPa · -3.4 / 24 h"), "jasno do 16:14" (civil dusk; at night "jasno od" = civil dawn) with the time left,
+  today's moonrise and moonset, tomorrow's high/low from the forecast, SpO2 and stress, and two buttons:
+  **latarka** (opens the watch flashlight, `FlashLightScreen`) and **diag.** (the diagnostics screen, which the moon
+  tap opened before). A tap outside the buttons closes it. Amber at night, mono in the mono face. Built lazily.
+- Sun and moon without GPS: approximate latitude from the day length and longitude from solar noon (weather sunrise
+  and sunset + time zone), civil twilight and moonrise/moonset calculated on the watch. Tests check them against
+  published times for Szczecin and Warsaw.
+- Previews `docs/images/terrain.png`, `terrain-mono.png`, `terrain-night.png`; manual (PL/EN) section "Strona TEREN".
+
+### Changed
+- The UV row now counts to **civil dusk** (sun 6° below the horizon, when it really gets dark) instead of sunset,
+  and at night to **civil dawn** instead of sunrise. New icon for dusk: the sun just below the horizon line.
+- Pressure readings are kept for 25 h instead of 5 h (for the chart; still at most one every 10 minutes).
+- Diagnostics now open from the TEREN page (button "diag.").
+
 ## [1.7.6] - 2026-12-06
 
 ### Added
@@ -315,7 +334,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - One-click installers for Windows, macOS and Linux.
 - Asset generator, simulator-based tests, preview renderer and CI.
 
-[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.7.6...HEAD
+[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.8.0...HEAD
+[1.8.0]: https://github.com/htomasz/trex-2-trial/compare/v1.7.6...v1.8.0
 [1.7.6]: https://github.com/htomasz/trex-2-trial/compare/v1.7.5...v1.7.6
 [1.7.5]: https://github.com/htomasz/trex-2-trial/compare/v1.7.4...v1.7.5
 [1.7.4]: https://github.com/htomasz/trex-2-trial/compare/v1.7.3...v1.7.4

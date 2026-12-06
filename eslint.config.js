@@ -11,6 +11,7 @@ const zeppGlobals = {
   WatchFace: 'readonly',
   App: 'readonly',
   LAYOUT: 'readonly',
+  VARIANT: 'readonly',
   console: 'readonly'
 }
 
