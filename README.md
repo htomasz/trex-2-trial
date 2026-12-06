@@ -74,8 +74,10 @@ Szczegóły w [instrukcji obsługi](docs/manual.md#co-jest-na-tarczy).
   Po zmierzchu pojawia się ikona wschodzącego słońca i czas do **świtu cywilnego**, np. `14h02`.
   Tarcza liczy to sama z godzin wschodu i zachodu z danych pogodowych zegarka (wymaga połączenia z telefonem co jakiś czas).
 - **Strona TEREN.** Dotknij fazy księżyca: wykres ciśnienia z 24 godzin (słupek co godzinę), „jasno do 16:14”,
-  wschód i zachód księżyca, prognoza na jutro (max/min), SpO2 i stres oraz przyciski **latarka** i **diag.**
-  Dotknięcie poza przyciskami zamyka stronę.
+  **„zawracaj o 13:47”** po dotknięciu flagi na starcie (żeby wrócić przed zmierzchem), pogoda na 3 dni, SpO2 i stres.
+  Okrągłe przyciski: start wyprawy, strona NIEBO, latarka (z **SOS** alfabetem Morse'a) i diagnostyka.
+- **Strona NIEBO.** Kierunek słońca na tarczy kierunków i w stopniach, miejsce zachodu, południe słoneczne
+  (słońce na S), oświetlenie księżyca i czy noc będzie ciemna, wschód i zachód księżyca, przewyższenie dnia.
 - **Bateria w dniach.** `~9 dni` to **szacunek** z tempa rozładowania w ostatniej dobie (co najmniej 6 godzin danych).
   Po naładowaniu liczenie zaczyna się od nowa, a do tego czasu widać same procenty. Poniżej 2 dni szacunek się chowa.
 - **Duże strefy dotyku.** Kroki, ikona kompasu, tętno i wysokość mają duże pola dotyku, łatwe do trafienia w rękawicach.
@@ -87,7 +89,13 @@ Dotknij fazy księżyca (z lewej strony godziny). Opis wierszy: [instrukcja, Str
 
 | Kolor | Monochrom | Noc |
 | :-: | :-: | :-: |
-| <img src="docs/images/terrain.png" width="260" alt="Strona TEREN w kolorze: wykres ciśnienia z 24 h, jasno do, księżyc, jutro, SpO2 i stres, przyciski latarka i diag."> | <img src="docs/images/terrain-mono.png" width="260" alt="Strona TEREN w monochromie"> | <img src="docs/images/terrain-night.png" width="260" alt="Strona TEREN nocą, bursztynowa, jasno od świtu cywilnego"> |
+| <img src="docs/images/terrain.png" width="260" alt="Strona TEREN w kolorze: wykres ciśnienia z 24 h, jasno do, zawracaj o, pogoda na 3 dni, SpO2 i stres, okrągłe przyciski"> | <img src="docs/images/terrain-mono.png" width="260" alt="Strona TEREN w monochromie"> | <img src="docs/images/terrain-night.png" width="260" alt="Strona TEREN nocą, bursztynowa, jasno od świtu cywilnego"> |
+
+Przycisk ze słońcem otwiera stronę NIEBO: [instrukcja, Strona NIEBO](docs/manual.md#strona-niebo).
+
+| Kolor | Monochrom | Noc |
+| :-: | :-: | :-: |
+| <img src="docs/images/sky.png" width="260" alt="Strona NIEBO w kolorze: tarcza kierunków ze słońcem, południe, księżyc, przewyższenie"> | <img src="docs/images/sky-mono.png" width="260" alt="Strona NIEBO w monochromie"> | <img src="docs/images/sky-night.png" width="260" alt="Strona NIEBO nocą, bursztynowa"> |
 
 ### Strefy dotyku
 
@@ -106,7 +114,7 @@ Dotknij fazy księżyca (z lewej strony godziny). Opis wierszy: [instrukcja, Str
 | ikona kompasu (prawy koniec pigułki kroków) | Kompas | 104 × 54 |
 | tętno | Tętno | 141 × 62 |
 | wysokość | Barometr / wysokościomierz | 141 × 62 |
-| fazę księżyca | Strona TEREN, a z niej latarka i diagnostyka (dotknij poza przyciskami, by zamknąć) | 52 × 84 |
+| fazę księżyca | Strona TEREN, a z niej start wyprawy, NIEBO, latarka i diagnostyka (dotknij poza przyciskami, by zamknąć) | 52 × 84 |
 
 Tarcza ma 454 × 454 px. Strefy się nie nakładają, a między sąsiednimi wierszami są najwyżej 2 px przerwy, więc dotyk
 między wierszami prawie zawsze coś otwiera. Testy pilnują przy każdej zmianie, że strefy się nie nakładają i że ta tabela zgadza się z kodem.

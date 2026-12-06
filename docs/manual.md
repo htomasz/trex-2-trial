@@ -22,6 +22,7 @@ Instalacja i aktualizacja: [instrukcja instalacji krok po kroku](install.md).
 - [Ustawienia](#ustawienia)
 - [Najczęstsze pytania](#najczęstsze-pytania)
 - [Strona TEREN](#strona-teren)
+- [Strona NIEBO](#strona-niebo)
 - [Diagnostyka](#diagnostyka)
 - [Rozwiązywanie problemów](#rozwiązywanie-problemów)
 
@@ -76,7 +77,7 @@ dotknij ikony kompasu w pigułce kroków: otworzy się systemowa aplikacja Kompa
 | ikona kompasu (prawy koniec pigułki kroków) | Kompas | 104 × 54 |
 | tętno | Tętno | 141 × 62 |
 | wysokość | Barometr / wysokościomierz | 141 × 62 |
-| fazę księżyca | Strona TEREN, a z niej latarka i diagnostyka (dotknij poza przyciskami, by zamknąć) | 52 × 84 |
+| fazę księżyca | Strona TEREN, a z niej start wyprawy, NIEBO, latarka i diagnostyka (dotknij poza przyciskami, by zamknąć) | 52 × 84 |
 
 Tarcza ma 454 × 454 px. Strefy się nie nakładają, a między sąsiednimi wierszami są najwyżej 2 px przerwy, więc dotyk
 między wierszami prawie zawsze coś otwiera. Testy pilnują przy każdej zmianie, że strefy się nie nakładają i że ta tabela zgadza się z kodem.
@@ -239,7 +240,7 @@ Przy dużych cyfrach pełna data nie mieści się między godzinami wschodu i za
 
 | Kolor | Noc |
 | :-: | :-: |
-| <img src="images/terrain.png" width="280" alt="Strona TEREN: wykres ciśnienia z 24 godzin, jasno do, księżyc, jutro, SpO2 i stres"> | <img src="images/terrain-night.png" width="280" alt="Strona TEREN nocą, bursztynowa"> |
+| <img src="images/terrain.png" width="280" alt="Strona TEREN: wykres ciśnienia z 24 godzin, jasno do, zawracaj o, pogoda na 3 dni, SpO2 i stres, cztery okrągłe przyciski"> | <img src="images/terrain-night.png" width="280" alt="Strona TEREN nocą, bursztynowa"> |
 
 **Dotknij fazy księżyca** (z lewej strony godziny). Dotknięcie w dowolnym miejscu poza przyciskami zamyka stronę;
 zamyka się też sama, gdy ekran zgaśnie.
@@ -248,20 +249,49 @@ zamyka się też sama, gdy ekran zgaśnie.
 | --- | --- |
 | `zmiana -3.4 hPa / 24 h` | O ile zmieniło się ciśnienie od najstarszego odczytu na wykresie. Na początku `zbieram odczyty`. Tylko zmiana, bo na T-Rex 2 tarcza liczy ciśnienie z wysokości (patrz niżej), a sama wartość zależy od kalibracji wysokości. |
 | wykres | Jeden słupek na godzinę, od 24 h temu (z lewej) do teraz (z prawej, wyróżniony). Wysokość słupka = ciśnienie; skala to co najmniej 4 hPa, żeby drobne wahania nie wyglądały jak burza. Pusty słupek = w tej godzinie nikt nie patrzył na zegarek (tarcza zapisuje ciśnienie tylko przy włączonym ekranie). |
-| `jasno do 16:14` | Godzina zmierzchu cywilnego; w nocy `jasno od 07:02` (świt cywilny). Pod spodem ile czasu zostało. |
-| księżyc: `wsch. 05:20  zach. 13:28` | Godzina wschodu i zachodu księżyca dziś. `--:--` = dziś nie wschodzi albo nie zachodzi. Liczone na zegarku z przybliżonego położenia (patrz nr 7), dokładność kilku minut. |
-| `jutro  max 3°  min 0°` | Najwyższa i najniższa temperatura jutro z prognozy pogody. |
+| `jasno do 16:14` | Godzina zmierzchu cywilnego; w nocy `jasno od 07:02` (świt cywilny). |
+| `zmierzch za 2h57` | Ile światła zostało. Po dotknięciu flagi zamiast tego: |
+| `zawracaj o 13:47` | Kiedy zawrócić, żeby wrócić przed zmierzchem cywilnym: połowa czasu od startu do zmierzchu to droga tam, druga połowa to powrót. Pod spodem godzina startu i ile zostało. Po tej godzinie: `wracaj teraz`. Zakłada, że powrót trwa tyle co droga tam; przy podejściu pod górę zawróć wcześniej. |
+| `sb nd pn`, `1°/-4°` | Prognoza na dziś i 2 kolejne dni: najwyższa / najniższa temperatura. |
 | SpO2, stres | Ostatnie pomiary zegarka, tak jak pokazuje je system. `--` = brak pomiaru albo oprogramowanie nie podaje ich tarczy. |
-| **latarka** | Biały ekran na pełnej jasności przez 2 minuty (tarcza nie może otworzyć systemowej latarki, więc rysuje własną). Dotknięcie gasi go i przywraca Twoją jasność; gaśnie też razem z ekranem. Obrazek: [flashlight.png](images/flashlight.png). |
-| **diag.** | Otwiera [diagnostykę](#diagnostyka). |
+
+Przyciski (same ikony, bez napisów, żeby nic się nie przewijało):
+
+| Ikona | Co robi |
+| --- | --- |
+| flaga (z lewej) | **Start wyprawy**: zapisuje godzinę wyjścia i pokazuje `zawracaj o …`. Drugie dotknięcie kończy wyprawę. Start z poprzedniego dnia sam znika. |
+| słońce (z prawej) | Otwiera [stronę NIEBO](#strona-niebo). |
+| latarka (na dole) | Biały ekran na pełnej jasności przez 2 minuty (tarcza nie może otworzyć systemowej latarki, więc rysuje własną). Przycisk **SOS** miga ekranem `··· — — — ···` w rytmie alfabetu Morse'a, aż dotkniesz ekranu. Dotknięcie gasi latarkę i przywraca Twoją jasność; gaśnie też razem z ekranem. Obrazek: [flashlight.png](images/flashlight.png). |
+| „i” (na dole) | Otwiera [diagnostykę](#diagnostyka). |
 
 W nocy (22–6) strona jest bursztynowa jak cała tarcza.
+
+## Strona NIEBO
+
+| Kolor | Noc |
+| :-: | :-: |
+| <img src="images/sky.png" width="280" alt="Strona NIEBO: tarcza kierunków ze słońcem, południe słoneczne, księżyc, przewyższenie dnia"> | <img src="images/sky-night.png" width="280" alt="Strona NIEBO nocą, bursztynowa"> |
+
+Otwierasz ją przyciskiem ze słońcem na stronie TEREN. Wszystko liczy zegarek z przybliżonego położenia
+(z godzin wschodu i zachodu, patrz nr 7), bez GPS.
+
+| Wiersz | Co znaczy |
+| --- | --- |
+| tarcza kierunków | N u góry. Żółta kropka = gdzie jest teraz słońce, pomarańczowa = gdzie zajdzie (w nocy: gdzie wzejdzie). Ustaw tarczę na zegarku zgodnie z kompasem albo z kierunkiem słońca. |
+| `słońce 214° · zach. 231°` | Azymut słońca teraz i miejsca zachodu (w nocy `wsch.`), w stopniach od północy. Dokładność około 1–2°. |
+| `południe 11:52 (słońce na S)` | O tej godzinie słońce stoi dokładnie na południu: cień wskazuje północ. Na półkuli południowej `słońce na N`. |
+| `38% · ciemno do 02:10` | Ile księżyca jest oświetlone i jaka będzie noc (od zmierzchu do świtu cywilnego): `noc ciemna` (księżyca nie ma albo jest go mniej niż 25%), `noc jasna` (świeci całą noc), `ciemno do …` (wschodzi w nocy), `ciemno od …` (zachodzi w nocy). |
+| `wsch. 05:20 zach. 13:28` | Wschód i zachód księżyca dziś. `--:--` = dziś nie wschodzi albo nie zachodzi. Dokładność kilku minut. |
+| `dziś w górę 412 m, w dół 380 m` | Przewyższenie dnia z wysokości barometrycznej (liczone przy włączonym ekranie, zmiany od 5 m). Zmiana pogody też zmienia wysokość barometryczną (około 8 m na 1 hPa), więc to szacunek. |
+| `najwyżej 1245 m` | Najwyższa wysokość dzisiaj. |
+
+Przyciski: strzałka wraca do strony TEREN, „i” otwiera diagnostykę.
 
 ## Diagnostyka
 
 <p align="center"><img src="images/diagnostics.png" width="300" alt="Ekran diagnostyki z surowymi danymi czujników"></p>
 
-**Dotknij fazy księżyca, a potem przycisku „diag.”**, a zobaczysz, co naprawdę podają czujniki zegarka.
+**Dotknij fazy księżyca, a potem przycisku „i”**, a zobaczysz, co naprawdę podają czujniki zegarka.
 Dotknięcie w dowolnym miejscu zamyka ekran; zamyka się też sam, gdy ekran zgaśnie.
 
 | Wiersz | Co znaczy |

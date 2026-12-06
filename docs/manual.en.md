@@ -23,6 +23,7 @@ Installing and updating: [step-by-step installation guide](install.en.md).
 - [Settings](#settings)
 - [FAQ](#faq)
 - [TEREN page](#teren-page)
+- [NIEBO page](#niebo-page)
 - [Diagnostics](#diagnostics)
 - [Troubleshooting](#troubleshooting)
 
@@ -77,7 +78,7 @@ steps pill: the watch's Compass app opens.
 | compass icon (right end of the steps pill) | Compass | 104 × 54 |
 | heart rate | Heart rate | 141 × 62 |
 | altitude | Barometer / altimeter | 141 × 62 |
-| moon phase | TEREN page, with the flashlight and diagnostics (tap outside the buttons to close) | 52 × 84 |
+| moon phase | TEREN page, with the trip start, NIEBO, the flashlight and diagnostics (tap outside the buttons to close) | 52 × 84 |
 
 The screen is 454 × 454 px. Zones never overlap and neighbouring rows are at most 2 px apart, so a tap between rows
 almost always opens something. Tests check on every change that zones do not overlap and that this table matches the code.
@@ -239,7 +240,7 @@ With large digits a full date does not fit between the sunrise and sunset times.
 
 | Colour | Night |
 | :-: | :-: |
-| <img src="images/terrain.png" width="280" alt="TEREN page: 24-hour pressure chart, light until, moon, tomorrow, SpO2 and stress"> | <img src="images/terrain-night.png" width="280" alt="TEREN page at night, amber"> |
+| <img src="images/terrain.png" width="280" alt="TEREN page: 24-hour pressure chart, light until, turn back by, 3-day forecast, SpO2 and stress, four round buttons"> | <img src="images/terrain-night.png" width="280" alt="TEREN page at night, amber"> |
 
 **Tap the moon phase** (left of the hours). A tap anywhere outside the buttons closes the page; it also closes when
 the screen turns off. TEREN is Polish for terrain; the page is in Polish like the face labels.
@@ -248,20 +249,49 @@ the screen turns off. TEREN is Polish for terrain; the page is in Polish like th
 | --- | --- |
 | `zmiana -3.4 hPa / 24 h` (change) | How much the pressure changed since the oldest reading on the chart. At first `zbieram odczyty` (collecting readings). Only the change, because on a T-Rex 2 the face calculates pressure from the altitude (see below), and the value itself depends on the altitude calibration. |
 | chart | One bar per hour, from 24 h ago (left) to now (right, highlighted). Bar height = pressure; the scale is at least 4 hPa, so small wobbles do not look like a storm. A missing bar = nobody looked at the watch in that hour (the face records pressure only while the screen is on). |
-| `jasno do 16:14` (light until) | Civil dusk; at night `jasno od 07:02` (light from, civil dawn). Below: how much time is left. |
-| moon: `wsch. 05:20  zach. 13:28` (rise, set) | Today's moonrise and moonset. `--:--` = it does not rise or set today. Calculated on the watch from the approximate position (see 7), accurate to a few minutes. |
-| `jutro  max 3°  min 0°` (tomorrow) | Tomorrow's high and low temperature from the weather forecast. |
+| `jasno do 16:14` (light until) | Civil dusk; at night `jasno od 07:02` (light from, civil dawn). |
+| `zmierzch za 2h57` (dusk in) | How much light is left. After a tap on the flag instead: |
+| `zawracaj o 13:47` (turn back by) | When to turn back to be back before civil dusk: half the time from the start to dusk is the way out, the other half the way back. Below: the start time and the time left. After it: `wracaj teraz` (go back now). It assumes the way back takes as long as the way out; turn back earlier after a climb. |
+| `sb nd pn`, `1°/-4°` | Forecast for today and the next 2 days: high / low (Polish day names). |
 | SpO2, stres (stress) | The watch's latest measurements, as the system shows them. `--` = no measurement, or the firmware does not give them to watch faces. |
-| **latarka** | A white screen at full brightness for 2 minutes (a watch face cannot open the system flashlight, so it draws its own). A tap turns it off and restores your brightness; it also goes off with the screen. Picture: [flashlight.png](images/flashlight.png). |
-| **diag.** | Opens [diagnostics](#diagnostics). |
+
+Buttons (icons only, no text, so nothing can scroll):
+
+| Icon | What it does |
+| --- | --- |
+| flag (left) | **Start a trip**: saves the start time and shows `zawracaj o …`. A second tap ends the trip. A start from an earlier day is dropped. |
+| sun (right) | Opens the [NIEBO page](#niebo-page). |
+| flashlight (bottom) | A white screen at full brightness for 2 minutes (a watch face cannot open the system flashlight, so it draws its own). The **SOS** button flashes the screen `··· — — — ···` in Morse timing until you tap. A tap turns it off and restores your brightness; it also goes off with the screen. Picture: [flashlight.png](images/flashlight.png). |
+| “i” (bottom) | Opens [diagnostics](#diagnostics). |
 
 At night (22–6) the page is amber like the whole face.
+
+## NIEBO page
+
+| Colour | Night |
+| :-: | :-: |
+| <img src="images/sky.png" width="280" alt="NIEBO page: direction dial with the sun, solar noon, moon, climb of the day"> | <img src="images/sky-night.png" width="280" alt="NIEBO page at night, amber"> |
+
+NIEBO is Polish for sky. Open it with the sun button on the TEREN page. Everything is calculated on the watch from the
+approximate position (from sunrise and sunset, see 7), without GPS.
+
+| Line | Meaning |
+| --- | --- |
+| direction dial | N at the top. Yellow dot = where the sun is now, orange = where it sets (at night: where it rises). Turn the watch to match a compass or the sun. |
+| `słońce 214° · zach. 231°` | Azimuth of the sun now and of the sunset (at night `wsch.`, sunrise), in degrees from north. About 1–2° accurate. |
+| `południe 11:52 (słońce na S)` | Solar noon: the sun is due south and shadows point north. In the southern hemisphere `słońce na N`. |
+| `38% · ciemno do 02:10` | How much of the moon is lit and what the night will be like (civil dusk to civil dawn): `noc ciemna` (dark night: no moon, or under 25% lit), `noc jasna` (bright: up all night), `ciemno do …` (dark until it rises), `ciemno od …` (dark after it sets). |
+| `wsch. 05:20 zach. 13:28` | Today's moonrise and moonset. `--:--` = it does not rise or set today. Accurate to a few minutes. |
+| `dziś w górę 412 m, w dół 380 m` | Today's climb and descent from the barometric altitude (counted while the screen is on, steps of 5 m or more). Weather also moves the barometric altitude (about 8 m per hPa), so it is an estimate. |
+| `najwyżej 1245 m` | Highest altitude today. |
+
+Buttons: the arrow goes back to TEREN, “i” opens diagnostics.
 
 ## Diagnostics
 
 <p align="center"><img src="images/diagnostics.png" width="300" alt="Diagnostics screen with raw sensor data"></p>
 
-**Tap the moon phase, then the “diag.” button** to see what the watch sensors really return. A tap anywhere closes it;
+**Tap the moon phase, then the “i” button** to see what the watch sensors really return. A tap anywhere closes it;
 it also closes when the screen turns off.
 
 | Line | Meaning |

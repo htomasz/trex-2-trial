@@ -6,6 +6,24 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-06
+
+### Added
+- TEREN page, new layout (v59): round icon buttons without text (nothing can scroll): flag = start a trip (left),
+  sun = NIEBO page (right), flashlight and diagnostics (bottom).
+- **Turnaround**: after a tap on the flag the page shows "zawracaj o 13:47" (halfway between the start and civil dusk)
+  and the time left, then "wracaj teraz". A second tap ends the trip; the start is saved and dropped the next day.
+- 3-day forecast (high/low with Polish day names) instead of the moon line.
+- **NIEBO page**: a direction dial with the sun now and where it sets (or rises), the azimuths in degrees, solar noon
+  (sun due south), how much of the moon is lit and whether the night will be dark ("ciemno do 02:10"), moonrise and
+  moonset, and today's climb, descent and highest altitude (from the barometric altitude, 5 m steps).
+- **SOS** on the flashlight screen: flashes · · · — — — · · · in Morse timing (250 ms unit) until a tap.
+- Previews `sky.png`, `sky-mono.png`, `sky-night.png`; manual (PL/EN) sections for TEREN, NIEBO and SOS; tests checked
+  against published sun data for Warsaw.
+
+### Changed
+- Moonrise and moonset moved from TEREN to NIEBO. Diagnostics open from the "i" button (TEREN or NIEBO).
+
 ## [1.8.4] - 2026-12-06
 
 ### Fixed
@@ -377,7 +395,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - One-click installers for Windows, macOS and Linux.
 - Asset generator, simulator-based tests, preview renderer and CI.
 
-[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.8.4...HEAD
+[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.9.0...HEAD
+[1.9.0]: https://github.com/htomasz/trex-2-trial/compare/v1.8.4...v1.9.0
 [1.8.4]: https://github.com/htomasz/trex-2-trial/compare/v1.8.3...v1.8.4
 [1.8.3]: https://github.com/htomasz/trex-2-trial/compare/v1.8.2...v1.8.3
 [1.8.2]: https://github.com/htomasz/trex-2-trial/compare/v1.8.1...v1.8.2

@@ -99,7 +99,7 @@ export function simulate(variant = 'color', scene = 'day', { dataTypes, sensors 
     WEATHER: {
       getForecastWeather: () => ({
         tideData: { count: 1, data: [{ sunrise: { hour: 7, minute: 44 }, sunset: sensors.sunset }] },
-        forecastData: { count: 2, data: [{ high: 1, low: -4, index: 4 }, sensors.tomorrow] }
+        forecastData: { count: 3, data: [{ high: 1, low: -4, index: 4 }, sensors.tomorrow, { high: 4, low: -1, index: 1 }] }
       })
     }
   }
@@ -165,9 +165,16 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [variant = 'color', scene = 'day', action] = process.argv.slice(2)
   const t = SCENES[scene]
   const nowMin = Math.floor(Date.UTC(t.year, t.month - 1, t.day, t.hour, t.minute) / 60000)
-  const page = ['terrain', 'diagnostics', 'torch'].includes(action)
+  const page = ['terrain', 'diagnostics', 'torch', 'sky', 'sos'].includes(action)
   const sim = page
-    ? simulate(variant, scene, { history: { p: pressureDay(nowMin), b: [[nowMin - 1440, SENSORS.battery24hAgo]] } })
+    ? simulate(variant, scene, {
+      history: {
+        p: pressureDay(nowMin),
+        b: [[nowMin - 1440, SENSORS.battery24hAgo]],
+        start: nowMin - 117, // a trip started at 11:20 (the day scene is 13:17)
+        c: { day: `${t.year}-${t.month}-${t.day}`, up: 412, down: 380, max: 1245, ref: 410 }
+      }
+    })
     : simulate(variant, scene)
   const tap = (x, y) => sim.widgets.findLast((w) => w.type === 'W.BUTTON' && w.visible && w.opts.x <= x &&
     x < w.opts.x + w.opts.w && w.opts.y <= y && y < w.opts.y + w.opts.h).opts.click_func()
@@ -176,8 +183,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   } else if (page) {
     if (sim.widgets.some((w) => w.type === 'W.BUTTON' && w.visible && w.opts.w === 454)) tap(227, 227) // night: wake the full face
     tap(20, 200) // the moon phase zone opens the TEREN page
-    if (action === 'diagnostics') tap(277, 396) // its "diag." button
-    if (action === 'torch') tap(177, 396) // its "latarka" button
+    if (action === 'diagnostics') tap(264, 400) // its diagnostics button (i)
+    if (action === 'torch' || action === 'sos') tap(190, 400) // its flashlight button
+    if (action === 'sos') { tap(227, 376); sim.timers.at(-1).cb() } // SOS: first flash
+    if (action === 'sky') tap(406, 196) // its NIEBO button (sun)
   }
   process.stdout.write(JSON.stringify(sim.plain()))
 }

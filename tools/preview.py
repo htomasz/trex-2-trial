@@ -11,6 +11,7 @@ Writes:
   docs/images/<variant>-zones.png         tap zones overlay
   docs/images/diagnostics.png             the diagnostics screen (TEREN page -> diag.)
   docs/images/terrain*.png                the TEREN page (tap on the moon phase): colour, mono, night
+  docs/images/sky*.png                   the NIEBO page (TEREN -> sun button): colour, mono, night
   docs/images/flashlight.png             the flashlight (TEREN page -> latarka): white screen
   docs/images/overview.png                everything side by side
 """
@@ -190,6 +191,9 @@ def main() -> None:
     render("mono", "day", action="terrain").save(DOCS / "terrain-mono.png")
     render("color", "night", action="terrain").save(DOCS / "terrain-night.png")
     render("color", "day", action="torch").save(DOCS / "flashlight.png")
+    render("color", "day", action="sky").save(DOCS / "sky.png")
+    render("mono", "day", action="sky").save(DOCS / "sky-mono.png")
+    render("color", "night", action="sky").save(DOCS / "sky-night.png")
     # overview: colour, mono, night, zones
     tiles = [DOCS / "color-day.png", DOCS / "mono-day.png", DOCS / "color-night.png", DOCS / "color-night-full.png"]
     s, pad = 454, 24

@@ -551,7 +551,43 @@ def face_assets(night_screen: bool) -> None:
 
     # TEREN page (tap on the moon phase): rise / set arrows, a moon icon and the outline of its two buttons
     save_svg("t_moon.png", 24, 24, moon_phase_svg(12, 12, 10, 0.25, SAND))
-    save_svg("t_btn.png", 96, 36, f'<rect x="1" y="1" width="94" height="34" rx="17" fill="none" stroke="{GREY}" stroke-width="1.5"/>')
+    # round icon buttons (no text: a label in the system font would scroll), 56 x 56, the icon centred
+    ring = lambda col: f'<circle cx="28" cy="28" r="26.5" fill="none" stroke="{col}" stroke-width="2"/>'
+    stroke = f'fill="none" stroke="{SAND}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"'
+    save_svg("b_start.png", 56, 56, ring(ACC) + f'<line x1="22" y1="16" x2="22" y2="40" stroke="{ACC}" stroke-width="3" stroke-linecap="round"/>'
+             f'<path d="M23.5,16 L38,21.5 L23.5,27 Z" fill="{ACC}"/>')
+    rays = "".join(f'<line x1="{28 + 10 * math.cos(math.radians(a)):.1f}" y1="{28 + 10 * math.sin(math.radians(a)):.1f}" '
+                   f'x2="{28 + 15 * math.cos(math.radians(a)):.1f}" y2="{28 + 15 * math.sin(math.radians(a)):.1f}"/>' for a in range(0, 360, 45))
+    save_svg("b_sky.png", 56, 56, ring(GREY) + f'<g {stroke}><circle cx="28" cy="28" r="6.5"/>{rays}</g>')
+    # flashlight: three rays, a wide head and the handle; its outline spans y 11..45, centred on 28
+    torch_rays = '<line x1="28" y1="16" x2="28" y2="10"/><line x1="21" y1="17" x2="17.5" y2="12"/><line x1="35" y1="17" x2="38.5" y2="12"/>'
+    save_svg("b_torch.png", 56, 56, ring(GREY) + f'<g {stroke}>{torch_rays}<path d="M19,20 H37 L32.5,28.5 H23.5 Z"/>'
+             '<rect x="23.5" y="28.5" width="9" height="16.5" rx="1.5"/><line x1="26.5" y1="34" x2="29.5" y2="34"/></g>')
+    save_svg("b_diag.png", 56, 56, ring(GREY) + f'<circle cx="28" cy="18" r="2.4" fill="{SAND}"/>'
+             f'<line x1="28" y1="25" x2="28" y2="39" stroke="{SAND}" stroke-width="3.2" stroke-linecap="round"/>')
+    save_svg("b_back.png", 56, 56, ring(GREY) + f'<g {stroke}><path d="M32,17 L21,28 L32,39" stroke-width="3"/></g>')
+    # NIEBO page: a compass dial with N E S W, the sun now and where it sets
+    dial = (f'<circle cx="62" cy="62" r="59" fill="none" stroke="{GREY}" stroke-width="2"/>'
+            + "".join(f'<line x1="{62 + 53 * math.sin(math.radians(a)):.1f}" y1="{62 - 53 * math.cos(math.radians(a)):.1f}" '
+                      f'x2="{62 + 59 * math.sin(math.radians(a)):.1f}" y2="{62 - 59 * math.cos(math.radians(a)):.1f}" stroke="{GREY}" stroke-width="2"/>'
+                      for a in range(0, 360, 45)))
+    save_svg("n_dial.png", 124, 124, dial)
+    im = Image.open(OUT / "n_dial.png").convert("RGBA")
+    d = ImageDraw.Draw(im)
+    f = ImageFont.truetype(str(FONT_FILE), 17)
+    for a, letter in ((0, "N"), (90, "E"), (180, "S"), (270, "W")):
+        d.text((62 + 42 * math.sin(math.radians(a)), 62 - 42 * math.cos(math.radians(a))), letter, font=f,
+               fill=SAND if letter == "N" else GREY, anchor="mm")
+    im.save(OUT / "n_dial.png")
+    save_svg("n_sun.png", 18, 18, f'<circle cx="9" cy="9" r="8" fill="{ACC}"/>')
+    save_svg("n_set.png", 14, 14, f'<circle cx="7" cy="7" r="6" fill="{ORANGE}"/>')
+    if night_screen:  # once, in the main folder: the flashlight screen is white, also at night
+        # SOS button, label drawn into the picture so it cannot scroll
+        sos = Image.new("RGBA", (120 * SS, 48 * SS), (0, 0, 0, 0))
+        sd = ImageDraw.Draw(sos)
+        sd.rounded_rectangle([SS, SS, 119 * SS, 47 * SS], radius=23 * SS, outline=(58, 58, 58, 255), width=2 * SS)
+        sd.text((60 * SS, 24 * SS), "SOS", font=font(26), fill=(58, 58, 58, 255), anchor="mm")
+        sos.resize((120, 48), Image.LANCZOS).save(OUT / "b_sos.png")
 
     # pressure: gauge icon until there is enough history, then a trend arrow
     save_svg("baro.png", 30, 30, ic_baro(15, 15, 1.15, SAND))

@@ -540,9 +540,13 @@ for (const variant of VARIANTS) {
     assert.equal(lines[0], 'ciśnienie 24 h')
     assert.equal(lines[1], 'zmiana -3.4 hPa / 24 h', 'only the change: the absolute value may come from the altitude')
     assert.ok(lines.includes('jasno do 16:14'), 'civil dusk = sunset 15:32 + 42 min')
-    assert.ok(lines.includes('zmierzch cywilny za 2h57'))
-    assert.ok(lines.includes('jutro  max 2°  min -6°'), 'tomorrow high/low in words, no arrows that look like a 1')
-    assert.ok(lines.some((t) => /^wsch\. \d\d:\d\d zach\. \d\d:\d\d$/.test(t)), 'moonrise and moonset in words')
+    assert.ok(lines.includes('zmierzch za 2h57'), 'no trip started: time to civil dusk')
+    assert.ok(lines.includes('na starcie dotknij flagi'))
+    assert.deepEqual(lines.filter((t) => ['sb', 'nd', 'pn'].includes(t)), ['sb', 'nd', 'pn'], 'today is Saturday: 3 days')
+    assert.ok(lines.includes('1°/-4°') && lines.includes('2°/-6°') && lines.includes('4°/-1°'), 'high/low for 3 days')
+    const icons = sim.widgets.filter((w) => w.type === 'W.BUTTON' && w.visible && w.opts.w === 56)
+    assert.deepEqual(icons.map((w) => w.opts.normal_src.replace('night/', '')), ['b_start.png', 'b_sky.png', 'b_torch.png', 'b_diag.png'])
+    assert.ok(icons.every((w) => w.opts.text === ''), 'icon buttons have no text, so nothing can scroll')
     assert.ok(lines.includes('SpO2') && lines.includes('stres'), 'labels')
     const system = sim.widgets.filter((w) => w.type === 'W.TEXT_IMG' && w.visible && ['D.SPO2', 'D.STRESS'].includes(w.opts.type))
     assert.equal(system.length, 2, 'SpO2 and stress from the system data, as the watch shows them')
@@ -550,7 +554,7 @@ for (const variant of VARIANTS) {
     const bars = sim.widgets.filter((w) => w.type === 'W.FILL_RECT' && w.visible && w.opts.w < 20)
     assert.equal(bars.length, 25, 'one bar per hour, -24 h .. now')
     assert.deepEqual(sim.launched, [], 'opens no app')
-    at(170, 395).opts.click_func() // latarka: the face's own white screen, no app
+    at(190, 400).opts.click_func() // flashlight: the face's own white screen, no app
     assert.deepEqual(sim.launched, [])
     assert.deepEqual(texts(), ['dotknij, aby zgasić'], 'TEREN closed, only the flashlight hint')
     const white = sim.widgets.filter((w) => w.type === 'W.FILL_RECT' && w.visible && w.opts.w === 454)
@@ -560,12 +564,12 @@ for (const variant of VARIANTS) {
     assert.equal(texts().length, 0)
     assert.deepEqual({ ...sim.screen }, { brightness: 40, auto: true, keepOn: 0 })
     at(20, 200).opts.click_func()
-    at(170, 395).opts.click_func()
+    at(190, 400).opts.click_func()
     sim.widgets.find((w) => w.type === 'W.WIDGET_DELEGATE').opts.pause_call() // screen off also turns it off
     assert.deepEqual({ ...sim.screen }, { brightness: 40, auto: true, keepOn: 0 })
     assert.equal(texts().length, 0)
     at(20, 200).opts.click_func()
-    at(270, 395).opts.click_func()
+    at(264, 400).opts.click_func()
     const diag = texts()
     assert.equal(diag[0], 'DIAGNOSTYKA')
     assert.ok(diag.includes('czujnik 1009.4 · wys. 412 m'), diag.join(' | '))
@@ -583,7 +587,7 @@ for (const variant of VARIANTS) {
     assert.equal(texts().length, 0, 'the next wake shows the face, not TEREN')
   })
 
-  test(`${variant}: TEREN and diagnostics stay on top after the amber face is built`, () => {
+  test(`${variant}: TEREN, NIEBO and diagnostics stay on top after the amber face is built`, () => {
     const sim = simulate(variant, 'night')
     sim.widgets.find((w) => w.type === 'W.BUTTON' && w.visible).opts.click_func() // amber face
     const amberEnd = sim.widgets.length
@@ -594,7 +598,13 @@ for (const variant of VARIANTS) {
     assert.ok(sim.widgets.some((w) => w.type === 'W.TEXT' && w.visible && w.opts.text.startsWith('jasno od')), 'at night: light from civil dawn')
     const page = sim.widgets.slice(amberEnd).filter((w) => w.visible && 'color' in w.opts).map((w) => w.opts.color)
     for (const c of page) assert.equal(c & 0xff, 0, 'amber TEREN (texts, bars, axis, buttons): no blue')
-    sim.widgets.filter((w) => w.type === 'W.BUTTON' && w.visible && w.opts.text === 'diag.').at(-1).opts.click_func()
+    const icon = (src) => sim.widgets.filter((w) => w.type === 'W.BUTTON' && w.visible && w.opts.normal_src === src).at(-1)
+    assert.ok(icon('night/b_sky.png') && icon('night/b_torch.png'), 'amber icons at night')
+    icon('night/b_sky.png').opts.click_func()
+    assert.ok(sim.widgets.some((w) => w.type === 'W.TEXT' && w.visible && w.opts.text === 'słońce i księżyc'), 'NIEBO, amber too')
+    const sky = sim.widgets.slice(amberEnd).filter((w) => w.visible && 'color' in w.opts).map((w) => w.opts.color)
+    for (const c of sky) assert.equal(c & 0xff, 0, 'amber NIEBO: no blue')
+    icon('night/b_diag.png').opts.click_func()
     assert.equal(sim.widgets.filter((w) => w.type === 'W.TEXT' && w.visible)[0].opts.text, 'DIAGNOSTYKA')
     const colors = sim.widgets.slice(amberEnd).filter((w) => w.visible && 'color' in w.opts).map((w) => w.opts.color)
     for (const c of colors) assert.equal(c & 0xff, 0, 'amber diagnostics: no blue')
@@ -704,7 +714,7 @@ test('v1.7.6: compass shortcut in the steps pill, battery percent as bright as t
 })
 
 test('TEREN previews are generated and shown on GitHub: README (PL/EN) and the manuals', () => {
-  for (const name of ['terrain.png', 'terrain-mono.png', 'terrain-night.png']) {
+  for (const name of ['terrain.png', 'terrain-mono.png', 'terrain-night.png', 'sky.png', 'sky-mono.png', 'sky-night.png']) {
     assert.ok(existsSync(join(root, 'docs', 'images', name)), `missing docs/images/${name}`)
     for (const readme of ['README.md', 'README.en.md']) {
       assert.ok(readFileSync(join(root, readme), 'utf8').includes(`docs/images/${name}`), `${name} is not shown in ${readme}`)
@@ -772,4 +782,69 @@ test('TEREN, diagnostics and flashlight texts never scroll (cut with "…" inste
   const moon = texts.find((w) => /^wsch\. /.test(w.opts.text))
   // the watch's system font is wider than Coda: at most ~0.57 em per character (it scrolled at 24 chars of 30 px in 320 px)
   assert.ok(moon.opts.text.length * moon.opts.text_size * 0.57 <= moon.opts.w, `${moon.opts.text} fits in ${moon.opts.w} px`)
+})
+
+test('TEREN: start button, turnaround halfway to civil dusk, "wracaj teraz" after it, second tap ends the trip', () => {
+  const sim = simulate('color', 'day')
+  const tap = (x, y) => sim.widgets.filter((w) => w.type === 'W.BUTTON' && w.visible &&
+    w.opts.x <= x && x < w.opts.x + w.opts.w && w.opts.y <= y && y < w.opts.y + w.opts.h).at(-1).opts.click_func()
+  const texts = () => sim.widgets.filter((w) => w.type === 'W.TEXT' && w.visible).map((w) => w.opts.text)
+  tap(20, 200) // TEREN
+  tap(48, 196) // start (flag) at 13:17; civil dusk 16:14
+  assert.ok(texts().includes('zawracaj o 14:45'), texts().join(' | '))
+  assert.ok(texts().includes('start 13:17 · zostało 1h28'))
+  assert.equal(JSON.parse(sim.store.get('trail.history')).start, Math.floor(Date.UTC(2026, 11, 5, 13, 17) / 60000), 'saved')
+  tap(48, 196) // a second tap ends it
+  assert.ok(texts().includes('zmierzch za 2h57'))
+  const { context: c } = simulate('color', 'day')
+  assert.equal(c.turnaround(600, 960), 780, '10:00 -> dusk 16:00: turn at 13:00')
+  assert.equal(c.turnaround(970, 960), null, 'started after dusk')
+  const late = c.terrainTexts({ hpa: null, bars: [], now: 800, civil: { sunrise: { hour: 7, minute: 0 }, sunset: { hour: 16, minute: 0 } }, start: 600 })
+  assert.equal(late.turn, 'wracaj teraz')
+  assert.equal(late.sub, 'start 10:00 · zmierzch za 2h40')
+})
+
+test('NIEBO: sun direction, solar noon, moon light and darkness, climb of the day', () => {
+  const { context: c } = simulate('color', 'day')
+  // Warsaw 52.23 N 21.01 E, 2026-12-06 12:00 UTC (13:00 CET): sun at about 202°, 12.5° high; solar noon 11:27 CET
+  const pos = c.sunAzimuth(Date.UTC(2026, 11, 6, 12), 52.23, 21.01)
+  assert.ok(Math.abs(pos.az - 202) < 1.5 && Math.abs(pos.alt - 12.5) < 1, JSON.stringify(pos))
+  const d = c.j2000(Date.UTC(2026, 11, 6, 12))
+  const rs = c.sunRiseSetAzimuth(52.23, d)
+  assert.ok(Math.abs(rs.rise - 127) < 2 && Math.abs(rs.set - 233) < 2, JSON.stringify(rs))
+  assert.equal(c.solarNoon(21.01, d, 60), 687)
+  assert.equal(c.sunRiseSetAzimuth(80, d), null, 'polar night')
+  const full = c.moonIllumination(Date.UTC(2026, 10, 24, 15)) // full moon 2026-11-24
+  const fresh = c.moonIllumination(Date.UTC(2026, 11, 9, 0)) // new moon 2026-12-09
+  assert.ok(full.fraction > 0.97 && fresh.fraction < 0.03, `${full.fraction} ${fresh.fraction}`)
+  assert.deepEqual(JSON.parse(JSON.stringify(c.nightDarkness(0, 3600000, 52, 21, 0.1))), { kind: 'dark' }, 'a thin moon does not light the night')
+  // climb: noise under 5 m is ignored, a new day starts again
+  let s = c.climbStep(null, 400, 'a').c
+  for (const alt of [402, 398, 410, 430, 425, 412]) s = c.climbStep(s, alt, 'a').c
+  assert.deepEqual(JSON.parse(JSON.stringify(s)), { day: 'a', up: 30, down: 18, max: 430, ref: 412 })
+  assert.equal(c.climbStep(s, 500, 'b').c.up, 0)
+  const t = c.skyTexts({ sun: { az: 214 }, riseSet: { rise: 128, set: 231 }, afterSunset: false, noon: 712, lat: 52, moonFrac: 0.38,
+    dark: { kind: 'darkUntil', at: { hour: 2, minute: 10 } }, moon: { rise: { hour: 5, minute: 20 }, set: { hour: 13, minute: 28 } }, climb: s })
+  assert.deepEqual(JSON.parse(JSON.stringify(t)), {
+    sunLine: 'słońce 214° · zach. 231°', noonLine: 'południe 11:52 (słońce na S)', moonLine: '38% · ciemno do 02:10',
+    times: 'wsch. 05:20 zach. 13:28', climbLine: 'dziś w górę 30 m, w dół 18 m', maxLine: 'najwyżej 430 m'
+  })
+})
+
+test('flashlight SOS: flashes · · · — — — · · · with Morse timing, a tap stops it and restores brightness', () => {
+  const sim = simulate('color', 'day')
+  const tap = (x, y) => sim.widgets.filter((w) => w.type === 'W.BUTTON' && w.visible &&
+    w.opts.x <= x && x < w.opts.x + w.opts.w && w.opts.y <= y && y < w.opts.y + w.opts.h).at(-1).opts.click_func()
+  tap(20, 200)
+  tap(190, 400) // flashlight
+  tap(227, 376) // SOS
+  const light = sim.widgets.filter((w) => w.type === 'W.FILL_RECT' && w.visible && w.opts.w === 454).at(-1)
+  const timer = sim.timers.at(-1)
+  assert.equal(timer.period, 250)
+  const seq = []
+  for (let i = 0; i < 35; i++) { timer.cb(); seq.push(light.opts.color === 0xffffff ? 1 : 0) }
+  assert.equal(seq.join(''), '10101' + '000' + '11101110111' + '000' + '10101' + '0000000' + '1', 'S O S (dot 1, dash 3, gaps 1 and 3), 7 units dark, again')
+  tap(227, 100)
+  assert.ok(timer.stopped, 'stopped')
+  assert.deepEqual({ ...sim.screen }, { brightness: 40, auto: true, keepOn: 0 })
 })

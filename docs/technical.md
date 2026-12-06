@@ -58,7 +58,9 @@ so the day and night faces are the same code. `setMode()` only toggles visibilit
 | Extras (trend, civil dusk/dawn, battery days, storm check) | On wake, then on every full minute while the screen is on |
 | Saved readings (flash) | Read once per face start, written only when a new reading is added (about every 10 minutes) or the storm flag changes; before 1.6.5 every minute |
 | Amber night face (27 widgets + its 14 tap zones) | Built only on the first night tap, not at start; its tap zones are created after it, so they stay on top |
-| TEREN page (47 widgets) | Built on the first tap of the moon phase, filled on each opening (moonrise/moonset calculated once a day), hidden on the next wake; rebuilt when the amber face is built later or the mode changes, so it stays on top and in the right colours |
+| NIEBO page | Built on the first tap of the TEREN sun button, like TEREN; sun position on every opening, moon times and tonight's darkness once a day (cached), climb from the saved state |
+| Flashlight SOS | A 250 ms timer only while SOS runs; stopped on tap, screen off or wake |
+| TEREN page | Built on the first tap of the moon phase, filled on each opening (moonrise/moonset calculated once a day), hidden on the next wake; rebuilt when the amber face is built later or the mode changes, so it stays on top and in the right colours |
 | Diagnostics screen (12 widgets) | Built on the first tap of the TEREN page's diag. button, filled on each opening, hidden on the next wake; rebuilt if the amber face is built later, so it stays on top |
 | Visibility of all widgets | Only when the mode changes (day, night, amber); a wake in the same mode skips it |
 | Everything else | Updated by the system (`IMG_TIME`, `TEXT_IMG` data types): weather, UV and humidity are not polled by the face |
@@ -122,6 +124,20 @@ Watch faces get no position, so `index.js` (section *Sky*) works it out from the
 - **Flashlight**: `hmApp.startApp({ url: 'FlashLightScreen' })` did nothing on a real T-Rex 2 (1.8.0), so since 1.8.2 the face draws its own: white `FILL_RECT` + hint + close button (lazy), `hmSetting.setScreenAutoBright(false)`, `setBrightness(100)`, `setBrightScreen(TORCH_S = 120)`. On tap, screen off (`pause_call`) or the next wake it restores the saved brightness and auto brightness and calls `setBrightScreenCancel()`. Whether a watch face may change brightness on the T-Rex 2 is not yet verified; without it the screen is white at your brightness.
 
 Tests compare these with the values above (`test/watchface.test.js`, *sky*).
+
+### TEREN and NIEBO (1.9.0)
+
+- **Turnaround**: `history.start` (UTC minute, flash) set by the flag button; `turnaround(start, dusk) = start + (dusk - start) / 2`
+  in local minutes. A start from another day is ignored; a second tap writes 0.
+- **Sun direction**: `sunAzimuth` (hour angle from UTC, longitude and the equation of time); sunrise/sunset azimuth from
+  `cos A = (sin δ − sin φ sin h0) / (cos φ cos h0)`, h0 = −0.833°. Checked for Warsaw 2026-12-06 (202°/12.5° at 13:00 CET; 127°/233°).
+- **Solar noon**: `720 − 4·lon − EoT + tz` (local minutes).
+- **Moon light**: `moonIllumination` from the moon–sun elongation (main terms), `(1 − cos e) / 2`. `nightDarkness` samples
+  the moon altitude every 10 min from civil dusk to civil dawn; under 25 % lit counts as dark.
+- **Climb**: `climbStep` keeps `history.c = {day, up, down, max, ref}` and counts a change only when it reaches
+  `CLIMB_STEP_M` (5 m) from the last counted point; a new day starts at 0. Saved only when it changes.
+- **Buttons** are 56 × 56 `BUTTON`s with pictures only (`b_start`, `b_sky`, `b_torch`, `b_diag`, `b_back`, `b_sos`): BUTTON
+  text uses the system font, which is wider than Coda and scrolls when it does not fit.
 
 ## Zepp OS findings (tested on a real T-Rex 2)
 

@@ -75,8 +75,10 @@ The labels on the watch are in Polish (`dni` = days); everything else is numbers
   After dusk a rising-sun icon shows the time until **civil dawn**, e.g. `14h02`.
   The face calculates this itself from the sunrise and sunset in the watch's weather data (sync with the phone now and then).
 - **TEREN page** (Polish for terrain). Tap the moon phase: a 24-hour pressure chart (one bar per hour), “jasno do 16:14”
-  (light until), moonrise and moonset, tomorrow's high/low, SpO2 and stress, and the **latarka** (flashlight) and **diag.** buttons.
-  A tap outside the buttons closes it.
+  (light until), **“zawracaj o 13:47”** (turn back by, to be back before dusk) after a tap on the start flag, a 3-day
+  forecast, SpO2 and stress. Round buttons: trip start, the NIEBO page, a flashlight (with Morse **SOS**) and diagnostics.
+- **NIEBO page** (sky). Sun direction on a dial and in degrees, where it sets, solar noon (sun due south), how much of
+  the moon is lit and whether the night will be dark, moonrise and moonset, climb and descent of the day.
 - **Battery in days.** `~9 dni` is an **estimate** from the discharge rate over the last day (at least 6 hours of data).
   It restarts after charging; until then only the percentage is shown. Below 2 days the estimate hides.
 - **Large tap zones.** Steps, the compass icon, heart rate and altitude have big zones, easy to hit with gloves.
@@ -89,6 +91,12 @@ Tap the moon phase (left of the hours). What each line means: [manual, TEREN pag
 | Colour | Mono | Night |
 | :-: | :-: | :-: |
 | <img src="docs/images/terrain.png" width="260" alt="TEREN page in colour: 24-hour pressure chart, light until, moon, tomorrow, SpO2 and stress, flashlight and diag. buttons"> | <img src="docs/images/terrain-mono.png" width="260" alt="TEREN page in mono"> | <img src="docs/images/terrain-night.png" width="260" alt="TEREN page at night, amber, light from civil dawn"> |
+
+The sun button opens the NIEBO page: [manual, NIEBO page](docs/manual.en.md#niebo-page).
+
+| Colour | Mono | Night |
+| :-: | :-: | :-: |
+| <img src="docs/images/sky.png" width="260" alt="NIEBO page in colour: direction dial with the sun, solar noon, moon, climb"> | <img src="docs/images/sky-mono.png" width="260" alt="NIEBO page in mono"> | <img src="docs/images/sky-night.png" width="260" alt="NIEBO page at night, amber"> |
 
 ### Tap zones
 
@@ -107,7 +115,7 @@ Tap the moon phase (left of the hours). What each line means: [manual, TEREN pag
 | compass icon (right end of the steps pill) | Compass | 104 × 54 |
 | heart rate | Heart rate | 141 × 62 |
 | altitude | Barometer / altimeter | 141 × 62 |
-| moon phase | TEREN page, with the flashlight and diagnostics (tap outside the buttons to close) | 52 × 84 |
+| moon phase | TEREN page, with the trip start, NIEBO, the flashlight and diagnostics (tap outside the buttons to close) | 52 × 84 |
 
 The screen is 454 × 454 px. Zones never overlap and neighbouring rows are at most 2 px apart, so a tap between rows
 almost always opens something. Tests check on every change that zones do not overlap and that this table matches the code.
