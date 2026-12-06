@@ -31,7 +31,7 @@ const STORM_VIBRATE = true
 /** Seconds ring: runs for this many seconds after the screen turns on, then hides (0 = always runs). */
 const SECONDS_RUN_S = 10
 
-/** Version mark (e.g. "v1.7.2" right of the S): shown for this many seconds after a wake, then hidden (0 = never).
+/** Version mark (e.g. "v1.7.3" right of the S): shown for this many seconds after a wake, then hidden (0 = never).
  *  10 = as long as the seconds ring, so it costs no extra timer. */
 const VERSION_SHOW_S = 10
 
@@ -60,9 +60,9 @@ const APPS = {
 const ZONES = [
   [66, 178, 152, 84, APPS.alarm], // hours
   [236, 178, 152, 84, APPS.timer], // minutes
-  [88, 76, 137, 52, APPS.pressure], // air pressure
-  [229, 76, 137, 52, APPS.weather], // weather + temperature
-  [136, 30, 182, 46, APPS.battery], // battery
+  [79, 76, 146, 52, APPS.pressure], // air pressure
+  [229, 76, 146, 52, APPS.weather], // weather + temperature
+  [116, 30, 222, 46, APPS.battery], // battery
   [54, 128, 346, 50, APPS.weather], // UV + humidity + sun countdown: the whole row
   [26, 262, 124, 48, APPS.sun], // sunrise
   [304, 262, 124, 48, APPS.sun], // sunset
@@ -343,13 +343,13 @@ function buildFace(p) {
     type: hmUI.data_type.BATTERY,
     show_level: NORMAL
   }))
-  add(numberWidget(p, L.battery.text_x, L.battery, 'b', hmUI.data_type.BATTERY, { unit: 'b_pct.png', w: 80 }))
+  add(numberWidget(p, L.battery.text_x, L.battery, 'b', hmUI.data_type.BATTERY, { unit: 'b_pct.png', w: 100 }))
   const batteryTilde = img(L.battery.days_x, topOf(L.battery, 'bd'), 'bd_tilde.png')
-  const batteryDays = textWidget(L.battery.days_x + IMG.bd.tilde_w, L.battery, 'bd', 90, { dot: 'bd_unit.png' })
+  const batteryDays = textWidget(L.battery.days_x + IMG.bd.tilde_w, L.battery, 'bd', 110, { dot: 'bd_unit.png' })
 
   // --- pressure (gauge icon until there are 3 hours of readings, then the trend arrow) | weather
   const trendIcon = img(L.trend.center[0] - 15, L.trend.center[1] - 15, 'baro.png')
-  add(numberWidget(p, L.pressure.x, L.pressure, 'p', dataType('ALTIMETER'), { unit: 'p_unit.png', w: 103 }))
+  add(numberWidget(p, L.pressure.x, L.pressure, 'p', dataType('ALTIMETER'), { unit: 'p_unit.png', w: 110 }))
   const wi = L.weather_icon
   add(hmUI.createWidget(hmUI.widget.IMG_LEVEL, {
     x: wi.center[0] - wi.w / 2,

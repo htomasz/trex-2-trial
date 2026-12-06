@@ -583,11 +583,11 @@ test('install guides: name the real installer files and the same Zepp steps as t
   assert.match(release, /cp docs\/install\.md docs\/install\.en\.md/, 'the release package ships the install guides')
 })
 
-test('v1.7.2: battery, pressure, steps, heart rate and the UV row use the bigger digits and stay in their place', () => {
+test('v1.7.2+: battery, pressure, steps, heart rate and the UV row use the bigger digits and stay in their place', () => {
   const sim = simulate('color', 'day')
   const L = JSON.parse(readFileSync(join(root, 'tools', 'layout.json'), 'utf8'))
   const size = L.layout
-  assert.ok(size.battery.size >= 22 && size.pressure.size >= 30 && size.steps.size >= 36 && size.heart.size >= 30)
+  assert.ok(size.battery.size >= 27 && size.pressure.size >= 34 && size.steps.size >= 36 && size.heart.size >= 30)
   assert.ok(size.uv.size >= 28 && size.humidity.size >= 28 && size.dusk.size >= 28 && size.uv.label_size >= 17)
   const byType = (t) => sim.widgets.find((w) => w.type === 'W.TEXT_IMG' && String(w.opts.type) === t)
   const pressure = byType('D.ALTIMETER')
@@ -603,4 +603,12 @@ test('v1.7.2: battery, pressure, steps, heart rate and the UV row use the bigger
   assert.ok(w('p', 4, 23) <= pressure.opts.w, '"1038 hPa" does not fit')
   assert.ok(w('hb', 3, 30) <= heart.opts.w, '"188 bpm" does not fit')
   assert.ok(w('st', 5, 0) <= steps.opts.w, '"28888" steps do not fit')
+  // battery row: "100%" and "~25 dni" stay inside the rim ticks (inner radius 210 around 227,227)
+  const bt = size.battery
+  const top = bt.baseline - img.b.ascent + 2 // top of the digits (the cell has 2 px of padding above)
+  const half = Math.sqrt(210 ** 2 - (227 - top) ** 2)
+  assert.ok(bt.icon[0] >= 227 - half, 'battery icon reaches the rim ticks')
+  const daysEnd = bt.days_x + img.bd.tilde_w + 2 * img.bd.tab_w + 44 // bd_unit.png (" dni") is 44 px wide
+  assert.ok(daysEnd <= 227 + half, '"~25 dni" reaches the rim ticks')
+  assert.ok(bt.baseline <= 72, 'battery row runs into the pressure pill')
 })

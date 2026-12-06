@@ -21,9 +21,9 @@
    "tab_w": 66
   },
   "p": {
-   "cell_h": 26,
-   "ascent": 24,
-   "tab_w": 19
+   "cell_h": 29,
+   "ascent": 27,
+   "tab_w": 21
   },
   "t": {
    "cell_h": 25,
@@ -56,15 +56,15 @@
    "tab_w": 19
   },
   "b": {
-   "cell_h": 20,
-   "ascent": 18,
-   "tab_w": 14
+   "cell_h": 24,
+   "ascent": 22,
+   "tab_w": 17
   },
   "bd": {
-   "cell_h": 20,
-   "ascent": 18,
-   "tab_w": 14,
-   "tilde_w": 11
+   "cell_h": 24,
+   "ascent": 22,
+   "tab_w": 17,
+   "tilde_w": 14
   },
   "a": {
    "cell_h": 21,
@@ -89,7 +89,7 @@
    "h_w": 17
   },
   "version": {
-   "text": "v1.7.2",
+   "text": "v1.7.3",
    "ascent": 13
   }
  },
@@ -344,20 +344,20 @@
    "stroke": 1.6
   },
   "battery": {
-   "baseline": 63,
-   "size": 22,
+   "baseline": 70,
+   "size": 27,
    "gap": 12,
    "icon": [
-    142,
-    49
+    119,
+    54
    ],
-   "text_x": 174,
-   "days_x": 252
+   "text_x": 151,
+   "days_x": 244
   },
   "pressure": {
-   "x": 122,
-   "baseline": 113,
-   "size": 30
+   "x": 114,
+   "baseline": 115,
+   "size": 34
   },
   "weather_icon": {
    "center": [
@@ -400,7 +400,7 @@
   },
   "trend": {
    "center": [
-    108,
+    98,
     102
    ]
   },

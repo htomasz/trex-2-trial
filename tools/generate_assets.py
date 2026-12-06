@@ -65,18 +65,19 @@ NIGHT_DOT = "#ffb000"
 # ---- layout (single source of truth, also exported to tools/layout.json) --
 L = {
     "time": {"baseline": 262, "hours_right": 213, "minutes_left": 242, "size": 102, "stroke": 1.6},
-    # battery: icon, percent and estimated days left (x positions computed in place_rows(), room for "100%")
+    # battery: icon, percent and estimated days left (x positions computed in place_rows(), room for "100%" and "~25 dni";
+    # baseline 70 keeps the row clear of the rim ticks and 8 px above the pressure pill)
     # v1.7.2: battery, pressure, steps and heart rate in bigger digits (easier to read at any age)
-    "battery": {"baseline": 63, "size": 22, "gap": 12},
-    # pressure: the top pill is 28 px wider than before so "1038 hPa" fits next to the trend arrow
-    "pressure": {"x": 122, "baseline": 113, "size": 30},
+    "battery": {"baseline": 70, "size": 27, "gap": 12},
+    # pressure: the top pill reaches almost to the rim (81..373) so "1038 hPa" fits next to the trend arrow
+    "pressure": {"x": 114, "baseline": 115, "size": 34},
     "weather_icon": {"center": [255, 102], "w": 48, "h": 44},
     "temp": {"x": 287, "baseline": 113, "size": 28},
     # UV + humidity + time to dusk row (x positions are computed in place_rows(), room for "11" and "100%")
     "uv": {"baseline": 164, "size": 28, "label_size": 17, "gap": 24},
     "humidity": {"baseline": 164, "size": 28},
     "dusk": {"baseline": 164, "size": 28},
-    "trend": {"center": [108, 102]},
+    "trend": {"center": [98, 102]},
     # sunrise left of the hours, sunset right of the minutes, in one row with the date
     "sunrise": {"baseline": 295, "size": 26.6},
     "sunset": {"baseline": 295, "size": 26.6},
@@ -198,7 +199,7 @@ def glyphs_w(text: str, size: float, h_space: float = 0) -> int:
 def place_rows() -> None:
     """Fill in x positions that depend on font metrics (sample values as shown on the watch)."""
     bt = L["battery"]
-    a = 27 + 5 + glyphs_w("100%", bt["size"]) + bt["gap"] + glyphs_w("~9", bt["size"]) + text_w(" dni", bt["size"])
+    a = 27 + 5 + glyphs_w("100%", bt["size"]) + bt["gap"] + glyphs_w("~25", bt["size"]) + text_w(" dni", bt["size"])
     x0 = 227 - a / 2
     bt["icon"] = [rnd(x0), rnd(bt["baseline"] - cap_height(bt["size"]) / 2 - 6.5)]
     bt["text_x"] = rnd(x0 + 32)
@@ -399,7 +400,7 @@ def background_full() -> str:
         x, y = P(ang, 194 if len(lab) == 1 else 192)
         o.append(txt(f"{x:.1f}", f"{y+sz*0.36:.1f}", lab, sz, col))
     # top pill: pressure | weather
-    o.append(f'<rect x="90" y="78" width="274" height="48" rx="24" fill="none" stroke="{SAND}" stroke-opacity=".3"/>')
+    o.append(f'<rect x="81" y="78" width="292" height="48" rx="24" fill="none" stroke="{SAND}" stroke-opacity=".3"/>')
     o.append(f'<line x1="227" y1="88" x2="227" y2="116" stroke="{SAND}" stroke-opacity=".3"/>')
     # info row: UV, humidity, sunrise, sunset
     u, h = L["uv"], L["humidity"]

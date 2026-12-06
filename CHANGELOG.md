@@ -6,6 +6,14 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.7.3] - 2026-12-06
+
+### Changed
+- Battery and the battery-days estimate 22 -> 27 px, air pressure 30 -> 34 px: as big as fits without dropping the
+  "hPa" unit or the battery icon. The battery row is centred for "100%" and "~25 dni" and sits a little lower
+  (clear of the rim ticks); the pressure | weather pill reaches almost to the rim (x 81..373).
+- Tap zones: battery 222 × 46, pressure and weather 146 × 52 each.
+
 ## [1.7.2] - 2026-12-06
 
 ### Changed
@@ -275,7 +283,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - One-click installers for Windows, macOS and Linux.
 - Asset generator, simulator-based tests, preview renderer and CI.
 
-[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.7.2...HEAD
+[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.7.3...HEAD
+[1.7.3]: https://github.com/htomasz/trex-2-trial/compare/v1.7.2...v1.7.3
 [1.7.2]: https://github.com/htomasz/trex-2-trial/compare/v1.7.1...v1.7.2
 [1.7.1]: https://github.com/htomasz/trex-2-trial/compare/v1.7.0...v1.7.1
 [1.7.0]: https://github.com/htomasz/trex-2-trial/compare/v1.6.9...v1.7.0
