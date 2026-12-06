@@ -33,7 +33,7 @@ const TURN_VIBRATE = true
 /** Seconds ring: runs for this many seconds after the screen turns on, then hides (0 = always runs). */
 const SECONDS_RUN_S = 10
 
-/** Version mark (e.g. "v1.9.6" right of the S): shown for this many seconds after a wake, then hidden (0 = never).
+/** Version mark (e.g. "v1.9.7" right of the S): shown for this many seconds after a wake, then hidden (0 = never).
  *  10 = as long as the seconds ring, so it costs no extra timer. */
 const VERSION_SHOW_S = 10
 
@@ -84,7 +84,7 @@ const APPS = {
 
 /** Tap zones: [x, y, w, h, app]. Kept in sync with docs/images/zones.png. */
 const ZONES = [
-  [66, 178, 152, 84, APPS.alarm], // hours
+  [86, 178, 132, 84, APPS.alarm], // hours (the digits start at x 100)
   [236, 178, 152, 84, APPS.timer], // minutes
   [79, 76, 146, 52, APPS.pressure], // air pressure
   [229, 76, 146, 52, APPS.weather], // weather + temperature
@@ -97,7 +97,7 @@ const ZONES = [
   [288, 310, 104, 54, APPS.compass], // compass icon at the right end of the steps pill: the watch's Compass app
   [84, 366, 141, 62, APPS.heart], // heart rate
   [229, 366, 141, 62, APPS.pressure], // altitude
-  [14, 178, 52, 84, 'terrain'] // moon phase: the TEREN page (pressure chart, daylight, moon, forecast, ...)
+  [14, 178, 72, 84, 'terrain'] // moon phase (28 px since 1.9.7, a wide zone: easy to hit): the TEREN page (pressure chart, daylight, moon, forecast, ...)
 ]
 
 // ---------------------------------------------------------------------------
@@ -721,8 +721,8 @@ function buildFace(p) {
   const moonType = dataType('MOON')
   if (moonType !== null) {
     add(hmUI.createWidget(hmUI.widget.IMG_LEVEL, {
-      x: L.moon.center[0] - 11,
-      y: L.moon.center[1] - 11,
+      x: L.moon.center[0] - L.moon.size / 2,
+      y: L.moon.center[1] - L.moon.size / 2,
       image_array: range(30, (i) => `${p}moon_${i}.png`),
       image_length: 30,
       type: moonType,

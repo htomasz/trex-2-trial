@@ -87,7 +87,7 @@ L = {
     "alarm_icon": {"center": [396, 190.5]},
     # next alarm in two lines: hour above, minutes below (bold)
     "alarm_time": {"center_x": 396, "hour_baseline": 236, "minute_baseline": 261, "size": 22, "stroke": 0.5},
-    "moon": {"center": [58, 190.5], "r": 9},
+    "moon": {"center": [60, 197], "r": 14, "size": 32},  # v62 B: 28 px, a bit lower, on the hours' height
     "date": {"baseline": 298, "size": 32, "h_space": 1},
     "steps": {"x": 162, "baseline": 348, "size": 32},
     "heart": {"x": 136, "baseline": 399, "size": 32},
@@ -637,7 +637,7 @@ def face_assets(night_screen: bool) -> None:
 
     # moon phases (30)
     for i in range(30):
-        save_svg(f"moon_{i}.png", 22, 22, moon_phase_svg(11, 11, 9, i / 30, SAND))
+        save_svg(f"moon_{i}.png", 32, 32, moon_phase_svg(16, 16, 14, i / 30, SAND).replace('stroke-width="1.6"', 'stroke-width="2.2"'))
 
     # version mark right of the S: "v" + the version from package.json (dim, shown briefly after a wake)
     v = L["version"]

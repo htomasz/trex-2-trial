@@ -69,7 +69,7 @@ steps pill: the watch's Compass app opens.
 | pressure | Barometer / altimeter | 146 × 52 |
 | weather and temperature | Weather | 146 × 52 |
 | the whole UV, humidity and time-to-dusk (or sunrise) row | Weather | 346 × 50 |
-| hours | Alarm | 152 × 84 |
+| hours | Alarm | 132 × 84 |
 | minutes | Countdown timer | 152 × 84 |
 | sunrise | Sun and moon | 124 × 48 |
 | date | Calendar | 154 × 48 |
@@ -78,7 +78,7 @@ steps pill: the watch's Compass app opens.
 | compass icon (right end of the steps pill) | Compass | 104 × 54 |
 | heart rate | Heart rate | 141 × 62 |
 | altitude | Barometer / altimeter | 141 × 62 |
-| moon phase | TEREN page, with the trip start, NIEBO, the flashlight and diagnostics (tap outside the buttons to close) | 52 × 84 |
+| moon phase | TEREN page, with the trip start, NIEBO, the flashlight and diagnostics (tap outside the buttons to close) | 72 × 84 |
 
 The screen is 454 × 454 px. Zones never overlap and neighbouring rows are at most 2 px apart, so a tap between rows
 almost always opens something. Tests check on every change that zones do not overlap and that this table matches the code.

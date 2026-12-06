@@ -6,6 +6,12 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.9.7] - 2026-12-06
+
+### Changed
+- Moon phase (opens the TEREN page) 28 px instead of 18 px, a bit lower, on the hours' height (v62 variant B); its
+  tap zone is 72 × 84 instead of 52 × 84, the hours zone starts at x 86 (132 × 84; the digits start at x 100).
+
 ## [1.9.6] - 2026-12-06
 
 ### Added
@@ -445,7 +451,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - One-click installers for Windows, macOS and Linux.
 - Asset generator, simulator-based tests, preview renderer and CI.
 
-[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.9.6...HEAD
+[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.9.7...HEAD
+[1.9.7]: https://github.com/htomasz/trex-2-trial/compare/v1.9.6...v1.9.7
 [1.9.6]: https://github.com/htomasz/trex-2-trial/compare/v1.9.5...v1.9.6
 [1.9.5]: https://github.com/htomasz/trex-2-trial/compare/v1.9.4...v1.9.5
 [1.9.4]: https://github.com/htomasz/trex-2-trial/compare/v1.9.3...v1.9.4

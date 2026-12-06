@@ -118,7 +118,7 @@ Przycisk ze słońcem otwiera stronę NIEBO: [instrukcja, Strona NIEBO](docs/man
 | ciśnienie | Barometr / wysokościomierz | 146 × 52 |
 | pogodę i temperaturę | Pogoda | 146 × 52 |
 | cały wiersz UV, wilgotności i czasu do zmroku lub wschodu | Pogoda | 346 × 50 |
-| godziny | Alarm | 152 × 84 |
+| godziny | Alarm | 132 × 84 |
 | minuty | Odliczanie (timer) | 152 × 84 |
 | wschód słońca | Słońce i księżyc | 124 × 48 |
 | datę | Kalendarz | 154 × 48 |
@@ -127,7 +127,7 @@ Przycisk ze słońcem otwiera stronę NIEBO: [instrukcja, Strona NIEBO](docs/man
 | ikona kompasu (prawy koniec pigułki kroków) | Kompas | 104 × 54 |
 | tętno | Tętno | 141 × 62 |
 | wysokość | Barometr / wysokościomierz | 141 × 62 |
-| fazę księżyca | Strona TEREN, a z niej start wyprawy, NIEBO, latarka i diagnostyka (dotknij poza przyciskami, by zamknąć) | 52 × 84 |
+| fazę księżyca | Strona TEREN, a z niej start wyprawy, NIEBO, latarka i diagnostyka (dotknij poza przyciskami, by zamknąć) | 72 × 84 |
 
 Tarcza ma 454 × 454 px. Strefy się nie nakładają, a między sąsiednimi wierszami są najwyżej 2 px przerwy, więc dotyk
 między wierszami prawie zawsze coś otwiera. Testy pilnują przy każdej zmianie, że strefy się nie nakładają i że ta tabela zgadza się z kodem.
