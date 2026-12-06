@@ -93,12 +93,17 @@ Tap the moon phase (left of the hours). What each line means: [manual, TEREN pag
 | <img src="docs/images/terrain.png" width="260" alt="TEREN page in colour: 24-hour pressure chart, light until, turn back by, 3-day forecast, SpO2 and stress, round buttons"> | <img src="docs/images/terrain-mono.png" width="260" alt="TEREN page in mono"> | <img src="docs/images/terrain-night.png" width="260" alt="TEREN page at night, amber, light from civil dawn"> |
 
 **Flag (turn back before dark).** Tap the flag at the start: the page shows `zawracaj o …` (turn back by, halfway to
-civil dusk), and after that time `wracaj teraz` (go back now). A second tap ends the trip. It is shown only on the
-TEREN page (no vibration). Step by step: [manual, Flag](docs/manual.en.md#flag-turn-back-before-dark).
+civil dusk), and after that time `wracaj teraz` (go back now). A second tap ends the trip. On the main face, in the
+UV row, a flag shows the time left until you turn back. After that time the pressure and weather pill turns into a big
+**WRACAJ TERAZ** (go back now) and the watch vibrates once. Step by step: [manual, Flag](docs/manual.en.md#flag-turn-back-before-dark).
 
 | <img src="docs/images/flag-off.png" width="56" alt="Empty flag in a thin ring"> | <img src="docs/images/flag-on.png" width="56" alt="Full bright disc with a black flag"> |
 | :-: | :-: |
 | no trip | trip on |
+
+| Before the turnaround | Go back now | Mono | Night |
+| :-: | :-: | :-: | :-: |
+| <img src="docs/images/trip.png" width="200" alt="Main face during a trip: a flag and 0h30 to the turnaround in the UV row"> | <img src="docs/images/trip-back.png" width="200" alt="After the turnaround: a full WRACAJ TERAZ pill instead of pressure and weather"> | <img src="docs/images/trip-back-mono.png" width="200" alt="WRACAJ TERAZ in mono"> | <img src="docs/images/trip-back-night.png" width="200" alt="WRACAJ TERAZ at night, amber"> |
 
 The sun button opens the NIEBO page: [manual, NIEBO page](docs/manual.en.md#niebo-page).
 

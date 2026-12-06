@@ -175,10 +175,19 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
         c: { day: `${t.year}-${t.month}-${t.day}`, up: 412, down: 380, max: 1245, ref: 410 }
       }
     })
-    : simulate(variant, scene)
+    : ['trip', 'back'].includes(action)
+        ? simulate(variant, scene, {
+          history: {
+            p: pressureDay(nowMin),
+            b: [[nowMin - 1440, SENSORS.battery24hAgo]],
+            // trip: started 11:20, turn back at 13:47 (the day scene is 13:17); back: started 09:17, turn back at 12:45
+            start: action === 'trip' ? nowMin - 117 : nowMin - (t.hour * 60 + t.minute) + 557
+          }
+        })
+        : simulate(variant, scene)
   const tap = (x, y) => sim.widgets.findLast((w) => w.type === 'W.BUTTON' && w.visible && w.opts.x <= x &&
     x < w.opts.x + w.opts.w && w.opts.y <= y && y < w.opts.y + w.opts.h).opts.click_func()
-  if (action === 'reveal') {
+  if (action === 'reveal' || ((action === 'trip' || action === 'back') && scene === 'night')) {
     sim.widgets.find((w) => w.type === 'W.BUTTON' && w.visible && w.opts.w === 454).opts.click_func()
   } else if (page) {
     if (sim.widgets.some((w) => w.type === 'W.BUTTON' && w.visible && w.opts.w === 454)) tap(227, 227) // night: wake the full face

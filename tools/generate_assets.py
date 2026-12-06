@@ -548,6 +548,16 @@ def face_assets(night_screen: bool) -> None:
     save_svg("dawn.png", 22, 22, ic_sunrise(11, 17, ARROW))
     # time to civil dusk (the end of real daylight, about 40 min after sunset): the sun just below the horizon
     save_svg("civil.png", 22, 22, ic_civil_dusk(11, 9, ARROW))
+    # trip on (TEREN flag), before the turnaround: a flag and the time left until you turn back
+    save_svg("turn.png", 22, 22, f'<line x1="6" y1="2" x2="6" y2="21" stroke="{ARROW}" stroke-width="2.6" stroke-linecap="round"/>'
+             f'<path d="M7.3,2 L19,6.8 L7.3,11.6 Z" fill="{ARROW}"/>')
+    # after the turnaround the pressure / weather pill turns into a full bright "WRACAJ TERAZ" (go back now):
+    # a filled pill, not an outline, so it stands out by shape too (mono, colour blindness)
+    back = Image.new("RGBA", (296 * SS, 52 * SS), (0, 0, 0, 0))
+    bd = ImageDraw.Draw(back)
+    bd.rounded_rectangle([0, 0, 296 * SS - 1, 52 * SS - 1], radius=26 * SS, fill=ACC)
+    bd.text((148 * SS, 26 * SS), "WRACAJ TERAZ", font=font(34), fill=(0, 0, 0, 255), anchor="mm")
+    back.resize((296, 52), Image.LANCZOS).save(OUT / "back.png")
 
     # TEREN page (tap on the moon phase): rise / set arrows, a moon icon and the outline of its two buttons
     save_svg("t_moon.png", 24, 24, moon_phase_svg(12, 12, 10, 0.25, SAND))

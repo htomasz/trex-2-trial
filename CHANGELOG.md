@@ -6,6 +6,15 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.9.6] - 2026-12-06
+
+### Added
+- Main face during a trip (flag on the TEREN page): the UV row shows a flag and the time to the turnaround instead of
+  the time to dusk. After the turnaround the pressure and weather pill becomes a full, bright "WRACAJ TERAZ"
+  (filled shape, readable in colour, mono and at night), the UV row shows the time to dusk again, and the watch
+  vibrates once per trip (`TURN_VIBRATE`, the first time the face is on screen after the turnaround: faces do not
+  run in the background). Without the flag nothing changes. Previews `docs/images/trip*.png` in README PL/EN.
+
 ## [1.9.5] - 2026-12-06
 
 ### Added
@@ -436,7 +445,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - One-click installers for Windows, macOS and Linux.
 - Asset generator, simulator-based tests, preview renderer and CI.
 
-[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.9.5...HEAD
+[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.9.6...HEAD
+[1.9.6]: https://github.com/htomasz/trex-2-trial/compare/v1.9.5...v1.9.6
 [1.9.5]: https://github.com/htomasz/trex-2-trial/compare/v1.9.4...v1.9.5
 [1.9.4]: https://github.com/htomasz/trex-2-trial/compare/v1.9.3...v1.9.4
 [1.9.3]: https://github.com/htomasz/trex-2-trial/compare/v1.9.2...v1.9.3

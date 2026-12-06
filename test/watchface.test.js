@@ -919,3 +919,46 @@ test('CI: dependency review is skipped with a warning (not "Forbidden") when the
   assert.match(job, /::warning::Dependency review skipped/)
   assert.match(job, /- if: steps\.graph\.outputs\.ok == 'true'\n\s+uses: actions\/dependency-review-action@[0-9a-f]{40}/)
 })
+
+test('trip on the main face: flag + time to the turnaround, then "WRACAJ TERAZ" and one buzz per trip', () => {
+  const nowMin = Math.floor(Date.UTC(2026, 11, 5, 13, 17) / 60000) // the day scene, civil dusk 16:14
+  const run = (start) => simulate('mono', 'day', { history: { p: [], b: [], start } })
+  const back = (sim) => sim.widgets.filter((w) => w.type === 'W.IMG' && w.opts.src === 'back.png')
+  const dusk = (sim) => sim.widgets.find((w) => w.type === 'W.IMG' && /^(civil|dusk|dawn|turn)\.png$/.test(w.opts.src))
+  const duskText = (sim) => sim.widgets.find((w) => w.type === 'W.TEXT_IMG' && w.opts.dot_image === 'k_h.png')
+
+  const none = run(0)
+  assert.equal(dusk(none).opts.src, 'civil.png', 'no trip: time to civil dusk as before')
+  assert.equal(duskText(none).opts.text, '2.57')
+  assert.equal(back(none).length, 1)
+  assert.equal(back(none)[0].visible, false, 'no trip: the pressure pill stays')
+  assert.deepEqual(none.vibrations, [])
+
+  const before = run(nowMin - 117) // 11:20 -> turn back at 13:47
+  assert.equal(dusk(before).opts.src, 'turn.png', 'trip on: the flag')
+  assert.equal(duskText(before).opts.text, '0.30', '30 min to the turnaround')
+  assert.equal(back(before)[0].visible, false)
+  assert.deepEqual(before.vibrations, [])
+
+  const after = run(nowMin - 240) // 09:17 -> turn back at 12:45
+  assert.equal(back(after)[0].visible, true, '"WRACAJ TERAZ" over the pressure pill')
+  assert.equal(dusk(after).opts.src, 'civil.png', 'on the way back: time to dusk again')
+  assert.deepEqual(after.vibrations, [9], 'one buzz')
+  after.widgets.find((w) => w.type === 'W.WIDGET_DELEGATE').opts.resume_call()
+  assert.deepEqual(after.vibrations, [9], 'only once per trip, not on every wake')
+  assert.equal(JSON.parse(after.store.get('trail.history')).turnBuzz, nowMin - 240, 'saved, so a restart does not buzz again')
+
+  const tap = (sim, x, y) => sim.widgets.filter((w) => w.type === 'W.BUTTON' && w.visible &&
+    w.opts.x <= x && x < w.opts.x + w.opts.w && w.opts.y <= y && y < w.opts.y + w.opts.h).at(-1).opts.click_func()
+  tap(after, 20, 200) // TEREN
+  tap(after, 48, 196) // end the trip
+  assert.equal(back(after)[0].visible, false, 'trip ended: the pressure pill is back at once')
+  for (const name of ['back.png', 'turn.png']) {
+    for (const dir of ['', 'night/']) assert.ok(existsSync(join(root, 'faces', 'mono', 'assets', 'trex2', dir, name)), `${dir}${name}`)
+  }
+  for (const name of ['trip.png', 'trip-back.png', 'trip-back-mono.png', 'trip-back-night.png']) {
+    for (const doc of ['README.md', 'README.en.md']) {
+      assert.ok(readFileSync(join(root, doc), 'utf8').includes(`docs/images/${name}`), `${name} is not shown in ${doc}`)
+    }
+  }
+})

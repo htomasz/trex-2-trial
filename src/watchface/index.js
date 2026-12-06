@@ -27,11 +27,13 @@ const FAST_FALL_HPA = 3
 
 /** Storm warning: vibrate once (four short pulses) when the face shows a new fast pressure fall. */
 const STORM_VIBRATE = true
+/** Turnaround (TEREN flag): vibrate once per trip when the face first shows "WRACAJ TERAZ". */
+const TURN_VIBRATE = true
 
 /** Seconds ring: runs for this many seconds after the screen turns on, then hides (0 = always runs). */
 const SECONDS_RUN_S = 10
 
-/** Version mark (e.g. "v1.9.5" right of the S): shown for this many seconds after a wake, then hidden (0 = never).
+/** Version mark (e.g. "v1.9.6" right of the S): shown for this many seconds after a wake, then hidden (0 = never).
  *  10 = as long as the seconds ring, so it costs no extra timer. */
 const VERSION_SHOW_S = 10
 
@@ -702,6 +704,8 @@ function buildFace(p) {
   add(numberWidget(p, L.temp.x, L.temp, 't', hmUI.data_type.WEATHER_CURRENT, {
     unit: 't_unit.png', negative: 't_minus.png', invalid: 't_invalid.png', w: 84
   }))
+  // trip on and past the turnaround: "WRACAJ TERAZ" covers the pressure / weather pill (hidden otherwise)
+  const back = img(79, 76, 'back.png')
 
   // --- UV, humidity, time to dusk or (at night) to sunrise ("2h15" is the text "2.15" with the "." drawn as "h")
   add(numberWidget(p, L.uv.x, L.uv, 's', dataType('UVI'), { invalid: 's_invalid.png', w: 50 }))
@@ -766,7 +770,7 @@ function buildFace(p) {
   const v = L.version
   const version = img(v.x, v.baseline - IMG.version.ascent, 'version.png')
 
-  return { p, all, batteryTilde, batteryDays, trendIcon, duskIcon, duskText, date, secMark, version }
+  return { p, all, batteryTilde, batteryDays, trendIcon, duskIcon, duskText, back, date, secMark, version }
 }
 
 // ---------------------------------------------------------------------------
@@ -902,6 +906,25 @@ WatchFace({
       }
       show(f.duskIcon, sun !== null)
       show(f.duskText, sun !== null)
+
+      // trip on (TEREN flag): flag + time to the turnaround instead of time to dusk; after it "WRACAJ TERAZ"
+      // over the pressure pill and one vibration per trip (only while the face is on screen: no background)
+      const local = time.hour * 60 + time.minute
+      const started = startToday(now, local)
+      const turn = started !== null && civil ? turnaround(started, toMin(civil.sunset)) : null
+      if (turn !== null && local < turn) {
+        f.duskIcon.setProperty(hmUI.prop.SRC, f.p + 'turn.png')
+        f.duskText.setProperty(hmUI.prop.TEXT, `${Math.floor((turn - local) / 60)}.${pad2((turn - local) % 60)}`)
+        show(f.duskIcon, true)
+        show(f.duskText, true)
+      }
+      const goBack = turn !== null && local >= turn
+      show(f.back, goBack)
+      if (goBack && history.turnBuzz !== history.start) {
+        history.turnBuzz = history.start
+        changed = true
+        if (TURN_VIBRATE) buzz()
+      }
 
       const hpa = readPressure(baro)
       if (hpa !== null) {
@@ -1144,6 +1167,7 @@ WatchFace({
       const local = time.hour * 60 + time.minute
       history.start = startToday(now, local) === null ? now : 0 // a second tap ends the trip
       saveHistory(history)
+      updateExtras() // the main face under the page: flag countdown or back to time to dusk
       openTerrain()
     }
 

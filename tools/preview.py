@@ -191,6 +191,11 @@ def main() -> None:
     render("mono", "day", action="terrain").save(DOCS / "terrain-mono.png")
     render("color", "night", action="terrain").save(DOCS / "terrain-night.png")
     render("color", "day", action="torch").save(DOCS / "flashlight.png")
+    # main face during a trip (TEREN flag): flag + time to the turnaround, then "WRACAJ TERAZ"
+    render("color", "day", action="trip").save(DOCS / "trip.png")
+    render("color", "day", action="back").save(DOCS / "trip-back.png")
+    render("mono", "day", action="back").save(DOCS / "trip-back-mono.png")
+    render("color", "night", action="back").save(DOCS / "trip-back-night.png")
     # the start flag's two states (mono, as most watches run it), twice the real size, for the manuals
     for name, src in (("flag-off.png", "b_start.png"), ("flag-on.png", "b_start_on.png")):
         icon = Image.open(ROOT / "faces" / "mono" / "assets" / "trex2" / src).convert("RGBA")

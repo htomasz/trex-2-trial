@@ -92,12 +92,17 @@ Dotknij fazy księżyca (z lewej strony godziny). Opis wierszy: [instrukcja, Str
 | <img src="docs/images/terrain.png" width="260" alt="Strona TEREN w kolorze: wykres ciśnienia z 24 h, jasno do, zawracaj o, pogoda na 3 dni, SpO2 i stres, okrągłe przyciski"> | <img src="docs/images/terrain-mono.png" width="260" alt="Strona TEREN w monochromie"> | <img src="docs/images/terrain-night.png" width="260" alt="Strona TEREN nocą, bursztynowa, jasno od świtu cywilnego"> |
 
 **Flaga (zawracanie przed zmrokiem).** Na starcie dotknij flagi: strona pokaże `zawracaj o …` (połowa czasu do zmierzchu
-cywilnego), a po tej godzinie `wracaj teraz`. Drugie dotknięcie kończy wyprawę. Napis jest tylko na stronie TEREN
-(bez wibracji). Krok po kroku: [instrukcja, Flaga](docs/manual.md#flaga-zawracanie-przed-zmrokiem).
+cywilnego), a po tej godzinie `wracaj teraz`. Drugie dotknięcie kończy wyprawę. Na tarczy głównej, w rzędzie UV,
+widać wtedy flagę i czas do zawrócenia. Po tym czasie pigułka ciśnienia i pogody zmienia się na duże **WRACAJ TERAZ**,
+a zegarek raz wibruje. Krok po kroku: [instrukcja, Flaga](docs/manual.md#flaga-zawracanie-przed-zmrokiem).
 
 | <img src="docs/images/flag-off.png" width="56" alt="Pusta flaga w cienkim kółku"> | <img src="docs/images/flag-on.png" width="56" alt="Pełne jasne koło z czarną flagą"> |
 | :-: | :-: |
 | wyprawa wyłączona | wyprawa trwa |
+
+| Przed zawróceniem | Wracaj teraz | Monochrom | Noc |
+| :-: | :-: | :-: | :-: |
+| <img src="docs/images/trip.png" width="200" alt="Tarcza w trakcie wyprawy: flaga i 0h30 do zawrócenia w rzędzie UV"> | <img src="docs/images/trip-back.png" width="200" alt="Po czasie zawracania: pełna pigułka WRACAJ TERAZ zamiast ciśnienia i pogody"> | <img src="docs/images/trip-back-mono.png" width="200" alt="WRACAJ TERAZ w monochromie"> | <img src="docs/images/trip-back-night.png" width="200" alt="WRACAJ TERAZ nocą, bursztynowo"> |
 
 Przycisk ze słońcem otwiera stronę NIEBO: [instrukcja, Strona NIEBO](docs/manual.md#strona-niebo).
 

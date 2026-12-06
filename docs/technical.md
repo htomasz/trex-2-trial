@@ -127,6 +127,9 @@ Tests compare these with the values above (`test/watchface.test.js`, *sky*).
 
 ### TEREN and NIEBO (1.9.0)
 
+- **Main face during a trip**: `updateExtras` puts `turn.png` + the time to the turnaround in the dusk slot; after it
+  `back.png` (296 × 52, filled, over the pressure pill) is shown and `buzz()` runs once per trip (`history.turnBuzz` =
+  the start it buzzed for; `TURN_VIBRATE`). The flag button calls `updateExtras` so the face changes at once.
 - **Turnaround**: `history.start` (UTC minute, flash) set by the flag button; `turnaround(start, dusk) = start + (dusk - start) / 2`
   in local minutes. A start from another day is ignored; a second tap writes 0.
 - **Sun direction**: `sunAzimuth` (hour angle from UTC, longitude and the equation of time); sunrise/sunset azimuth from

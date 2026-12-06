@@ -40,7 +40,7 @@ Instalacja i aktualizacja: [instrukcja instalacji krok po kroku](install.md).
 | 4 | Pogoda | Ikona pogody i temperatura. |
 | 5 | UV | Indeks UV (0–11+). |
 | 6 | Wilgotność | Wilgotność powietrza w %. |
-| 7 | Do zmierzchu / do świtu | W dzień czas do zmierzchu cywilnego (`2h57`, słońce pod horyzontem), w nocy czas do świtu cywilnego (`14h02` z ikoną wschodzącego słońca). |
+| 7 | Do zmierzchu / do świtu | W dzień czas do zmierzchu cywilnego (`2h57`, słońce pod horyzontem), w nocy czas do świtu cywilnego (`14h02` z ikoną wschodzącego słońca). W trakcie wyprawy (flaga na stronie TEREN): flaga i czas do zawrócenia. |
 | 8 | Faza księżyca | Aktualna faza księżyca. Dotknięcie otwiera [stronę TEREN](#strona-teren). |
 | 9 | Godziny | Duże, pogrubione cyfry. |
 | 10 | Minuty | Duże, pogrubione cyfry. |
@@ -283,8 +283,16 @@ W nocy (22–6) strona jest bursztynowa jak cała tarcza.
 5. **Koniec**: dotknij flagi drugi raz. Flaga znów jest pusta, a strona pokazuje `zmierzch za …`
    i `na starcie dotknij flagi`. Jeśli zapomnisz, start z poprzedniego dnia znika sam.
 
-Ważne: napisy `zawracaj o` i `wracaj teraz` widać **tylko na stronie TEREN**. Zegarek nie wibruje i nie przypomina
-sam, więc zerknij na TEREN w trakcie wyjścia. Obliczenie zakłada, że powrót trwa tyle co droga tam;
+**Na tarczy głównej** (gdy flaga jest włączona):
+
+| Przed zawróceniem | Po czasie zawracania |
+| :-: | :-: |
+| <img src="images/trip.png" width="220" alt="Flaga i 0h30 w rzędzie UV"> | <img src="images/trip-back.png" width="220" alt="WRACAJ TERAZ zamiast ciśnienia i pogody"> |
+| w rzędzie UV flaga i czas do zawrócenia (`0h30`) zamiast czasu do zmierzchu | pigułka ciśnienia i pogody zmienia się na pełne, jasne **WRACAJ TERAZ**; w rzędzie UV znów czas do zmierzchu (ile światła zostało na powrót) |
+
+Gdy tarcza pierwszy raz pokaże WRACAJ TERAZ, zegarek **raz wibruje** (cztery krótkie impulsy), tylko raz na wyprawę.
+Tarcza zegarka nie działa w tle, więc wibracja przychodzi przy pierwszym spojrzeniu na zegarek po czasie zawracania,
+a nie dokładnie o tej godzinie. Bez flagi tarcza wygląda jak zawsze. Obliczenie zakłada, że powrót trwa tyle co droga tam;
 po podejściu pod górę, z ciężkim plecakiem albo zimą zawróć wcześniej.
 
 ## Strona NIEBO

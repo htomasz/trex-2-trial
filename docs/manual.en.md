@@ -41,7 +41,7 @@ Installing and updating: [step-by-step installation guide](install.en.md).
 | 4 | Weather | Weather icon and temperature. |
 | 5 | UV | UV index (0–11+). |
 | 6 | Humidity | Relative humidity in %. |
-| 7 | Until dusk / dawn | By day the time until civil dusk (`2h57`, sun below the horizon), at night the time until civil dawn (`14h02` with a rising-sun icon). |
+| 7 | Until dusk / dawn | By day the time until civil dusk (`2h57`, sun below the horizon), at night the time until civil dawn (`14h02` with a rising-sun icon). During a trip (flag on the TEREN page): a flag and the time until you turn back. |
 | 8 | Moon phase | Current moon phase. A tap opens the [TEREN page](#teren-page). |
 | 9 | Hours | Large bold digits. |
 | 10 | Minutes | Large bold digits. |
@@ -283,8 +283,16 @@ At night (22–6) the page is amber like the whole face.
 5. **End**: tap the flag again. The flag is empty again and the page shows `zmierzch za …` and
    `na starcie dotknij flagi` (tap the flag at the start). If you forget, a start from an earlier day is dropped.
 
-Note: `zawracaj o` and `wracaj teraz` are shown **only on the TEREN page**. The watch does not vibrate or remind you,
-so check TEREN during the walk. It assumes the way back takes as long as the way out; after a climb, with a heavy pack
+**On the main face** (while the flag is on):
+
+| Before the turnaround | After the turnaround |
+| :-: | :-: |
+| <img src="images/trip.png" width="220" alt="A flag and 0h30 in the UV row"> | <img src="images/trip-back.png" width="220" alt="WRACAJ TERAZ instead of pressure and weather"> |
+| a flag and the time left until you turn back (`0h30`) in the UV row instead of the time to dusk | the pressure and weather pill becomes a full, bright **WRACAJ TERAZ** (go back now); the UV row shows the time to dusk again (light left for the way back) |
+
+When the face first shows WRACAJ TERAZ, the watch **vibrates once** (four short pulses), once per trip. A watch face does
+not run in the background, so the vibration comes the first time you look at the watch after the turnaround, not at
+that exact minute. Without the flag the face looks as always. It assumes the way back takes as long as the way out; after a climb, with a heavy pack
 or in winter, turn back earlier.
 
 ## NIEBO page
