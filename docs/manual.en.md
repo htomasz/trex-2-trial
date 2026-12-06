@@ -246,12 +246,12 @@ the screen turns off. TEREN is Polish for terrain; the page is in Polish like th
 
 | Line | Meaning |
 | --- | --- |
-| `1009 hPa · -3.4 / 24 h` | Pressure now and the change since the oldest reading on the chart. |
+| `zmiana -3.4 hPa / 24 h` (change) | How much the pressure changed since the oldest reading on the chart. At first `zbieram odczyty` (collecting readings). Only the change, because on a T-Rex 2 the face calculates pressure from the altitude (see below), and the value itself depends on the altitude calibration. |
 | chart | One bar per hour, from 24 h ago (left) to now (right, highlighted). Bar height = pressure; the scale is at least 4 hPa, so small wobbles do not look like a storm. A missing bar = nobody looked at the watch in that hour (the face records pressure only while the screen is on). |
 | `jasno do 16:14` (light until) | Civil dusk; at night `jasno od 07:02` (light from, civil dawn). Below: how much time is left. |
-| moon ↑ ↓ | Today's moonrise and moonset. `--:--` = it does not rise or set today. Calculated on the watch from the approximate position (see 7), accurate to a few minutes. |
-| jutro (tomorrow) | Tomorrow's high and low temperature from the weather forecast. |
-| SpO2, stres (stress) | The watch's latest measurements. `--` = no measurement, or the firmware does not give them to watch faces. |
+| moon: `wsch. 05:20  zach. 13:28` (rise, set) | Today's moonrise and moonset. `--:--` = it does not rise or set today. Calculated on the watch from the approximate position (see 7), accurate to a few minutes. |
+| `jutro  max 3°  min 0°` (tomorrow) | Tomorrow's high and low temperature from the weather forecast. |
+| SpO2, stres (stress) | The watch's latest measurements, as the system shows them. `--` = no measurement, or the firmware does not give them to watch faces. |
 | **latarka** | A white screen at full brightness for 2 minutes (a watch face cannot open the system flashlight, so it draws its own). A tap turns it off and restores your brightness; it also goes off with the screen. Picture: [flashlight.png](images/flashlight.png). |
 | **diag.** | Opens [diagnostics](#diagnostics). |
 
@@ -294,9 +294,12 @@ The names are in one place: `src/watchface/index.js`, object `APPS`.
 - **Battery days** appear at least 6 hours after the last charge, once the battery has dropped by 2% or more.
 - **Time to dusk and sunrise** needs recent weather data (sync the watch with the phone).
 
-The pressure digits on the face come from the system; the arrow, the storm warning and the TEREN chart come from the
-barometer sensor the face reads itself. If the TEREN page says "Ciśnienie: brak odczytu" (no reading), open **diag.**
-and take a photo: the "czujnik …" line shows exactly what the sensor returns.
+The pressure digits on the face come from the system. The arrow, the storm warning and the TEREN chart are calculated
+by the face. A T-Rex 2 gives watch faces no air pressure, only the barometric altitude, so since 1.8.3 the face turns the
+altitude back into pressure (diagnostics then say "(z wys.)"). Changes are real, but the value can differ by a few hPa
+from the face digits, depending on the altitude calibration. After a recalibration (a jump of more than 2.5 hPa in
+20 minutes) the face starts collecting readings again, so there is no false storm warning. If the TEREN page says
+"brak odczytu" (no reading), open **diag.** and take a photo.
 
 If after a day of wear there is still no arrow or time to dusk, your firmware may not give this data to watch faces.
 Please [report it](https://github.com/htomasz/trex-2-trial/issues/new/choose).

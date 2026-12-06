@@ -6,6 +6,22 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.8.3] - 2026-12-06
+
+### Fixed
+- Pressure trend, storm warning and the TEREN chart had no data on a real T-Rex 2: the watch gives watch faces the
+  barometric altitude but no air pressure (diagnostics photo: "czujnik brak · wys. -85 m"). The face now turns the
+  altitude back into pressure (standard atmosphere). A jump of more than 2.5 hPa within 20 minutes (altitude
+  recalibrated) starts the readings again, so it raises no false storm warning. Diagnostics mark it "(z wys.)".
+- SpO2 and stress showed "--": they are now shown from the system data (`SPO2`, `STRESS` data types) where the
+  firmware has them, with the old sensor text as a fallback.
+
+### Changed
+- TEREN page: the title "ciśnienie 24 h" is bigger and brighter; the pressure line shows only the change
+  ("zmiana -3.4 hPa / 24 h"), because the absolute value depends on the altitude calibration; moonrise/moonset and
+  tomorrow's temperatures use words instead of arrows that looked like a "1" ("wsch. 05:20  zach. 13:28",
+  "jutro  max 3°  min 0°").
+
 ## [1.8.2] - 2026-12-06
 
 ### Fixed
@@ -353,7 +369,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - One-click installers for Windows, macOS and Linux.
 - Asset generator, simulator-based tests, preview renderer and CI.
 
-[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.8.2...HEAD
+[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.8.3...HEAD
+[1.8.3]: https://github.com/htomasz/trex-2-trial/compare/v1.8.2...v1.8.3
 [1.8.2]: https://github.com/htomasz/trex-2-trial/compare/v1.8.1...v1.8.2
 [1.8.1]: https://github.com/htomasz/trex-2-trial/compare/v1.8.0...v1.8.1
 [1.8.0]: https://github.com/htomasz/trex-2-trial/compare/v1.7.6...v1.8.0

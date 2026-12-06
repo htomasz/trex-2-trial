@@ -39,7 +39,7 @@ export function simulate(variant = 'color', scene = 'day', { dataTypes, sensors 
 
   const dataTypeNames = dataTypes ||
     ['BATTERY', 'STEP', 'DISTANCE', 'HEART', 'WEATHER_CURRENT', 'ALTIMETER', 'ALTITUDE', 'UVI', 'HUMIDITY',
-      'SUN_RISE', 'SUN_SET', 'ALARM_CLOCK', 'MOON']
+      'SUN_RISE', 'SUN_SET', 'ALARM_CLOCK', 'MOON', 'SPO2', 'STRESS']
   const dataType = Object.fromEntries(dataTypeNames.map((n) => [n, `D.${n}`]))
 
   const hmUI = {

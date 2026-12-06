@@ -246,12 +246,12 @@ zamyka się też sama, gdy ekran zgaśnie.
 
 | Wiersz | Co znaczy |
 | --- | --- |
-| `1009 hPa · -3.4 / 24 h` | Ciśnienie teraz i zmiana od najstarszego odczytu na wykresie. |
+| `zmiana -3.4 hPa / 24 h` | O ile zmieniło się ciśnienie od najstarszego odczytu na wykresie. Na początku `zbieram odczyty`. Tylko zmiana, bo na T-Rex 2 tarcza liczy ciśnienie z wysokości (patrz niżej), a sama wartość zależy od kalibracji wysokości. |
 | wykres | Jeden słupek na godzinę, od 24 h temu (z lewej) do teraz (z prawej, wyróżniony). Wysokość słupka = ciśnienie; skala to co najmniej 4 hPa, żeby drobne wahania nie wyglądały jak burza. Pusty słupek = w tej godzinie nikt nie patrzył na zegarek (tarcza zapisuje ciśnienie tylko przy włączonym ekranie). |
 | `jasno do 16:14` | Godzina zmierzchu cywilnego; w nocy `jasno od 07:02` (świt cywilny). Pod spodem ile czasu zostało. |
-| księżyc ↑ ↓ | Godzina wschodu i zachodu księżyca dziś. `--:--` = dziś nie wschodzi albo nie zachodzi. Liczone na zegarku z przybliżonego położenia (patrz nr 7), dokładność kilku minut. |
-| jutro | Najwyższa i najniższa temperatura jutro z prognozy pogody. |
-| SpO2, stres | Ostatnie pomiary zegarka. `--` = brak pomiaru albo oprogramowanie nie podaje ich tarczy. |
+| księżyc: `wsch. 05:20  zach. 13:28` | Godzina wschodu i zachodu księżyca dziś. `--:--` = dziś nie wschodzi albo nie zachodzi. Liczone na zegarku z przybliżonego położenia (patrz nr 7), dokładność kilku minut. |
+| `jutro  max 3°  min 0°` | Najwyższa i najniższa temperatura jutro z prognozy pogody. |
+| SpO2, stres | Ostatnie pomiary zegarka, tak jak pokazuje je system. `--` = brak pomiaru albo oprogramowanie nie podaje ich tarczy. |
 | **latarka** | Biały ekran na pełnej jasności przez 2 minuty (tarcza nie może otworzyć systemowej latarki, więc rysuje własną). Dotknięcie gasi go i przywraca Twoją jasność; gaśnie też razem z ekranem. Obrazek: [flashlight.png](images/flashlight.png). |
 | **diag.** | Otwiera [diagnostykę](#diagnostyka). |
 
@@ -293,9 +293,12 @@ Nazwy są w jednym miejscu: `src/watchface/index.js`, obiekt `APPS`.
 - **Dni baterii** pojawiają się po co najmniej 6 godzinach od ostatniego ładowania, gdy bateria spadnie o 2% lub więcej.
 - **Czas do zmroku i do wschodu** wymaga aktualnych danych pogodowych (zsynchronizuj zegarek z telefonem).
 
-Ciśnienie na tarczy (cyfry hPa) podaje system, a strzałkę, ostrzeżenie burzowe i wykres na stronie TEREN tarcza liczy
-z czujnika barometru. Jeśli strona TEREN pisze „Ciśnienie: brak odczytu”, otwórz **diag.** i zrób zdjęcie:
-wiersz „czujnik …” pokazuje, co dokładnie zwraca czujnik.
+Ciśnienie na tarczy (cyfry hPa) podaje system. Strzałkę, ostrzeżenie burzowe i wykres na stronie TEREN tarcza liczy
+sama. T-Rex 2 nie podaje tarczom ciśnienia, tylko wysokość z barometru, więc tarcza przelicza wysokość z powrotem na
+ciśnienie (od wersji 1.8.3; w diagnostyce widać wtedy „(z wys.)”). Zmiany są prawdziwe, ale wartość może się różnić
+o kilka hPa od cyfr na tarczy, zależnie od kalibracji wysokości. Po ponownej kalibracji (skok o ponad 2,5 hPa w 20 minut)
+tarcza zaczyna zbierać odczyty od nowa, żeby nie było fałszywego alarmu burzy. Jeśli strona TEREN pisze
+„brak odczytu”, otwórz **diag.** i zrób zdjęcie.
 
 Jeśli po dniu noszenia nadal nie ma strzałki lub czasu do zmroku, Twoje oprogramowanie zegarka może nie udostępniać
 tych danych tarczom. Zgłoś to w [Issues](https://github.com/htomasz/trex-2-trial/issues/new/choose).

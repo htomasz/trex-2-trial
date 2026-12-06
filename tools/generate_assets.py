@@ -550,8 +550,6 @@ def face_assets(night_screen: bool) -> None:
     save_svg("civil.png", 22, 22, ic_civil_dusk(11, 9, ARROW))
 
     # TEREN page (tap on the moon phase): rise / set arrows, a moon icon and the outline of its two buttons
-    save_svg("t_up.png", 16, 24, ic_arrow(8, 12, ARROW, True))
-    save_svg("t_down.png", 16, 24, ic_arrow(8, 12, ARROW, False))
     save_svg("t_moon.png", 24, 24, moon_phase_svg(12, 12, 10, 0.25, SAND))
     save_svg("t_btn.png", 96, 36, f'<rect x="1" y="1" width="94" height="34" rx="17" fill="none" stroke="{GREY}" stroke-width="1.5"/>')
 

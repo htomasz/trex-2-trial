@@ -537,13 +537,16 @@ for (const variant of VARIANTS) {
     assert.equal(texts().length, 0, 'nothing built before the tap')
     at(20, 200).opts.click_func()
     const lines = texts()
-    assert.equal(lines[0], 'TEREN · ciśnienie 24 h')
-    assert.equal(lines[1], '1009 hPa · -3.4 / 24 h', lines.join(' | '))
+    assert.equal(lines[0], 'ciśnienie 24 h')
+    assert.equal(lines[1], 'zmiana -3.4 hPa / 24 h', 'only the change: the absolute value may come from the altitude')
     assert.ok(lines.includes('jasno do 16:14'), 'civil dusk = sunset 15:32 + 42 min')
     assert.ok(lines.includes('zmierzch cywilny za 2h57'))
-    assert.ok(lines.includes('jutro') && lines.includes('2°') && lines.includes('-6°'), 'tomorrow high/low')
-    assert.ok(lines.includes('SpO2 97% · stres 32'))
-    assert.ok(lines.filter((t) => /^\d\d:\d\d$/.test(t)).length === 2, 'moonrise and moonset')
+    assert.ok(lines.includes('jutro  max 2°  min -6°'), 'tomorrow high/low in words, no arrows that look like a 1')
+    assert.ok(lines.some((t) => /^wsch\. \d\d:\d\d {2}zach\. \d\d:\d\d$/.test(t)), 'moonrise and moonset in words')
+    assert.ok(lines.includes('SpO2') && lines.includes('stres'), 'labels')
+    const system = sim.widgets.filter((w) => w.type === 'W.TEXT_IMG' && w.visible && ['D.SPO2', 'D.STRESS'].includes(w.opts.type))
+    assert.equal(system.length, 2, 'SpO2 and stress from the system data, as the watch shows them')
+    assert.ok(!lines.some((t) => t.startsWith('SpO2 ')), 'no fallback text when the data types exist')
     const bars = sim.widgets.filter((w) => w.type === 'W.FILL_RECT' && w.visible && w.opts.w < 20)
     assert.equal(bars.length, 25, 'one bar per hour, -24 h .. now')
     assert.deepEqual(sim.launched, [], 'opens no app')
@@ -721,4 +724,35 @@ test('pressure: read from text, from getAirPressure() and shown raw in diagnosti
   assert.equal(c.readPressure(null), null)
   const lines = c.diagLines({ raw: '1013.2', hpa: 1013.2, old: null, sun: null, pct: 50, days: null, readings: 0, hours: 0, version: 'v0' })
   assert.equal(lines[2], 'czujnik "1013.2" · wys. brak', 'text from the sensor is shown in quotes')
+})
+
+test('TEREN without SpO2/STRESS data types falls back to the sensors as text', () => {
+  const sim = simulate('color', 'day', { dataTypes: ['BATTERY', 'STEP', 'HEART', 'WEATHER_CURRENT', 'ALTIMETER', 'ALTITUDE'] })
+  sim.widgets.filter((w) => w.type === 'W.BUTTON' && w.visible && w.opts.x === 14).at(-1).opts.click_func()
+  const lines = sim.widgets.filter((w) => w.type === 'W.TEXT' && w.visible).map((w) => w.opts.text)
+  assert.ok(lines.includes('SpO2 97% · stres 32'), lines.join(' | '))
+})
+
+test('pressure from the barometric altitude when the watch gives no air pressure (T-Rex 2)', () => {
+  const { context: c } = simulate('color', 'day')
+  assert.ok(Math.abs(c.readPressure({ airPressure: undefined, altitude: 0 }) - 1013.25) < 0.01)
+  assert.ok(Math.abs(c.readPressure({ altitude: -85 }) - 1023.5) < 0.2, 'the user\'s watch: -85 m')
+  assert.ok(Math.abs(c.readPressure({ altitude: 1000 }) - 898.7) < 0.2, 'standard atmosphere, 1000 m')
+  assert.equal(c.readPressure({ altitude: undefined }), null)
+  const lines = c.diagLines({ raw: undefined, alt: -85, hpa: 1023.5, old: null, sun: null, pct: 84, days: null, readings: 5, hours: 0, version: 'v0' })
+  assert.equal(lines[1], 'Ciśnienie 1023.5 hPa (z wys.)')
+  const sim = simulate('color', 'day', { sensors: { pressure: undefined, altitude: -85, battery: 84, sunset: { hour: 15, minute: 32 } } })
+  assert.ok(sim.widgets.some((w) => w.visible && w.opts.src === 'baro.png'), 'reading saved, trend waits for 3 h of data')
+  assert.equal(JSON.parse(sim.store.get('trail.history')).p.length, 1)
+})
+
+test('a pressure jump within 20 minutes (altitude recalibrated) starts the readings again, no storm', () => {
+  const nowMin = Math.floor(Date.UTC(2026, 11, 5, 13, 17) / 60000)
+  const sim = simulate('color', 'day', {
+    sensors: { pressure: 1009.4, battery: 87, sunset: { hour: 15, minute: 32 } },
+    history: { p: [[nowMin - 180, 1020], [nowMin - 15, 1020]], b: [] }
+  })
+  const saved = JSON.parse(sim.store.get('trail.history'))
+  assert.deepEqual(saved.p, [[nowMin, 1009.4]])
+  assert.equal(sim.vibrations.length, 0, 'no storm buzz')
 })
