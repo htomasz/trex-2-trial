@@ -96,7 +96,10 @@ main() {
 
   local node_bin
   # TRAIL_FORCE_NODE_DOWNLOAD=1 skips the system Node.js (CI uses it to test the checksum check)
-  if [ -z "${TRAIL_FORCE_NODE_DOWNLOAD:-}" ] && command -v node >/dev/null 2>&1 && node_ok "$(command -v node)"; then
+  # a system Node.js is used only when it is new enough AND has npm next to it
+  # (some Linux packages ship node without npm; then the installer downloads its own copy)
+  if [ -z "${TRAIL_FORCE_NODE_DOWNLOAD:-}" ] && command -v node >/dev/null 2>&1 && node_ok "$(command -v node)" &&
+    command -v npm >/dev/null 2>&1; then
     node_bin="$(command -v node)"
   else
     node_ok "$TOOLS_DIR/node/bin/node" || install_node

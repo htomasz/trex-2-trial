@@ -48,7 +48,7 @@ Instalacja i aktualizacja: [instrukcja instalacji krok po kroku](install.md).
 | 14 | Zachód słońca | Godzina zachodu (strzałka w dół). |
 | 15 | Kroki | Kroki dzisiaj. |
 | 16 | Tętno | Ostatni pomiar tętna. |
-| 17 | Wysokość | Wysokość n.p.m. w metrach. |
+| 17 | Wysokość | Wysokość n.p.m. w metrach, tak jak liczy ją zegarek z ciśnienia. Bez kalibracji może być zła, nawet ujemna: zobacz [Rozwiązywanie problemów](#rozwiązywanie-problemów). |
 | 18 | Wersja | Mały numer wersji, np. `v1.6.8`. Widać go 10 s po wybudzeniu, potem znika. |
 
 Litery **N, E, S, W** na brzegu to ozdobne oznaczenia stron świata.
@@ -263,6 +263,25 @@ Nazwy są w jednym miejscu: `src/watchface/index.js`, obiekt `APPS`.
 
 Jeśli po dniu noszenia nadal nie ma strzałki lub czasu do zmroku, Twoje oprogramowanie zegarka może nie udostępniać
 tych danych tarczom. Zgłoś to w [Issues](https://github.com/htomasz/trex-2-trial/issues/new/choose).
+</details>
+
+<details>
+<summary><b>Wysokość jest zła albo ujemna (np. −82 m)</b></summary>
+
+Wysokość liczy **zegarek**, nie tarcza: z ciśnienia powietrza. Tarcza pokazuje dokładnie tę liczbę, którą podaje system.
+Ciśnienie zmienia się jednak także z pogodą: **wzrost o 1 hPa obniża pokazaną wysokość o około 8 m**. Przy wyżu
+(np. 1028 hPa) zegarek, który dawno nie był kalibrowany, pokazuje kilkadziesiąt metrów za mało, a nisko nad morzem
+nawet wartość poniżej zera. To nie jest błąd tarczy ani czujnika.
+
+Jak to poprawić:
+
+1. **Dotknij wysokości na tarczy.** Otworzy się aplikacja **Barometr** (wysokościomierz) zegarka.
+2. Znajdź w niej **kalibrację** (zwykle niżej na ekranie; dokładna nazwa zależy od wersji oprogramowania).
+3. Wybierz jedno:
+   - **wpisz znaną wysokość**, np. z mapy turystycznej, tabliczki na szlaku albo szczytu; to najdokładniejsze;
+   - **użyj pozycji (GPS)**: stań na zewnątrz, pod otwartym niebem, i poczekaj, aż zegarek złapie sygnał.
+4. Kalibruj ponownie **przed wyjściem w teren** i gdy pogoda się zmienia: wysokość „pływa” razem z ciśnieniem,
+   ok. 8 m na każdy 1 hPa.
 </details>
 
 <details>

@@ -183,7 +183,8 @@ To check that a download is genuine, see [SECURITY.md](SECURITY.md).
 
 ## Troubleshooting
 
-The full FAQ and troubleshooting guide is in the [user manual](docs/manual.en.md#troubleshooting).
+The full FAQ and troubleshooting guide is in the [user manual](docs/manual.en.md#troubleshooting)
+(wrong or negative altitude, no trend arrow, battery days or time to dusk, a tap zone that opens nothing).
 Installation problems:
 
 <details>

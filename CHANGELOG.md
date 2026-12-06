@@ -6,6 +6,18 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-06
+
+### Fixed
+- Installers: a system Node.js is used only when npm is installed next to it. Some Linux packages (and some Node
+  version managers on Windows) ship `node` without `npm`; the installer then stopped with "nie udało się
+  zainstalować zeus-cli". Now it downloads its own checked Node.js instead.
+
+### Added
+- Manual (PL/EN): why the altitude can be wrong or below zero (the watch calculates it from air pressure, about 8 m
+  per 1 hPa of weather change) and how to calibrate it in the watch's Barometer app (known altitude or GPS).
+  The altitude row of the face table links to it, and the README troubleshooting list mentions it.
+
 ## [1.6.9] - 2026-12-06
 
 ### Added

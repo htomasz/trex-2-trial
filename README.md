@@ -181,7 +181,7 @@ Starej wersji nie trzeba usuwać.
 ## Problemy
 
 Pełna lista pytań i rozwiązań jest w [instrukcji obsługi](docs/manual.md#rozwiązywanie-problemów)
-(brak strzałki trendu, dni baterii, czasu do zmroku lub wschodu, strefa dotyku nic nie otwiera, inne godziny nocne).
+(zła lub ujemna wysokość, brak strzałki trendu, dni baterii, czasu do zmroku lub wschodu, strefa dotyku nic nie otwiera, inne godziny nocne).
 Tu tylko problemy z instalacją:
 
 <details>

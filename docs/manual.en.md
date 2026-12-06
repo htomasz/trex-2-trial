@@ -49,7 +49,7 @@ Installing and updating: [step-by-step installation guide](install.en.md).
 | 14 | Sunset | Sunset time (down arrow). |
 | 15 | Steps | Steps today. |
 | 16 | Heart rate | Last heart-rate reading. |
-| 17 | Altitude | Altitude in metres. |
+| 17 | Altitude | Altitude in metres, as the watch calculates it from air pressure. Without calibration it can be wrong, even below zero: see [Troubleshooting](#troubleshooting). |
 | 18 | Version | A small version mark, e.g. `v1.6.8`. Shows for 10 s after a wake, then hides. |
 
 The **N, E, S, W** letters on the rim are decorative. There is no live compass:
@@ -261,6 +261,25 @@ The names are in one place: `src/watchface/index.js`, object `APPS`.
 
 If after a day of wear there is still no arrow or time to dusk, your firmware may not give this data to watch faces.
 Please [report it](https://github.com/htomasz/trex-2-trial/issues/new/choose).
+</details>
+
+<details>
+<summary><b>The altitude is wrong or below zero (e.g. −82 m)</b></summary>
+
+The **watch** calculates the altitude, not the face: from air pressure. The face shows exactly the number the system
+gives. But pressure also changes with the weather: **a rise of 1 hPa lowers the shown altitude by about 8 m**. In a
+high (e.g. 1028 hPa) a watch that has not been calibrated for a while shows tens of metres too little, and near sea
+level even a value below zero. This is not a fault of the face or the sensor.
+
+How to fix it:
+
+1. **Tap the altitude on the face.** The watch's **Barometer** (altimeter) app opens.
+2. Find **calibration** in it (usually further down; the exact name depends on the firmware).
+3. Choose one:
+   - **enter a known altitude**, e.g. from a hiking map, a trail sign or a summit; this is the most accurate;
+   - **use your position (GPS)**: stand outdoors under open sky and wait until the watch gets a fix.
+4. Calibrate again **before you head out** and when the weather changes: the altitude drifts with the pressure,
+   about 8 m for every 1 hPa.
 </details>
 
 <details>

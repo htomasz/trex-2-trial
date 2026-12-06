@@ -284,6 +284,18 @@ test('dependencies: lockfile from the npm registry only, no install scripts, Dep
     'every ecosystem waits a few days before a new version')
 })
 
+test('installers use a system Node.js only when npm is next to it', () => {
+  const sh = readFileSync(join(root, 'install', 'install.sh'), 'utf8')
+  assert.match(sh, /node_ok "\$\(command -v node\)" &&\s*command -v npm/, 'install.sh')
+  const ps = readFileSync(join(root, 'install', 'install.ps1'), 'utf8')
+  assert.match(ps, /\(Test-Node \$systemNode\) -and \(Test-Path \$systemNpm\)/, 'install.ps1')
+})
+
+test('docs explain how to calibrate the altitude (PL/EN)', () => {
+  assert.match(readFileSync(join(root, 'docs', 'manual.md'), 'utf8'), /Wysokość jest zła albo ujemna[\s\S]*wpisz znaną wysokość/)
+  assert.match(readFileSync(join(root, 'docs', 'manual.en.md'), 'utf8'), /altitude is wrong or below zero[\s\S]*enter a known altitude/)
+})
+
 test('relative links and images in the documentation resolve', () => {
   const docs = ['README.md', 'README.en.md', 'CONTRIBUTING.md', 'SECURITY.md', 'CHANGELOG.md',
     ...readdirSync(join(root, 'docs')).filter((f) => f.endsWith('.md')).map((f) => `docs/${f}`)]

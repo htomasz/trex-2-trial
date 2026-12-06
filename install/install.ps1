@@ -73,7 +73,9 @@ Title 'Trail – tarcza dla Amazfit T-Rex 2'
 
 $systemNode = (Get-Command node -ErrorAction SilentlyContinue).Source
 # TRAIL_FORCE_NODE_DOWNLOAD skips the system Node.js (CI uses it to test the checksum check)
-if (-not $env:TRAIL_FORCE_NODE_DOWNLOAD -and (Test-Node $systemNode)) {
+# a system Node.js is used only when it is new enough AND has npm.cmd next to it (version managers may not)
+$systemNpm = if ($systemNode) { Join-Path (Split-Path -Parent $systemNode) 'npm.cmd' } else { $null }
+if (-not $env:TRAIL_FORCE_NODE_DOWNLOAD -and (Test-Node $systemNode) -and (Test-Path $systemNpm)) {
   $nodeDir = Split-Path -Parent $systemNode
 } else {
   $nodeDir = Join-Path $ToolsDir 'node'
