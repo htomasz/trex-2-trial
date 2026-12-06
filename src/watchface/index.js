@@ -31,7 +31,7 @@ const STORM_VIBRATE = true
 /** Seconds ring: runs for this many seconds after the screen turns on, then hides (0 = always runs). */
 const SECONDS_RUN_S = 10
 
-/** Version mark (e.g. "v1.8.3" right of the S): shown for this many seconds after a wake, then hidden (0 = never).
+/** Version mark (e.g. "v1.8.4" right of the S): shown for this many seconds after a wake, then hidden (0 = never).
  *  10 = as long as the seconds ring, so it costs no extra timer. */
 const VERSION_SHOW_S = 10
 
@@ -379,7 +379,7 @@ function terrainTexts({ hpa, bars, now, civil, moon, tomorrow, spo2, stress }) {
     pressure,
     light,
     lightSub,
-    moon: `wsch. ${moon ? hhmm(moon.rise) : '--:--'}  zach. ${moon ? hhmm(moon.set) : '--:--'}`,
+    moon: `wsch. ${moon ? hhmm(moon.rise) : '--:--'} zach. ${moon ? hhmm(moon.set) : '--:--'}`,
     tomorrow: `jutro  max ${deg(tomorrow && tomorrow.high)}  min ${deg(tomorrow && tomorrow.low)}`,
     body: `SpO2 ${val(spo2, '%')} · stres ${val(stress)}`
   }
@@ -476,6 +476,9 @@ function isNight(hour) {
     ? hour >= NIGHT_START_HOUR || hour < NIGHT_END_HOUR
     : hour >= NIGHT_START_HOUR && hour < NIGHT_END_HOUR
 }
+
+/** Text that does not fit is cut with "…" instead of scrolling (the system default, hmUI.text_style.NONE, scrolls). */
+const STATIC = hmUI.text_style ? hmUI.text_style.ELLIPSIS : undefined
 
 function openApp(url) {
   try {
@@ -892,7 +895,7 @@ WatchFace({
         for (const [size] of DIAG_ROWS) {
           const row = hmUI.createWidget(hmUI.widget.TEXT, {
             x: 30, y, w: 394, h: size + 12, text: '', text_size: size, color: 0xe9dcc0,
-            align_h: hmUI.align.CENTER_H, align_v: hmUI.align.CENTER_V, show_level: NORMAL
+            align_h: hmUI.align.CENTER_H, align_v: hmUI.align.CENTER_V, text_style: STATIC, show_level: NORMAL
           })
           diag.rows.push(row)
           diag.all.push(row)
@@ -945,7 +948,7 @@ WatchFace({
       const add = (w) => { all.push(w); return w }
       const text = (x, y, w, size, align = hmUI.align.CENTER_H) => add(hmUI.createWidget(hmUI.widget.TEXT, {
         x, y, w, h: size + 12, text: '', text_size: size, color: 0xe9dcc0,
-        align_h: align, align_v: hmUI.align.CENTER_V, show_level: NORMAL
+        align_h: align, align_v: hmUI.align.CENTER_V, text_style: STATIC, show_level: NORMAL
       }))
       const image = (x, y, src) => add(hmUI.createWidget(hmUI.widget.IMG, { x, y, src: p + src, show_level: NORMAL }))
       add(hmUI.createWidget(hmUI.widget.FILL_RECT, { x: 0, y: 0, w: 454, h: 454, color: 0x000000, show_level: NORMAL }))
@@ -969,8 +972,8 @@ WatchFace({
         to: text(g.x + g.w - 100, 150, 100, 15, hmUI.align.RIGHT),
         light: text(37, 176, 380, 32),
         lightSub: text(57, 218, 340, 18),
-        moonIcon: image(58, 259, 't_moon.png'),
-        moon: text(88, 248, 320, 30, hmUI.align.LEFT),
+        moonIcon: image(36, 259, 't_moon.png'),
+        moon: text(68, 249, 368, 28, hmUI.align.LEFT),
         tomorrow: text(47, 290, 360, 30),
         body: text(47, 332, 360, 30),
         // SpO2 and stress as the system shows them (data types), when this firmware has them; else `body` text
@@ -1084,7 +1087,7 @@ WatchFace({
         torch.all.push(hmUI.createWidget(hmUI.widget.FILL_RECT, { x: 0, y: 0, w: 454, h: 454, color: 0xffffff, show_level: NORMAL }))
         torch.all.push(hmUI.createWidget(hmUI.widget.TEXT, {
           x: 47, y: 372, w: 360, h: 40, text: 'dotknij, aby zgasić', text_size: 26, color: 0x3a3a3a,
-          align_h: hmUI.align.CENTER_H, align_v: hmUI.align.CENTER_V, show_level: NORMAL
+          align_h: hmUI.align.CENTER_H, align_v: hmUI.align.CENTER_V, text_style: STATIC, show_level: NORMAL
         }))
         torch.all.push(hmUI.createWidget(hmUI.widget.BUTTON, {
           x: 0, y: 0, w: 454, h: 454, text: '', normal_src: 'empty.png', press_src: 'empty.png',

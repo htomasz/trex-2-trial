@@ -103,8 +103,10 @@ def render(variant: str, scene: str, zones: bool = False, action: str = "") -> I
             # the watch uses its system font; Coda is close enough for a preview
             col = o["color"]
             f = ImageFont.truetype(str(FONT), int(o["text_size"]))
-            ImageDraw.Draw(canvas).text((o["x"] + o["w"] / 2, o["y"] + o["h"] / 2), o.get("text", ""), font=f,
-                                        fill=((col >> 16) & 255, (col >> 8) & 255, col & 255, 255), anchor="mm")
+            align = o.get("align_h", "A.CENTER_H")
+            x, anchor = {"A.LEFT": (o["x"], "lm"), "A.RIGHT": (o["x"] + o["w"], "rm")}.get(align, (o["x"] + o["w"] / 2, "mm"))
+            ImageDraw.Draw(canvas).text((x, o["y"] + o["h"] / 2), o.get("text", ""), font=f,
+                                        fill=((col >> 16) & 255, (col >> 8) & 255, col & 255, 255), anchor=anchor)
         elif t == "W.BUTTON":
             if o.get("normal_src", "empty.png") != "empty.png":  # a visible button (TEREN page): image + label
                 im = img(o["normal_src"])

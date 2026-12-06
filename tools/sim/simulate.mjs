@@ -48,6 +48,7 @@ export function simulate(variant = 'color', scene = 'day', { dataTypes, sensors 
     prop: named('P'),
     data_type: dataType,
     system_status: named('S'),
+    text_style: named('TS'),
     show_level: { ONLY_NORMAL: 1, ONLY_AOD: 2 },
     deleteWidget(handle) {
       const i = widgets.indexOf(handles.get(handle))

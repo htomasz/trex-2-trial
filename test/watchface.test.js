@@ -542,7 +542,7 @@ for (const variant of VARIANTS) {
     assert.ok(lines.includes('jasno do 16:14'), 'civil dusk = sunset 15:32 + 42 min')
     assert.ok(lines.includes('zmierzch cywilny za 2h57'))
     assert.ok(lines.includes('jutro  max 2°  min -6°'), 'tomorrow high/low in words, no arrows that look like a 1')
-    assert.ok(lines.some((t) => /^wsch\. \d\d:\d\d {2}zach\. \d\d:\d\d$/.test(t)), 'moonrise and moonset in words')
+    assert.ok(lines.some((t) => /^wsch\. \d\d:\d\d zach\. \d\d:\d\d$/.test(t)), 'moonrise and moonset in words')
     assert.ok(lines.includes('SpO2') && lines.includes('stres'), 'labels')
     const system = sim.widgets.filter((w) => w.type === 'W.TEXT_IMG' && w.visible && ['D.SPO2', 'D.STRESS'].includes(w.opts.type))
     assert.equal(system.length, 2, 'SpO2 and stress from the system data, as the watch shows them')
@@ -755,4 +755,21 @@ test('a pressure jump within 20 minutes (altitude recalibrated) starts the readi
   const saved = JSON.parse(sim.store.get('trail.history'))
   assert.deepEqual(saved.p, [[nowMin, 1009.4]])
   assert.equal(sim.vibrations.length, 0, 'no storm buzz')
+})
+
+test('TEREN, diagnostics and flashlight texts never scroll (cut with "…" instead of the system marquee)', () => {
+  const sim = simulate('color', 'day')
+  const tap = (x, y) => sim.widgets.filter((w) => w.type === 'W.BUTTON' && w.visible &&
+    w.opts.x <= x && x < w.opts.x + w.opts.w && w.opts.y <= y && y < w.opts.y + w.opts.h).at(-1).opts.click_func()
+  tap(20, 200)
+  tap(277, 396) // diag.
+  tap(227, 227)
+  tap(20, 200)
+  tap(177, 396) // latarka
+  const texts = sim.widgets.filter((w) => w.type === 'W.TEXT')
+  assert.ok(texts.length > 20)
+  for (const w of texts) assert.equal(w.opts.text_style, 'TS.ELLIPSIS', `${w.opts.text} would scroll`)
+  const moon = texts.find((w) => /^wsch\. /.test(w.opts.text))
+  // the watch's system font is wider than Coda: at most ~0.57 em per character (it scrolled at 24 chars of 30 px in 320 px)
+  assert.ok(moon.opts.text.length * moon.opts.text_size * 0.57 <= moon.opts.w, `${moon.opts.text} fits in ${moon.opts.w} px`)
 })

@@ -6,6 +6,14 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.8.4] - 2026-12-06
+
+### Fixed
+- TEREN page: the moonrise/moonset line scrolled on the watch (the system font is wider than the preview font and
+  Zepp OS scrolls text that does not fit). The line is 28 px in a wider field and every text on the TEREN page,
+  the diagnostics and the flashlight is now static (`text_style` ELLIPSIS): it never scrolls. A test checks it.
+- Previews now honour left/right text alignment.
+
 ## [1.8.3] - 2026-12-06
 
 ### Fixed
@@ -369,7 +377,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - One-click installers for Windows, macOS and Linux.
 - Asset generator, simulator-based tests, preview renderer and CI.
 
-[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.8.3...HEAD
+[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.8.4...HEAD
+[1.8.4]: https://github.com/htomasz/trex-2-trial/compare/v1.8.3...v1.8.4
 [1.8.3]: https://github.com/htomasz/trex-2-trial/compare/v1.8.2...v1.8.3
 [1.8.2]: https://github.com/htomasz/trex-2-trial/compare/v1.8.1...v1.8.2
 [1.8.1]: https://github.com/htomasz/trex-2-trial/compare/v1.8.0...v1.8.1
