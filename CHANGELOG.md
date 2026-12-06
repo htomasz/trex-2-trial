@@ -6,6 +6,17 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.9.1] - 2026-12-06
+
+### Fixed
+- TEREN: a tap on the flag after civil dusk changed nothing on screen. The flag now always answers: "zawracaj o …",
+  "wracaj teraz", or after dusk "po zmierzchu · start 17:57 · zawracanie liczę w dzień". A start before dawn counts
+  to that day's dusk.
+- NIEBO: on the watch (mono) the sun and the sunset point were two identical dots. The sun is now a disc with rays and
+  the sunset/sunrise point an empty ring, and the same two symbols stand next to the numbers below the dial
+  ("☀ słońce 260°  ○ wsch. 128°"). After sunset the next line says "pod horyzontem". The dots are drawn anew at
+  each opening instead of being moved.
+
 ## [1.9.0] - 2026-12-06
 
 ### Added
@@ -395,7 +406,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - One-click installers for Windows, macOS and Linux.
 - Asset generator, simulator-based tests, preview renderer and CI.
 
-[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.9.0...HEAD
+[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.9.1...HEAD
+[1.9.1]: https://github.com/htomasz/trex-2-trial/compare/v1.9.0...v1.9.1
 [1.9.0]: https://github.com/htomasz/trex-2-trial/compare/v1.8.4...v1.9.0
 [1.8.4]: https://github.com/htomasz/trex-2-trial/compare/v1.8.3...v1.8.4
 [1.8.3]: https://github.com/htomasz/trex-2-trial/compare/v1.8.2...v1.8.3

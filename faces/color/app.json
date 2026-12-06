@@ -5,8 +5,8 @@
     "appName": "Trail",
     "appType": "watchface",
     "version": {
-      "code": 10900,
-      "name": "1.9.0"
+      "code": 10901,
+      "name": "1.9.1"
     },
     "icon": "icon.png",
     "vender": "htomasz",

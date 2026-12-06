@@ -31,7 +31,7 @@ const STORM_VIBRATE = true
 /** Seconds ring: runs for this many seconds after the screen turns on, then hides (0 = always runs). */
 const SECONDS_RUN_S = 10
 
-/** Version mark (e.g. "v1.9.0" right of the S): shown for this many seconds after a wake, then hidden (0 = never).
+/** Version mark (e.g. "v1.9.1" right of the S): shown for this many seconds after a wake, then hidden (0 = never).
  *  10 = as long as the seconds ring, so it costs no extra timer. */
 const VERSION_SHOW_S = 10
 
@@ -444,30 +444,34 @@ function terrainTexts({ hpa, bars, now, civil, start, forecast, week, spo2, stre
   if (civil) {
     const dawn = toMin(civil.sunrise)
     const dusk = toMin(civil.sunset)
+    const started = typeof start === 'number' && start <= now
     if (now < dawn) {
       light = `jasno od ${hhmm(civil.sunrise)}`
       turn = `świt za ${hmin(dawn - now)}`
       sub = 'świt cywilny'
     } else if (now < dusk) {
       light = `jasno do ${hhmm(civil.sunset)}`
-      const t = typeof start === 'number' && start <= now ? turnaround(start, dusk) : null
-      if (t === null) {
-        turn = `zmierzch za ${hmin(dusk - now)}`
-        sub = 'na starcie dotknij flagi'
-      } else if (now < t) {
-        turn = `zawracaj o ${hhmm(fromMin(t))}`
-        turnAccent = true
-        sub = `start ${hhmm(fromMin(start))} · zostało ${hmin(t - now)}`
-      } else {
-        turn = 'wracaj teraz'
-        turnAccent = true
-        sub = `start ${hhmm(fromMin(start))} · zmierzch za ${hmin(dusk - now)}`
-      }
+      turn = `zmierzch za ${hmin(dusk - now)}`
+      sub = 'na starcie dotknij flagi'
     } else {
       const next = civil.nextSunrise || civil.sunrise
       light = `jasno od ${hhmm(next)}`
       turn = `świt za ${hmin(toMin(next) + 1440 - now)}`
       sub = 'świt cywilny'
+    }
+    if (started) { // the flag always shows something: the turnaround, or why there is none
+      turnAccent = true
+      const t = now < dusk ? turnaround(start, dusk) : null
+      if (t !== null && now < t) {
+        turn = `zawracaj o ${hhmm(fromMin(t))}`
+        sub = `start ${hhmm(fromMin(start))} · zostało ${hmin(t - now)}`
+      } else if (t !== null) {
+        turn = 'wracaj teraz'
+        sub = `start ${hhmm(fromMin(start))} · zmierzch za ${hmin(dusk - now)}`
+      } else {
+        turn = 'po zmierzchu'
+        sub = `start ${hhmm(fromMin(start))} · zawracanie liczę w dzień`
+      }
     }
   }
   const deg = (v) => (typeof v === 'number' ? `${Math.round(v)}°` : '--')
@@ -484,12 +488,10 @@ const WEEKDAYS = ['pn', 'wt', 'śr', 'cz', 'pt', 'sb', 'nd']
 /** Texts of the NIEBO page (sun direction, solar noon, moon, darkness of the night, climb of the day). */
 function skyTexts({ sun, riseSet, afterSunset, noon, lat, moonFrac, dark, moon, climb }) {
   const deg = (v) => `${Math.round(v)}°`
-  let sunLine = 'słońce: brak danych'
-  if (sun) {
-    sunLine = `słońce ${deg(sun.az)}`
-    if (riseSet) sunLine += afterSunset ? ` · wsch. ${deg(riseSet.rise)}` : ` · zach. ${deg(riseSet.set)}`
-  }
-  const noonLine = typeof noon === 'number' ? `południe ${hhmm(fromMin(noon))} (słońce na ${lat < 0 ? 'N' : 'S'})` : ''
+  const sunLine = sun ? `słońce ${deg(sun.az)}` : 'słońce: brak danych'
+  const pointLine = riseSet ? (afterSunset ? `wsch. ${deg(riseSet.rise)}` : `zach. ${deg(riseSet.set)}`) : ''
+  let noonLine = typeof noon === 'number' ? `południe ${hhmm(fromMin(noon))} (słońce na ${lat < 0 ? 'N' : 'S'})` : ''
+  if (sun && sun.alt < 0) noonLine = `pod horyzontem · południe ${typeof noon === 'number' ? hhmm(fromMin(noon)) : '--:--'}`
   let moonLine = `${Math.round(moonFrac * 100)}%`
   if (dark) {
     const at = dark.at ? hhmm(dark.at) : ''
@@ -498,7 +500,7 @@ function skyTexts({ sun, riseSet, afterSunset, noon, lat, moonFrac, dark, moon, 
   const times = `wsch. ${moon ? hhmm(moon.rise) : '--:--'} zach. ${moon ? hhmm(moon.set) : '--:--'}`
   const climbLine = climb ? `dziś w górę ${climb.up} m, w dół ${climb.down} m` : 'przewyższenie: brak danych'
   const maxLine = climb ? `najwyżej ${climb.max} m` : ''
-  return { sunLine, noonLine, moonLine, times, climbLine, maxLine }
+  return { sunLine, pointLine, noonLine, moonLine, times, climbLine, maxLine }
 }
 
 /**
@@ -1240,16 +1242,19 @@ WatchFace({
         all,
         title: text(77, 14, 300, 24),
         dial: image(DIAL.x, DIAL.y, 'n_dial.png'),
-        setDot: image(0, 0, 'n_set.png'),
-        sunDot: image(0, 0, 'n_sun.png'),
-        sunLine: text(37, 182, 380, 28),
-        noon: text(57, 218, 340, 20),
+        // legend under the dial: the sun symbol + its azimuth, the ring + the sunset (sunrise) azimuth
+        sunKey: image(52, 189, 'n_sun.png'),
+        sunLine: text(80, 182, 168, 26, hmUI.align.LEFT),
+        pointKey: image(254, 193, 'n_set.png'),
+        pointLine: text(274, 182, 150, 26, hmUI.align.LEFT),
+        noon: text(37, 218, 380, 20),
         moonIcon: image(40, 259, 't_moon.png'),
         moon: text(68, 249, 368, 28, hmUI.align.LEFT),
         times: text(47, 286, 360, 28),
         climb: text(47, 322, 360, 22),
         max: text(77, 348, 300, 20)
       }
+      t.dots = []
       t.back = button(162, 372, 'b_back.png', openTerrain)()
       t.diag = button(236, 372, 'b_diag.png', () => { closeSky(); openDiagnostics() })()
       return t
@@ -1302,20 +1307,31 @@ WatchFace({
       }
       set(sky.title, 'słońce i księżyc', c.v)
       set(sky.sunLine, texts.sunLine, c.v)
+      set(sky.pointLine, texts.pointLine, c.v)
       set(sky.noon, texts.noonLine, c.mid)
       set(sky.moon, texts.moonLine, c.v)
       set(sky.times, texts.times, c.v)
       set(sky.climb, texts.climbLine, c.v)
       set(sky.max, texts.maxLine, c.mid)
-      const dot = (w, az, size) => w.setProperty(hmUI.prop.MORE, {
-        x: Math.round(DIAL.x + DIAL.r + (DIAL.r - 4) * sinD(az) - size / 2),
-        y: Math.round(DIAL.y + DIAL.r - (DIAL.r - 4) * cosD(az) - size / 2)
+      // the two dots are created where they belong on every opening (simpler and surer than moving images)
+      sky.dots.forEach((w) => {
+        hmUI.deleteWidget(w)
+        sky.all.splice(sky.all.indexOf(w), 1)
       })
-      if (pos) dot(sky.sunDot, pos.az, 18)
-      if (riseSet) dot(sky.setDot, texts.sunLine.includes('wsch.') ? riseSet.rise : riseSet.set, 14)
+      const dot = (az, size, src) => {
+        const w = hmUI.createWidget(hmUI.widget.IMG, {
+          x: Math.round(DIAL.x + DIAL.r + (DIAL.r - 4) * sinD(az) - size / 2),
+          y: Math.round(DIAL.y + DIAL.r - (DIAL.r - 4) * cosD(az) - size / 2),
+          src: sky.p + src,
+          show_level: NORMAL
+        })
+        sky.all.push(w)
+        return w
+      }
+      sky.dots = []
+      if (riseSet) sky.dots.push(dot(texts.pointLine.startsWith('wsch.') ? riseSet.rise : riseSet.set, 16, 'n_set.png'))
+      if (pos) sky.dots.push(dot(pos.az, 24, 'n_sun.png'))
       sky.all.forEach((w) => show(w, true))
-      show(sky.sunDot, pos !== null)
-      show(sky.setDot, riseSet !== null)
     }
 
     function closeSky() {

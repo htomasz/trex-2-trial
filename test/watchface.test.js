@@ -784,7 +784,7 @@ test('TEREN, diagnostics and flashlight texts never scroll (cut with "…" inste
   assert.ok(moon.opts.text.length * moon.opts.text_size * 0.57 <= moon.opts.w, `${moon.opts.text} fits in ${moon.opts.w} px`)
 })
 
-test('TEREN: start button, turnaround halfway to civil dusk, "wracaj teraz" after it, second tap ends the trip', () => {
+test('TEREN: start button, turnaround halfway to civil dusk, "wracaj teraz" after it, "po zmierzchu" at night, second tap ends the trip', () => {
   const sim = simulate('color', 'day')
   const tap = (x, y) => sim.widgets.filter((w) => w.type === 'W.BUTTON' && w.visible &&
     w.opts.x <= x && x < w.opts.x + w.opts.w && w.opts.y <= y && y < w.opts.y + w.opts.h).at(-1).opts.click_func()
@@ -802,6 +802,15 @@ test('TEREN: start button, turnaround halfway to civil dusk, "wracaj teraz" afte
   const late = c.terrainTexts({ hpa: null, bars: [], now: 800, civil: { sunrise: { hour: 7, minute: 0 }, sunset: { hour: 16, minute: 0 } }, start: 600 })
   assert.equal(late.turn, 'wracaj teraz')
   assert.equal(late.sub, 'start 10:00 · zmierzch za 2h40')
+  const civil = { sunrise: { hour: 7, minute: 0 }, sunset: { hour: 16, minute: 0 } }
+  const dark = c.terrainTexts({ hpa: null, bars: [], now: 1077, civil, start: 1077 })
+  assert.equal(dark.turn, 'po zmierzchu', 'the flag after dusk still shows that it was tapped')
+  assert.equal(dark.sub, 'start 17:57 · zawracanie liczę w dzień')
+  const early = c.terrainTexts({ hpa: null, bars: [], now: 300, civil, start: 300 })
+  assert.equal(early.turn, 'zawracaj o 10:30', 'a start before dawn: halfway to dusk')
+  const night = c.skyTexts({ sun: { az: 260, alt: -12 }, riseSet: { rise: 128, set: 232 }, afterSunset: true, noon: 698, lat: 52, moonFrac: 0.05, dark: { kind: 'dark' }, moon: null, climb: null })
+  assert.equal(night.pointLine, 'wsch. 128°')
+  assert.equal(night.noonLine, 'pod horyzontem · południe 11:38', 'after sunset the page says the sun is below the horizon')
 })
 
 test('NIEBO: sun direction, solar noon, moon light and darkness, climb of the day', () => {
@@ -826,7 +835,7 @@ test('NIEBO: sun direction, solar noon, moon light and darkness, climb of the da
   const t = c.skyTexts({ sun: { az: 214 }, riseSet: { rise: 128, set: 231 }, afterSunset: false, noon: 712, lat: 52, moonFrac: 0.38,
     dark: { kind: 'darkUntil', at: { hour: 2, minute: 10 } }, moon: { rise: { hour: 5, minute: 20 }, set: { hour: 13, minute: 28 } }, climb: s })
   assert.deepEqual(JSON.parse(JSON.stringify(t)), {
-    sunLine: 'słońce 214° · zach. 231°', noonLine: 'południe 11:52 (słońce na S)', moonLine: '38% · ciemno do 02:10',
+    sunLine: 'słońce 214°', pointLine: 'zach. 231°', noonLine: 'południe 11:52 (słońce na S)', moonLine: '38% · ciemno do 02:10',
     times: 'wsch. 05:20 zach. 13:28', climbLine: 'dziś w górę 30 m, w dół 18 m', maxLine: 'najwyżej 430 m'
   })
 })
@@ -847,4 +856,19 @@ test('flashlight SOS: flashes · · · — — — · · · with Morse timing, a
   tap(227, 100)
   assert.ok(timer.stopped, 'stopped')
   assert.deepEqual({ ...sim.screen }, { brightness: 40, auto: true, keepOn: 0 })
+})
+
+test('NIEBO: the sun and the sunset point differ by shape (mono, night), with a legend next to the numbers', () => {
+  const sim = simulate('mono', 'day')
+  const tap = (x, y) => sim.widgets.filter((w) => w.type === 'W.BUTTON' && w.visible &&
+    w.opts.x <= x && x < w.opts.x + w.opts.w && w.opts.y <= y && y < w.opts.y + w.opts.h).at(-1).opts.click_func()
+  tap(20, 200)
+  tap(406, 196)
+  const imgs = sim.widgets.filter((w) => w.type === 'W.IMG' && w.visible).map((w) => w.opts.src)
+  assert.equal(imgs.filter((x) => x === 'n_sun.png').length, 2, 'sun on the dial and in the legend')
+  assert.equal(imgs.filter((x) => x === 'n_set.png').length, 2, 'sunset ring on the dial and in the legend')
+  tap(162 + 28, 372 + 28) // back to TEREN
+  tap(406, 196) // NIEBO again: the dots are drawn again, not added twice
+  const again = sim.widgets.filter((w) => w.type === 'W.IMG' && w.visible).map((w) => w.opts.src)
+  assert.equal(again.filter((x) => x === 'n_sun.png').length, 2)
 })

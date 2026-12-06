@@ -259,7 +259,7 @@ Przyciski (same ikony, bez napisów, żeby nic się nie przewijało):
 
 | Ikona | Co robi |
 | --- | --- |
-| flaga (z lewej) | **Start wyprawy**: zapisuje godzinę wyjścia i pokazuje `zawracaj o …`. Drugie dotknięcie kończy wyprawę. Start z poprzedniego dnia sam znika. |
+| flaga (z lewej) | **Start wyprawy**: zapisuje godzinę wyjścia i pokazuje `zawracaj o …`. Po zmierzchu pokazuje `po zmierzchu` (zawracanie liczy się tylko w dzień). Drugie dotknięcie kończy wyprawę. Start z poprzedniego dnia sam znika. |
 | słońce (z prawej) | Otwiera [stronę NIEBO](#strona-niebo). |
 | latarka (na dole) | Biały ekran na pełnej jasności przez 2 minuty (tarcza nie może otworzyć systemowej latarki, więc rysuje własną). Przycisk **SOS** miga ekranem `··· — — — ···` w rytmie alfabetu Morse'a, aż dotkniesz ekranu. Dotknięcie gasi latarkę i przywraca Twoją jasność; gaśnie też razem z ekranem. Obrazek: [flashlight.png](images/flashlight.png). |
 | „i” (na dole) | Otwiera [diagnostykę](#diagnostyka). |
@@ -277,13 +277,13 @@ Otwierasz ją przyciskiem ze słońcem na stronie TEREN. Wszystko liczy zegarek 
 
 | Wiersz | Co znaczy |
 | --- | --- |
-| tarcza kierunków | N u góry. Żółta kropka = gdzie jest teraz słońce, pomarańczowa = gdzie zajdzie (w nocy: gdzie wzejdzie). Ustaw tarczę na zegarku zgodnie z kompasem albo z kierunkiem słońca. |
-| `słońce 214° · zach. 231°` | Azymut słońca teraz i miejsca zachodu (w nocy `wsch.`), w stopniach od północy. Dokładność około 1–2°. |
+| tarcza kierunków | N u góry. **Słońce z promieniami** = gdzie jest teraz słońce, **puste kółko** = gdzie zajdzie (w nocy: gdzie wzejdzie). Te same znaczki stoją pod tarczą przy liczbach, więc działa też w monochromie i nocą. Ustaw zegarek zgodnie z kompasem. |
+| `☀ słońce 214°  ○ zach. 231°` | Azymut słońca teraz i miejsca zachodu (w nocy `wsch.`), w stopniach od północy. Dokładność około 1–2°. Po zachodzie wiersz niżej mówi `pod horyzontem`. |
 | `południe 11:52 (słońce na S)` | O tej godzinie słońce stoi dokładnie na południu: cień wskazuje północ. Na półkuli południowej `słońce na N`. |
 | `38% · ciemno do 02:10` | Ile księżyca jest oświetlone i jaka będzie noc (od zmierzchu do świtu cywilnego): `noc ciemna` (księżyca nie ma albo jest go mniej niż 25%), `noc jasna` (świeci całą noc), `ciemno do …` (wschodzi w nocy), `ciemno od …` (zachodzi w nocy). |
 | `wsch. 05:20 zach. 13:28` | Wschód i zachód księżyca dziś. `--:--` = dziś nie wschodzi albo nie zachodzi. Dokładność kilku minut. |
-| `dziś w górę 412 m, w dół 380 m` | Przewyższenie dnia z wysokości barometrycznej (liczone przy włączonym ekranie, zmiany od 5 m). Zmiana pogody też zmienia wysokość barometryczną (około 8 m na 1 hPa), więc to szacunek. |
-| `najwyżej 1245 m` | Najwyższa wysokość dzisiaj. |
+| `dziś w górę 412 m, w dół 380 m` | Przewyższenie dnia z wysokości barometrycznej (liczone przy włączonym ekranie, zmiany od 5 m). Zmiana pogody też zmienia wysokość barometryczną (około 8 m na 1 hPa), więc to szacunek. Gdy siedzisz w miejscu, zostaje 0 m. |
+| `najwyżej 1245 m` | Najwyższa wysokość dzisiaj, tak jak podaje ją zegarek (ujemna = wysokość nieskalibrowana, patrz Rozwiązywanie problemów). |
 
 Przyciski: strzałka wraca do strony TEREN, „i” otwiera diagnostykę.
 

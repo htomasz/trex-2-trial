@@ -579,8 +579,11 @@ def face_assets(night_screen: bool) -> None:
         d.text((62 + 42 * math.sin(math.radians(a)), 62 - 42 * math.cos(math.radians(a))), letter, font=f,
                fill=SAND if letter == "N" else GREY, anchor="mm")
     im.save(OUT / "n_dial.png")
-    save_svg("n_sun.png", 18, 18, f'<circle cx="9" cy="9" r="8" fill="{ACC}"/>')
-    save_svg("n_set.png", 14, 14, f'<circle cx="7" cy="7" r="6" fill="{ORANGE}"/>')
+    # sun = a disc with rays, sunrise/sunset point = an empty ring: told apart by shape, also in mono and at night
+    sun_rays = "".join(f'<line x1="{12 + 7.5 * math.cos(math.radians(a)):.1f}" y1="{12 + 7.5 * math.sin(math.radians(a)):.1f}" '
+                       f'x2="{12 + 11 * math.cos(math.radians(a)):.1f}" y2="{12 + 11 * math.sin(math.radians(a)):.1f}"/>' for a in range(0, 360, 45))
+    save_svg("n_sun.png", 24, 24, f'<circle cx="12" cy="12" r="5" fill="{ACC}"/><g stroke="{ACC}" stroke-width="2" stroke-linecap="round">{sun_rays}</g>')
+    save_svg("n_set.png", 16, 16, f'<circle cx="8" cy="8" r="6" fill="none" stroke="{ORANGE}" stroke-width="2.5"/>')
     if night_screen:  # once, in the main folder: the flashlight screen is white, also at night
         # SOS button, label drawn into the picture so it cannot scroll
         sos = Image.new("RGBA", (120 * SS, 48 * SS), (0, 0, 0, 0))

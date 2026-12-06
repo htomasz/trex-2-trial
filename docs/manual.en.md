@@ -259,7 +259,7 @@ Buttons (icons only, no text, so nothing can scroll):
 
 | Icon | What it does |
 | --- | --- |
-| flag (left) | **Start a trip**: saves the start time and shows `zawracaj o …`. A second tap ends the trip. A start from an earlier day is dropped. |
+| flag (left) | **Start a trip**: saves the start time and shows `zawracaj o …`. After dusk it shows `po zmierzchu` (after dusk: the turnaround is for daytime). A second tap ends the trip. A start from an earlier day is dropped. |
 | sun (right) | Opens the [NIEBO page](#niebo-page). |
 | flashlight (bottom) | A white screen at full brightness for 2 minutes (a watch face cannot open the system flashlight, so it draws its own). The **SOS** button flashes the screen `··· — — — ···` in Morse timing until you tap. A tap turns it off and restores your brightness; it also goes off with the screen. Picture: [flashlight.png](images/flashlight.png). |
 | “i” (bottom) | Opens [diagnostics](#diagnostics). |
@@ -277,13 +277,13 @@ approximate position (from sunrise and sunset, see 7), without GPS.
 
 | Line | Meaning |
 | --- | --- |
-| direction dial | N at the top. Yellow dot = where the sun is now, orange = where it sets (at night: where it rises). Turn the watch to match a compass or the sun. |
-| `słońce 214° · zach. 231°` | Azimuth of the sun now and of the sunset (at night `wsch.`, sunrise), in degrees from north. About 1–2° accurate. |
+| direction dial | N at the top. **Sun with rays** = where the sun is now, **empty ring** = where it sets (at night: where it rises). The same symbols stand next to the numbers below the dial, so it works in mono and at night too. Turn the watch to match a compass. |
+| `☀ słońce 214°  ○ zach. 231°` | Azimuth of the sun now and of the sunset (at night `wsch.`, sunrise), in degrees from north. About 1–2° accurate. After sunset the line below says `pod horyzontem` (below the horizon). |
 | `południe 11:52 (słońce na S)` | Solar noon: the sun is due south and shadows point north. In the southern hemisphere `słońce na N`. |
 | `38% · ciemno do 02:10` | How much of the moon is lit and what the night will be like (civil dusk to civil dawn): `noc ciemna` (dark night: no moon, or under 25% lit), `noc jasna` (bright: up all night), `ciemno do …` (dark until it rises), `ciemno od …` (dark after it sets). |
 | `wsch. 05:20 zach. 13:28` | Today's moonrise and moonset. `--:--` = it does not rise or set today. Accurate to a few minutes. |
 | `dziś w górę 412 m, w dół 380 m` | Today's climb and descent from the barometric altitude (counted while the screen is on, steps of 5 m or more). Weather also moves the barometric altitude (about 8 m per hPa), so it is an estimate. |
-| `najwyżej 1245 m` | Highest altitude today. |
+| `najwyżej 1245 m` | Highest altitude today, as the watch gives it (negative = altitude not calibrated, see Troubleshooting). |
 
 Buttons: the arrow goes back to TEREN, “i” opens diagnostics.
 
