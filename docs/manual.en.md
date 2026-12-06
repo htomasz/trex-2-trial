@@ -252,7 +252,7 @@ the screen turns off. TEREN is Polish for terrain; the page is in Polish like th
 | moon ↑ ↓ | Today's moonrise and moonset. `--:--` = it does not rise or set today. Calculated on the watch from the approximate position (see 7), accurate to a few minutes. |
 | jutro (tomorrow) | Tomorrow's high and low temperature from the weather forecast. |
 | SpO2, stres (stress) | The watch's latest measurements. `--` = no measurement, or the firmware does not give them to watch faces. |
-| **latarka** | Opens the watch flashlight (white screen). |
+| **latarka** | A white screen at full brightness for 2 minutes (a watch face cannot open the system flashlight, so it draws its own). A tap turns it off and restores your brightness; it also goes off with the screen. Picture: [flashlight.png](images/flashlight.png). |
 | **diag.** | Opens [diagnostics](#diagnostics). |
 
 At night (22–6) the page is amber like the whole face.
@@ -293,6 +293,10 @@ The names are in one place: `src/watchface/index.js`, object `APPS`.
 - **The trend arrow** appears after about 3 hours of wear, because the face collects pressure readings itself.
 - **Battery days** appear at least 6 hours after the last charge, once the battery has dropped by 2% or more.
 - **Time to dusk and sunrise** needs recent weather data (sync the watch with the phone).
+
+The pressure digits on the face come from the system; the arrow, the storm warning and the TEREN chart come from the
+barometer sensor the face reads itself. If the TEREN page says "Ciśnienie: brak odczytu" (no reading), open **diag.**
+and take a photo: the "czujnik …" line shows exactly what the sensor returns.
 
 If after a day of wear there is still no arrow or time to dusk, your firmware may not give this data to watch faces.
 Please [report it](https://github.com/htomasz/trex-2-trial/issues/new/choose).

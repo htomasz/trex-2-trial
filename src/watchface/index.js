@@ -31,9 +31,12 @@ const STORM_VIBRATE = true
 /** Seconds ring: runs for this many seconds after the screen turns on, then hides (0 = always runs). */
 const SECONDS_RUN_S = 10
 
-/** Version mark (e.g. "v1.8.1" right of the S): shown for this many seconds after a wake, then hidden (0 = never).
+/** Version mark (e.g. "v1.8.2" right of the S): shown for this many seconds after a wake, then hidden (0 = never).
  *  10 = as long as the seconds ring, so it costs no extra timer. */
 const VERSION_SHOW_S = 10
+
+/** Flashlight on the TEREN page: how long (seconds) the white screen stays on at full brightness. */
+const TORCH_S = 120
 
 /** Pressure history kept for the 24-hour chart on the TEREN page (a reading every 10 minutes while the screen is on). */
 const PRESSURE_KEEP_HOURS = 25
@@ -65,8 +68,7 @@ const APPS = {
   compass: 'CompassScreen',
   heart: 'heart_app_Screen',
   sun: 'TideScreen',
-  calendar: 'ScheduleCalScreen',
-  flashlight: 'FlashLightScreen'
+  calendar: 'ScheduleCalScreen'
 }
 
 /** Tap zones: [x, y, w, h, app]. Kept in sync with docs/images/zones.png. */
@@ -340,7 +342,7 @@ function tzOffset(time) {
  * pressureBars(). Returns { pressure, light, lightSub, moonRise, moonSet, high, low, body }.
  */
 function terrainTexts({ hpa, bars, now, civil, moon, tomorrow, spo2, stress }) {
-  let pressure = 'Ciśnienie: brak danych'
+  let pressure = 'Ciśnienie: brak odczytu (diag.)'
   if (hpa !== null) {
     const first = bars.findIndex((v) => v !== null)
     const hours = bars.length - 1 - first
@@ -386,7 +388,8 @@ function terrainTexts({ hpa, bars, now, civil, moon, tomorrow, spo2, stress }) {
  * the sun times and the battery estimate can be checked on the watch.
  */
 function diagLines({ raw, alt, hpa, old, sun, pct, days, readings, hours, version }) {
-  const num = (v) => (typeof v === 'number' ? `${v}` : 'brak')
+  // the raw value as the firmware gives it: a number, text in quotes, or 'brak' when there is none
+  const num = (v) => (typeof v === 'number' ? `${v}` : typeof v === 'string' ? `"${v.slice(0, 10)}"` : 'brak')
   return [
     'DIAGNOSTYKA',
     hpa === null ? 'Ciśnienie: brak danych' : `Ciśnienie ${hpa.toFixed(1)} hPa`,
@@ -406,8 +409,11 @@ function diagLines({ raw, alt, hpa, old, sun, pct, days, readings, hours, versio
 function readPressure(baro) {
   if (!baro) return null
   let v = baro.airPressure
-  if (v === undefined && typeof baro.getAirPressure === 'function') v = baro.getAirPressure()
-  if (typeof v !== 'number' || !(v > 0)) return null
+  if (!(Number(v) > 0) && typeof baro.getAirPressure === 'function') {
+    try { v = baro.getAirPressure() } catch { /* not on this firmware */ }
+  }
+  v = Number(v) // some firmwares may give the value as text ("1013.2")
+  if (!(v > 0)) return null
   return v > 2000 ? v / 100 : v // some firmwares report Pa
 }
 
@@ -959,7 +965,7 @@ WatchFace({
         x, y: 378, w: 96, h: 36, text: label, text_size: 18, color: p ? 0xff9800 : 0xe9dcc0,
         normal_src: p + 't_btn.png', press_src: p + 't_btn.png', click_func: onTap, show_level: NORMAL
       }))
-      t.flashlight = button(129, 'latarka', () => { closeTerrain(); openApp(APPS.flashlight) })
+      t.flashlight = button(129, 'latarka', openTorch)
       t.diag = button(229, 'diag.', () => { closeTerrain(); openDiagnostics() })
       return t
     }
@@ -1041,6 +1047,51 @@ WatchFace({
       terrain.all.forEach((w) => { if (!terrain.bars.includes(w)) show(w, true) })
     }
 
+    // --- Flashlight: a white screen at full brightness ----------------------------------------------------
+    // A watch face cannot open the system flashlight (it lives in the control centre, not as an app), so the
+    // face draws its own: white, brightness 100, screen kept on for TORCH_S seconds. Brightness and auto
+    // brightness are put back when it closes (tap, screen off or the next wake).
+    let torch = null // { all, saved }
+
+    function openTorch() {
+      closeTerrain()
+      if (torch === null) {
+        torch = { all: [], saved: null }
+        torch.all.push(hmUI.createWidget(hmUI.widget.FILL_RECT, { x: 0, y: 0, w: 454, h: 454, color: 0xffffff, show_level: NORMAL }))
+        torch.all.push(hmUI.createWidget(hmUI.widget.TEXT, {
+          x: 47, y: 372, w: 360, h: 40, text: 'dotknij, aby zgasić', text_size: 26, color: 0x3a3a3a,
+          align_h: hmUI.align.CENTER_H, align_v: hmUI.align.CENTER_V, show_level: NORMAL
+        }))
+        torch.all.push(hmUI.createWidget(hmUI.widget.BUTTON, {
+          x: 0, y: 0, w: 454, h: 454, text: '', normal_src: 'empty.png', press_src: 'empty.png',
+          click_func: closeTorch, show_level: NORMAL
+        }))
+      }
+      torch.all.forEach((w) => show(w, true))
+      try {
+        if (torch.saved === null) torch.saved = { bright: hmSetting.getBrightness(), auto: hmSetting.getScreenAutoBright() }
+        hmSetting.setScreenAutoBright(false)
+        hmSetting.setBrightness(100)
+        hmSetting.setBrightScreen(TORCH_S)
+      } catch (e) {
+        console.log(`[trail] brightness not available: ${e}`)
+      }
+    }
+
+    function closeTorch() {
+      if (torch === null) return
+      torch.all.forEach((w) => show(w, false))
+      if (torch.saved === null) return
+      try {
+        if (typeof torch.saved.bright === 'number') hmSetting.setBrightness(torch.saved.bright)
+        hmSetting.setScreenAutoBright(!!torch.saved.auto)
+        hmSetting.setBrightScreenCancel()
+      } catch (e) {
+        console.log(`[trail] cannot restore brightness: ${e}`)
+      }
+      torch.saved = null
+    }
+
     function closeTerrain() {
       if (terrain !== null) terrain.all.forEach((w) => show(w, false))
     }
@@ -1053,6 +1104,11 @@ WatchFace({
         if (diag !== null) { // keep the diagnostics screen on top: build it again next time
           diag.all.forEach((w) => hmUI.deleteWidget(w))
           diag = null
+        }
+        if (torch !== null) { // and the flashlight
+          closeTorch()
+          torch.all.forEach((w) => hmUI.deleteWidget(w))
+          torch = null
         }
         if (terrain !== null) { // the same for the TEREN page
           terrain.all.forEach((w) => hmUI.deleteWidget(w))
@@ -1068,6 +1124,7 @@ WatchFace({
     function setMode(next) {
       closeDiagnostics()
       closeTerrain()
+      closeTorch()
       mode = next
       if (mode === 'nightFull') amberFace()
       if (shown !== mode) { // a wake in the same mode skips every visibility update
@@ -1099,7 +1156,7 @@ WatchFace({
 
     hmUI.createWidget(hmUI.widget.WIDGET_DELEGATE, {
       resume_call: onWake,
-      pause_call: stopSeconds
+      pause_call: () => { stopSeconds(); closeTorch() }
     })
 
     onWake()

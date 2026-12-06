@@ -80,6 +80,7 @@ export function simulate(variant = 'color', scene = 'day', { dataTypes, sensors 
   const nowMin = Math.floor(timeSensor.utc / 60000)
   const store = new Map()
   const calls = { setProperty: 0, storageWrites: 0 }
+  const screen = { brightness: 40, auto: true, keepOn: 0 }
   const seeded = history !== undefined
     ? history
     : {
@@ -112,6 +113,14 @@ export function simulate(variant = 'color', scene = 'day', { dataTypes, sensors 
       SysProSetChars: (k, v) => { calls.storageWrites++; store.set(k, v); return 0 }
     },
     hmApp: { startApp: (o) => launched.push(o.url) },
+    hmSetting: {
+      getBrightness: () => screen.brightness,
+      getScreenAutoBright: () => screen.auto,
+      setBrightness: (v) => { screen.brightness = v; return 0 },
+      setScreenAutoBright: (v) => { screen.auto = v; return 0 },
+      setBrightScreen: (s) => { screen.keepOn = s; return 0 },
+      setBrightScreenCancel: () => { screen.keepOn = 0; return 0 }
+    },
     timer: {
       createTimer: (delay, period, cb) => timers.push({ delay, period, cb }) - 1,
       stopTimer: (id) => { if (timers[id]) timers[id].stopped = true }
@@ -132,6 +141,8 @@ export function simulate(variant = 'color', scene = 'day', { dataTypes, sensors 
     vibrations,
     launched,
     store,
+    /** display settings the face changed (flashlight): brightness, auto brightness, keep-on seconds */
+    screen,
     /** counters for battery tests: widget property updates and writes to flash storage */
     calls,
     timers,
@@ -153,17 +164,19 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [variant = 'color', scene = 'day', action] = process.argv.slice(2)
   const t = SCENES[scene]
   const nowMin = Math.floor(Date.UTC(t.year, t.month - 1, t.day, t.hour, t.minute) / 60000)
-  const sim = action === 'terrain' || action === 'diagnostics'
+  const page = ['terrain', 'diagnostics', 'torch'].includes(action)
+  const sim = page
     ? simulate(variant, scene, { history: { p: pressureDay(nowMin), b: [[nowMin - 1440, SENSORS.battery24hAgo]] } })
     : simulate(variant, scene)
   const tap = (x, y) => sim.widgets.findLast((w) => w.type === 'W.BUTTON' && w.visible && w.opts.x <= x &&
     x < w.opts.x + w.opts.w && w.opts.y <= y && y < w.opts.y + w.opts.h).opts.click_func()
   if (action === 'reveal') {
     sim.widgets.find((w) => w.type === 'W.BUTTON' && w.visible && w.opts.w === 454).opts.click_func()
-  } else if (action === 'terrain' || action === 'diagnostics') {
+  } else if (page) {
     if (sim.widgets.some((w) => w.type === 'W.BUTTON' && w.visible && w.opts.w === 454)) tap(227, 227) // night: wake the full face
     tap(20, 200) // the moon phase zone opens the TEREN page
     if (action === 'diagnostics') tap(277, 396) // its "diag." button
+    if (action === 'torch') tap(177, 396) // its "latarka" button
   }
   process.stdout.write(JSON.stringify(sim.plain()))
 }

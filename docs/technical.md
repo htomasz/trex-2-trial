@@ -114,7 +114,7 @@ Watch faces get no position, so `index.js` (section *Sky*) works it out from the
 - **Moon**: low-precision lunar theory (main Meeus terms, ~0.3°), altitude every 10 min of the local day, crossings of
   +0.125° interpolated. Warsaw 2026-12-06: 05:04 / 13:21 vs 05:01 / 13:21. Calculated once a day (cached per date and place).
 - **SpO2 / stress**: `hmSensor.id.SPO2` (`current`) and `hmSensor.id.STRESS` (`current`); `--` when missing (not yet verified on a T-Rex 2).
-- **Flashlight**: `hmApp.startApp({ url: 'FlashLightScreen' })`, the name used by common watch-face editors (not yet verified on a T-Rex 2).
+- **Flashlight**: `hmApp.startApp({ url: 'FlashLightScreen' })` did nothing on a real T-Rex 2 (1.8.0), so since 1.8.2 the face draws its own: white `FILL_RECT` + hint + close button (lazy), `hmSetting.setScreenAutoBright(false)`, `setBrightness(100)`, `setBrightScreen(TORCH_S = 120)`. On tap, screen off (`pause_call`) or the next wake it restores the saved brightness and auto brightness and calls `setBrightScreenCancel()`. Whether a watch face may change brightness on the T-Rex 2 is not yet verified; without it the screen is white at your brightness.
 
 Tests compare these with the values above (`test/watchface.test.js`, *sky*).
 

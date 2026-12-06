@@ -6,6 +6,19 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.8.2] - 2026-12-06
+
+### Fixed
+- The TEREN page's "latarka" button did nothing on the watch: a watch face cannot open the system flashlight.
+  It now shows the face's own flashlight: a white screen at full brightness for 2 minutes with "dotknij, aby zgasić".
+  A tap, the screen going off or the next wake turns it off and puts back your brightness and auto brightness.
+  Preview `docs/images/flashlight.png`; manual (PL/EN) and technical notes updated.
+- The TEREN page showed "Ciśnienie: brak danych" on the watch although the face shows the pressure (the face
+  digits come from the system, the trend and chart from the barometer sensor). The sensor reading is now also
+  accepted as text and taken from `getAirPressure()` when the property is 0, and the diagnostics screen shows the
+  raw value exactly as the firmware gives it (text in quotes), so a photo of it shows what the watch returns.
+  Without a reading the TEREN page says "Ciśnienie: brak odczytu (diag.)".
+
 ## [1.8.1] - 2026-12-06
 
 ### Fixed
@@ -340,7 +353,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - One-click installers for Windows, macOS and Linux.
 - Asset generator, simulator-based tests, preview renderer and CI.
 
-[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.8.1...HEAD
+[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.8.2...HEAD
+[1.8.2]: https://github.com/htomasz/trex-2-trial/compare/v1.8.1...v1.8.2
 [1.8.1]: https://github.com/htomasz/trex-2-trial/compare/v1.8.0...v1.8.1
 [1.8.0]: https://github.com/htomasz/trex-2-trial/compare/v1.7.6...v1.8.0
 [1.7.6]: https://github.com/htomasz/trex-2-trial/compare/v1.7.5...v1.7.6

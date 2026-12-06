@@ -547,9 +547,20 @@ for (const variant of VARIANTS) {
     const bars = sim.widgets.filter((w) => w.type === 'W.FILL_RECT' && w.visible && w.opts.w < 20)
     assert.equal(bars.length, 25, 'one bar per hour, -24 h .. now')
     assert.deepEqual(sim.launched, [], 'opens no app')
+    at(170, 395).opts.click_func() // latarka: the face's own white screen, no app
+    assert.deepEqual(sim.launched, [])
+    assert.deepEqual(texts(), ['dotknij, aby zgasić'], 'TEREN closed, only the flashlight hint')
+    const white = sim.widgets.filter((w) => w.type === 'W.FILL_RECT' && w.visible && w.opts.w === 454)
+    assert.equal(white.at(-1).opts.color, 0xffffff)
+    assert.deepEqual({ ...sim.screen }, { brightness: 100, auto: false, keepOn: 120 }, 'full brightness, screen kept on 2 min')
+    at(227, 227).opts.click_func() // a tap turns it off and restores the user's brightness
+    assert.equal(texts().length, 0)
+    assert.deepEqual({ ...sim.screen }, { brightness: 40, auto: true, keepOn: 0 })
+    at(20, 200).opts.click_func()
     at(170, 395).opts.click_func()
-    assert.deepEqual(sim.launched, ['FlashLightScreen'], 'latarka')
-    assert.equal(texts().length, 0, 'latarka closes TEREN, so the face is back after the flashlight')
+    sim.widgets.find((w) => w.type === 'W.WIDGET_DELEGATE').opts.pause_call() // screen off also turns it off
+    assert.deepEqual({ ...sim.screen }, { brightness: 40, auto: true, keepOn: 0 })
+    assert.equal(texts().length, 0)
     at(20, 200).opts.click_func()
     at(270, 395).opts.click_func()
     const diag = texts()
@@ -700,4 +711,14 @@ test('TEREN previews are generated and shown on GitHub: README (PL/EN) and the m
     const text = readFileSync(join(root, 'docs', manual), 'utf8')
     assert.ok(text.includes('images/terrain.png') && text.includes('images/terrain-night.png'), manual)
   }
+})
+
+test('pressure: read from text, from getAirPressure() and shown raw in diagnostics', () => {
+  const { context: c } = simulate('color', 'day')
+  assert.equal(c.readPressure({ airPressure: '1013.2' }), 1013.2, 'numeric text')
+  assert.equal(c.readPressure({ airPressure: 0, getAirPressure: () => 101320 }), 1013.2, 'zero property, value from the getter (Pa)')
+  assert.equal(c.readPressure({ airPressure: undefined }), null)
+  assert.equal(c.readPressure(null), null)
+  const lines = c.diagLines({ raw: '1013.2', hpa: 1013.2, old: null, sun: null, pct: 50, days: null, readings: 0, hours: 0, version: 'v0' })
+  assert.equal(lines[2], 'czujnik "1013.2" · wys. brak', 'text from the sensor is shown in quotes')
 })

@@ -252,7 +252,7 @@ zamyka się też sama, gdy ekran zgaśnie.
 | księżyc ↑ ↓ | Godzina wschodu i zachodu księżyca dziś. `--:--` = dziś nie wschodzi albo nie zachodzi. Liczone na zegarku z przybliżonego położenia (patrz nr 7), dokładność kilku minut. |
 | jutro | Najwyższa i najniższa temperatura jutro z prognozy pogody. |
 | SpO2, stres | Ostatnie pomiary zegarka. `--` = brak pomiaru albo oprogramowanie nie podaje ich tarczy. |
-| **latarka** | Otwiera latarkę zegarka (biały ekran). |
+| **latarka** | Biały ekran na pełnej jasności przez 2 minuty (tarcza nie może otworzyć systemowej latarki, więc rysuje własną). Dotknięcie gasi go i przywraca Twoją jasność; gaśnie też razem z ekranem. Obrazek: [flashlight.png](images/flashlight.png). |
 | **diag.** | Otwiera [diagnostykę](#diagnostyka). |
 
 W nocy (22–6) strona jest bursztynowa jak cała tarcza.
@@ -292,6 +292,10 @@ Nazwy są w jednym miejscu: `src/watchface/index.js`, obiekt `APPS`.
 - **Strzałka trendu** pojawia się po około 3 godzinach noszenia, bo tarcza sama zbiera odczyty ciśnienia.
 - **Dni baterii** pojawiają się po co najmniej 6 godzinach od ostatniego ładowania, gdy bateria spadnie o 2% lub więcej.
 - **Czas do zmroku i do wschodu** wymaga aktualnych danych pogodowych (zsynchronizuj zegarek z telefonem).
+
+Ciśnienie na tarczy (cyfry hPa) podaje system, a strzałkę, ostrzeżenie burzowe i wykres na stronie TEREN tarcza liczy
+z czujnika barometru. Jeśli strona TEREN pisze „Ciśnienie: brak odczytu”, otwórz **diag.** i zrób zdjęcie:
+wiersz „czujnik …” pokazuje, co dokładnie zwraca czujnik.
 
 Jeśli po dniu noszenia nadal nie ma strzałki lub czasu do zmroku, Twoje oprogramowanie zegarka może nie udostępniać
 tych danych tarczom. Zgłoś to w [Issues](https://github.com/htomasz/trex-2-trial/issues/new/choose).
