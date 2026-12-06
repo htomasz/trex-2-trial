@@ -42,7 +42,7 @@ Szczegóły w [instrukcji obsługi](docs/manual.md#co-jest-na-tarczy).
 | 5 | UV | Pogoda |
 | 6 | Wilgotność | Pogoda |
 | 7 | Do zmierzchu cywilnego, w nocy do świtu | Pogoda |
-| 8 | Faza księżyca | Strona TEREN (ciśnienie 24 h, jasno do, księżyc, jutro, latarka, diagnostyka) |
+| 8 | Faza księżyca | Strona TEREN (ciśnienie 24 h, jasno do, zawracanie, pogoda na 3 dni, przyciski: flaga, NIEBO, latarka z SOS, diagnostyka) |
 | 9 | Godziny | Alarm |
 | 10 | Minuty | Odliczanie (timer) |
 | 11 | Najbliższy alarm (godzina nad minutami) | |
@@ -90,6 +90,14 @@ Dotknij fazy księżyca (z lewej strony godziny). Opis wierszy: [instrukcja, Str
 | Kolor | Monochrom | Noc |
 | :-: | :-: | :-: |
 | <img src="docs/images/terrain.png" width="260" alt="Strona TEREN w kolorze: wykres ciśnienia z 24 h, jasno do, zawracaj o, pogoda na 3 dni, SpO2 i stres, okrągłe przyciski"> | <img src="docs/images/terrain-mono.png" width="260" alt="Strona TEREN w monochromie"> | <img src="docs/images/terrain-night.png" width="260" alt="Strona TEREN nocą, bursztynowa, jasno od świtu cywilnego"> |
+
+**Flaga (zawracanie przed zmrokiem).** Na starcie dotknij flagi: strona pokaże `zawracaj o …` (połowa czasu do zmierzchu
+cywilnego), a po tej godzinie `wracaj teraz`. Drugie dotknięcie kończy wyprawę. Napis jest tylko na stronie TEREN
+(bez wibracji). Krok po kroku: [instrukcja, Flaga](docs/manual.md#flaga-zawracanie-przed-zmrokiem).
+
+| <img src="docs/images/flag-off.png" width="56" alt="Pusta flaga w cienkim kółku"> | <img src="docs/images/flag-on.png" width="56" alt="Pełne jasne koło z czarną flagą"> |
+| :-: | :-: |
+| wyprawa wyłączona | wyprawa trwa |
 
 Przycisk ze słońcem otwiera stronę NIEBO: [instrukcja, Strona NIEBO](docs/manual.md#strona-niebo).
 

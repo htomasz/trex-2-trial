@@ -259,12 +259,33 @@ Przyciski (same ikony, bez napisów, żeby nic się nie przewijało):
 
 | Ikona | Co robi |
 | --- | --- |
-| flaga (z lewej) | Pusta flaga w cienkim kółku = wyprawa wyłączona. Pełne jasne koło z czarną flagą = wyprawa trwa. **Start wyprawy**: zapisuje godzinę wyjścia i pokazuje `zawracaj o …`. Po zmierzchu pokazuje `po zmierzchu` (zawracanie liczy się tylko w dzień). Drugie dotknięcie kończy wyprawę. Start z poprzedniego dnia sam znika. |
+| flaga (z lewej) | Pusta flaga w cienkim kółku = wyprawa wyłączona. Pełne jasne koło z czarną flagą = wyprawa trwa. **Start wyprawy**: zapisuje godzinę wyjścia i pokazuje `zawracaj o …`. Po zmierzchu pokazuje `po zmierzchu` (zawracanie liczy się tylko w dzień). Drugie dotknięcie kończy wyprawę. Start z poprzedniego dnia sam znika. Krok po kroku: [Flaga](#flaga-zawracanie-przed-zmrokiem). |
 | słońce (z prawej) | Otwiera [stronę NIEBO](#strona-niebo). |
 | latarka (na dole) | Biały ekran na pełnej jasności przez 2 minuty (tarcza nie może otworzyć systemowej latarki, więc rysuje własną). Przycisk **SOS** miga ekranem `··· — — — ···` w rytmie alfabetu Morse'a, aż dotkniesz ekranu. Dotknięcie gasi latarkę i przywraca Twoją jasność; gaśnie też razem z ekranem. Obrazek: [flashlight.png](images/flashlight.png). |
 | „i” (na dole) | Otwiera [diagnostykę](#diagnostyka). |
 
 W nocy (22–6) strona jest bursztynowa jak cała tarcza.
+
+### Flaga: zawracanie przed zmrokiem
+
+| Wyprawa wyłączona | Wyprawa trwa |
+| :-: | :-: |
+| <img src="images/flag-off.png" width="64" alt="Pusta flaga w cienkim kółku: wyprawa wyłączona"> | <img src="images/flag-on.png" width="64" alt="Pełne jasne koło z czarną flagą: wyprawa trwa"> |
+| pusta flaga w cienkim kółku | pełne jasne koło z czarną flagą |
+
+1. **Na starcie** (parking, początek szlaku) dotknij fazy księżyca, a potem flagi. Flaga zmienia się w pełne koło,
+   a zegarek zapamiętuje godzinę startu (także gdy ekran zgaśnie albo wyjdziesz ze strony).
+2. Na stronie TEREN pojawia się `zawracaj o 14:45`, a pod spodem `start 13:17 · zostało 1h28`
+   (ile zostało do zawrócenia). Godzina zawracania to połowa czasu od startu do zmierzchu cywilnego.
+3. **Po tej godzinie** napis zmienia się na `wracaj teraz`, a pod spodem widać `zmierzch za …`.
+4. **Start po zmierzchu** (albo gdy zmierzch minie): widać `po zmierzchu` i `zawracanie liczę w dzień`.
+   Zawracanie liczy się tylko do zmierzchu, w nocy nie ma do czego liczyć.
+5. **Koniec**: dotknij flagi drugi raz. Flaga znów jest pusta, a strona pokazuje `zmierzch za …`
+   i `na starcie dotknij flagi`. Jeśli zapomnisz, start z poprzedniego dnia znika sam.
+
+Ważne: napisy `zawracaj o` i `wracaj teraz` widać **tylko na stronie TEREN**. Zegarek nie wibruje i nie przypomina
+sam, więc zerknij na TEREN w trakcie wyjścia. Obliczenie zakłada, że powrót trwa tyle co droga tam;
+po podejściu pod górę, z ciężkim plecakiem albo zimą zawróć wcześniej.
 
 ## Strona NIEBO
 

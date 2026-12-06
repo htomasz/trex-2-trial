@@ -42,7 +42,7 @@ Details in the [user manual](docs/manual.en.md#what-is-on-the-face).
 | 5 | UV | Weather |
 | 6 | Humidity | Weather |
 | 7 | Until civil dusk, at night until civil dawn | Weather |
-| 8 | Moon phase | TEREN page (24 h pressure, light until, moon, tomorrow, flashlight, diagnostics) |
+| 8 | Moon phase | TEREN page (24 h pressure, light until, turnaround, 3-day forecast, buttons: flag, NIEBO, flashlight with SOS, diagnostics) |
 | 9 | Hours | Alarm |
 | 10 | Minutes | Countdown timer |
 | 11 | Next alarm (hour above minutes) | |
@@ -90,7 +90,15 @@ Tap the moon phase (left of the hours). What each line means: [manual, TEREN pag
 
 | Colour | Mono | Night |
 | :-: | :-: | :-: |
-| <img src="docs/images/terrain.png" width="260" alt="TEREN page in colour: 24-hour pressure chart, light until, moon, tomorrow, SpO2 and stress, flashlight and diag. buttons"> | <img src="docs/images/terrain-mono.png" width="260" alt="TEREN page in mono"> | <img src="docs/images/terrain-night.png" width="260" alt="TEREN page at night, amber, light from civil dawn"> |
+| <img src="docs/images/terrain.png" width="260" alt="TEREN page in colour: 24-hour pressure chart, light until, turn back by, 3-day forecast, SpO2 and stress, round buttons"> | <img src="docs/images/terrain-mono.png" width="260" alt="TEREN page in mono"> | <img src="docs/images/terrain-night.png" width="260" alt="TEREN page at night, amber, light from civil dawn"> |
+
+**Flag (turn back before dark).** Tap the flag at the start: the page shows `zawracaj o …` (turn back by, halfway to
+civil dusk), and after that time `wracaj teraz` (go back now). A second tap ends the trip. It is shown only on the
+TEREN page (no vibration). Step by step: [manual, Flag](docs/manual.en.md#flag-turn-back-before-dark).
+
+| <img src="docs/images/flag-off.png" width="56" alt="Empty flag in a thin ring"> | <img src="docs/images/flag-on.png" width="56" alt="Full bright disc with a black flag"> |
+| :-: | :-: |
+| no trip | trip on |
 
 The sun button opens the NIEBO page: [manual, NIEBO page](docs/manual.en.md#niebo-page).
 

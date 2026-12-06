@@ -6,6 +6,17 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.9.5] - 2026-12-06
+
+### Added
+- Docs: the start flag step by step (README and manual, PL/EN): both icons (`docs/images/flag-off.png`,
+  `flag-on.png`, drawn by `tools/preview.py`), start, `zawracaj o`, `wracaj teraz`, after dusk, ending the trip, and
+  that the reminder is only on the TEREN page (no vibration). A test checks that every text the flag can show is
+  explained in both manuals.
+
+### Fixed
+- README: the moon-phase tap zone row and the English TEREN picture description still listed the old page.
+
 ## [1.9.4] - 2026-12-06
 
 ### Changed
@@ -425,7 +436,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - One-click installers for Windows, macOS and Linux.
 - Asset generator, simulator-based tests, preview renderer and CI.
 
-[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.9.4...HEAD
+[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.9.5...HEAD
+[1.9.5]: https://github.com/htomasz/trex-2-trial/compare/v1.9.4...v1.9.5
 [1.9.4]: https://github.com/htomasz/trex-2-trial/compare/v1.9.3...v1.9.4
 [1.9.3]: https://github.com/htomasz/trex-2-trial/compare/v1.9.2...v1.9.3
 [1.9.2]: https://github.com/htomasz/trex-2-trial/compare/v1.9.1...v1.9.2

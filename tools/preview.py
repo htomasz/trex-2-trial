@@ -191,6 +191,12 @@ def main() -> None:
     render("mono", "day", action="terrain").save(DOCS / "terrain-mono.png")
     render("color", "night", action="terrain").save(DOCS / "terrain-night.png")
     render("color", "day", action="torch").save(DOCS / "flashlight.png")
+    # the start flag's two states (mono, as most watches run it), twice the real size, for the manuals
+    for name, src in (("flag-off.png", "b_start.png"), ("flag-on.png", "b_start_on.png")):
+        icon = Image.open(ROOT / "faces" / "mono" / "assets" / "trex2" / src).convert("RGBA")
+        tile = Image.new("RGBA", (128, 128), (0, 0, 0, 255))
+        tile.alpha_composite(icon.resize((112, 112), Image.LANCZOS), (8, 8))
+        tile.convert("RGB").save(DOCS / name)
     render("color", "day", action="sky").save(DOCS / "sky.png")
     render("mono", "day", action="sky").save(DOCS / "sky-mono.png")
     render("color", "night", action="sky").save(DOCS / "sky-night.png")

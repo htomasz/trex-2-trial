@@ -728,6 +728,29 @@ test('TEREN previews are generated and shown on GitHub: README (PL/EN) and the m
   }
 })
 
+test('the start flag is explained step by step: both icons, start, turnaround, go back, after dusk, end', () => {
+  for (const name of ['flag-off.png', 'flag-on.png']) {
+    assert.ok(existsSync(join(root, 'docs', 'images', name)), `missing docs/images/${name}`)
+    for (const doc of ['README.md', 'README.en.md', 'docs/manual.md', 'docs/manual.en.md']) {
+      assert.ok(readFileSync(join(root, doc), 'utf8').includes(`images/${name}`), `${name} is not shown in ${doc}`)
+    }
+  }
+  // every text the flag can put on TEREN is in both manuals, so nothing on the watch is a surprise
+  const { context: c } = simulate('color', 'day')
+  const civil = { sunrise: { hour: 7, minute: 0 }, sunset: { hour: 16, minute: 0 } }
+  const shown = [c.terrainTexts({ hpa: null, bars: [], now: 700, civil, start: null }),
+    c.terrainTexts({ hpa: null, bars: [], now: 700, civil, start: 600 }),
+    c.terrainTexts({ hpa: null, bars: [], now: 800, civil, start: 600 }),
+    c.terrainTexts({ hpa: null, bars: [], now: 1000, civil, start: 1000 })]
+  const words = new Set()
+  for (const t of shown) for (const line of [t.turn, t.sub]) for (const part of line.split(' · ')) words.add(part.replace(/[0-9:h]+$/, '').replace(/ [0-9:]+$/, '').trim())
+  for (const manual of ['manual.md', 'manual.en.md']) {
+    const text = readFileSync(join(root, 'docs', manual), 'utf8')
+    for (const w of words) assert.ok(text.includes(w), `${manual} does not explain "${w}"`)
+    assert.ok(text.includes('flag-off.png') && text.includes('flag-on.png'), manual)
+  }
+})
+
 test('pressure: read from text, from getAirPressure() and shown raw in diagnostics', () => {
   const { context: c } = simulate('color', 'day')
   assert.equal(c.readPressure({ airPressure: '1013.2' }), 1013.2, 'numeric text')

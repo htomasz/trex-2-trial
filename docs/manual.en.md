@@ -259,12 +259,33 @@ Buttons (icons only, no text, so nothing can scroll):
 
 | Icon | What it does |
 | --- | --- |
-| flag (left) | Empty flag in a thin ring = no trip. Full bright disc with a black flag = trip on. **Start a trip**: saves the start time and shows `zawracaj o …`. After dusk it shows `po zmierzchu` (after dusk: the turnaround is for daytime). A second tap ends the trip. A start from an earlier day is dropped. |
+| flag (left) | Empty flag in a thin ring = no trip. Full bright disc with a black flag = trip on. **Start a trip**: saves the start time and shows `zawracaj o …`. After dusk it shows `po zmierzchu` (after dusk: the turnaround is for daytime). A second tap ends the trip. A start from an earlier day is dropped. Step by step: [Flag](#flag-turn-back-before-dark). |
 | sun (right) | Opens the [NIEBO page](#niebo-page). |
 | flashlight (bottom) | A white screen at full brightness for 2 minutes (a watch face cannot open the system flashlight, so it draws its own). The **SOS** button flashes the screen `··· — — — ···` in Morse timing until you tap. A tap turns it off and restores your brightness; it also goes off with the screen. Picture: [flashlight.png](images/flashlight.png). |
 | “i” (bottom) | Opens [diagnostics](#diagnostics). |
 
 At night (22–6) the page is amber like the whole face.
+
+### Flag: turn back before dark
+
+| No trip | Trip on |
+| :-: | :-: |
+| <img src="images/flag-off.png" width="64" alt="Empty flag in a thin ring: no trip"> | <img src="images/flag-on.png" width="64" alt="Full bright disc with a black flag: trip on"> |
+| empty flag in a thin ring | full bright disc with a black flag |
+
+1. **At the start** (car park, trailhead) tap the moon phase, then the flag. The flag turns into a full disc and the
+   watch remembers the start time (also when the screen goes off or you leave the page).
+2. The TEREN page shows `zawracaj o 14:45` (turn back by 14:45) and below `start 13:17 · zostało 1h28`
+   (time left until you turn back). The turnaround is halfway between the start and civil dusk.
+3. **After that time** it says `wracaj teraz` (go back now), and below `zmierzch za …` (dusk in).
+4. **Started after dusk** (or once dusk has passed): `po zmierzchu` (after dusk) and `zawracanie liczę w dzień`
+   (the turnaround is counted in daylight). There is nothing to count towards at night.
+5. **End**: tap the flag again. The flag is empty again and the page shows `zmierzch za …` and
+   `na starcie dotknij flagi` (tap the flag at the start). If you forget, a start from an earlier day is dropped.
+
+Note: `zawracaj o` and `wracaj teraz` are shown **only on the TEREN page**. The watch does not vibrate or remind you,
+so check TEREN during the walk. It assumes the way back takes as long as the way out; after a climb, with a heavy pack
+or in winter, turn back earlier.
 
 ## NIEBO page
 
