@@ -67,29 +67,30 @@ L = {
     "time": {"baseline": 262, "hours_right": 213, "minutes_left": 242, "size": 102, "stroke": 1.6},
     # battery: icon, percent and estimated days left (x positions computed in place_rows(), room for "100%" and "~25 dni";
     # baseline 70 keeps the row clear of the rim ticks and 8 px above the pressure pill)
-    # v1.7.2: battery, pressure, steps and heart rate in bigger digits (easier to read at any age)
+    # v1.7.4: every value except HH:MM is 30 px (easy to read at any age), except the battery row (27 px: the
+    # widest that stays inside the rim ticks) and the next alarm (22 px: a two-digit hour would reach the E)
     "battery": {"baseline": 70, "size": 27, "gap": 12},
-    # pressure: the top pill reaches almost to the rim (81..373) so "1038 hPa" fits next to the trend arrow
-    "pressure": {"x": 114, "baseline": 115, "size": 34},
+    # pressure: right next to the divider; the top pill reaches almost to the rim (81..373)
+    "pressure": {"x": 125, "baseline": 113, "size": 30},
     "weather_icon": {"center": [255, 102], "w": 48, "h": 44},
-    "temp": {"x": 287, "baseline": 113, "size": 28},
+    "temp": {"x": 287, "baseline": 113, "size": 30},
     # UV + humidity + time to dusk row (x positions are computed in place_rows(), room for "11" and "100%")
-    "uv": {"baseline": 164, "size": 28, "label_size": 17, "gap": 24},
-    "humidity": {"baseline": 164, "size": 28},
-    "dusk": {"baseline": 164, "size": 28},
-    "trend": {"center": [98, 102]},
-    # sunrise left of the hours, sunset right of the minutes, in one row with the date
-    "sunrise": {"baseline": 295, "size": 26.6},
-    "sunset": {"baseline": 295, "size": 26.6},
-    "sun_row": {"gap": 24},
+    "uv": {"baseline": 164, "size": 30, "label_size": 17, "gap": 24},
+    "humidity": {"baseline": 164, "size": 30},
+    "dusk": {"baseline": 164, "size": 30},
+    "trend": {"center": [109, 102]},
+    # sunrise left of the hours, sunset right of the minutes, in one row with the date (gap 14 so 30 px fits)
+    "sunrise": {"baseline": 297, "size": 30},
+    "sunset": {"baseline": 297, "size": 30},
+    "sun_row": {"gap": 14},
     "alarm_icon": {"center": [396, 190.5]},
     # next alarm in two lines: hour above, minutes below (bold)
     "alarm_time": {"center_x": 396, "hour_baseline": 236, "minute_baseline": 261, "size": 22, "stroke": 0.5},
     "moon": {"center": [58, 190.5], "r": 9},
-    "date": {"baseline": 295, "size": 26.6, "h_space": 1},
-    "steps": {"x": 212, "baseline": 349, "size": 36},
+    "date": {"baseline": 297, "size": 30, "h_space": 1},
+    "steps": {"x": 212, "baseline": 347, "size": 30},
     "heart": {"x": 136, "baseline": 398, "size": 30},
-    "altitude": {"x": 261, "baseline": 396, "size": 24},
+    "altitude": {"x": 254, "baseline": 398, "size": 30},
     "night_moon": {"center": [227, 350]},
     # version "v1.6.8" right of the S, shown for a few seconds after a wake (src/watchface: VERSION_SHOW_S)
     "version": {"x": 238, "baseline": 431, "size": 14},
@@ -420,7 +421,7 @@ def background_full() -> str:
     o.append(f'<rect x="104" y="366" width="246" height="42" rx="21" fill="none" stroke="{SAND}" stroke-opacity=".3"/>')
     o.append(ic_heart(120, 386, 1.05))
     o.append(f'<line x1="227" y1="374" x2="227" y2="400" stroke="{SAND}" stroke-opacity=".3"/>')
-    o.append(ic_mtn(246, 386, 0.95, SAND))
+    o.append(ic_mtn(240, 386, 0.95, SAND))
     return "".join(o)
 
 
@@ -492,9 +493,9 @@ def face_assets(night_screen: bool) -> None:
     sr = L["sunrise"]["size"]
     m_r = digit_set("r", sr, SAND, extra={"colon": ":"})
     glyph_image("--:--", sr, SAND, m_r["cell_h"], m_r["ascent"]).save(OUT / "r_invalid.png")
-    m_d = digit_set("d", 24, SAND, extra={"minus": "-"})
+    m_d = digit_set("d", L["altitude"]["size"], SAND, extra={"minus": "-"})
     unit_image("d_m.png", "m", 12, MOSS, m_d["cell_h"], m_d["ascent"], pad_left=5)
-    glyph_image("--", 24, SAND, m_d["cell_h"], m_d["ascent"]).save(OUT / "d_invalid.png")
+    glyph_image("--", L["altitude"]["size"], SAND, m_d["cell_h"], m_d["ascent"]).save(OUT / "d_invalid.png")
     # steps and heart rate: their own, bigger digit sets (altitude keeps the "d" set)
     digit_set("st", L["steps"]["size"], SAND)
     m_h = digit_set("hb", L["heart"]["size"], SAND)

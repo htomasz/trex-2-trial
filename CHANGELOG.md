@@ -6,6 +6,16 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.7.4] - 2026-12-06
+
+### Changed
+- One size for every value except the time: 30 px for pressure, temperature, UV, humidity, time to dusk (or
+  sunrise), sunrise, date, sunset, steps, heart rate and altitude (also the date on the night screen). Two exceptions,
+  because bigger does not fit: the battery row stays 27 px (rim ticks) and the next alarm 22 px (a two-digit hour
+  would reach the E). Pressure (34 px) and steps (36 px) are a little smaller than in 1.7.3, so everything matches.
+- The sunrise | date | sunset row has 14 px gaps instead of 24; the altitude icon and value moved 6-7 px left.
+  Nothing overlaps, also with the longest values (-12°, 2499 m, alarm 10:30). Tap zones are unchanged.
+
 ## [1.7.3] - 2026-12-06
 
 ### Changed
@@ -283,7 +293,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - One-click installers for Windows, macOS and Linux.
 - Asset generator, simulator-based tests, preview renderer and CI.
 
-[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.7.3...HEAD
+[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.7.4...HEAD
+[1.7.4]: https://github.com/htomasz/trex-2-trial/compare/v1.7.3...v1.7.4
 [1.7.3]: https://github.com/htomasz/trex-2-trial/compare/v1.7.2...v1.7.3
 [1.7.2]: https://github.com/htomasz/trex-2-trial/compare/v1.7.1...v1.7.2
 [1.7.1]: https://github.com/htomasz/trex-2-trial/compare/v1.7.0...v1.7.1

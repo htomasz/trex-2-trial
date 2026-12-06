@@ -21,34 +21,34 @@
    "tab_w": 66
   },
   "p": {
-   "cell_h": 29,
-   "ascent": 27,
-   "tab_w": 21
+   "cell_h": 26,
+   "ascent": 24,
+   "tab_w": 19
   },
   "t": {
-   "cell_h": 25,
-   "ascent": 23,
-   "tab_w": 18
+   "cell_h": 26,
+   "ascent": 24,
+   "tab_w": 19
   },
   "s": {
-   "cell_h": 25,
-   "ascent": 23,
-   "tab_w": 18
+   "cell_h": 26,
+   "ascent": 24,
+   "tab_w": 19
   },
   "r": {
-   "cell_h": 24,
-   "ascent": 22,
-   "tab_w": 17
+   "cell_h": 26,
+   "ascent": 24,
+   "tab_w": 19
   },
   "d": {
-   "cell_h": 21,
-   "ascent": 19,
-   "tab_w": 15
+   "cell_h": 26,
+   "ascent": 24,
+   "tab_w": 19
   },
   "st": {
-   "cell_h": 30,
-   "ascent": 28,
-   "tab_w": 23
+   "cell_h": 26,
+   "ascent": 24,
+   "tab_w": 19
   },
   "hb": {
    "cell_h": 26,
@@ -73,23 +73,23 @@
   },
   "alarm_gap": 480,
   "dt": {
-   "cell_h": 24,
-   "ascent": 22,
-   "tab_w": 17
+   "cell_h": 26,
+   "ascent": 24,
+   "tab_w": 19
   },
   "dtn": {
-   "cell_h": 24,
-   "ascent": 22,
-   "tab_w": 17
+   "cell_h": 26,
+   "ascent": 24,
+   "tab_w": 19
   },
   "k": {
-   "cell_h": 25,
-   "ascent": 23,
-   "tab_w": 18,
-   "h_w": 17
+   "cell_h": 26,
+   "ascent": 24,
+   "tab_w": 19,
+   "h_w": 18
   },
   "version": {
-   "text": "v1.7.3",
+   "text": "v1.7.4",
    "ascent": 13
   }
  },
@@ -355,9 +355,9 @@
    "days_x": 244
   },
   "pressure": {
-   "x": 114,
-   "baseline": 115,
-   "size": 34
+   "x": 125,
+   "baseline": 113,
+   "size": 30
   },
   "weather_icon": {
    "center": [
@@ -370,60 +370,60 @@
   "temp": {
    "x": 287,
    "baseline": 113,
-   "size": 28
+   "size": 30
   },
   "uv": {
    "baseline": 164,
-   "size": 28,
+   "size": 30,
    "label_size": 17,
    "gap": 24,
-   "label_x": 75,
-   "x": 102
+   "label_x": 70,
+   "x": 97
   },
   "humidity": {
    "baseline": 164,
-   "size": 28,
+   "size": 30,
    "icon": [
-    169,
-    154
+    166,
+    153
    ],
-   "x": 180
+   "x": 177
   },
   "dusk": {
    "baseline": 164,
-   "size": 28,
+   "size": 30,
    "icon": [
-    296,
-    154
+    298,
+    153
    ],
-   "x": 308
+   "x": 310
   },
   "trend": {
    "center": [
-    98,
+    109,
     102
    ]
   },
   "sunrise": {
-   "baseline": 295,
-   "size": 26.6,
+   "baseline": 297,
+   "size": 30,
    "arrow": [
-    53,
-    285.025
+    47,
+    285.75
    ],
-   "x": 65
+   "x": 59
   },
   "sunset": {
-   "baseline": 295,
-   "size": 26.6,
+   "baseline": 297,
+   "size": 30,
    "arrow": [
-    321,
-    285.025
+    318,
+    285.75
    ],
-   "x": 333
+   "x": 330
   },
   "sun_row": {
-   "gap": 24
+   "gap": 14
   },
   "alarm_icon": {
    "center": [
@@ -448,15 +448,15 @@
    "r": 9
   },
   "date": {
-   "baseline": 295,
-   "size": 26.6,
+   "baseline": 297,
+   "size": 30,
    "h_space": 1,
-   "split_x": 256
+   "split_x": 259
   },
   "steps": {
    "x": 212,
-   "baseline": 349,
-   "size": 36
+   "baseline": 347,
+   "size": 30
   },
   "heart": {
    "x": 136,
@@ -464,9 +464,9 @@
    "size": 30
   },
   "altitude": {
-   "x": 261,
-   "baseline": 396,
-   "size": 24
+   "x": 254,
+   "baseline": 398,
+   "size": 30
   },
   "night_moon": {
    "center": [
