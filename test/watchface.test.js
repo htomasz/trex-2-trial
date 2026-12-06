@@ -535,6 +535,7 @@ for (const variant of VARIANTS) {
     const lines = texts()
     assert.equal(lines[0], 'DIAGNOSTYKA')
     assert.ok(lines.includes('Ciśnienie 1009.4 hPa'), lines.join(' | '))
+    assert.ok(lines.includes('czujnik 1009.4 · wys. 412 m'), lines.join(' | '))
     assert.ok(lines.includes('wsch. 07:44  zach. 15:32'))
     assert.ok(lines.at(-1).startsWith(`v${JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version}`))
     assert.deepEqual(sim.launched, [], 'opens no app')
@@ -563,7 +564,7 @@ for (const variant of VARIANTS) {
 test('diagnostics text without any sensor data', () => {
   const { context } = simulate('color', 'day')
   const lines = context.diagLines({ raw: undefined, hpa: null, old: null, sun: null, pct: undefined, days: null, readings: 0, hours: 0, version: 'v0' })
-  assert.deepEqual(JSON.parse(JSON.stringify(lines.slice(1, 9))), ['Ciśnienie: brak danych', 'czujnik podaje: brak', '3 h temu: za mało danych',
+  assert.deepEqual(JSON.parse(JSON.stringify(lines.slice(1, 9))), ['Ciśnienie: brak danych', 'czujnik brak · wys. brak', '3 h temu: za mało danych',
     'Słońce z pogody', 'brak danych pogody', 'jutro: brak danych', 'Bateria: brak danych', '0 odczytów z 0 h'])
 })
 

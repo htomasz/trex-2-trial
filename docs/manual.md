@@ -235,7 +235,7 @@ Dotknięcie w dowolnym miejscu zamyka ekran; zamyka się też sam, gdy ekran zga
 | Wiersz | Co znaczy |
 | --- | --- |
 | Ciśnienie | Ciśnienie w hPa, tak jak liczy je tarcza. `brak danych` = zegarek nie daje odczytu barometru. |
-| czujnik podaje | Surowa wartość z czujnika (niektóre wersje oprogramowania podają Pa zamiast hPa). |
+| czujnik … · wys. | Surowa wartość z czujnika ciśnienia (niektóre wersje oprogramowania podają Pa zamiast hPa) i wysokość, którą zegarek liczy z ciśnienia. Ujemna lub zła wysokość = zegarek wymaga kalibracji (zobacz niżej). |
 | 3 h temu, zmiana | Zapisany odczyt sprzed około 3 godzin i różnica. Z niej powstaje strzałka trendu. |
 | Słońce z pogody | Wschód i zachód z prognozy pogody w zegarku, dziś i jutro. `brak` = brak synchronizacji z telefonem. |
 | Bateria | Procent i szacunek w dniach. |

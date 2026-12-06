@@ -6,6 +6,13 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.7.1] - 2026-12-06
+
+### Added
+- Diagnostics: the third line shows the altitude the watch calculates from pressure next to the raw sensor value
+  (e.g. `czujnik 1028.3 · wys. -82 m`), so one photo shows whether the altitude needs calibration. Read from the
+  barometer sensor (`altitude`, or `getAltitude()`); `brak` when the firmware does not give it. The manual explains it.
+
 ## [1.7.0] - 2026-12-06
 
 ### Fixed

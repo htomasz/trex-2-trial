@@ -31,7 +31,7 @@ const STORM_VIBRATE = true
 /** Seconds ring: runs for this many seconds after the screen turns on, then hides (0 = always runs). */
 const SECONDS_RUN_S = 10
 
-/** Version mark ("v1.6.8" right of the S): shown for this many seconds after a wake, then hidden (0 = never).
+/** Version mark (e.g. "v1.7.1" right of the S): shown for this many seconds after a wake, then hidden (0 = never).
  *  10 = as long as the seconds ring, so it costs no extra timer. */
 const VERSION_SHOW_S = 10
 
@@ -186,12 +186,12 @@ const hhmm = (t) => (t && typeof t.hour === 'number' ? `${pad2(t.hour)}:${pad2(t
  * Text lines of the diagnostics screen: what the sensors really return, so the pressure trend,
  * the sun times and the battery estimate can be checked on the watch.
  */
-function diagLines({ raw, hpa, old, sun, pct, days, readings, hours, version }) {
+function diagLines({ raw, alt, hpa, old, sun, pct, days, readings, hours, version }) {
   const num = (v) => (typeof v === 'number' ? `${v}` : 'brak')
   return [
     'DIAGNOSTYKA',
     hpa === null ? 'Ciśnienie: brak danych' : `Ciśnienie ${hpa.toFixed(1)} hPa`,
-    `czujnik podaje: ${num(raw)}`,
+    `czujnik ${num(raw)} · wys. ${typeof alt === 'number' ? `${Math.round(alt)} m` : 'brak'}`,
     old === null || hpa === null
       ? '3 h temu: za mało danych'
       : `3 h temu ${old.toFixed(1)}, zmiana ${(hpa - old).toFixed(1)}`,
@@ -210,6 +210,17 @@ function readPressure(baro) {
   if (v === undefined && typeof baro.getAirPressure === 'function') v = baro.getAirPressure()
   if (typeof v !== 'number' || !(v > 0)) return null
   return v > 2000 ? v / 100 : v // some firmwares report Pa
+}
+
+/** The watch's own barometric altitude in metres (as the system calculates it), or undefined. */
+function readAltitude(baro) {
+  if (!baro) return undefined
+  try {
+    const v = baro.altitude !== undefined ? baro.altitude : (typeof baro.getAltitude === 'function' ? baro.getAltitude() : undefined)
+    return typeof v === 'number' && isFinite(v) ? v : undefined
+  } catch {
+    return undefined
+  }
 }
 
 /** Today's sunrise and sunset, and tomorrow's sunrise when the forecast has it. */
@@ -649,6 +660,7 @@ WatchFace({
       const oldest = history.b[0]
       const lines = diagLines({
         raw: baro ? baro.airPressure : undefined,
+        alt: readAltitude(baro),
         hpa,
         old: near ? near[1] : null,
         sun: weather ? readSun(weather) : null,

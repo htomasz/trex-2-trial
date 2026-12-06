@@ -232,7 +232,7 @@ it also closes when the screen turns off.
 | Line | Meaning |
 | --- | --- |
 | Ciśnienie (pressure) | Pressure in hPa as the face uses it. `brak danych` = the watch gives no barometer reading. |
-| czujnik podaje (sensor value) | The raw sensor value (some firmware reports Pa instead of hPa). |
+| czujnik … · wys. (sensor, altitude) | The raw pressure sensor value (some firmware reports Pa instead of hPa) and the altitude the watch calculates from pressure. A negative or wrong altitude means the watch needs calibration (see below). |
 | 3 h temu, zmiana (3 h ago, change) | The saved reading from about 3 hours ago and the difference; the trend arrow comes from it. |
 | Słońce z pogody (sun from weather) | Sunrise and sunset from the watch weather forecast, today and tomorrow. `brak` = not synced with the phone. |
 | Bateria (battery) | Percent and the estimate in days. |

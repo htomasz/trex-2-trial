@@ -19,7 +19,7 @@ export const SCENES = {
 }
 
 /** Sample sensor readings: pressure falling fast, ~9 days of battery, sunset 15:32. */
-export const SENSORS = { pressure: 1009.4, pressure3hAgo: 1013.0, battery: 87, battery24hAgo: 97, sunset: { hour: 15, minute: 32 } }
+export const SENSORS = { pressure: 1009.4, pressure3hAgo: 1013.0, battery: 87, battery24hAgo: 97, altitude: 412.3, sunset: { hour: 15, minute: 32 } }
 
 export function simulate(variant = 'color', scene = 'day', { dataTypes, sensors = SENSORS, history } = {}) {
   const t = typeof scene === 'string' ? SCENES[scene] : { ...SCENES.day, ...scene }
@@ -83,7 +83,7 @@ export function simulate(variant = 'color', scene = 'day', { dataTypes, sensors 
   const sensorObjects = {
     TIME: timeSensor,
     BATTERY: { current: sensors.battery },
-    BARO: { airPressure: sensors.pressure },
+    BARO: { airPressure: sensors.pressure, altitude: sensors.altitude },
     VIBRATE: { scene: 0, start() { vibrations.push(this.scene) }, stop() {} },
     WEATHER: {
       getForecastWeather: () => ({ tideData: { count: 1, data: [{ sunrise: { hour: 7, minute: 44 }, sunset: sensors.sunset }] } })
