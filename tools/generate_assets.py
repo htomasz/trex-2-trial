@@ -554,8 +554,13 @@ def face_assets(night_screen: bool) -> None:
     # round icon buttons (no text: a label in the system font would scroll), 56 x 56, the icon centred
     ring = lambda col: f'<circle cx="28" cy="28" r="26.5" fill="none" stroke="{col}" stroke-width="2"/>'
     stroke = f'fill="none" stroke="{SAND}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"'
-    save_svg("b_start.png", 56, 56, ring(ACC) + f'<line x1="22" y1="16" x2="22" y2="40" stroke="{ACC}" stroke-width="3" stroke-linecap="round"/>'
-             f'<path d="M23.5,16 L38,21.5 L23.5,27 Z" fill="{ACC}"/>')
+    # start flag, two states told apart by shape (also in mono): an empty flag in a thin ring = no trip, tap to start;
+    # a full bright disc with a black flag = trip on, tap to end it
+    flag_pole = '<line x1="22" y1="16" x2="22" y2="40" stroke="{c}" stroke-width="3" stroke-linecap="round"/>'
+    save_svg("b_start.png", 56, 56, ring(GREY) + flag_pole.format(c=SAND)
+             + f'<path d="M23.8,16.8 L36.5,21.5 L23.8,26.2 Z" fill="none" stroke="{SAND}" stroke-width="2.2" stroke-linejoin="round"/>')
+    save_svg("b_start_on.png", 56, 56, f'<circle cx="28" cy="28" r="27.5" fill="{ACC}"/>' + flag_pole.format(c="#000000")
+             + '<path d="M23.5,16 L38,21.5 L23.5,27 Z" fill="#000000"/>')
     rays = "".join(f'<line x1="{28 + 10 * math.cos(math.radians(a)):.1f}" y1="{28 + 10 * math.sin(math.radians(a)):.1f}" '
                    f'x2="{28 + 15 * math.cos(math.radians(a)):.1f}" y2="{28 + 15 * math.sin(math.radians(a)):.1f}"/>' for a in range(0, 360, 45))
     save_svg("b_sky.png", 56, 56, ring(GREY) + f'<g {stroke}><circle cx="28" cy="28" r="6.5"/>{rays}</g>')

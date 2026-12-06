@@ -259,7 +259,7 @@ Buttons (icons only, no text, so nothing can scroll):
 
 | Icon | What it does |
 | --- | --- |
-| flag (left) | **Start a trip**: saves the start time and shows `zawracaj o …`. After dusk it shows `po zmierzchu` (after dusk: the turnaround is for daytime). A second tap ends the trip. A start from an earlier day is dropped. |
+| flag (left) | Empty flag in a thin ring = no trip. Full bright disc with a black flag = trip on. **Start a trip**: saves the start time and shows `zawracaj o …`. After dusk it shows `po zmierzchu` (after dusk: the turnaround is for daytime). A second tap ends the trip. A start from an earlier day is dropped. |
 | sun (right) | Opens the [NIEBO page](#niebo-page). |
 | flashlight (bottom) | A white screen at full brightness for 2 minutes (a watch face cannot open the system flashlight, so it draws its own). The **SOS** button flashes the screen `··· — — — ···` in Morse timing until you tap. A tap turns it off and restores your brightness; it also goes off with the screen. Picture: [flashlight.png](images/flashlight.png). |
 | “i” (bottom) | Opens [diagnostics](#diagnostics). |

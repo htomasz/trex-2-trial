@@ -31,7 +31,7 @@ const STORM_VIBRATE = true
 /** Seconds ring: runs for this many seconds after the screen turns on, then hides (0 = always runs). */
 const SECONDS_RUN_S = 10
 
-/** Version mark (e.g. "v1.9.3" right of the S): shown for this many seconds after a wake, then hidden (0 = never).
+/** Version mark (e.g. "v1.9.4" right of the S): shown for this many seconds after a wake, then hidden (0 = never).
  *  10 = as long as the seconds ring, so it costs no extra timer. */
 const VERSION_SHOW_S = 10
 
@@ -1123,7 +1123,8 @@ WatchFace({
       t.spo2 = value(150, 's', dataType('SPO2'), { unit_en: p + 's_pct.png', unit_sc: p + 's_pct.png', unit_tc: p + 's_pct.png', invalid_image: p + 's_invalid.png' })
       t.stress = value(316, 'd', dataType('STRESS'), { invalid_image: p + 'd_invalid.png' })
       t.system = t.spo2 !== null && t.stress !== null
-      t.start = button(20, 168, 'b_start.png', toggleStart)()
+      t.start = button(20, 168, 'b_start.png', toggleStart)() // no trip: empty flag
+      t.startOn = button(20, 168, 'b_start_on.png', toggleStart)() // trip on: full disc
       t.sky = button(378, 168, 'b_sky.png', openSky)()
       t.flashlight = button(162, 372, 'b_torch.png', openTorch)()
       t.diag = button(236, 372, 'b_diag.png', () => { closeTerrain(); openDiagnostics() })()
@@ -1176,12 +1177,13 @@ WatchFace({
       if (stress === null) stress = createSensor('STRESS') || false
       const hpa = readPressure(baro)
       const bars = pressureBars(history.p, now)
+      const started = startToday(now, local)
       const texts = terrainTexts({
         hpa,
         bars,
         now: local,
         civil,
-        start: startToday(now, local),
+        start: started,
         forecast,
         week: time.week,
         spo2: spo2 ? spo2.current : undefined,
@@ -1221,6 +1223,7 @@ WatchFace({
       const off = terrain.system ? [terrain.body] : [terrain.spo2Label, terrain.stressLabel, terrain.spo2, terrain.stress]
       terrain.all.forEach((w) => { if (!terrain.bars.includes(w) && !off.includes(w)) show(w, true) })
       off.forEach((w) => { if (w) show(w, false) })
+      show(started === null ? terrain.startOn : terrain.start, false) // the flag shows whether a trip is on
     }
 
     function closeTerrain() {

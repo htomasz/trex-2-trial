@@ -6,6 +6,12 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.9.4] - 2026-12-06
+
+### Changed
+- TEREN: the start flag shows whether a trip is on, by shape, so it reads the same in colour, mono and at night.
+  No trip: an empty flag in a thin ring (tap to start). Trip on: a full bright disc with a black flag (tap to end).
+
 ## [1.9.3] - 2026-12-06
 
 ### Fixed
@@ -419,7 +425,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - One-click installers for Windows, macOS and Linux.
 - Asset generator, simulator-based tests, preview renderer and CI.
 
-[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.9.3...HEAD
+[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.9.4...HEAD
+[1.9.4]: https://github.com/htomasz/trex-2-trial/compare/v1.9.3...v1.9.4
 [1.9.3]: https://github.com/htomasz/trex-2-trial/compare/v1.9.2...v1.9.3
 [1.9.2]: https://github.com/htomasz/trex-2-trial/compare/v1.9.1...v1.9.2
 [1.9.1]: https://github.com/htomasz/trex-2-trial/compare/v1.9.0...v1.9.1
