@@ -48,8 +48,8 @@ Installing and updating: [step-by-step installation guide](install.en.md).
 | 13 | Date | `DD/MM/YY`, e.g. `05/12/26`. |
 | 14 | Sunset | Sunset time (down arrow). |
 | 15 | Steps | Steps today. |
-| 16 | Heart rate | Last heart-rate reading. |
-| 17 | Altitude | Altitude in metres, as the watch calculates it from air pressure. Without calibration it can be wrong, even below zero: see [Troubleshooting](#troubleshooting). |
+| 16 | Heart rate | Last heart-rate reading (beats per minute). No "bpm" label: the heart icon says what it is. |
+| 17 | Altitude | Altitude in metres (no "m" label: the mountain icon says what it is), as the watch calculates it from air pressure. Without calibration it can be wrong, even below zero: see [Troubleshooting](#troubleshooting). |
 | 18 | Version | A small version mark, e.g. `v1.6.8`. Shows for 10 s after a wake, then hides. |
 
 The **N, E, S, W** letters on the rim are decorative. There is no live compass:

@@ -47,8 +47,8 @@ Instalacja i aktualizacja: [instrukcja instalacji krok po kroku](install.md).
 | 13 | Data | `DD/MM/RR`, np. `05/12/26`. |
 | 14 | Zachód słońca | Godzina zachodu (strzałka w dół). |
 | 15 | Kroki | Kroki dzisiaj. |
-| 16 | Tętno | Ostatni pomiar tętna. |
-| 17 | Wysokość | Wysokość n.p.m. w metrach, tak jak liczy ją zegarek z ciśnienia. Bez kalibracji może być zła, nawet ujemna: zobacz [Rozwiązywanie problemów](#rozwiązywanie-problemów). |
+| 16 | Tętno | Ostatni pomiar tętna (uderzeń na minutę). Bez napisu „bpm”, ikona serca mówi, co to jest. |
+| 17 | Wysokość | Wysokość n.p.m. w metrach (bez litery „m”, ikona góry mówi, co to jest), tak jak liczy ją zegarek z ciśnienia. Bez kalibracji może być zła, nawet ujemna: zobacz [Rozwiązywanie problemów](#rozwiązywanie-problemów). |
 | 18 | Wersja | Mały numer wersji, np. `v1.6.8`. Widać go 10 s po wybudzeniu, potem znika. |
 
 Litery **N, E, S, W** na brzegu to ozdobne oznaczenia stron świata.

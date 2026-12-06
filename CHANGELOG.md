@@ -6,6 +6,16 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.7.5] - 2026-12-06
+
+### Changed
+- Every value except the time is now 32 px instead of 30 (the biggest that fits: at 34 px the sunrise | date | sunset
+  row reaches the rim ticks and "2499 m" leaves the bottom pill). The battery row stays 27 px and the next alarm 22 px.
+- Heart rate and altitude show no "bpm" / "m" label any more: the heart and mountain icons say what they are, and
+  the numbers get the room. The manual (PL/EN) says so.
+- Wider fields for temperature, humidity, sunrise and sunset so "-12°", "100%" and "20:58" are never cut; the
+  sunrise | date | sunset row has 10 px gaps. Nothing overlaps with the longest values. Tap zones are unchanged.
+
 ## [1.7.4] - 2026-12-06
 
 ### Changed
@@ -293,7 +303,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - One-click installers for Windows, macOS and Linux.
 - Asset generator, simulator-based tests, preview renderer and CI.
 
-[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.7.4...HEAD
+[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.7.5...HEAD
+[1.7.5]: https://github.com/htomasz/trex-2-trial/compare/v1.7.4...v1.7.5
 [1.7.4]: https://github.com/htomasz/trex-2-trial/compare/v1.7.3...v1.7.4
 [1.7.3]: https://github.com/htomasz/trex-2-trial/compare/v1.7.2...v1.7.3
 [1.7.2]: https://github.com/htomasz/trex-2-trial/compare/v1.7.1...v1.7.2

@@ -67,30 +67,30 @@ L = {
     "time": {"baseline": 262, "hours_right": 213, "minutes_left": 242, "size": 102, "stroke": 1.6},
     # battery: icon, percent and estimated days left (x positions computed in place_rows(), room for "100%" and "~25 dni";
     # baseline 70 keeps the row clear of the rim ticks and 8 px above the pressure pill)
-    # v1.7.4: every value except HH:MM is 30 px (easy to read at any age), except the battery row (27 px: the
+    # v1.7.5: every value except HH:MM is 32 px (easy to read at any age), except the battery row (27 px: the
     # widest that stays inside the rim ticks) and the next alarm (22 px: a two-digit hour would reach the E)
     "battery": {"baseline": 70, "size": 27, "gap": 12},
     # pressure: right next to the divider; the top pill reaches almost to the rim (81..373)
-    "pressure": {"x": 125, "baseline": 113, "size": 30},
+    "pressure": {"x": 120, "baseline": 114, "size": 32},
     "weather_icon": {"center": [255, 102], "w": 48, "h": 44},
-    "temp": {"x": 287, "baseline": 113, "size": 30},
+    "temp": {"x": 287, "baseline": 114, "size": 32},
     # UV + humidity + time to dusk row (x positions are computed in place_rows(), room for "11" and "100%")
-    "uv": {"baseline": 164, "size": 30, "label_size": 17, "gap": 24},
-    "humidity": {"baseline": 164, "size": 30},
-    "dusk": {"baseline": 164, "size": 30},
-    "trend": {"center": [109, 102]},
-    # sunrise left of the hours, sunset right of the minutes, in one row with the date (gap 14 so 30 px fits)
-    "sunrise": {"baseline": 297, "size": 30},
-    "sunset": {"baseline": 297, "size": 30},
-    "sun_row": {"gap": 14},
+    "uv": {"baseline": 165, "size": 32, "label_size": 17, "gap": 24},
+    "humidity": {"baseline": 165, "size": 32},
+    "dusk": {"baseline": 165, "size": 32},
+    "trend": {"center": [104, 102]},
+    # sunrise left of the hours, sunset right of the minutes, in one row with the date (gap 10 so 32 px fits)
+    "sunrise": {"baseline": 298, "size": 32},
+    "sunset": {"baseline": 298, "size": 32},
+    "sun_row": {"gap": 10},
     "alarm_icon": {"center": [396, 190.5]},
     # next alarm in two lines: hour above, minutes below (bold)
     "alarm_time": {"center_x": 396, "hour_baseline": 236, "minute_baseline": 261, "size": 22, "stroke": 0.5},
     "moon": {"center": [58, 190.5], "r": 9},
-    "date": {"baseline": 297, "size": 30, "h_space": 1},
-    "steps": {"x": 212, "baseline": 347, "size": 30},
-    "heart": {"x": 136, "baseline": 398, "size": 30},
-    "altitude": {"x": 254, "baseline": 398, "size": 30},
+    "date": {"baseline": 298, "size": 32, "h_space": 1},
+    "steps": {"x": 212, "baseline": 348, "size": 32},
+    "heart": {"x": 136, "baseline": 399, "size": 32},
+    "altitude": {"x": 254, "baseline": 399, "size": 32},
     "night_moon": {"center": [227, 350]},
     # version "v1.6.8" right of the S, shown for a few seconds after a wake (src/watchface: VERSION_SHOW_S)
     "version": {"x": 238, "baseline": 431, "size": 14},
@@ -494,12 +494,11 @@ def face_assets(night_screen: bool) -> None:
     m_r = digit_set("r", sr, SAND, extra={"colon": ":"})
     glyph_image("--:--", sr, SAND, m_r["cell_h"], m_r["ascent"]).save(OUT / "r_invalid.png")
     m_d = digit_set("d", L["altitude"]["size"], SAND, extra={"minus": "-"})
-    unit_image("d_m.png", "m", 12, MOSS, m_d["cell_h"], m_d["ascent"], pad_left=5)
     glyph_image("--", L["altitude"]["size"], SAND, m_d["cell_h"], m_d["ascent"]).save(OUT / "d_invalid.png")
-    # steps and heart rate: their own, bigger digit sets (altitude keeps the "d" set)
+    # steps and heart rate: their own digit sets; heart rate and altitude show no unit (the heart and mountain
+    # icons say what they are), so 32 px fits in the bottom pill
     digit_set("st", L["steps"]["size"], SAND)
     m_h = digit_set("hb", L["heart"]["size"], SAND)
-    unit_image("hb_bpm.png", "bpm", 12, MOSS, m_h["cell_h"], m_h["ascent"], pad_left=5)
     glyph_image("--", L["heart"]["size"], SAND, m_h["cell_h"], m_h["ascent"]).save(OUT / "hb_invalid.png")
     bs = L["battery"]["size"]
     m_b = digit_set("b", bs, MOSS)

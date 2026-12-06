@@ -583,12 +583,12 @@ test('install guides: name the real installer files and the same Zepp steps as t
   assert.match(release, /cp docs\/install\.md docs\/install\.en\.md/, 'the release package ships the install guides')
 })
 
-test('v1.7.4: every value except the time is 30 px (battery 27, alarm 22) and stays in its place', () => {
+test('v1.7.5: every value except the time is 32 px (battery 27, alarm 22) and stays in its place', () => {
   const sim = simulate('color', 'day')
   const L = JSON.parse(readFileSync(join(root, 'tools', 'layout.json'), 'utf8'))
   const size = L.layout
   const one = ['pressure', 'temp', 'uv', 'humidity', 'dusk', 'sunrise', 'date', 'sunset', 'steps', 'heart', 'altitude']
-  for (const k of one) assert.equal(size[k].size, 30, `${k} is not 30 px`)
+  for (const k of one) assert.equal(size[k].size, 32, `${k} is not 32 px`)
   assert.equal(size.battery.size, 27)
   assert.equal(size.alarm_time.size, 22)
   const byType = (t) => sim.widgets.find((w) => w.type === 'W.TEXT_IMG' && String(w.opts.type) === t)
@@ -599,14 +599,16 @@ test('v1.7.4: every value except the time is 30 px (battery 27, alarm 22) and st
   assert.equal(heart.opts.font_array[0], 'hb_0.png')
   // the longest values fit their widget and stay left of the pill divider (x = 227)
   const img = L.images
-  const w = (set, digits, unitW) => digits * img[set].tab_w + unitW // unit images: hPa 23 px, bpm 30 px wide
+  const w = (set, digits, unitW) => digits * img[set].tab_w + unitW // unit image: hPa 23 px wide
   assert.ok(pressure.opts.x + pressure.opts.w <= 227, 'pressure widget crosses the divider')
   assert.ok(heart.opts.x + heart.opts.w <= 227, 'heart-rate widget crosses the divider')
   assert.ok(w('p', 4, 23) <= pressure.opts.w, '"1038 hPa" does not fit')
-  assert.ok(w('hb', 3, 30) <= heart.opts.w, '"188 bpm" does not fit')
+  assert.ok(w('hb', 3, 0) <= heart.opts.w, '"188" does not fit')
+  assert.ok(!heart.opts.unit_en, 'heart rate has no unit (the heart icon says it)')
   assert.ok(w('st', 5, 0) <= steps.opts.w, '"28888" steps do not fit')
   const altitude = byType('D.ALTITUDE')
-  assert.ok(w('d', 4, 16) <= altitude.opts.w, '"2499 m" does not fit') // d_m.png is 16 px wide
+  assert.ok(w('d', 4, 0) <= altitude.opts.w, '"2499" does not fit')
+  assert.ok(!altitude.opts.unit_en, 'altitude has no unit (the mountain icon says it)')
   assert.ok(altitude.opts.x + altitude.opts.w <= 350, 'altitude widget leaves the pill')
   // battery row: "100%" and "~25 dni" stay inside the rim ticks (inner radius 210 around 227,227)
   const bt = size.battery
