@@ -6,6 +6,12 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.8.1] - 2026-12-06
+
+### Fixed
+- The TEREN page previews (colour, mono, night) are now shown in README (PL/EN), not only in the manual; the manual
+  shows the night version too. A test checks that they stay there.
+
 ## [1.8.0] - 2026-12-06
 
 ### Added
@@ -334,7 +340,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - One-click installers for Windows, macOS and Linux.
 - Asset generator, simulator-based tests, preview renderer and CI.
 
-[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.8.0...HEAD
+[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.8.1...HEAD
+[1.8.1]: https://github.com/htomasz/trex-2-trial/compare/v1.8.0...v1.8.1
 [1.8.0]: https://github.com/htomasz/trex-2-trial/compare/v1.7.6...v1.8.0
 [1.7.6]: https://github.com/htomasz/trex-2-trial/compare/v1.7.5...v1.7.6
 [1.7.5]: https://github.com/htomasz/trex-2-trial/compare/v1.7.4...v1.7.5

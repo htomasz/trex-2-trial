@@ -237,7 +237,9 @@ With large digits a full date does not fit between the sunrise and sunset times.
 
 ## TEREN page
 
-<p align="center"><img src="images/terrain.png" width="300" alt="TEREN page: 24-hour pressure chart, light until, moon, tomorrow, SpO2 and stress"></p>
+| Colour | Night |
+| :-: | :-: |
+| <img src="images/terrain.png" width="280" alt="TEREN page: 24-hour pressure chart, light until, moon, tomorrow, SpO2 and stress"> | <img src="images/terrain-night.png" width="280" alt="TEREN page at night, amber"> |
 
 **Tap the moon phase** (left of the hours). A tap anywhere outside the buttons closes the page; it also closes when
 the screen turns off. TEREN is Polish for terrain; the page is in Polish like the face labels.

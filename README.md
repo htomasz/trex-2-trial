@@ -81,6 +81,14 @@ Szczegóły w [instrukcji obsługi](docs/manual.md#co-jest-na-tarczy).
 - **Duże strefy dotyku.** Kroki, ikona kompasu, tętno i wysokość mają duże pola dotyku, łatwe do trafienia w rękawicach.
   Cienkie wiersze (UV i wilgotność, wschód, data i zachód) mają strefy wysokie na co najmniej 48 px, bez przerw między nimi.
 
+### Strona TEREN
+
+Dotknij fazy księżyca (z lewej strony godziny). Opis wierszy: [instrukcja, Strona TEREN](docs/manual.md#strona-teren).
+
+| Kolor | Monochrom | Noc |
+| :-: | :-: | :-: |
+| <img src="docs/images/terrain.png" width="260" alt="Strona TEREN w kolorze: wykres ciśnienia z 24 h, jasno do, księżyc, jutro, SpO2 i stres, przyciski latarka i diag."> | <img src="docs/images/terrain-mono.png" width="260" alt="Strona TEREN w monochromie"> | <img src="docs/images/terrain-night.png" width="260" alt="Strona TEREN nocą, bursztynowa, jasno od świtu cywilnego"> |
+
 ### Strefy dotyku
 
 | Dotknij | Otwiera | Strefa (szer. × wys., px) |

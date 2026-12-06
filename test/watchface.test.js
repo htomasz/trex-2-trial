@@ -688,3 +688,16 @@ test('v1.7.6: compass shortcut in the steps pill, battery percent as bright as t
   assert.match(mono, /SAND="(#[0-9a-f]+)"[\s\S]*BATT="\1"/, 'mono battery percent uses the same colour as the other values')
   assert.match(gen, /digit_set\("b", bs, BATT\)/)
 })
+
+test('TEREN previews are generated and shown on GitHub: README (PL/EN) and the manuals', () => {
+  for (const name of ['terrain.png', 'terrain-mono.png', 'terrain-night.png']) {
+    assert.ok(existsSync(join(root, 'docs', 'images', name)), `missing docs/images/${name}`)
+    for (const readme of ['README.md', 'README.en.md']) {
+      assert.ok(readFileSync(join(root, readme), 'utf8').includes(`docs/images/${name}`), `${name} is not shown in ${readme}`)
+    }
+  }
+  for (const manual of ['manual.md', 'manual.en.md']) {
+    const text = readFileSync(join(root, 'docs', manual), 'utf8')
+    assert.ok(text.includes('images/terrain.png') && text.includes('images/terrain-night.png'), manual)
+  }
+})

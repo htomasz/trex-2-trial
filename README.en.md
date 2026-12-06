@@ -82,6 +82,14 @@ The labels on the watch are in Polish (`dni` = days); everything else is numbers
 - **Large tap zones.** Steps, the compass icon, heart rate and altitude have big zones, easy to hit with gloves.
   The thin text rows (UV and humidity; sunrise, date and sunset) have zones at least 48 px tall, with no gaps between them.
 
+### TEREN page
+
+Tap the moon phase (left of the hours). What each line means: [manual, TEREN page](docs/manual.en.md#teren-page).
+
+| Colour | Mono | Night |
+| :-: | :-: | :-: |
+| <img src="docs/images/terrain.png" width="260" alt="TEREN page in colour: 24-hour pressure chart, light until, moon, tomorrow, SpO2 and stress, flashlight and diag. buttons"> | <img src="docs/images/terrain-mono.png" width="260" alt="TEREN page in mono"> | <img src="docs/images/terrain-night.png" width="260" alt="TEREN page at night, amber, light from civil dawn"> |
+
 ### Tap zones
 
 | Tap | Opens | Zone (w × h, px) |

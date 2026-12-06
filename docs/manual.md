@@ -237,7 +237,9 @@ Przy dużych cyfrach pełna data nie mieści się między godzinami wschodu i za
 
 ## Strona TEREN
 
-<p align="center"><img src="images/terrain.png" width="300" alt="Strona TEREN: wykres ciśnienia z 24 godzin, jasno do, księżyc, jutro, SpO2 i stres"></p>
+| Kolor | Noc |
+| :-: | :-: |
+| <img src="images/terrain.png" width="280" alt="Strona TEREN: wykres ciśnienia z 24 godzin, jasno do, księżyc, jutro, SpO2 i stres"> | <img src="images/terrain-night.png" width="280" alt="Strona TEREN nocą, bursztynowa"> |
 
 **Dotknij fazy księżyca** (z lewej strony godziny). Dotknięcie w dowolnym miejscu poza przyciskami zamyka stronę;
 zamyka się też sama, gdy ekran zgaśnie.
