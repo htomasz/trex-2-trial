@@ -25,15 +25,20 @@ const TREND_HOURS = 3
 const TREND_STEADY_HPA = 1
 const FAST_FALL_HPA = 3
 
-/** Storm warning: vibrate once (four short pulses) when the face shows a new fast pressure fall. */
-const STORM_VIBRATE = true
+/**
+ * Storm warning: vibrate when the face shows a new fast pressure fall. Off since 1.9.12: on a T-Rex 2 the face only
+ * has pressure calculated from the barometric altitude, which a recalibration can move by several hPa (a false alarm
+ * at 1021 hPa steady, seen on the watch). The watch's own Barometer app has a storm alert (the bell) that uses the
+ * real pressure and works with the screen off; the manual points to it. The two-headed arrow stays.
+ */
+const STORM_VIBRATE = false
 /** Turnaround (TEREN flag): vibrate once per trip when the face first shows "WRACAJ TERAZ". */
 const TURN_VIBRATE = true
 
 /** Seconds ring: runs for this many seconds after the screen turns on, then hides (0 = always runs). */
 const SECONDS_RUN_S = 10
 
-/** Version mark (e.g. "v1.9.11" right of the S): shown for this many seconds after a wake, then hidden (0 = never).
+/** Version mark (e.g. "v1.9.12" right of the S): shown for this many seconds after a wake, then hidden (0 = never).
  *  10 = as long as the seconds ring, so it costs no extra timer. */
 const VERSION_SHOW_S = 10
 
@@ -44,10 +49,20 @@ const SOS_UNIT_MS = 250
 
 /** Pressure history kept for the 24-hour chart on the TEREN page (a reading every 10 minutes while the screen is on). */
 const PRESSURE_KEEP_HOURS = 25
-/** A pressure jump bigger than JUMP_HPA within JUMP_MINUTES is not weather (altitude recalibrated, a lift, a car
- * up a pass): the saved readings start again, so it raises no false storm warning. */
-const JUMP_HPA = 2.5
-const JUMP_MINUTES = 20
+/**
+ * A change between two saved readings bigger than JUMP_HPA, and faster than WEATHER_HPA_PER_HOUR, is not weather but
+ * the altitude: recalibrated (also by GPS while the screen was off), a lift, a car, a climb. The saved readings start
+ * again, so it raises no false storm warning. Weather rarely moves the pressure 1.5 hPa in an hour.
+ */
+const JUMP_HPA = 1.5
+const WEATHER_HPA_PER_HOUR = 1.5
+
+/** True when the step from the last saved reading [minute, hPa] to `hpa` now is too fast to be weather. */
+function notWeather(last, now, hpa) {
+  if (!last) return false
+  const hours = Math.max(0, now - last[0]) / 60
+  return Math.abs(hpa - last[1]) > Math.max(JUMP_HPA, WEATHER_HPA_PER_HOUR * hours)
+}
 
 /**
  * Civil twilight: the sun 6° below the horizon, when real daylight ends (dusk) or starts (dawn).
@@ -1059,7 +1074,7 @@ WatchFace({
       const hpa = readPressure(baro)
       if (hpa !== null) {
         const last = history.p[history.p.length - 1]
-        if (last && now - last[0] <= JUMP_MINUTES && Math.abs(hpa - last[1]) > JUMP_HPA) { // recalibrated or moved fast
+        if (notWeather(last, now, hpa)) { // the altitude changed (recalibrated, moved): not weather
           history.p = []
           history.storm = 0
           changed = true

@@ -6,6 +6,19 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.9.12] - 2026-12-07
+
+### Fixed
+- False storm alarm on a real T-Rex 2: the pressure stayed at 1021–1022 hPa (Barometer app), but the barometric altitude
+  moved from -82 m to -20 m while the screen was off, which the face read as a 7 hPa fall. A step between two saved
+  readings bigger than 1.5 hPa and faster than 1.5 hPa an hour is now taken as an altitude change (`notWeather()`),
+  whatever the time between them, and the readings start again.
+
+### Changed
+- The face no longer vibrates on a storm (`STORM_VIBRATE = false`); the two-headed arrow stays. The manual (PL/EN) and
+  README point to the watch's own storm alert (the bell in the Barometer app), which uses the real pressure and works
+  with the screen off.
+
 ## [1.9.11] - 2026-12-07
 
 ### Added
@@ -482,7 +495,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - One-click installers for Windows, macOS and Linux.
 - Asset generator, simulator-based tests, preview renderer and CI.
 
-[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.9.11...HEAD
+[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.9.12...HEAD
+[1.9.12]: https://github.com/htomasz/trex-2-trial/compare/v1.9.11...v1.9.12
 [1.9.11]: https://github.com/htomasz/trex-2-trial/compare/v1.9.10...v1.9.11
 [1.9.10]: https://github.com/htomasz/trex-2-trial/compare/v1.9.9...v1.9.10
 [1.9.9]: https://github.com/htomasz/trex-2-trial/compare/v1.9.8...v1.9.9

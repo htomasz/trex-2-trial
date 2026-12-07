@@ -66,7 +66,8 @@ Szczegóły w [instrukcji obsługi](docs/manual.md#co-jest-na-tarczy).
 
 - **Trend ciśnienia.** Przed „hPa” stoi strzałka: ↑ rośnie, ↓ spada, → bez zmian (porównanie z odczytem sprzed około 3 godzin).
   **Strzałka w dół z dwoma grotami** (w kolorze pomarańczowa) to spadek o 3 hPa lub więcej w 3 godziny, klasyczny znak nadchodzącej burzy.
-  Gdy pojawi się nowe ostrzeżenie, zegarek **zawibruje** przy spojrzeniu na tarczę i wibruje, aż przytrzymasz palec na tarczy.
+  Tarcza nie wibruje przy burzy (liczy ciśnienie z wysokości, więc zmiana kalibracji mogłaby dać fałszywy alarm).
+  Wibrację przy burzy daje **alarm burzowy zegarka**: otwórz aplikację **Barometr** (dotknij ciśnienia na tarczy) i włącz **dzwonek** na dole. Ten alarm liczy prawdziwe ciśnienie i działa też przy wygaszonym ekranie.
   Zegarek nie podaje historii ciśnienia tarczy, więc tarcza zapisuje odczyty sama, przy każdym spojrzeniu na zegarek.
   Przez pierwsze około 3 godziny po instalacji zamiast strzałki widać ikonę barometru.
 - **Czas do zmierzchu i do świtu.** W dzień `2h57` (ikona: słońce tuż pod horyzontem) to czas do **zmierzchu cywilnego**,

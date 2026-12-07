@@ -72,7 +72,8 @@ because the face never asks for them: the system pushes new values after a phone
 
 When the trend first becomes `fast`, the face stores the time in `history.storm` and vibrates once with the
 `VIBRATE` sensor (scene 9, four short pulses). A later `up`, `down` or `steady` reading resets `storm` to 0, so the
-next fall vibrates again; repeated wakes during the same fall stay silent. `STORM_VIBRATE = false` turns it off.
+next fall vibrates again; repeated wakes during the same fall stay silent. `STORM_VIBRATE` is `false` since 1.9.12
+(a false alarm on the watch: the pressure comes from the altitude); the manual points to the Barometer app's storm alert.
 
 The vibration can only happen while the face is on screen. A watch face cannot run in the background, and App
 Service (background tasks) needs Zepp OS 3; the T-Rex 2 has API level 2.1
@@ -117,8 +118,9 @@ Watch faces get no position, so `index.js` (section *Sky*) works it out from the
   +0.125° interpolated. Warsaw 2026-12-06: 05:04 / 13:21 vs 05:01 / 13:21. Calculated once a day (cached per date and place).
 - **Pressure on a T-Rex 2**: `BARO.airPressure` is empty for watch faces, `BARO.altitude` works (photo of the diagnostics, 1.8.2).
   `readPressure` falls back to `pressureFromAltitude` (standard atmosphere, 1013.25 hPa, 44330.8 m, 5.2559). Absolute
-  values depend on the watch's altitude calibration, so the TEREN page shows only the change. A jump > `JUMP_HPA` (2.5)
-  within `JUMP_MINUTES` (20) clears the saved pressure and the storm flag.
+  values depend on the watch's altitude calibration, so the TEREN page shows only the change. `notWeather()`: a step from the last
+  saved reading bigger than `JUMP_HPA` (1.5) and faster than `WEATHER_HPA_PER_HOUR` (1.5) clears the saved pressure and the
+  storm flag (an altitude change while the screen was off is caught too, not only within 20 minutes as before 1.9.12).
 - **SpO2 / stress**: `TEXT_IMG` with `hmUI.data_type.SPO2` / `STRESS` when the firmware has them (system values); otherwise
   `hmSensor.id.SPO2` / `STRESS` `.current` as text. The sensors gave `--` on a real T-Rex 2 (1.8.2); the data types are not yet verified.
 - **Flashlight**: `hmApp.startApp({ url: 'FlashLightScreen' })` did nothing on a real T-Rex 2 (1.8.0), so since 1.8.2 the face draws its own: white `FILL_RECT` + hint + close button (lazy), `hmSetting.setScreenAutoBright(false)`, `setBrightness(100)`, `setBrightScreen(TORCH_S = 120)`. On tap, screen off (`pause_call`) or the next wake it restores the saved brightness and auto brightness and calls `setBrightScreenCancel()`. Whether a watch face may change brightness on the T-Rex 2 is not yet verified; without it the screen is white at your brightness.

@@ -1,7 +1,7 @@
 **Trail** to darmowa tarcza outdoorowa dla Amazfit T-Rex 2, czytelna dla każdego.
 
 - Duża, pogrubiona godzina, pierścień 60 kresek sekund
-- Ciśnienie ze strzałką trendu z 3 godzin; strzałka z dwoma grotami i wibracja ostrzegają przed szybkim spadkiem (burza)
+- Ciśnienie ze strzałką trendu z 3 godzin; strzałka z dwoma grotami ostrzega przed szybkim spadkiem (burza)
 - Pogoda, UV, wilgotność, czas do zmierzchu cywilnego, a w nocy czas do świtu
 - Duże godziny wschodu i zachodu, faza księżyca, data DD/MM/RR
 - Kroki, tętno, wysokość, skrót do kompasu; bateria w procentach i w dniach

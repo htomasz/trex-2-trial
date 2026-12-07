@@ -68,7 +68,7 @@ The labels on the watch are in Polish (`dni` = days); everything else is numbers
 
 - **Pressure trend.** An arrow before “hPa”: ↑ rising, ↓ falling, → steady (compared with about 3 hours ago).
   A **down arrow with two arrowheads** (orange in the colour face) is a fall of 3 hPa or more in 3 hours, the classic sign of an
-  incoming storm. A new warning makes the watch **vibrate** when you look at it, until you press and hold the face. The watch does not give watch faces a pressure history, so the face records readings itself whenever
+  incoming storm. The face does not vibrate on a storm (it calculates pressure from the altitude, so a recalibration could give a false alarm). For a vibration on a storm use the **watch's own storm alert**: open the **Barometer** app (tap the pressure on the face) and turn on the **bell** at the bottom. It uses the real pressure and works with the screen off. The watch does not give watch faces a pressure history, so the face records readings itself whenever
   you look at it. For the first ~3 hours after installing, a barometer icon is shown instead of the arrow.
 - **Time until dusk and dawn.** By day `2h57` (icon: the sun just below the horizon) is the time until **civil dusk**,
   when it really gets dark without a torch (sun 6° below the horizon, usually 35–60 min after sunset).

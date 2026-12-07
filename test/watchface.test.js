@@ -141,13 +141,14 @@ print(sum(x != y for x, y in zip(a, b)))`, join(root, 'faces', variant, 'assets'
     assert.deepEqual(running().map((t) => t.period), [1000])
   })
 
-  test(`${variant}: a fast pressure fall vibrates once, not on every wake`, () => {
+  test(`${variant}: a fast pressure fall shows the storm arrow but no vibration (the Barometer app's alert does that)`, () => {
     const sim = simulate(variant, 'day')
-    assert.deepEqual(sim.vibrations, [9], 'four short pulses on the first wake with a fast fall')
+    assert.deepEqual(sim.vibrations, [], 'STORM_VIBRATE is off since 1.9.12: false alarms from the altitude')
+    assert.ok(sim.widgets.some((w) => w.visible && w.opts.src === 'trend_fast.png'), 'the two-headed arrow stays')
     const delegate = sim.widgets.find((w) => w.type === 'W.WIDGET_DELEGATE').opts
     delegate.pause_call()
     delegate.resume_call()
-    assert.deepEqual(sim.vibrations, [9], 'no second buzz for the same fall')
+    assert.deepEqual(sim.vibrations, [])
     assert.ok(JSON.parse(sim.store.get('trail.history')).storm > 0)
     const calm = simulate(variant, 'day', { sensors: { pressure: 1013, pressure3hAgo: 1013, battery: 87, sunset: { hour: 15, minute: 32 } } })
     assert.deepEqual(calm.vibrations, [], 'steady pressure: no vibration')
@@ -790,6 +791,22 @@ test('a pressure jump within 20 minutes (altitude recalibrated) starts the readi
   const saved = JSON.parse(sim.store.get('trail.history'))
   assert.deepEqual(saved.p, [[nowMin, 1009.4]])
   assert.equal(sim.vibrations.length, 0, 'no storm buzz')
+})
+
+test('altitude change while the screen was off (seen on the watch: -82 m -> -20 m, 1021 hPa steady) is not a storm', () => {
+  const nowMin = Math.floor(Date.UTC(2026, 11, 5, 13, 17) / 60000)
+  const { context: c } = simulate('color', 'day')
+  assert.equal(c.notWeather([nowMin - 60, 1023.5], nowMin, 1016.2), true, '7 hPa in an hour: the altitude moved')
+  assert.equal(c.notWeather([nowMin - 240, 1023.5], nowMin, 1016.2), true, '7 hPa in 4 h is still too fast')
+  assert.equal(c.notWeather([nowMin - 10, 1013], nowMin, 1012.2), false, 'small step: weather or noise')
+  assert.equal(c.notWeather([nowMin - 180, 1013], nowMin, 1009.4), false, 'a real fast fall, 3.6 hPa in 3 h, stays')
+  assert.equal(c.notWeather(undefined, nowMin, 1009), false)
+  const sim = simulate('color', 'day', {
+    sensors: { pressure: 1016.2, battery: 87, sunset: { hour: 15, minute: 32 } },
+    history: { p: [[nowMin - 180, 1023.6], [nowMin - 70, 1023.5]], b: [] }
+  })
+  assert.deepEqual(JSON.parse(sim.store.get('trail.history')).p, [[nowMin, 1016.2]], 'readings start again')
+  assert.ok(!sim.widgets.some((w) => w.visible && w.opts.src === 'trend_fast.png'), 'no storm arrow')
 })
 
 test('TEREN, diagnostics and flashlight texts never scroll (cut with "…" instead of the system marquee)', () => {

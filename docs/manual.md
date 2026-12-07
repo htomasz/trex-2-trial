@@ -139,7 +139,7 @@ Od **22:00 do 6:00** tarcza jest **bursztynowa** (ciepły pomarańcz, bez niebie
 | ↑ | Ciśnienie rośnie o 1 hPa lub więcej w 3 godziny. Zwykle poprawa pogody. |
 | → | Bez większych zmian. |
 | ↓ | Spada o 1–3 hPa w 3 godziny. Pogoda może się pogorszyć. |
-| **↓ z dwoma grotami** | Spada o **3 hPa lub więcej** w 3 godziny. Klasyczne ostrzeżenie przed burzą lub silnym wiatrem: znajdź schronienie. Przy nowym ostrzeżeniu zegarek wibruje, aż przytrzymasz palec na tarczy. |
+| **↓ z dwoma grotami** | Spada o **3 hPa lub więcej** w 3 godziny. Klasyczne ostrzeżenie przed burzą lub silnym wiatrem: znajdź schronienie. Tarcza przy tym nie wibruje: wibrację daje dzwonek w aplikacji Barometr (niżej). |
 
 Zegarek nie podaje tarczy historii ciśnienia, więc tarcza zapisuje odczyty sama, za każdym razem, gdy na nią patrzysz
 (nie częściej niż co 10 minut). Przez pierwsze około 3 godziny po instalacji zamiast strzałki widać ikonę barometru.
@@ -211,7 +211,7 @@ Tarcza nie ma menu ustawień na zegarku. Kilka wartości można zmienić na pocz
 | `TREND_HOURS` | 3 | Z ilu godzin liczony jest trend ciśnienia |
 | `TREND_STEADY_HPA` | 1 | Zmiana, poniżej której trend to → |
 | `FAST_FALL_HPA` | 3 | Spadek, od którego strzałka ma dwa groty |
-| `STORM_VIBRATE` | `true` | Wibracja przy nowym ostrzeżeniu burzowym (`false` wyłącza) |
+| `STORM_VIBRATE` | `false` | Wibracja tarczy przy nowym ostrzeżeniu burzowym (`true` włącza; lepiej użyć dzwonka w aplikacji Barometr) |
 | `SECONDS_RUN_S` | 10 | Ile sekund chodzi pierścień sekund po włączeniu ekranu (`0` = cały czas) |
 | `VERSION_SHOW_S` | 10 | Ile sekund po włączeniu ekranu widać numer wersji przy S (`0` = wcale) |
 | `BATTERY_MIN_HOURS` | 6 | Po ilu godzinach od ładowania pokazać dni baterii |
@@ -220,10 +220,9 @@ Tarcza nie ma menu ustawień na zegarku. Kilka wartości można zmienić na pocz
 ## Najczęstsze pytania
 
 **Czy zegarek ostrzeże mnie przed burzą, gdy na niego nie patrzę?**
-Nie. Tarcza działa tylko wtedy, gdy ekran jest włączony. Gdy przy spojrzeniu wykryje nowy szybki spadek ciśnienia,
-zawibruje (aż przytrzymasz palec na tarczy) i pokaże strzałkę z dwoma grotami. Następna wibracja będzie dopiero przy kolejnym
-spadku, po tym jak ciśnienie się uspokoi. Ostrzeżenie w tle wymagałoby usługi działającej w tle, a T-Rex 2
-(Zepp OS 2.1) jej nie obsługuje: usługi w tle są dopiero od Zepp OS 3.
+Tarcza nie, ale zegarek tak. Tarcza działa tylko przy włączonym ekranie i liczy ciśnienie z wysokości barometrycznej,
+więc pokazuje tylko strzałkę z dwoma grotami i nie wibruje (od 1.9.12; wcześniej zmiana kalibracji wysokości dała
+fałszywy alarm przy stałym ciśnieniu 1021 hPa). Wibrację przy burzy daje **alarm burzowy zegarka**: otwórz aplikację **Barometr** (dotknij ciśnienia na tarczy) i włącz **dzwonek** na dole. Ten alarm liczy prawdziwe ciśnienie i działa też przy wygaszonym ekranie.
 
 **Dlaczego pierścień sekund znika?**
 Żeby oszczędzać baterię. Chodzi przez 10 sekund po włączeniu ekranu, bo tyle zwykle trwa spojrzenie.
@@ -355,7 +354,7 @@ Zrób zdjęcie tego ekranu, gdy coś na tarczy wygląda źle: to najszybszy spos
 <details>
 <summary><b>Zegarek wibruje i nie przestaje</b></summary>
 
-Tak działa przypomnienie o zawracaniu (WRACAJ TERAZ) i ostrzeżenie przed burzą: zegarek wibruje, aż je uciszysz,
+Tak działa przypomnienie o zawracaniu (WRACAJ TERAZ): zegarek wibruje, aż je uciszysz,
 żeby nie przeoczyć go w marszu. **Przytrzymaj palec na tarczy**, a wibracja się zatrzyma (sprawdzone na T-Rex 2). Potem wróć do Trail.
 </details>
 
@@ -378,7 +377,7 @@ Nazwy są w jednym miejscu: `src/watchface/index.js`, obiekt `APPS`.
 Ciśnienie na tarczy (cyfry hPa) podaje system. Strzałkę, ostrzeżenie burzowe i wykres na stronie TEREN tarcza liczy
 sama. T-Rex 2 nie podaje tarczom ciśnienia, tylko wysokość z barometru, więc tarcza przelicza wysokość z powrotem na
 ciśnienie (od wersji 1.8.3; w diagnostyce widać wtedy „(z wys.)”). Zmiany są prawdziwe, ale wartość może się różnić
-o kilka hPa od cyfr na tarczy, zależnie od kalibracji wysokości. Po ponownej kalibracji (skok o ponad 2,5 hPa w 20 minut)
+o kilka hPa od cyfr na tarczy, zależnie od kalibracji wysokości. Po zmianie wysokości (kalibracja, także z GPS, winda, auto, podejście: skok o ponad 1,5 hPa szybciej niż 1,5 hPa na godzinę)
 tarcza zaczyna zbierać odczyty od nowa, żeby nie było fałszywego alarmu burzy. Jeśli strona TEREN pisze
 „brak odczytu”, otwórz **diag.** i zrób zdjęcie.
 

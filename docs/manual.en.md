@@ -141,7 +141,7 @@ Sources: [Penn State Deer Research: deer vision](https://www.deer.psu.edu/the-ey
 | ↑ | Pressure rose by 1 hPa or more in 3 hours. Usually improving weather. |
 | → | No significant change. |
 | ↓ | Falling by 1–3 hPa in 3 hours. The weather may get worse. |
-| **↓ with two heads** | Falling by **3 hPa or more** in 3 hours. The classic warning of a storm or strong wind: find shelter. A new warning makes the watch vibrate until you press and hold the face. |
+| **↓ with two heads** | Falling by **3 hPa or more** in 3 hours. The classic warning of a storm or strong wind: find shelter. The face does not vibrate for it: the bell in the Barometer app does (see below). |
 
 The watch does not give watch faces a pressure history, so the face saves its own readings every time you look at it
 (at most every 10 minutes). For about 3 hours after installing, the barometer icon is shown instead of an arrow.
@@ -218,7 +218,7 @@ then rebuild and reinstall (see [CONTRIBUTING.md](https://github.com/htomasz/tre
 | `TREND_HOURS` | 3 | Time window of the pressure trend |
 | `TREND_STEADY_HPA` | 1 | Change below which the trend is → |
 | `FAST_FALL_HPA` | 3 | Fall that shows the arrow with two heads |
-| `STORM_VIBRATE` | `true` | Vibrate on a new storm warning (`false` turns it off) |
+| `STORM_VIBRATE` | `false` | The face vibrates on a new storm warning (`true` turns it on; the bell in the Barometer app is better) |
 | `SECONDS_RUN_S` | 10 | How long the seconds ring runs after the screen turns on (`0` = always) |
 | `VERSION_SHOW_S` | 10 | How long the version mark next to the S shows after the screen turns on (`0` = never) |
 | `BATTERY_MIN_HOURS` | 6 | Hours after charging before battery days appear |
@@ -227,10 +227,9 @@ then rebuild and reinstall (see [CONTRIBUTING.md](https://github.com/htomasz/tre
 ## FAQ
 
 **Will the watch warn me of a storm when I am not looking at it?**
-No. The face only runs while the screen is on. When a glance shows a new fast pressure fall, it vibrates
-(until you press and hold the face) and shows the arrow with two heads. It vibrates again only for a later fall, after the pressure
-has settled. A warning in the background would need a background service, which the T-Rex 2 (Zepp OS 2.1) does not
-support: background services start with Zepp OS 3.
+The face does not, the watch does. The face only runs while the screen is on and calculates pressure from the
+barometric altitude, so it only shows the two-headed arrow and does not vibrate (since 1.9.12; before, an altitude
+recalibration gave a false alarm while the pressure stayed at 1021 hPa). For a vibration on a storm use the **watch's own storm alert**: open the **Barometer** app (tap the pressure on the face) and turn on the **bell** at the bottom. It uses the real pressure and works with the screen off.
 
 **Why does the seconds ring disappear?**
 To save battery. It runs for 10 seconds after the screen turns on, about as long as a glance. Change `SECONDS_RUN_S`
@@ -362,7 +361,7 @@ quickest way to find out where the problem comes from.
 <details>
 <summary><b>The watch vibrates and does not stop</b></summary>
 
-That is how the turnaround reminder (WRACAJ TERAZ) and the storm warning work: the watch vibrates until you silence it,
+That is how the turnaround reminder (WRACAJ TERAZ) works: the watch vibrates until you silence it,
 so you do not miss it while walking. **Press and hold the face** and the vibration stops (checked on a T-Rex 2). Then go back to Trail.
 </details>
 
@@ -385,8 +384,8 @@ The names are in one place: `src/watchface/index.js`, object `APPS`.
 The pressure digits on the face come from the system. The arrow, the storm warning and the TEREN chart are calculated
 by the face. A T-Rex 2 gives watch faces no air pressure, only the barometric altitude, so since 1.8.3 the face turns the
 altitude back into pressure (diagnostics then say "(z wys.)"). Changes are real, but the value can differ by a few hPa
-from the face digits, depending on the altitude calibration. After a recalibration (a jump of more than 2.5 hPa in
-20 minutes) the face starts collecting readings again, so there is no false storm warning. If the TEREN page says
+from the face digits, depending on the altitude calibration. After an altitude change (a recalibration, also by GPS, a lift, a car, a climb: a step of more than 1.5 hPa, faster
+than 1.5 hPa an hour) the face starts collecting readings again, so there is no false storm warning. If the TEREN page says
 "brak odczytu" (no reading), open **diag.** and take a photo.
 
 If after a day of wear there is still no arrow or time to dusk, your firmware may not give this data to watch faces.
