@@ -6,6 +6,13 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.9.10] - 2026-12-07
+
+### Changed
+- Docs (README, manual PL/EN): the WRACAJ TERAZ reminder and the storm warning vibrate until you silence them, like an
+  alarm (seen on a real T-Rex 2, and kept on purpose so it is not missed while walking). To stop it: press and hold
+  the face. New troubleshooting entry "The watch vibrates and does not stop".
+
 ## [1.9.9] - 2026-12-06
 
 ### Added
@@ -469,7 +476,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - One-click installers for Windows, macOS and Linux.
 - Asset generator, simulator-based tests, preview renderer and CI.
 
-[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.9.9...HEAD
+[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.9.10...HEAD
+[1.9.10]: https://github.com/htomasz/trex-2-trial/compare/v1.9.9...v1.9.10
 [1.9.9]: https://github.com/htomasz/trex-2-trial/compare/v1.9.8...v1.9.9
 [1.9.8]: https://github.com/htomasz/trex-2-trial/compare/v1.9.7...v1.9.8
 [1.9.7]: https://github.com/htomasz/trex-2-trial/compare/v1.9.6...v1.9.7

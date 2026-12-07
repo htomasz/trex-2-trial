@@ -131,7 +131,7 @@ Od **22:00 do 6:00** tarcza jest **bursztynowa** (ciepły pomarańcz, bez niebie
 | ↑ | Ciśnienie rośnie o 1 hPa lub więcej w 3 godziny. Zwykle poprawa pogody. |
 | → | Bez większych zmian. |
 | ↓ | Spada o 1–3 hPa w 3 godziny. Pogoda może się pogorszyć. |
-| **↓ z dwoma grotami** | Spada o **3 hPa lub więcej** w 3 godziny. Klasyczne ostrzeżenie przed burzą lub silnym wiatrem: znajdź schronienie. Przy nowym ostrzeżeniu zegarek raz wibruje. |
+| **↓ z dwoma grotami** | Spada o **3 hPa lub więcej** w 3 godziny. Klasyczne ostrzeżenie przed burzą lub silnym wiatrem: znajdź schronienie. Przy nowym ostrzeżeniu zegarek wibruje, aż przytrzymasz palec na tarczy. |
 
 Zegarek nie podaje tarczy historii ciśnienia, więc tarcza zapisuje odczyty sama, za każdym razem, gdy na nią patrzysz
 (nie częściej niż co 10 minut). Przez pierwsze około 3 godziny po instalacji zamiast strzałki widać ikonę barometru.
@@ -213,7 +213,7 @@ Tarcza nie ma menu ustawień na zegarku. Kilka wartości można zmienić na pocz
 
 **Czy zegarek ostrzeże mnie przed burzą, gdy na niego nie patrzę?**
 Nie. Tarcza działa tylko wtedy, gdy ekran jest włączony. Gdy przy spojrzeniu wykryje nowy szybki spadek ciśnienia,
-zawibruje raz (4 krótkie impulsy) i pokaże strzałkę z dwoma grotami. Następna wibracja będzie dopiero przy kolejnym
+zawibruje (aż przytrzymasz palec na tarczy) i pokaże strzałkę z dwoma grotami. Następna wibracja będzie dopiero przy kolejnym
 spadku, po tym jak ciśnienie się uspokoi. Ostrzeżenie w tle wymagałoby usługi działającej w tle, a T-Rex 2
 (Zepp OS 2.1) jej nie obsługuje: usługi w tle są dopiero od Zepp OS 3.
 
@@ -297,7 +297,8 @@ W nocy (22–6) strona jest bursztynowa jak cała tarcza.
 | <img src="images/trip.png" width="220" alt="Flaga i 0h30 w rzędzie UV"> | <img src="images/trip-back.png" width="220" alt="WRACAJ TERAZ zamiast ciśnienia i pogody"> |
 | w rzędzie UV flaga i czas do zawrócenia (`0h30`) zamiast czasu do zmierzchu | pigułka ciśnienia i pogody zmienia się na pełne, jasne **WRACAJ TERAZ**; w rzędzie UV znów czas do zmierzchu (ile światła zostało na powrót) |
 
-Gdy tarcza pierwszy raz pokaże WRACAJ TERAZ, zegarek **raz wibruje** (cztery krótkie impulsy), tylko raz na wyprawę.
+Gdy tarcza pierwszy raz pokaże WRACAJ TERAZ, zegarek **zaczyna wibrować i wibruje, dopóki go nie uciszysz**
+(tylko raz na wyprawę, tak jak budzik). **Jak wyłączyć wibrację: przytrzymaj palec na tarczy.** Potem wróć do Trail.
 Tarcza zegarka nie działa w tle, więc wibracja przychodzi przy pierwszym spojrzeniu na zegarek po czasie zawracania,
 a nie dokładnie o tej godzinie. Bez flagi tarcza wygląda jak zawsze. Obliczenie zakłada, że powrót trwa tyle co droga tam;
 po podejściu pod górę, z ciężkim plecakiem albo zimą zawróć wcześniej.
@@ -342,6 +343,13 @@ Dotknięcie w dowolnym miejscu zamyka ekran; zamyka się też sam, gdy ekran zga
 Zrób zdjęcie tego ekranu, gdy coś na tarczy wygląda źle: to najszybszy sposób, żeby sprawdzić, skąd bierze się błąd.
 
 ## Rozwiązywanie problemów
+
+<details>
+<summary><b>Zegarek wibruje i nie przestaje</b></summary>
+
+Tak działa przypomnienie o zawracaniu (WRACAJ TERAZ) i ostrzeżenie przed burzą: zegarek wibruje, aż je uciszysz,
+żeby nie przeoczyć go w marszu. **Przytrzymaj palec na tarczy**, a wibracja się zatrzyma (sprawdzone na T-Rex 2). Potem wróć do Trail.
+</details>
 
 <details>
 <summary><b>Któraś strefa dotyku nic nie otwiera</b></summary>

@@ -68,7 +68,7 @@ The labels on the watch are in Polish (`dni` = days); everything else is numbers
 
 - **Pressure trend.** An arrow before “hPa”: ↑ rising, ↓ falling, → steady (compared with about 3 hours ago).
   A **down arrow with two arrowheads** (orange in the colour face) is a fall of 3 hPa or more in 3 hours, the classic sign of an
-  incoming storm. A new warning makes the watch **vibrate once** (four short pulses) when you look at it. The watch does not give watch faces a pressure history, so the face records readings itself whenever
+  incoming storm. A new warning makes the watch **vibrate** when you look at it, until you press and hold the face. The watch does not give watch faces a pressure history, so the face records readings itself whenever
   you look at it. For the first ~3 hours after installing, a barometer icon is shown instead of the arrow.
 - **Time until dusk and dawn.** By day `2h57` (icon: the sun just below the horizon) is the time until **civil dusk**,
   when it really gets dark without a torch (sun 6° below the horizon, usually 35–60 min after sunset).
@@ -95,7 +95,7 @@ Tap the moon phase (left of the hours). What each line means: [manual, TEREN pag
 **Flag (turn back before dark).** Tap the flag at the start: the page shows `zawracaj o …` (turn back by, halfway to
 civil dusk), and after that time `wracaj teraz` (go back now). A second tap ends the trip. On the main face, in the
 UV row, a flag shows the time left until you turn back. After that time the pressure and weather pill turns into a big
-**WRACAJ TERAZ** (go back now) and the watch vibrates once. Step by step: [manual, Flag](docs/manual.en.md#flag-turn-back-before-dark).
+**WRACAJ TERAZ** (go back now) and the watch vibrates until you press and hold the face. Step by step: [manual, Flag](docs/manual.en.md#flag-turn-back-before-dark).
 
 | <img src="docs/images/flag-off.png" width="56" alt="Empty flag in a thin ring"> | <img src="docs/images/flag-on.png" width="56" alt="Full bright disc with a black flag"> |
 | :-: | :-: |

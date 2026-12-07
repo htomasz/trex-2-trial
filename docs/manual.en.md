@@ -132,7 +132,7 @@ Sources: [Penn State Deer Research: deer vision](https://www.deer.psu.edu/the-ey
 | ↑ | Pressure rose by 1 hPa or more in 3 hours. Usually improving weather. |
 | → | No significant change. |
 | ↓ | Falling by 1–3 hPa in 3 hours. The weather may get worse. |
-| **↓ with two heads** | Falling by **3 hPa or more** in 3 hours. The classic warning of a storm or strong wind: find shelter. A new warning makes the watch vibrate once. |
+| **↓ with two heads** | Falling by **3 hPa or more** in 3 hours. The classic warning of a storm or strong wind: find shelter. A new warning makes the watch vibrate until you press and hold the face. |
 
 The watch does not give watch faces a pressure history, so the face saves its own readings every time you look at it
 (at most every 10 minutes). For about 3 hours after installing, the barometer icon is shown instead of an arrow.
@@ -218,8 +218,8 @@ then rebuild and reinstall (see [CONTRIBUTING.md](https://github.com/htomasz/tre
 ## FAQ
 
 **Will the watch warn me of a storm when I am not looking at it?**
-No. The face only runs while the screen is on. When a glance shows a new fast pressure fall, it vibrates once
-(four short pulses) and shows the arrow with two heads. It vibrates again only for a later fall, after the pressure
+No. The face only runs while the screen is on. When a glance shows a new fast pressure fall, it vibrates
+(until you press and hold the face) and shows the arrow with two heads. It vibrates again only for a later fall, after the pressure
 has settled. A warning in the background would need a background service, which the T-Rex 2 (Zepp OS 2.1) does not
 support: background services start with Zepp OS 3.
 
@@ -302,7 +302,8 @@ At night (22–6) the page is amber like the whole face.
 | <img src="images/trip.png" width="220" alt="A flag and 0h30 in the UV row"> | <img src="images/trip-back.png" width="220" alt="WRACAJ TERAZ instead of pressure and weather"> |
 | a flag and the time left until you turn back (`0h30`) in the UV row instead of the time to dusk | the pressure and weather pill becomes a full, bright **WRACAJ TERAZ** (go back now); the UV row shows the time to dusk again (light left for the way back) |
 
-When the face first shows WRACAJ TERAZ, the watch **vibrates once** (four short pulses), once per trip. A watch face does
+When the face first shows WRACAJ TERAZ, the watch **starts vibrating and keeps going until you silence it** (once per
+trip, like an alarm). **To stop the vibration: press and hold the face.** Then go back to Trail. A watch face does
 not run in the background, so the vibration comes the first time you look at the watch after the turnaround, not at
 that exact minute. Without the flag the face looks as always. It assumes the way back takes as long as the way out; after a climb, with a heavy pack
 or in winter, turn back earlier.
@@ -348,6 +349,13 @@ The screen is in Polish, like the face labels. Take a photo of it when something
 quickest way to find out where the problem comes from.
 
 ## Troubleshooting
+
+<details>
+<summary><b>The watch vibrates and does not stop</b></summary>
+
+That is how the turnaround reminder (WRACAJ TERAZ) and the storm warning work: the watch vibrates until you silence it,
+so you do not miss it while walking. **Press and hold the face** and the vibration stops (checked on a T-Rex 2). Then go back to Trail.
+</details>
 
 <details>
 <summary><b>A tap zone opens nothing</b></summary>

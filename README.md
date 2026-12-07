@@ -66,7 +66,7 @@ Szczegóły w [instrukcji obsługi](docs/manual.md#co-jest-na-tarczy).
 
 - **Trend ciśnienia.** Przed „hPa” stoi strzałka: ↑ rośnie, ↓ spada, → bez zmian (porównanie z odczytem sprzed około 3 godzin).
   **Strzałka w dół z dwoma grotami** (w kolorze pomarańczowa) to spadek o 3 hPa lub więcej w 3 godziny, klasyczny znak nadchodzącej burzy.
-  Gdy pojawi się nowe ostrzeżenie, zegarek **raz zawibruje** (4 krótkie impulsy) przy spojrzeniu na tarczę.
+  Gdy pojawi się nowe ostrzeżenie, zegarek **zawibruje** przy spojrzeniu na tarczę i wibruje, aż przytrzymasz palec na tarczy.
   Zegarek nie podaje historii ciśnienia tarczy, więc tarcza zapisuje odczyty sama, przy każdym spojrzeniu na zegarek.
   Przez pierwsze około 3 godziny po instalacji zamiast strzałki widać ikonę barometru.
 - **Czas do zmierzchu i do świtu.** W dzień `2h57` (ikona: słońce tuż pod horyzontem) to czas do **zmierzchu cywilnego**,
@@ -94,7 +94,7 @@ Dotknij fazy księżyca (z lewej strony godziny). Opis wierszy: [instrukcja, Str
 **Flaga (zawracanie przed zmrokiem).** Na starcie dotknij flagi: strona pokaże `zawracaj o …` (połowa czasu do zmierzchu
 cywilnego), a po tej godzinie `wracaj teraz`. Drugie dotknięcie kończy wyprawę. Na tarczy głównej, w rzędzie UV,
 widać wtedy flagę i czas do zawrócenia. Po tym czasie pigułka ciśnienia i pogody zmienia się na duże **WRACAJ TERAZ**,
-a zegarek raz wibruje. Krok po kroku: [instrukcja, Flaga](docs/manual.md#flaga-zawracanie-przed-zmrokiem).
+a zegarek wibruje, aż przytrzymasz palec na tarczy. Krok po kroku: [instrukcja, Flaga](docs/manual.md#flaga-zawracanie-przed-zmrokiem).
 
 | <img src="docs/images/flag-off.png" width="56" alt="Pusta flaga w cienkim kółku"> | <img src="docs/images/flag-on.png" width="56" alt="Pełne jasne koło z czarną flagą"> |
 | :-: | :-: |
