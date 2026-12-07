@@ -39,21 +39,20 @@ Installing and updating: [step-by-step installation guide](install.en.md).
 | 2 | Battery | Icon, percent and an estimate of **days left** (`~9 dni`). |
 | 3 | Pressure | Air pressure in hPa and a **trend arrow** for the last 3 hours. |
 | 4 | Weather | Weather icon and temperature. |
-| 5 | UV | UV index (0–11+). |
+| 5 | UV / night | By day the UV index (0–11+). After civil dusk, instead of UV: **a moon icon and tonight's lowest temperature** (`-4°`), or a **snowflake** when it falls to 0° or below (frost: water will freeze, dress warmer). Taken from the daily forecast (after dusk from tomorrow's), so it is an approximation. |
 | 6 | Humidity | Relative humidity in %. |
 | 7 | Until dusk / dawn | By day the time until civil dusk (`2h57`, sun below the horizon), at night the time until civil dawn (`14h02` with a rising-sun icon). During a trip (flag on the TEREN page): a flag and the time until you turn back. |
 | 8 | Moon phase | The current moon phase from the watch (30 pictures, changes by itself every day). A tap opens the [TEREN page](#teren-page). [What it looks like](#moon-phase). |
 | 9 | Hours | Large bold digits. |
 | 10 | Minutes | Large bold digits. |
 | 11 | Alarm | Alarm-clock icon when an alarm is on, and the next alarm below it (hour above minutes). |
-| 12 | Sunrise | Sunrise time (up arrow). |
-| 13 | Date | `DD/MM/YY`, e.g. `05/12/26`. |
-| 14 | Sunset | Sunset time (down arrow). |
-| 15 | Steps | Steps today. |
-| 16 | Heart rate | Last heart-rate reading (beats per minute). No "bpm" label: the heart icon says what it is. |
-| 17 | Altitude | Altitude in metres (no "m" label: the mountain icon says what it is), as the watch calculates it from air pressure. Without calibration it can be wrong, even below zero: see [Troubleshooting](#troubleshooting). |
-| 18 | Version | A small version mark, e.g. `v1.6.8`. Shows for 10 s after a wake, then hides. |
-| 19 | Compass | Compass icon at the right end of the steps pill. Tap it to open the watch's Compass app. |
+| 12 | Weekday and date | E.g. `MO 05/12/26` (`PN` … `NE` on a Polish watch). Since 1.10.0 in place of the sunrise and sunset times: the countdown (7) tells how much light is left, and the Sun and moon app (tap the countdown) has the sunrise and sunset times. |
+| 13 | Steps | Steps today. |
+| 14 | Heart rate | Last heart-rate reading (beats per minute). No "bpm" label: the heart icon says what it is. During a trip (flag on), instead of the heart rate: **a flag and the time since the start** (`2h15`). |
+| 15 | Altitude | Altitude in metres (no "m" label: the mountain icon says what it is), as the watch calculates it from air pressure. Without calibration it can be wrong, even below zero: see [Troubleshooting](#troubleshooting). Below -30 m a **circled `?`** appears on the mountain icon: the altitude is not calibrated. |
+| 16 | Version | A small version mark, e.g. `v1.6.8`. Shows for 10 s after a wake, then hides. |
+| 17 | Compass | Compass icon at the right end of the steps pill. Tap it to open the watch's Compass app. |
+| 18 | Sun on an arc | Under the moon, mirrored to it. An arc over a horizon line with the sun dot: low on the left in the morning, at the top at noon, low on the right before sunset (how much of the day has gone). After sunset a star (Polaris). Without weather data only the arc. A tap opens the [NIEBO page](#niebo-page). |
 
 The **N, E, S, W** letters on the rim are decorative. The face does not measure direction itself:
 running the magnetometer all the time drains the battery. When you need a compass, tap the compass icon in the
@@ -77,24 +76,24 @@ with a very thin crescent (or none): that is correct, not a bug. How much of the
 | battery | Battery settings | 222 × 46 |
 | pressure | Barometer / altimeter | 146 × 52 |
 | weather and temperature | Weather | 146 × 52 |
-| the whole UV, humidity and time-to-dusk (or sunrise) row | Weather | 346 × 50 |
+| UV (at night tonight's low) and humidity | Weather | 230 × 50 |
+| time to dusk or dawn | Sun and moon (sunrise and sunset times) | 116 × 50 |
 | hours | Alarm | 132 × 84 |
 | minutes | Countdown timer | 152 × 84 |
-| sunrise | Sun and moon | 124 × 48 |
-| date | Calendar | 154 × 48 |
-| sunset | Sun and moon | 124 × 48 |
+| the whole weekday and date row | Calendar | 342 × 48 |
 | steps (the pill without the compass icon) | Today's activity | 226 × 54 |
 | compass icon (right end of the steps pill) | Compass | 104 × 54 |
 | heart rate | Heart rate | 141 × 62 |
 | altitude | Barometer / altimeter | 141 × 62 |
-| moon phase | TEREN page, with the trip start, NIEBO, the flashlight and diagnostics (tap outside the buttons to close) | 72 × 84 |
+| moon phase | TEREN page, with the trip start, NIEBO, the flashlight and diagnostics (tap outside the buttons to close) | 72 × 44 |
+| sun on its arc under the moon | NIEBO page (tap to close) | 72 × 68 |
 
 The screen is 454 × 454 px. Zones never overlap and neighbouring rows are at most 2 px apart, so a tap between rows
 almost always opens something. Tests check on every change that zones do not overlap and that this table matches the code.
 
 The bottom zones (steps, compass, heart rate, altitude) are large and reach almost to the rim, so they are easy
-to hit with gloves. The thin text rows have tall zones too (at least 48 px): the whole UV, humidity and sun
-countdown row is one zone, and sunrise, date and sunset touch each other with no gaps. The alarm icon is an indicator only.
+to hit with gloves. The thin text rows have tall zones too (at least 48 px): UV with humidity is one zone, the
+sun countdown (opens Sun, with the sunrise and sunset times) another, and the whole weekday and date row a third. The alarm icon is an indicator only.
 
 ## Night mode
 
@@ -102,13 +101,16 @@ countdown row is one zone, and sunrise, date and sunset touch each other with no
 | :-: | :-: |
 | ![Night mode](images/color-night.png) | ![Full face in amber](images/color-night-full.png) |
 
-From **22:00 to 6:00** the face is **amber** (warm orange, no blue light):
+Since 1.10.0 the night follows the sun, not the clock. The face is then **amber** (warm orange, no blue light):
 
-- When the watch wakes up you see only the time and date.
-- **One tap** shows the full face in the same colour. Tap zones work as usual.
-  All smaller text is slightly bolder there, so it looks as bright as the time.
-- When the screen goes off, the next wake shows the time and date only again.
-- At 6:00 the normal colours come back.
+- **From civil dusk to 22:00**: the full face in amber, with all data and tap zones.
+  In the evening at camp you see everything while your eyes adapt to the dark.
+- **From 22:00 to civil dawn**: a wake shows only the time and date.
+  **One tap** shows the full face in the same colour. Tap zones work as usual.
+  When the screen goes off, the next wake shows the time and date only again.
+- All smaller amber text is slightly bolder, so it looks as bright as the time.
+- At civil dawn the normal colours come back.
+- Without weather data (no sunrise and sunset times) the old hours apply: amber from 22:00 to 6:00.
 
 ### Why amber and not red
 
@@ -147,7 +149,9 @@ The watch does not give watch faces a pressure history, so the face saves its ow
 (at most every 10 minutes). For about 3 hours after installing, the barometer icon is shown instead of an arrow.
 
 Note: the barometer also measures altitude changes. Walking uphill makes the pressure drop even if the weather does
-not change. The trend is most reliable when you stay in one place, e.g. at camp.
+not change. So when the pressure changed by more than 1.5 hPa in the last 30 minutes (usually walking up or down),
+the face shows the **barometer icon** instead of the arrow: a climb does not look like a storm. The arrow comes back when
+you stay in one place. The trend is most reliable at camp.
 
 The storm warning is an **arrow with two heads**, not just a different colour (in the colour face it is also orange).
 You can recognise it in mono, in the amber night face and with colour blindness.
@@ -214,7 +218,7 @@ then rebuild and reinstall (see [CONTRIBUTING.md](https://github.com/htomasz/tre
 
 | Setting | Default | What it changes |
 | --- | --- | --- |
-| `NIGHT_START_HOUR`, `NIGHT_END_HOUR` | 22, 6 | Night mode hours |
+| `NIGHT_START_HOUR`, `NIGHT_END_HOUR` | 22, 6 | From this hour until dawn a wake shows only time and date; without sun data: the hours of the whole night mode |
 | `TREND_HOURS` | 3 | Time window of the pressure trend |
 | `TREND_STEADY_HPA` | 1 | Change below which the trend is → |
 | `FAST_FALL_HPA` | 3 | Fall that shows the arrow with two heads |
@@ -260,7 +264,7 @@ With large digits a full date does not fit between the sunrise and sunset times.
 
 | Colour | Night |
 | :-: | :-: |
-| <img src="images/terrain.png" width="280" alt="TEREN page: 24-hour pressure chart, light until, turn back by, 3-day forecast, SpO2 and stress, four round buttons"> | <img src="images/terrain-night.png" width="280" alt="TEREN page at night, amber"> |
+| <img src="images/terrain.png" width="280" alt="TEREN page: 24-hour pressure chart, light until, turn back by, 3-day forecast, SpO2, three round buttons"> | <img src="images/terrain-night.png" width="280" alt="TEREN page at night, amber"> |
 
 **Tap the moon phase** (left of the hours). A tap anywhere outside the buttons closes the page; it also closes when
 the screen turns off. TEREN is Polish for terrain; the page is in Polish like the face labels.
@@ -273,18 +277,17 @@ the screen turns off. TEREN is Polish for terrain; the page is in Polish like th
 | `zmierzch za 2h57` (dusk in) | How much light is left. After a tap on the flag instead: |
 | `zawracaj o 13:47` (turn back by) | When to turn back to be back before civil dusk: half the time from the start to dusk is the way out, the other half the way back. Below: the start time and the time left. After it: `wracaj teraz` (go back now). It assumes the way back takes as long as the way out; turn back earlier after a climb. |
 | `sb nd pn`, `1°/-4°` | Forecast for today and the next 2 days: high / low (Polish day names). |
-| SpO2, stres (stress) | The watch's latest measurements, as the system shows them. `--` = no measurement, or the firmware does not give them to watch faces. |
+| SpO2 | The watch's latest blood oxygen reading, as the system shows it. `--` = no measurement, or the firmware does not give it to watch faces. Stress is gone since 1.10.0: on the T-Rex 2 it was always empty. |
 
 Buttons (icons only, no text, so nothing can scroll):
 
 | Icon | What it does |
 | --- | --- |
 | flag (left) | Empty flag in a thin ring = no trip. Full bright disc with a black flag = trip on. **Start a trip**: saves the start time and shows `zawracaj o …`. After dusk it shows `po zmierzchu` (after dusk: the turnaround is for daytime). A second tap ends the trip. A start from an earlier day is dropped. Step by step: [Flag](#flag-turn-back-before-dark). |
-| sun (right) | Opens the [NIEBO page](#niebo-page). |
-| flashlight (bottom) | A white screen at full brightness for 2 minutes (a watch face cannot open the system flashlight, so it draws its own). The **SOS** button flashes the screen `··· — — — ···` in Morse timing until you tap. A tap turns it off and restores your brightness; it also goes off with the screen. Picture: [flashlight.png](images/flashlight.png). |
-| “i” (bottom) | Opens [diagnostics](#diagnostics). |
+| flashlight (right) | A white screen at full brightness for 2 minutes (a watch face cannot open the system flashlight, so it draws its own). The **SOS** button flashes the screen `··· — — — ···` in Morse timing until you tap. A tap turns it off and restores your brightness; it also goes off with the screen. Picture: [flashlight.png](images/flashlight.png). |
+| “i” (bottom centre) | Opens [diagnostics](#diagnostics). |
 
-At night (22–6) the page is amber like the whole face.
+At night (from civil dusk) the page is amber like the whole face.
 
 ### Flag: turn back before dark
 
@@ -308,7 +311,7 @@ At night (22–6) the page is amber like the whole face.
 | Before the turnaround | After the turnaround |
 | :-: | :-: |
 | <img src="images/trip.png" width="220" alt="A flag and 0h30 in the UV row"> | <img src="images/trip-back.png" width="220" alt="WRACAJ TERAZ instead of pressure and weather"> |
-| a flag and the time left until you turn back (`0h30`) in the UV row instead of the time to dusk | the pressure and weather pill becomes a full, bright **WRACAJ TERAZ** (go back now); the UV row shows the time to dusk again (light left for the way back) |
+| a flag and the time left until you turn back (`0h30`) in the UV row instead of the time to dusk, and in place of the heart rate a flag and the time since the start (`2h15`) | the pressure and weather pill becomes a full, bright **WRACAJ TERAZ** (go back now); the UV row shows the time to dusk again (light left for the way back) |
 
 When the face first shows WRACAJ TERAZ, the watch **starts vibrating and keeps going until you silence it** (once per
 trip, like an alarm). **To stop the vibration: press and hold the face.** Then go back to Trail. A watch face does
@@ -322,16 +325,18 @@ or in winter, turn back earlier.
 | :-: | :-: |
 | <img src="images/sky.png" width="280" alt="NIEBO page: direction dial with the sun, solar noon, moon, climb of the day"> | <img src="images/sky-night.png" width="280" alt="NIEBO page at night, amber"> |
 
-NIEBO is Polish for sky. Open it with the sun button on the TEREN page. Everything is calculated on the watch from the
+NIEBO is Polish for sky. Open it by tapping the sun under the moon on the face (18). Everything is calculated on the watch from the
 approximate position (from sunrise and sunset, see 7), without GPS.
 
 | Line | Meaning |
 | --- | --- |
 | direction dial | N at the top. **Sun with rays** = where the sun is now, **empty ring** = where it sets (at night: where it rises). The same symbols stand next to the numbers below the dial, so it works in mono and at night too. Turn the watch to match a compass. |
 | `☀ słońce 214°  ○ zach. 231°` | Azimuth of the sun now and of the sunset (at night `wsch.`, sunrise), in degrees from north. About 1–2° accurate. After sunset the line below says `pod horyzontem` (below the horizon). |
-| `południe 11:52 (słońce na S)` | Solar noon: the sun is due south and shadows point north. In the southern hemisphere `słońce na N`. |
+| `cień na 34° (NE) · południe 11:52` | By day (English watch: `shadow 34° (NE) · noon 11:52`): where your shadow points now (azimuth and compass point), exactly opposite the sun. Without a compass: stand with your back to the sun and you face that direction. At solar noon (the time given) shadows point north. |
+| `południe 11:52 (słońce na S)` | At night: solar noon, the sun is due south. In the southern hemisphere `słońce na N`. |
 | `38% · ciemno do 02:10` | How much of the moon is lit and what the night will be like (civil dusk to civil dawn): `noc ciemna` (dark night: no moon, or under 25% lit), `noc jasna` (bright: up all night), `ciemno do …` (dark until it rises), `ciemno od …` (dark after it sets). |
-| `wsch. 05:20 zach. 13:28` | Today's moonrise and moonset. `--:--` = it does not rise or set today. Accurate to a few minutes. |
+| `12° nad horyzontem · 1 pięść` | By day (English watch: `12° above horizon · 1 fist`): how high the sun is. A fist at arm's length covers about 10° of sky, so it is easy to check and to judge the time left to sunset (in a Polish winter the sun sinks about a fist an hour, or slower). Sun and moon rise and set times are in the Sun and moon app (tap the countdown on the face). |
+| `Gwiazda Polarna 53° nad N` | At night (`Polaris 53° above N`): how high above the north to look for Polaris (the angle = your latitude). A star under the N on the dial. Polaris stands almost exactly north, so it gives north without a compass. Empty in the southern hemisphere. |
 | `dziś w górę 412 m, w dół 380 m` | Today's climb and descent from the barometric altitude (counted while the screen is on, steps of 5 m or more). Weather also moves the barometric altitude (about 8 m per hPa), so it is an estimate. |
 | `najwyżej 1245 m` | Highest altitude today, as the watch gives it (negative = altitude not calibrated, see Troubleshooting). |
 

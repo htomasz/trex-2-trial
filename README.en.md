@@ -39,28 +39,27 @@ Details in the [user manual](docs/manual.en.md#what-is-on-the-face).
 | 2 | Battery: percent and `~9 dni` (days) | Battery |
 | 3 | Pressure with trend arrow (two heads = storm) | Barometer |
 | 4 | Weather and temperature | Weather |
-| 5 | UV | Weather |
+| 5 | UV, after dusk tonight's low (snowflake = frost) | Weather |
 | 6 | Humidity | Weather |
-| 7 | Until civil dusk, at night until civil dawn | Weather |
-| 8 | Moon phase | TEREN page (24 h pressure, light until, turnaround, 3-day forecast, buttons: flag, NIEBO, flashlight with SOS, diagnostics) |
+| 7 | Until civil dusk, at night until civil dawn | Sun and moon |
+| 8 | Moon phase | TEREN page (24 h pressure, light until, turnaround, 3-day forecast, buttons: flag, flashlight with SOS, diagnostics) |
 | 9 | Hours | Alarm |
 | 10 | Minutes | Countdown timer |
 | 11 | Next alarm (hour above minutes) | |
-| 12 | Sunrise | Sun and moon |
-| 13 | Date `DD/MM/YY` | Calendar |
-| 14 | Sunset | Sun and moon |
-| 15 | Steps | Today's activity |
-| 16 | Heart rate | Heart rate |
-| 17 | Altitude | Barometer / altimeter |
-| 18 | Version mark (10 s after a wake) | |
-| 19 | Compass icon in the steps pill | Compass |
+| 12 | Weekday and date, e.g. `MO 05/12/26` (`PN` on a Polish watch) | Calendar |
+| 13 | Steps | Today's activity |
+| 14 | Heart rate (during a trip: a flag and the time since the start) | Heart rate |
+| 15 | Altitude (circled `?` = not calibrated) | Barometer / altimeter |
+| 16 | Version mark (10 s after a wake) | |
+| 17 | Compass icon in the steps pill | Compass |
+| 18 | Sun on an arc under the moon: the dot shows how much of the day has gone (sunrise left, sunset right), a star after sunset | NIEBO page |
 
 | | |
 | --- | --- |
 | **Time** | Large bold HH:MM. Seconds on a 60-tick bezel: the current tick is 25% longer and changes colour. |
-| **Weather** | Icon and temperature, pressure (hPa) with a **trend arrow**, UV index, humidity, **time until civil dusk**, and at night **until civil dawn** (`2h57`), large sunrise and sunset times next to the time, moon phase (the real one, from the watch; an empty circle around new moon, [what it looks like](docs/manual.en.md#moon-phase)) |
-| **Activity** | Steps, heart rate, altitude |
-| **Status** | Battery in percent and **in days** (`87% ~9 dni`), alarm icon with the next alarm (hour above minutes), large date (`05/12/26`), a small version mark next to the S for 10 s after the screen turns on |
+| **Weather** | Icon and temperature, pressure (hPa) with a **trend arrow**, UV index, humidity, **time until civil dusk**, and at night **until civil dawn** (`2h57`), after dusk tonight's low instead of UV (a snowflake for frost), moon phase (the real one, from the watch; an empty circle around new moon, [what it looks like](docs/manual.en.md#moon-phase)) |
+| **Activity** | Steps, heart rate (during a trip: time since the start), altitude (circled `?` when not calibrated) |
+| **Status** | Battery in percent and **in days** (`87% ~9 dni`), alarm icon with the next alarm (hour above minutes), large weekday and date (`MO 05/12/26`), a small version mark next to the S for 10 s after the screen turns on |
 
 The labels on the watch are in Polish (`dni` = days); everything else is numbers and icons.
 
@@ -76,13 +75,14 @@ The labels on the watch are in Polish (`dni` = days); everything else is numbers
   The face calculates this itself from the sunrise and sunset in the watch's weather data (sync with the phone now and then).
 - **TEREN page** (Polish for terrain). Tap the moon phase: a 24-hour pressure chart (one bar per hour), “jasno do 16:14”
   (light until), **“zawracaj o 13:47”** (turn back by, to be back before dusk) after a tap on the start flag, a 3-day
-  forecast, SpO2 and stress. Round buttons: trip start, the NIEBO page, a flashlight (with Morse **SOS**) and diagnostics.
-- **NIEBO page** (sky). Sun direction on a dial and in degrees, where it sets, solar noon (sun due south), how much of
-  the moon is lit and whether the night will be dark, moonrise and moonset, climb and descent of the day.
+  forecast, SpO2. Round buttons: trip start, a flashlight (with Morse **SOS**) and diagnostics.
+- **NIEBO page** (sky). Sun direction on a dial and in degrees, where it sets, shadow direction, solar noon (sun due south), how much of
+  the moon is lit and whether the night will be dark, the sun's height (in fists), Polaris at night, climb and descent of the day.
+  Open it with the sun under the moon on the face.
 - **Battery in days.** `~9 dni` is an **estimate** from the discharge rate over the last day (at least 6 hours of data).
   It restarts after charging; until then only the percentage is shown. Below 2 days the estimate hides.
 - **Large tap zones.** Steps, the compass icon, heart rate and altitude have big zones, easy to hit with gloves.
-  The thin text rows (UV and humidity; sunrise, date and sunset) have zones at least 48 px tall, with no gaps between them.
+  The thin text rows (UV and humidity, the sun countdown, weekday and date) have zones at least 48 px tall, with no gaps between them.
 
 ### TEREN page
 
@@ -90,7 +90,7 @@ Tap the moon phase (left of the hours). What each line means: [manual, TEREN pag
 
 | Colour | Mono | Night |
 | :-: | :-: | :-: |
-| <img src="docs/images/terrain.png" width="260" alt="TEREN page in colour: 24-hour pressure chart, light until, turn back by, 3-day forecast, SpO2 and stress, round buttons"> | <img src="docs/images/terrain-mono.png" width="260" alt="TEREN page in mono"> | <img src="docs/images/terrain-night.png" width="260" alt="TEREN page at night, amber, light from civil dawn"> |
+| <img src="docs/images/terrain.png" width="260" alt="TEREN page in colour: 24-hour pressure chart, light until, turn back by, 3-day forecast, SpO2, round buttons"> | <img src="docs/images/terrain-mono.png" width="260" alt="TEREN page in mono"> | <img src="docs/images/terrain-night.png" width="260" alt="TEREN page at night, amber, light from civil dawn"> |
 
 **Flag (turn back before dark).** Tap the flag at the start: the page shows `zawracaj o …` (turn back by, halfway to
 civil dusk), and after that time `wracaj teraz` (go back now). A second tap ends the trip. On the main face, in the
@@ -105,7 +105,7 @@ UV row, a flag shows the time left until you turn back. After that time the pres
 | :-: | :-: | :-: | :-: |
 | <img src="docs/images/trip.png" width="200" alt="Main face during a trip: a flag and 0h30 to the turnaround in the UV row"> | <img src="docs/images/trip-back.png" width="200" alt="After the turnaround: a full WRACAJ TERAZ pill instead of pressure and weather"> | <img src="docs/images/trip-back-mono.png" width="200" alt="WRACAJ TERAZ in mono"> | <img src="docs/images/trip-back-night.png" width="200" alt="WRACAJ TERAZ at night, amber"> |
 
-The sun button opens the NIEBO page: [manual, NIEBO page](docs/manual.en.md#niebo-page).
+The sun under the moon on the face opens the NIEBO page: [manual, NIEBO page](docs/manual.en.md#niebo-page).
 
 | Colour | Mono | Night |
 | :-: | :-: | :-: |
@@ -128,32 +128,33 @@ to set. After changing the watch language, go back to the face (or select it aga
 | battery | Battery settings | 222 × 46 |
 | pressure | Barometer / altimeter | 146 × 52 |
 | weather and temperature | Weather | 146 × 52 |
-| the whole UV, humidity and time-to-dusk (or sunrise) row | Weather | 346 × 50 |
+| UV (at night tonight's low) and humidity | Weather | 230 × 50 |
+| time to dusk or dawn | Sun and moon (sunrise and sunset times) | 116 × 50 |
 | hours | Alarm | 132 × 84 |
 | minutes | Countdown timer | 152 × 84 |
-| sunrise | Sun and moon | 124 × 48 |
-| date | Calendar | 154 × 48 |
-| sunset | Sun and moon | 124 × 48 |
+| the whole weekday and date row | Calendar | 342 × 48 |
 | steps (the pill without the compass icon) | Today's activity | 226 × 54 |
 | compass icon (right end of the steps pill) | Compass | 104 × 54 |
 | heart rate | Heart rate | 141 × 62 |
 | altitude | Barometer / altimeter | 141 × 62 |
-| moon phase | TEREN page, with the trip start, NIEBO, the flashlight and diagnostics (tap outside the buttons to close) | 72 × 84 |
+| moon phase | TEREN page, with the trip start, NIEBO, the flashlight and diagnostics (tap outside the buttons to close) | 72 × 44 |
+| sun on its arc under the moon | NIEBO page (tap to close) | 72 × 68 |
 
 The screen is 454 × 454 px. Zones never overlap and neighbouring rows are at most 2 px apart, so a tap between rows
 almost always opens something. Tests check on every change that zones do not overlap and that this table matches the code.
 
 <p align="center"><img src="docs/images/color-zones.png" width="320" alt="Tap zones marked in colour"></p>
 
-### Night mode (22:00–06:00)
+### Night mode (from civil dusk)
 
 | On wake | After a tap |
 | :-: | :-: |
 | <img src="docs/images/color-night.png" width="260" alt="Night mode: amber time and date"> | <img src="docs/images/color-night-full.png" width="260" alt="The whole face in amber"> |
 
-At night the face is **amber** (warm orange, no blue light). When the watch wakes you see only the time and date.
-**One tap** shows the full face in the same colour, so your eyes stay adapted to the dark.
-When the screen turns off, it goes back to time and date. Normal colours return at 06:00.
+From **civil dusk** the whole face is **amber** (warm orange, no blue light), with all its data.
+From **22:00 to civil dawn** a wake shows only the time and date, and **one tap** shows the full face in the same
+colour, so your eyes stay adapted to the dark. Normal colours return at civil dawn.
+Without weather data (no sunrise and sunset times) night mode runs from 22:00 to 06:00 as before.
 
 <p align="center"><img src="docs/images/photos/noc-pelna.jpg" width="320" alt="Photo of a real T-Rex 2 at night: the whole amber face, version 1.6.8"></p>
 

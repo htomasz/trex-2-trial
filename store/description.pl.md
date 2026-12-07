@@ -2,15 +2,15 @@
 
 - Duża, pogrubiona godzina, pierścień 60 kresek sekund
 - Ciśnienie ze strzałką trendu z 3 godzin; strzałka z dwoma grotami ostrzega przed szybkim spadkiem (burza)
-- Pogoda, UV, wilgotność, czas do zmierzchu cywilnego, a w nocy czas do świtu
-- Duże godziny wschodu i zachodu, faza księżyca, data DD/MM/RR
-- Kroki, tętno, wysokość, skrót do kompasu; bateria w procentach i w dniach
+- Pogoda, UV, wilgotność, czas do zmierzchu cywilnego, a w nocy czas do świtu i najniższa temperatura nocy (płatek śniegu przy przymrozku)
+- Faza księżyca, duży dzień tygodnia i data (PN 05/12/26)
+- Kroki, tętno (w trakcie wyprawy czas od startu), wysokość (z „?”, gdy nieskalibrowana), skrót do kompasu; bateria w procentach i w dniach
 - Najbliższy alarm
-- Strona TEREN (dotknij księżyca): wykres ciśnienia z 24 h, „jasno do”, pogoda na 3 dni, SpO2 i stres
+- Strona TEREN (dotknij księżyca): wykres ciśnienia z 24 h, „jasno do”, pogoda na 3 dni, SpO2
 - Flaga wyprawy: „zawracaj o …”, żeby wrócić przed zmrokiem; potem duże WRACAJ TERAZ na tarczy i wibracja, aż przytrzymasz palec na tarczy
-- Strona NIEBO: kierunek słońca i zachodu, południe słoneczne, księżyc i czy noc będzie ciemna, przewyższenie dnia
+- Strona NIEBO: kierunek słońca i zachodu, kierunek cienia, południe słoneczne, księżyc i czy noc będzie ciemna, przewyższenie dnia
 - Latarka (biały ekran) z SOS alfabetem Morse'a
-- Tryb nocny 22:00–6:00 w bursztynie (bez niebieskiego światła): godzina i data, jedno dotknięcie pokazuje całą tarczę
+- Tryb nocny w bursztynie (bez niebieskiego światła) od zmierzchu cywilnego; od 22:00 do świtu sama godzina i data, jedno dotknięcie pokazuje całą tarczę
 - 14 stref dotyku otwiera odpowiednie aplikacje; duże pola, wygodne w rękawicach
 - Napisy po polsku albo po angielsku, automatycznie według języka zegarka
 - Przyjazna dla daltonistów i w monochromie: nic nie zależy od samego koloru

@@ -38,21 +38,20 @@ Instalacja i aktualizacja: [instrukcja instalacji krok po kroku](install.md).
 | 2 | Bateria | Ikona, procent i szacunek **na ile dni** wystarczy (`~9 dni`). |
 | 3 | Ciśnienie | Ciśnienie w hPa i **strzałka trendu** z ostatnich 3 godzin. |
 | 4 | Pogoda | Ikona pogody i temperatura. |
-| 5 | UV | Indeks UV (0–11+). |
+| 5 | UV / noc | W dzień indeks UV (0–11+). Po zmierzchu cywilnym zamiast UV: **ikona księżyca i najniższa temperatura tej nocy** (`-4°`), a gdy spadnie do 0° lub niżej, **płatek śniegu** (przymrozek: woda zamarznie, ubierz się cieplej). Bierze najniższą temperaturę z prognozy dobowej (po zmierzchu z jutrzejszej), więc to przybliżenie. |
 | 6 | Wilgotność | Wilgotność powietrza w %. |
 | 7 | Do zmierzchu / do świtu | W dzień czas do zmierzchu cywilnego (`2h57`, słońce pod horyzontem), w nocy czas do świtu cywilnego (`14h02` z ikoną wschodzącego słońca). W trakcie wyprawy (flaga na stronie TEREN): flaga i czas do zawrócenia. |
 | 8 | Faza księżyca | Aktualna faza księżyca z zegarka (30 obrazków, zmienia się sama co dzień). Dotknięcie otwiera [stronę TEREN](#strona-teren). [Jak wygląda](#faza-księżyca). |
 | 9 | Godziny | Duże, pogrubione cyfry. |
 | 10 | Minuty | Duże, pogrubione cyfry. |
 | 11 | Alarm | Ikona budzika, gdy alarm jest włączony, a pod nią godzina najbliższego alarmu (godzina nad minutami). |
-| 12 | Wschód słońca | Godzina wschodu (strzałka w górę). |
-| 13 | Data | `DD/MM/RR`, np. `05/12/26`. |
-| 14 | Zachód słońca | Godzina zachodu (strzałka w dół). |
-| 15 | Kroki | Kroki dzisiaj. |
-| 16 | Tętno | Ostatni pomiar tętna (uderzeń na minutę). Bez napisu „bpm”, ikona serca mówi, co to jest. |
-| 17 | Wysokość | Wysokość n.p.m. w metrach (bez litery „m”, ikona góry mówi, co to jest), tak jak liczy ją zegarek z ciśnienia. Bez kalibracji może być zła, nawet ujemna: zobacz [Rozwiązywanie problemów](#rozwiązywanie-problemów). |
-| 18 | Wersja | Mały numer wersji, np. `v1.6.8`. Widać go 10 s po wybudzeniu, potem znika. |
-| 19 | Kompas | Ikona kompasu na prawym końcu pigułki kroków. Dotknięcie otwiera systemową aplikację Kompas. |
+| 12 | Dzień tygodnia i data | Np. `PN 05/12/26` (`PN WT SR CZ PI SO NE`; na zegarku po angielsku `MO`…`SU`). Od 1.10.0 w miejscu godzin wschodu i zachodu słońca: odliczanie (nr 7) mówi, ile zostało światła, a godziny wschodu i zachodu pokazuje aplikacja Słońce i księżyc (dotknij odliczania). |
+| 13 | Kroki | Kroki dzisiaj. |
+| 14 | Tętno | Ostatni pomiar tętna (uderzeń na minutę). Bez napisu „bpm”, ikona serca mówi, co to jest. W trakcie wyprawy (flaga włączona) zamiast tętna: **flaga i czas od startu** (`2h15`). |
+| 15 | Wysokość | Wysokość n.p.m. w metrach (bez litery „m”, ikona góry mówi, co to jest), tak jak liczy ją zegarek z ciśnienia. Bez kalibracji może być zła, nawet ujemna: zobacz [Rozwiązywanie problemów](#rozwiązywanie-problemów). Poniżej -30 m na ikonie góry pojawia się **`?` w kółku**: wysokość nie jest skalibrowana. |
+| 16 | Wersja | Mały numer wersji, np. `v1.6.8`. Widać go 10 s po wybudzeniu, potem znika. |
+| 17 | Kompas | Ikona kompasu na prawym końcu pigułki kroków. Dotknięcie otwiera systemową aplikację Kompas. |
+| 18 | Słońce na łuku | Pod księżycem, symetrycznie do niego. Łuk nad linią horyzontu, a na nim kropka słońca: rano nisko z lewej, w południe na szczycie, przed zachodem nisko z prawej (ile dnia minęło). Po zachodzie gwiazdka (Gwiazda Polarna). Bez danych pogodowych sam łuk. Dotknięcie otwiera [stronę NIEBO](#strona-niebo). |
 
 Litery **N, E, S, W** na brzegu to ozdobne oznaczenia stron świata.
 Tarcza sama nie mierzy kierunku, bo ciągły pomiar magnetometrem zjada baterię. Gdy potrzebujesz kompasu,
@@ -75,24 +74,24 @@ sierpem (albo bez niego): to poprawne, nie błąd. Ile księżyca świeci w proc
 | baterię | Ustawienia baterii | 222 × 46 |
 | ciśnienie | Barometr / wysokościomierz | 146 × 52 |
 | pogodę i temperaturę | Pogoda | 146 × 52 |
-| cały wiersz UV, wilgotności i czasu do zmroku lub wschodu | Pogoda | 346 × 50 |
+| UV (nocą najniższa temperatura) i wilgotność | Pogoda | 230 × 50 |
+| czas do zmierzchu lub świtu | Słońce i księżyc (godziny wschodu i zachodu) | 116 × 50 |
 | godziny | Alarm | 132 × 84 |
 | minuty | Odliczanie (timer) | 152 × 84 |
-| wschód słońca | Słońce i księżyc | 124 × 48 |
-| datę | Kalendarz | 154 × 48 |
-| zachód słońca | Słońce i księżyc | 124 × 48 |
+| cały wiersz z dniem tygodnia i datą | Kalendarz | 342 × 48 |
 | kroki (pigułka bez ikony kompasu) | Aktywność dzisiaj | 226 × 54 |
 | ikona kompasu (prawy koniec pigułki kroków) | Kompas | 104 × 54 |
 | tętno | Tętno | 141 × 62 |
 | wysokość | Barometr / wysokościomierz | 141 × 62 |
-| fazę księżyca | Strona TEREN, a z niej start wyprawy, NIEBO, latarka i diagnostyka (dotknij poza przyciskami, by zamknąć) | 72 × 84 |
+| fazę księżyca | Strona TEREN, a z niej start wyprawy, NIEBO, latarka i diagnostyka (dotknij poza przyciskami, by zamknąć) | 72 × 44 |
+| słońce na łuku pod księżycem | Strona NIEBO (dotknij, by zamknąć) | 72 × 68 |
 
 Tarcza ma 454 × 454 px. Strefy się nie nakładają, a między sąsiednimi wierszami są najwyżej 2 px przerwy, więc dotyk
 między wierszami prawie zawsze coś otwiera. Testy pilnują przy każdej zmianie, że strefy się nie nakładają i że ta tabela zgadza się z kodem.
 
 Strefy na dole (kroki, kompas, tętno, wysokość) są duże i sięgają prawie do brzegu tarczy,
 żeby łatwo było w nie trafić w rękawicach. Cienkie wiersze tekstu też mają wysokie strefy (co najmniej 48 px):
-cały wiersz UV, wilgotności i czasu do zmroku to jedna strefa, a wschód, data i zachód stykają się ze sobą bez przerw. Ikona alarmu tylko informuje, nie reaguje na dotyk.
+UV z wilgotnością to jedna strefa, czas do zmierzchu (otwiera Słońce, z godzinami wschodu i zachodu) druga, a cały wiersz z dniem tygodnia i datą trzecia. Ikona alarmu tylko informuje, nie reaguje na dotyk.
 
 ## Tryb nocny
 
@@ -100,13 +99,16 @@ cały wiersz UV, wilgotności i czasu do zmroku to jedna strefa, a wschód, data
 | :-: | :-: |
 | ![Tryb nocny](images/color-night.png) | ![Cała tarcza w bursztynie](images/color-night-full.png) |
 
-Od **22:00 do 6:00** tarcza jest **bursztynowa** (ciepły pomarańcz, bez niebieskiego światła):
+Od wersji 1.10.0 noc liczy się od słońca, a nie od zegara. Tarcza jest wtedy **bursztynowa** (ciepły pomarańcz, bez niebieskiego światła):
 
-- Po wybudzeniu zegarka widać tylko godzinę i datę.
-- **Jedno dotknięcie** ekranu pokazuje całą tarczę w tym samym kolorze. Strefy dotyku działają normalnie.
-  Wszystkie mniejsze napisy są wtedy lekko pogrubione, żeby wyglądały tak jasno jak godzina.
-- Gdy ekran zgaśnie, przy następnym wybudzeniu znowu jest sam czas i data.
-- O 6:00 wracają normalne kolory.
+- **Od zmierzchu cywilnego do 22:00**: cała tarcza w bursztynie, ze wszystkimi danymi i strefami dotyku.
+  Wieczorem w obozie widzisz wszystko, a oczy przyzwyczajają się do ciemności.
+- **Od 22:00 do świtu cywilnego**: po wybudzeniu widać tylko godzinę i datę.
+  **Jedno dotknięcie** ekranu pokazuje całą tarczę w tym samym kolorze. Strefy dotyku działają normalnie.
+  Gdy ekran zgaśnie, przy następnym wybudzeniu znowu jest sam czas i data.
+- Wszystkie mniejsze napisy w bursztynie są lekko pogrubione, żeby wyglądały tak jasno jak godzina.
+- O świcie cywilnym wracają normalne kolory.
+- Gdy zegarek nie ma danych pogodowych (brak godzin wschodu i zachodu), działa stary tryb: bursztyn od 22:00 do 6:00.
 
 ### Dlaczego bursztyn, a nie czerwień
 
@@ -145,7 +147,9 @@ Zegarek nie podaje tarczy historii ciśnienia, więc tarcza zapisuje odczyty sam
 (nie częściej niż co 10 minut). Przez pierwsze około 3 godziny po instalacji zamiast strzałki widać ikonę barometru.
 
 Uwaga: barometr mierzy też zmianę wysokości. Gdy idziesz pod górę, ciśnienie spada, choć pogoda się nie zmienia.
-Trend jest najbardziej wiarygodny, gdy stoisz w jednym miejscu, np. w obozie.
+Dlatego gdy w ostatnich 30 minutach ciśnienie zmieniło się o więcej niż 1,5 hPa (zwykle to marsz pod górę albo w dół),
+tarcza zamiast strzałki pokazuje **ikonę barometru**: podejście nie wygląda wtedy jak burza. Strzałka wraca, gdy stoisz
+w miejscu. Trend jest najbardziej wiarygodny w obozie.
 
 Ostrzeżenie burzowe to **strzałka z dwoma grotami**, nie tylko inny kolor (w kolorze jest jeszcze pomarańczowa).
 Rozpoznasz ją w monochromie, w nocy w bursztynie i przy daltonizmie.
@@ -207,7 +211,7 @@ Tarcza nie ma menu ustawień na zegarku. Kilka wartości można zmienić na pocz
 
 | Ustawienie | Domyślnie | Co zmienia |
 | --- | --- | --- |
-| `NIGHT_START_HOUR`, `NIGHT_END_HOUR` | 22, 6 | Godziny trybu nocnego |
+| `NIGHT_START_HOUR`, `NIGHT_END_HOUR` | 22, 6 | Od tej godziny do świtu po wybudzeniu sam czas i data; bez danych o słońcu: godziny całego trybu nocnego |
 | `TREND_HOURS` | 3 | Z ilu godzin liczony jest trend ciśnienia |
 | `TREND_STEADY_HPA` | 1 | Zmiana, poniżej której trend to → |
 | `FAST_FALL_HPA` | 3 | Spadek, od którego strzałka ma dwa groty |
@@ -254,7 +258,7 @@ Przy dużych cyfrach pełna data nie mieści się między godzinami wschodu i za
 
 | Kolor | Noc |
 | :-: | :-: |
-| <img src="images/terrain.png" width="280" alt="Strona TEREN: wykres ciśnienia z 24 godzin, jasno do, zawracaj o, pogoda na 3 dni, SpO2 i stres, cztery okrągłe przyciski"> | <img src="images/terrain-night.png" width="280" alt="Strona TEREN nocą, bursztynowa"> |
+| <img src="images/terrain.png" width="280" alt="Strona TEREN: wykres ciśnienia z 24 godzin, jasno do, zawracaj o, pogoda na 3 dni, SpO2, trzy okrągłe przyciski"> | <img src="images/terrain-night.png" width="280" alt="Strona TEREN nocą, bursztynowa"> |
 
 **Dotknij fazy księżyca** (z lewej strony godziny). Dotknięcie w dowolnym miejscu poza przyciskami zamyka stronę;
 zamyka się też sama, gdy ekran zgaśnie.
@@ -267,18 +271,17 @@ zamyka się też sama, gdy ekran zgaśnie.
 | `zmierzch za 2h57` | Ile światła zostało. Po dotknięciu flagi zamiast tego: |
 | `zawracaj o 13:47` | Kiedy zawrócić, żeby wrócić przed zmierzchem cywilnym: połowa czasu od startu do zmierzchu to droga tam, druga połowa to powrót. Pod spodem godzina startu i ile zostało. Po tej godzinie: `wracaj teraz`. Zakłada, że powrót trwa tyle co droga tam; przy podejściu pod górę zawróć wcześniej. |
 | `sb nd pn`, `1°/-4°` | Prognoza na dziś i 2 kolejne dni: najwyższa / najniższa temperatura. |
-| SpO2, stres | Ostatnie pomiary zegarka, tak jak pokazuje je system. `--` = brak pomiaru albo oprogramowanie nie podaje ich tarczy. |
+| SpO2 | Ostatni pomiar natlenienia krwi, tak jak pokazuje go system. `--` = brak pomiaru albo oprogramowanie nie podaje go tarczy. Stresu od 1.10.0 nie ma: na T-Rex 2 zawsze był pusty. |
 
 Przyciski (same ikony, bez napisów, żeby nic się nie przewijało):
 
 | Ikona | Co robi |
 | --- | --- |
 | flaga (z lewej) | Pusta flaga w cienkim kółku = wyprawa wyłączona. Pełne jasne koło z czarną flagą = wyprawa trwa. **Start wyprawy**: zapisuje godzinę wyjścia i pokazuje `zawracaj o …`. Po zmierzchu pokazuje `po zmierzchu` (zawracanie liczy się tylko w dzień). Drugie dotknięcie kończy wyprawę. Start z poprzedniego dnia sam znika. Krok po kroku: [Flaga](#flaga-zawracanie-przed-zmrokiem). |
-| słońce (z prawej) | Otwiera [stronę NIEBO](#strona-niebo). |
-| latarka (na dole) | Biały ekran na pełnej jasności przez 2 minuty (tarcza nie może otworzyć systemowej latarki, więc rysuje własną). Przycisk **SOS** miga ekranem `··· — — — ···` w rytmie alfabetu Morse'a, aż dotkniesz ekranu. Dotknięcie gasi latarkę i przywraca Twoją jasność; gaśnie też razem z ekranem. Obrazek: [flashlight.png](images/flashlight.png). |
-| „i” (na dole) | Otwiera [diagnostykę](#diagnostyka). |
+| latarka (z prawej) | Biały ekran na pełnej jasności przez 2 minuty (tarcza nie może otworzyć systemowej latarki, więc rysuje własną). Przycisk **SOS** miga ekranem `··· — — — ···` w rytmie alfabetu Morse'a, aż dotkniesz ekranu. Dotknięcie gasi latarkę i przywraca Twoją jasność; gaśnie też razem z ekranem. Obrazek: [flashlight.png](images/flashlight.png). |
+| „i” (na dole, na środku) | Otwiera [diagnostykę](#diagnostyka). |
 
-W nocy (22–6) strona jest bursztynowa jak cała tarcza.
+W nocy (od zmierzchu cywilnego) strona jest bursztynowa jak cała tarcza.
 
 ### Flaga: zawracanie przed zmrokiem
 
@@ -302,7 +305,7 @@ W nocy (22–6) strona jest bursztynowa jak cała tarcza.
 | Przed zawróceniem | Po czasie zawracania |
 | :-: | :-: |
 | <img src="images/trip.png" width="220" alt="Flaga i 0h30 w rzędzie UV"> | <img src="images/trip-back.png" width="220" alt="WRACAJ TERAZ zamiast ciśnienia i pogody"> |
-| w rzędzie UV flaga i czas do zawrócenia (`0h30`) zamiast czasu do zmierzchu | pigułka ciśnienia i pogody zmienia się na pełne, jasne **WRACAJ TERAZ**; w rzędzie UV znów czas do zmierzchu (ile światła zostało na powrót) |
+| w rzędzie UV flaga i czas do zawrócenia (`0h30`) zamiast czasu do zmierzchu, a w miejscu tętna flaga i czas od startu (`2h15`) | pigułka ciśnienia i pogody zmienia się na pełne, jasne **WRACAJ TERAZ**; w rzędzie UV znów czas do zmierzchu (ile światła zostało na powrót) |
 
 Gdy tarcza pierwszy raz pokaże WRACAJ TERAZ, zegarek **zaczyna wibrować i wibruje, dopóki go nie uciszysz**
 (tylko raz na wyprawę, tak jak budzik). **Jak wyłączyć wibrację: przytrzymaj palec na tarczy.** Potem wróć do Trail.
@@ -316,16 +319,18 @@ po podejściu pod górę, z ciężkim plecakiem albo zimą zawróć wcześniej.
 | :-: | :-: |
 | <img src="images/sky.png" width="280" alt="Strona NIEBO: tarcza kierunków ze słońcem, południe słoneczne, księżyc, przewyższenie dnia"> | <img src="images/sky-night.png" width="280" alt="Strona NIEBO nocą, bursztynowa"> |
 
-Otwierasz ją przyciskiem ze słońcem na stronie TEREN. Wszystko liczy zegarek z przybliżonego położenia
+Otwierasz ją, dotykając słońca pod księżycem na tarczy (nr 18). Wszystko liczy zegarek z przybliżonego położenia
 (z godzin wschodu i zachodu, patrz nr 7), bez GPS.
 
 | Wiersz | Co znaczy |
 | --- | --- |
 | tarcza kierunków | N u góry. **Słońce z promieniami** = gdzie jest teraz słońce, **puste kółko** = gdzie zajdzie (w nocy: gdzie wzejdzie). Te same znaczki stoją pod tarczą przy liczbach, więc działa też w monochromie i nocą. Ustaw zegarek zgodnie z kompasem. |
 | `☀ słońce 214°  ○ zach. 231°` | Azymut słońca teraz i miejsca zachodu (w nocy `wsch.`), w stopniach od północy. Dokładność około 1–2°. Po zachodzie wiersz niżej mówi `pod horyzontem`. |
-| `południe 11:52 (słońce na S)` | O tej godzinie słońce stoi dokładnie na południu: cień wskazuje północ. Na półkuli południowej `słońce na N`. |
+| `cień na 34° (NE) · południe 11:52` | W dzień: w którą stronę pada teraz Twój cień (azymut i strona świata), czyli kierunek dokładnie przeciwny do słońca. Bez kompasu: stań tyłem do słońca, patrzysz w stronę z wiersza. W południe słoneczne (podana godzina) cień wskazuje północ. |
+| `południe 11:52 (słońce na S)` | W nocy: o tej godzinie słońce stoi dokładnie na południu. Na półkuli południowej `słońce na N`. |
 | `38% · ciemno do 02:10` | Ile księżyca jest oświetlone i jaka będzie noc (od zmierzchu do świtu cywilnego): `noc ciemna` (księżyca nie ma albo jest go mniej niż 25%), `noc jasna` (świeci całą noc), `ciemno do …` (wschodzi w nocy), `ciemno od …` (zachodzi w nocy). |
-| `wsch. 05:20 zach. 13:28` | Wschód i zachód księżyca dziś. `--:--` = dziś nie wschodzi albo nie zachodzi. Dokładność kilku minut. |
+| `12° nad horyzontem · 1 pięść` | W dzień: jak wysoko jest słońce. Pięść na wyciągniętej ręce zasłania około 10° nieba, więc łatwo to sprawdzić i ocenić, ile zostało do zachodu (zimą w Polsce słońce opada mniej więcej o pięść na godzinę albo wolniej). Godziny wschodu i zachodu słońca i księżyca pokazuje aplikacja Słońce i księżyc (dotknij odliczania na tarczy). |
+| `Gwiazda Polarna 53° nad N` | W nocy: jak wysoko nad północą szukać Gwiazdy Polarnej (kąt = szerokość geograficzna). Na tarczy kierunków gwiazdka pod N. Polarna stoi prawie dokładnie na północy, więc to sposób na północ bez kompasu. Na półkuli południowej wiersz jest pusty. |
 | `dziś w górę 412 m, w dół 380 m` | Przewyższenie dnia z wysokości barometrycznej (liczone przy włączonym ekranie, zmiany od 5 m). Zmiana pogody też zmienia wysokość barometryczną (około 8 m na 1 hPa), więc to szacunek. Gdy siedzisz w miejscu, zostaje 0 m. |
 | `najwyżej 1245 m` | Najwyższa wysokość dzisiaj, tak jak podaje ją zegarek (ujemna = wysokość nieskalibrowana, patrz Rozwiązywanie problemów). |
 

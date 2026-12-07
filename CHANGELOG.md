@@ -6,6 +6,36 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.10.0] - 2026-12-07
+
+### Added
+- Night low instead of UV after civil dusk: a moon icon and tonight's lowest temperature, or a snowflake when it falls to
+  0° or below (frost). From the daily forecast, so it is the day's low, not an hourly value.
+- During a trip (flag on) the heart rate pill shows a flag and the time since the start (`2h15`).
+- A circled `?` on the mountain icon when the altitude is below -30 m: the barometric altitude is not calibrated (set it
+  in the watch's Barometer app).
+- NIEBO, while the sun is up: shadow direction at solar noon, e.g. `cień na 34° (NE) · południe 11:52`.
+- Under the moon, mirrored to it: the sun on a small arc over the horizon (where in its day it is: sunrise left,
+  noon top, sunset right), a star after sunset. A tap opens NIEBO (its own 72 × 68 zone; 14 tap zones).
+- NIEBO: by day the sun's height (`12° nad horyzontem · 1 pięść`, a fist at arm's length is about 10°), at night where
+  to look for Polaris (`Gwiazda Polarna 53° nad N`, the angle = latitude) and a star under the N on the dial.
+
+### Changed
+- Under the clock: a large weekday and date (`PN 05/12/26`, 35 px; English `MO`…`SU`) in place of the sunrise and
+  sunset times, which repeated the countdown above. The whole row opens the calendar; the countdown (time to dusk or
+  dawn) now opens the Sun and moon app, which has the sunrise and sunset times.
+- Night mode follows the sun: the full amber face from civil dusk, and the clock-only night screen from 22:00 until
+  civil dawn (before: 22:00 to 6:00). Without sun times the old hours stay.
+- While walking up or down (altitude-derived pressure changed more than 1.5 hPa in 30 min) the trend arrow gives way to
+  a gauge icon, so a climb is not shown as a storm.
+- TEREN: stress removed (it was always empty on the T-Rex 2), SpO2 centred. The sun button is gone (NIEBO opens from
+  the face); the flashlight takes its place opposite the flag, diagnostics sits alone at the bottom.
+- NIEBO: moonrise and moonset removed (the watch's Sun and moon app has them, exactly).
+- The forecast is read at most once an hour.
+
+### Fixed
+- NIEBO on an English watch: the sunrise point was drawn where the sun sets at night.
+
 ## [1.9.12] - 2026-12-07
 
 ### Fixed
@@ -495,7 +525,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - One-click installers for Windows, macOS and Linux.
 - Asset generator, simulator-based tests, preview renderer and CI.
 
-[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.9.12...HEAD
+[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.10.0...HEAD
+[1.10.0]: https://github.com/htomasz/trex-2-trial/compare/v1.9.12...v1.10.0
 [1.9.12]: https://github.com/htomasz/trex-2-trial/compare/v1.9.11...v1.9.12
 [1.9.11]: https://github.com/htomasz/trex-2-trial/compare/v1.9.10...v1.9.11
 [1.9.10]: https://github.com/htomasz/trex-2-trial/compare/v1.9.9...v1.9.10

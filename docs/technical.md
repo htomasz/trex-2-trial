@@ -41,9 +41,12 @@ faces/* + tools/sim ────────► tools/preview.py ─────
 
 | Mode | When | Widgets visible |
 | --- | --- | --- |
-| `day` | 06:00–22:00 | full face, normal palette, seconds running |
-| `night` | 22:00–06:00, on every wake | amber time and date only (`nh_*`, `nm_*`, `dtn_*`), no timers |
-| `nightFull` | night, after one tap | full face built from `night/` images, seconds running |
+| `day` | civil dawn to civil dusk (06:00–22:00 without sun times) | full face, normal palette, seconds running |
+| `night` | 22:00 (`NIGHT_START_HOUR`) to civil dawn, on every wake | amber weekday, time and date only (`nh_*`, `nm_*`, `dtn_*`, `wdn_*`), no timers |
+| `nightFull` | civil dusk to 22:00 at once; later after one tap | full face built from `night/` images, seconds running |
+
+`screenFor(hour, local, civil)` picks the mode on every wake from the civil times worked out from the weather's
+sunrise and sunset (see *Sky*); without them it falls back to `isNight(hour)` (22–6).
 
 `buildFace(prefix)` creates the complete face from one image prefix (`''` or `'night/'`) and returns its widgets,
 so the day and night faces are the same code. `setMode()` only toggles visibility. The `WIDGET_DELEGATE`
@@ -57,10 +60,10 @@ so the day and night faces are the same code. `setMode()` only toggles visibilit
 | Version mark | Shown on wake, hidden on the tick after `VERSION_SHOW_S` (10) seconds, together with the seconds ring; one image, `version.png`, generated from `package.json` |
 | Extras (trend, civil dusk/dawn, battery days, storm check) | On wake, then on every full minute while the screen is on |
 | Saved readings (flash) | Read once per face start, written only when a new reading is added (about every 10 minutes) or the storm flag changes; before 1.6.5 every minute |
-| Amber night face (27 widgets + its 14 tap zones) | Built only on the first night tap, not at start; its tap zones are created after it, so they stay on top |
-| NIEBO page | Built on the first tap of the TEREN sun button, like TEREN; sun position on every opening, moon times and tonight's darkness once a day (cached), climb from the saved state |
+| Amber night face (its widgets + its 13 tap zones) | Built only on the first night tap, not at start; its tap zones are created after it, so they stay on top |
+| NIEBO page | Built on the first tap of the sun under the moon (since 1.10.0), like TEREN; sun position on every opening, tonight's darkness once a day (cached), climb from the saved state |
 | Flashlight SOS | A 250 ms timer only while SOS runs; stopped on tap, screen off or wake |
-| TEREN page | Built on the first tap of the moon phase, filled on each opening (moonrise/moonset calculated once a day), hidden on the next wake; rebuilt when the amber face is built later or the mode changes, so it stays on top and in the right colours |
+| TEREN page | Built on the first tap of the moon phase, filled on each opening, hidden on the next wake; rebuilt when the amber face is built later or the mode changes, so it stays on top and in the right colours |
 | Diagnostics screen (12 widgets) | Built on the first tap of the TEREN page's diag. button, filled on each opening, hidden on the next wake; rebuilt if the amber face is built later, so it stays on top |
 | Visibility of all widgets | Only when the mode changes (day, night, amber); a wake in the same mode skips it |
 | Everything else | Updated by the system (`IMG_TIME`, `TEXT_IMG` data types): weather, UV and humidity are not polled by the face |
@@ -121,8 +124,19 @@ Watch faces get no position, so `index.js` (section *Sky*) works it out from the
   values depend on the watch's altitude calibration, so the TEREN page shows only the change. `notWeather()`: a step from the last
   saved reading bigger than `JUMP_HPA` (1.5) and faster than `WEATHER_HPA_PER_HOUR` (1.5) clears the saved pressure and the
   storm flag (an altitude change while the screen was off is caught too, not only within 20 minutes as before 1.9.12).
-- **SpO2 / stress**: `TEXT_IMG` with `hmUI.data_type.SPO2` / `STRESS` when the firmware has them (system values); otherwise
-  `hmSensor.id.SPO2` / `STRESS` `.current` as text. The sensors gave `--` on a real T-Rex 2 (1.8.2); the data types are not yet verified.
+- **SpO2**: `TEXT_IMG` with `hmUI.data_type.SPO2` when the firmware has it (system value); otherwise `hmSensor.id.SPO2`
+  `.current` as text. The sensor gave `--` on a real T-Rex 2 (1.8.2); the data type is not yet verified. Stress was
+  removed in 1.10.0 (always empty on the watch).
+- **Weekday + date** (1.10.0, in place of the sunrise and sunset times): `IMG` `wd_N.png` (N = `weekdayIndex(time.week)`,
+  0 = Monday; `_en` pictures on a non-Polish watch), set in `updateDate()`; all seven pictures are `weekday_w` wide.
+- **Tonight's low** (1.10.0): after civil dusk the UV value is hidden and `nightLow(forecast, local, civil)` shows the low
+  of tomorrow's forecast day (today's after midnight), `nl_moon.png`, or `nl_frost.png` at 0° or below. The forecast
+  is read at most once an hour (`forecastNow()`).
+- **Trip time** (1.10.0): with `history.start` set, the heart-rate value gives way to `trip_flag.png` + the time since
+  the start (`2h15`).
+- **Altitude check** (1.10.0): altitude below `ALT_CHECK_M` (−30 m) shows `alt_q.png` (circled `?`) over the mountain icon.
+- **Moving** (1.10.0): if the saved pressure changed more than `MOVE_HPA` (1.5) against the reading nearest to
+  `MOVE_MINUTES` (30) ago (at least 10 min old), the trend is not shown and `baro.png` stands in for the arrow.
 - **Flashlight**: `hmApp.startApp({ url: 'FlashLightScreen' })` did nothing on a real T-Rex 2 (1.8.0), so since 1.8.2 the face draws its own: white `FILL_RECT` + hint + close button (lazy), `hmSetting.setScreenAutoBright(false)`, `setBrightness(100)`, `setBrightScreen(TORCH_S = 120)`. On tap, screen off (`pause_call`) or the next wake it restores the saved brightness and auto brightness and calls `setBrightScreenCancel()`. Whether a watch face may change brightness on the T-Rex 2 is not yet verified; without it the screen is white at your brightness.
 
 Tests compare these with the values above (`test/watchface.test.js`, *sky*).
@@ -141,6 +155,7 @@ Tests compare these with the values above (`test/watchface.test.js`, *sky*).
 - **Sun direction**: `sunAzimuth` (hour angle from UTC, longitude and the equation of time); sunrise/sunset azimuth from
   `cos A = (sin δ − sin φ sin h0) / (cos φ cos h0)`, h0 = −0.833°. Checked for Warsaw 2026-12-06 (202°/12.5° at 13:00 CET; 127°/233°).
 - **Solar noon**: `720 − 4·lon − EoT + tz` (local minutes).
+- **Shadow** (1.10.0, while the sun is up): sun azimuth + 180°, with one of 16 compass points (`POINTS16`), in the NIEBO noon line.
 - **Moon light**: `moonIllumination` from the moon–sun elongation (main terms), `(1 − cos e) / 2`. `nightDarkness` samples
   the moon altitude every 10 min from civil dusk to civil dawn; under 25 % lit counts as dark.
 - **Climb**: `climbStep` keeps `history.c = {day, up, down, max, ref}` and counts a change only when it reaches

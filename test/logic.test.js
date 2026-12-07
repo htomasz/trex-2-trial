@@ -158,7 +158,7 @@ describe('layout: worst-case values fit their fields', () => {
   // digits, plus which extra image is drawn: e.g. "-27°", "1032 hPa", "188", "2499", "23456"
   const WORST = {
     'D.BATTERY': [3], 'D.ALTIMETER': [4], 'D.WEATHER_CURRENT': [2, 'negative_image'], 'D.UVI': [2],
-    'D.HUMIDITY': [3], 'D.SUN_RISE': [4, 'dot_image'], 'D.SUN_SET': [4, 'dot_image'], 'D.STEP': [5],
+    'D.HUMIDITY': [3], 'D.STEP': [5],
     'D.HEART': [3], 'D.ALTITUDE': [4]
   }
   const width = (variant, file) => readFileSync(join(root, 'faces', variant, 'assets', 'trex2', file)).readUInt32BE(16)

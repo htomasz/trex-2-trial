@@ -195,11 +195,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     sim.widgets.find((w) => w.type === 'W.BUTTON' && w.visible && w.opts.w === 454).opts.click_func()
   } else if (page) {
     if (sim.widgets.some((w) => w.type === 'W.BUTTON' && w.visible && w.opts.w === 454)) tap(227, 227) // night: wake the full face
-    tap(20, 200) // the moon phase zone opens the TEREN page
-    if (action === 'diagnostics') tap(264, 400) // its diagnostics button (i)
-    if (action === 'torch' || action === 'sos') tap(190, 400) // its flashlight button
+    if (action !== 'sky') tap(20, 200) // the moon phase zone opens the TEREN page
+    if (action === 'diagnostics') tap(227, 400) // its diagnostics button (i)
+    if (action === 'torch' || action === 'sos') tap(406, 196) // its flashlight button
     if (action === 'sos') { tap(227, 376); sim.timers.at(-1).cb() } // SOS: first flash
-    if (action === 'sky') tap(406, 196) // its NIEBO button (sun)
+    if (action === 'sky') tap(40, 250) // the sun under the moon opens NIEBO
   }
   process.stdout.write(JSON.stringify(sim.plain()))
 }

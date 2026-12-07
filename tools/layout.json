@@ -35,11 +35,6 @@
    "ascent": 26,
    "tab_w": 20
   },
-  "r": {
-   "cell_h": 28,
-   "ascent": 26,
-   "tab_w": 20
-  },
   "d": {
    "cell_h": 28,
    "ascent": 26,
@@ -73,14 +68,14 @@
   },
   "alarm_gap": 480,
   "dt": {
-   "cell_h": 28,
-   "ascent": 26,
-   "tab_w": 20
+   "cell_h": 29,
+   "ascent": 27,
+   "tab_w": 22
   },
   "dtn": {
-   "cell_h": 28,
-   "ascent": 26,
-   "tab_w": 20
+   "cell_h": 29,
+   "ascent": 27,
+   "tab_w": 22
   },
   "k": {
    "cell_h": 28,
@@ -89,7 +84,7 @@
    "h_w": 19
   },
   "version": {
-   "text": "v1.9.12",
+   "text": "v1.10.0",
    "ascent": 13
   }
  },
@@ -404,27 +399,6 @@
     102
    ]
   },
-  "sunrise": {
-   "baseline": 298,
-   "size": 32,
-   "arrow": [
-    43,
-    286.0
-   ],
-   "x": 55
-  },
-  "sunset": {
-   "baseline": 298,
-   "size": 32,
-   "arrow": [
-    317,
-    286.0
-   ],
-   "x": 329
-  },
-  "sun_row": {
-   "gap": 10
-  },
   "alarm_icon": {
    "center": [
     396,
@@ -450,9 +424,20 @@
   },
   "date": {
    "baseline": 298,
-   "size": 32,
+   "size": 35,
    "h_space": 1,
-   "split_x": 260
+   "gap": 12,
+   "weekday_w": 53,
+   "weekday_x": 114,
+   "split_x": 295
+  },
+  "sky_icon": {
+   "x": 36,
+   "y": 242,
+   "w": 48,
+   "h": 30,
+   "r": 18,
+   "steps": 12
   },
   "steps": {
    "x": 162,

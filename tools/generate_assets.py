@@ -80,15 +80,15 @@ L = {
     "humidity": {"baseline": 165, "size": 32},
     "dusk": {"baseline": 165, "size": 32},
     "trend": {"center": [104, 102]},
-    # sunrise left of the hours, sunset right of the minutes, in one row with the date (gap 10 so 32 px fits)
-    "sunrise": {"baseline": 298, "size": 32},
-    "sunset": {"baseline": 298, "size": 32},
-    "sun_row": {"gap": 10},
     "alarm_icon": {"center": [396, 190.5]},
     # next alarm in two lines: hour above, minutes below (bold)
     "alarm_time": {"center_x": 396, "hour_baseline": 236, "minute_baseline": 261, "size": 22, "stroke": 0.5},
     "moon": {"center": [60, 197], "r": 14, "size": 32},  # v62 B: 28 px, a bit lower, on the hours' height
-    "date": {"baseline": 298, "size": 32, "h_space": 1},
+    # v1.10.0 (v64 B): weekday + date "PN 05/12/26" at 35 px (user: 40 a bit too big), centred; sunrise / sunset times are gone (the countdown in
+    # the UV row and the Sun app give them). weekday_w is the widest weekday picture, computed in place_rows().
+    "date": {"baseline": 298, "size": 35, "h_space": 1, "gap": 12},
+    # v65: the sun on its day arc under the moon, mirrored about y 227 (moon at y 197 -> icon centre y 257); 48 x 30
+    "sky_icon": {"x": 36, "y": 242, "w": 48, "h": 30, "r": 18, "steps": 12},
     "steps": {"x": 162, "baseline": 348, "size": 32},
     "heart": {"x": 136, "baseline": 399, "size": 32},
     "altitude": {"x": 254, "baseline": 399, "size": 32},
@@ -219,16 +219,13 @@ def place_rows() -> None:
     xc = xb + b + u["gap"]
     k["icon"] = [rnd(xc + 7), rnd(k["baseline"] - cap_height(k["size"]) / 2)]
     k["x"] = rnd(xc + 19)
-    # one row: [arrow 07:44]  05/12/26  [arrow 15:32] (the "." of the date is drawn as a slash)
-    d, row = L["date"], L["sun_row"]
-    sun_w = 18 + glyphs_w("07:44", L["sunrise"]["size"])
+    # one row: "PN 05/12/26" (weekday picture, then the date; the "." of the date is drawn as a slash)
+    d = L["date"]
+    d["weekday_w"] = max(int(math.ceil(text_w(w, d["size"]))) for w in WEEKDAYS["pl"] + WEEKDAYS["en"])
     date_w = glyphs_w("05/12/26", d["size"], d["h_space"])
-    start = 227 - (2 * sun_w + date_w + 2 * row["gap"]) / 2
-    for key, x0 in (("sunrise", start), ("sunset", start + sun_w + row["gap"] + date_w + row["gap"])):
-        r = L[key]
-        r["arrow"] = [rnd(x0 + 6), r["baseline"] - r["size"] * 0.375]
-        r["x"] = rnd(x0 + 18)
-    date_x = start + sun_w + row["gap"]
+    start = 227 - (d["weekday_w"] + d["gap"] + date_w) / 2
+    d["weekday_x"] = rnd(start)
+    date_x = start + d["weekday_w"] + d["gap"]
     d["split_x"] = rnd(date_x + glyphs_w("05/12/", d["size"], d["h_space"]) + d["h_space"])
     al = L["alarm_time"]
     half = glyphs_w("30", al["size"]) / 2 + al["stroke"]
@@ -419,14 +416,10 @@ def background_full() -> str:
     # top pill: pressure | weather
     o.append(f'<rect x="81" y="78" width="292" height="48" rx="24" fill="none" stroke="{SAND}" stroke-opacity=".3"/>')
     o.append(f'<line x1="227" y1="88" x2="227" y2="116" stroke="{SAND}" stroke-opacity=".3"/>')
-    # info row: UV, humidity, sunrise, sunset
+    # info row: UV, humidity
     u, h = L["uv"], L["humidity"]
     o.append(txt(u["label_x"], u["baseline"], "UV", u["label_size"], MOSS, "start"))
     o.append(ic_drop(h["icon"][0], h["icon"][1], 0.95, SAND))
-    # sunrise / sunset arrows (same shape, mirrored)
-    for key, up in (("sunrise", True), ("sunset", False)):
-        ax, ay = L[key]["arrow"]
-        o.append(ic_arrow(ax, ay, ARROW, up))
     # colon
     o.append(f'<circle cx="227" cy="210" r="4.5" fill="{ACC}"/><circle cx="227" cy="244" r="4.5" fill="{ACC}"/>')
     # steps pill (one value, icon + number centred)
@@ -451,6 +444,9 @@ def background_night() -> str:
     o.append(ic_moon_crescent(x, y, 0.8, NIGHT_DOT))
     return "".join(o)
 
+
+# weekday pictures, Monday first (Zepp time.week: 1 = Monday); capitals without Polish letters, as the user asked
+WEEKDAYS = {"pl": ["PN", "WT", "SR", "CZ", "PI", "SO", "NE"], "en": ["MO", "TU", "WE", "TH", "FR", "SA", "SU"]}
 
 ALARM_GAP = 480  # px; wider than the distance from the alarm time to either screen edge
 
@@ -509,9 +505,6 @@ def face_assets(night_screen: bool) -> None:
     m_s = digit_set("s", su, SAND)
     unit_image("s_pct.png", "%", su, SAND, m_s["cell_h"], m_s["ascent"], pad_left=1)
     glyph_image("--", su, SAND, m_s["cell_h"], m_s["ascent"]).save(OUT / "s_invalid.png")
-    sr = L["sunrise"]["size"]
-    m_r = digit_set("r", sr, SAND, extra={"colon": ":"})
-    glyph_image("--:--", sr, SAND, m_r["cell_h"], m_r["ascent"]).save(OUT / "r_invalid.png")
     m_d = digit_set("d", L["altitude"]["size"], SAND, extra={"minus": "-"})
     glyph_image("--", L["altitude"]["size"], SAND, m_d["cell_h"], m_d["ascent"]).save(OUT / "d_invalid.png")
     # steps and heart rate: their own digit sets; heart rate and altitude show no unit (the heart and mountain
@@ -537,10 +530,16 @@ def face_assets(night_screen: bool) -> None:
     Image.new("RGBA", (ALARM_GAP, m_a["cell_h"]), (0, 0, 0, 0)).save(OUT / "a_gap.png")
     layout_out["images"]["alarm_gap"] = ALARM_GAP
 
-    # date DD/MM/YY: the "." of the text is drawn as a slash; same colour as sunrise and sunset
-    digit_set("dt", L["date"]["size"], SAND, extra={"slash": "/"})
-    if night_screen:
-        digit_set("dtn", L["date"]["size"], NIGHT_DATE, extra={"slash": "/"})
+    # date DD/MM/YY: the "." of the text is drawn as a slash; weekday pictures "PN" ... "NE" (English "MO" ... "SU"),
+    # all as wide as the widest one, text on the date's baseline (wd_0 = Monday; wdn_ = the amber night screen)
+    dd = L["date"]
+    for prefix, col in [("dt", SAND)] + ([("dtn", NIGHT_DATE)] if night_screen else []):
+        m_dt = digit_set(prefix, dd["size"], col, extra={"slash": "/"})
+        wd = "wd" if prefix == "dt" else "wdn"
+        for lang, names in WEEKDAYS.items():
+            for i, name in enumerate(names):
+                glyph_image(name, dd["size"], col, m_dt["cell_h"], m_dt["ascent"], width=dd["weekday_w"]).save(
+                    OUT / f"{wd}_{i}{'' if lang == 'pl' else '_en'}.png")
 
     # time to dusk "2h15": the text "2.15" with the "." drawn as "h"
     digit_set("k", L["dusk"]["size"], SAND, extra={"h": "h"})
@@ -550,6 +549,28 @@ def face_assets(night_screen: bool) -> None:
     save_svg("dawn.png", 22, 22, ic_sunrise(11, 17, ARROW))
     # time to civil dusk (the end of real daylight, about 40 min after sunset): the sun just below the horizon
     save_svg("civil.png", 22, 22, ic_civil_dusk(11, 9, ARROW))
+    # night (after civil dusk): tonight's low instead of UV; the picture covers the "UV" label printed on the background.
+    # Moon = above 0°, snowflake = frost (0° or less): told apart by shape, also in mono and amber
+    blk = '<rect x="0" y="0" width="30" height="30" fill="#000"/>'
+    save_svg("nl_moon.png", 30, 30, blk + ic_moon_crescent(15, 15, 0.95, ARROW))
+    arms = "".join(
+        f'<line x1="{15 - 11 * math.cos(math.radians(a)):.1f}" y1="{15 - 11 * math.sin(math.radians(a)):.1f}" '
+        f'x2="{15 + 11 * math.cos(math.radians(a)):.1f}" y2="{15 + 11 * math.sin(math.radians(a)):.1f}"/>'
+        + "".join(f'<line x1="{15 + s * 6.5 * math.cos(math.radians(a)):.1f}" y1="{15 + s * 6.5 * math.sin(math.radians(a)):.1f}" '
+                  f'x2="{15 + s * 6.5 * math.cos(math.radians(a)) + 4 * math.cos(math.radians(a + s * 180 + b)):.1f}" '
+                  f'y2="{15 + s * 6.5 * math.sin(math.radians(a)) + 4 * math.sin(math.radians(a + s * 180 + b)):.1f}"/>'
+                  for s in (1, -1) for b in (40, -40))
+        for a in (90, 30, -30))
+    save_svg("nl_frost.png", 30, 30, blk + f'<g stroke="{SNOW}" stroke-width="2.2" stroke-linecap="round">{arms}</g>')
+    # trip on: a flag over the heart icon (the heart rate gives way to the time since the start)
+    save_svg("trip_flag.png", 30, 30, blk + f'<line x1="10" y1="4" x2="10" y2="26" stroke="{SAND}" stroke-width="2.8" stroke-linecap="round"/>'
+             f'<path d="M11.5,4 L25,9.2 L11.5,14.4 Z" fill="{SAND}"/>')
+    # altitude below -30 m: a circled "?" over the mountain icon = calibrate the altitude
+    q = Image.new("RGBA", (26 * SS, 26 * SS), (0, 0, 0, 255))
+    qd = ImageDraw.Draw(q)
+    qd.ellipse([SS, SS, 25 * SS, 25 * SS], outline=SAND, width=2 * SS)
+    qd.text((13 * SS, 13.5 * SS), "?", font=font(18), fill=SAND, anchor="mm")
+    q.resize((26, 26), Image.LANCZOS).save(OUT / "alt_q.png")
     # trip on (TEREN flag), before the turnaround: a flag and the time left until you turn back
     save_svg("turn.png", 22, 22, f'<line x1="6" y1="2" x2="6" y2="21" stroke="{ARROW}" stroke-width="2.6" stroke-linecap="round"/>'
              f'<path d="M7.3,2 L19,6.8 L7.3,11.6 Z" fill="{ARROW}"/>')
@@ -576,9 +597,6 @@ def face_assets(night_screen: bool) -> None:
              + f'<path d="M23.8,16.8 L36.5,21.5 L23.8,26.2 Z" fill="none" stroke="{SAND}" stroke-width="2.2" stroke-linejoin="round"/>')
     save_svg("b_start_on.png", 56, 56, f'<circle cx="28" cy="28" r="27.5" fill="{ACC}"/>' + flag_pole.format(c="#000000")
              + '<path d="M23.5,16 L38,21.5 L23.5,27 Z" fill="#000000"/>')
-    rays = "".join(f'<line x1="{28 + 10 * math.cos(math.radians(a)):.1f}" y1="{28 + 10 * math.sin(math.radians(a)):.1f}" '
-                   f'x2="{28 + 15 * math.cos(math.radians(a)):.1f}" y2="{28 + 15 * math.sin(math.radians(a)):.1f}"/>' for a in range(0, 360, 45))
-    save_svg("b_sky.png", 56, 56, ring(GREY) + f'<g {stroke}><circle cx="28" cy="28" r="6.5"/>{rays}</g>')
     # flashlight: three rays, a wide head and the handle; its outline spans y 11..45, centred on 28
     torch_rays = '<line x1="28" y1="16" x2="28" y2="10"/><line x1="21" y1="17" x2="17.5" y2="12"/><line x1="35" y1="17" x2="38.5" y2="12"/>'
     save_svg("b_torch.png", 56, 56, ring(GREY) + f'<g {stroke}>{torch_rays}<path d="M19,20 H37 L32.5,28.5 H23.5 Z"/>'
@@ -602,6 +620,24 @@ def face_assets(night_screen: bool) -> None:
     sun_rays = "".join(f'<line x1="{12 + 7.5 * math.cos(math.radians(a)):.1f}" y1="{12 + 7.5 * math.sin(math.radians(a)):.1f}" '
                        f'x2="{12 + 11 * math.cos(math.radians(a)):.1f}" y2="{12 + 11 * math.sin(math.radians(a)):.1f}"/>' for a in range(0, 360, 45))
     save_svg("n_sun.png", 24, 24, f'<circle cx="12" cy="12" r="5" fill="{ACC}"/><g stroke="{ACC}" stroke-width="2" stroke-linecap="round">{sun_rays}</g>')
+    # main face, under the moon: the sun dot on a half-circle arc over the horizon (sky_0 sunrise .. sky_12 sunset),
+    # the arc alone without sun times, and a star (Polaris) after sunset; position, not colour, carries the meaning
+    sk = L["sky_icon"]
+    cx, cy, ra = sk["w"] / 2, 24, sk["r"]
+    base_arc = (f'<line x1="{cx - ra - 4}" y1="{cy}" x2="{cx + ra + 4}" y2="{cy}" stroke="{GREY}" stroke-width="2"/>'
+                f'<path d="M{cx - ra},{cy} A{ra},{ra} 0 0 1 {cx + ra},{cy}" fill="none" stroke="{GREY}" stroke-width="1.2"/>')
+    save_svg("sky_none.png", sk["w"], sk["h"], base_arc)
+    for i in range(sk["steps"] + 1):
+        a = math.radians(180 + 180 * i / sk["steps"])
+        x, y = cx + ra * math.cos(a), cy + ra * math.sin(a)
+        save_svg(f"sky_{i}.png", sk["w"], sk["h"], base_arc + f'<circle cx="{x:.1f}" cy="{y:.1f}" r="5.5" fill="{ACC}"/>')
+    pts = " ".join(f"{cx + (10 if i % 2 == 0 else 4.2) * math.cos(math.radians(-90 + 36 * i)):.1f},"
+                   f"{13 + (10 if i % 2 == 0 else 4.2) * math.sin(math.radians(-90 + 36 * i)):.1f}" for i in range(10))
+    save_svg("sky_star.png", sk["w"], sk["h"], f'<polygon points="{pts}" fill="{SAND}"/>')
+    # Polaris on the NIEBO dial at night (under the N), and before the "Gwiazda Polarna" line: a five-point star
+    star = " ".join(f"{9 + (8 if i % 2 == 0 else 3.4) * math.cos(math.radians(-90 + 36 * i)):.1f},"
+                    f"{9 + (8 if i % 2 == 0 else 3.4) * math.sin(math.radians(-90 + 36 * i)):.1f}" for i in range(10))
+    save_svg("n_star.png", 18, 18, f'<polygon points="{star}" fill="{SAND}"/>')
     save_svg("n_set.png", 16, 16, f'<circle cx="8" cy="8" r="6" fill="none" stroke="{ORANGE}" stroke-width="2.5"/>')
     if night_screen:  # once, in the main folder: the flashlight screen is white, also at night
         # SOS button, label drawn into the picture so it cannot scroll

@@ -36,7 +36,7 @@ for (const variant of VARIANTS) {
     sim.tapAll()
     assert.deepEqual(sim.launched, [
       'AlarmInfoScreen', 'CountdownAppScreen', 'BaroAltimeterScreen', 'WeatherScreen',
-      'Settings_batteryManagerScreen', 'WeatherScreen', 'TideScreen', 'TideScreen', 'ScheduleCalScreen',
+      'Settings_batteryManagerScreen', 'WeatherScreen', 'TideScreen', 'ScheduleCalScreen',
       'activityAppScreen', 'CompassScreen', 'heart_app_Screen', 'BaroAltimeterScreen'
     ])
   })
@@ -60,6 +60,7 @@ for (const variant of VARIANTS) {
     const dateTexts = visible.filter((w) => w.type === 'W.TEXT_IMG' && 'text' in w.opts).map((w) => w.opts.text)
     assert.deepEqual(dateTexts, ['05.12.', '26'], 'date DD/MM/YY ("." is drawn as a slash)')
     for (const w of visible.filter((w) => w.type === 'W.TEXT_IMG' && 'text' in w.opts)) assert.equal(w.opts.dot_image, 'dtn_slash.png', 'night date')
+    assert.ok(visible.some((w) => w.opts.src === 'wdn_5.png'), 'weekday SO (Saturday, week 6) before the date')
     assert.equal(types.filter((t) => t === 'W.BUTTON').length, 1, 'only the reveal button')
     assert.equal(sim.timers.filter((t) => !t.stopped).length, 0, 'no seconds timer at night')
 
@@ -177,7 +178,9 @@ print(sum(x != y for x, y in zip(a, b)))`, join(root, 'faces', variant, 'assets'
     const before = dusk.widgets.filter((w) => w.visible && w.type === 'W.TEXT_IMG' && w.opts.dot_image === 'k_h.png')
     assert.deepEqual(before.map((w) => w.opts.text), ['0.14'], 'after sunset 15:32 it still counts to civil dusk 16:14')
     const sim = simulate(variant, { hour: 17, minute: 0 })
-    const visible = sim.widgets.filter((w) => w.visible)
+    // after civil dusk the whole face is amber (night/ pictures) since 1.10.0
+    const visible = sim.widgets.filter((w) => w.visible).map((w) => ({ ...w, opts: { ...w.opts, src: (w.opts.src || '').replace('night/', ''), dot_image: (w.opts.dot_image || '').replace('night/', '') } }))
+    assert.ok(sim.widgets.some((w) => w.visible && (w.opts.src || '').startsWith('night/')), 'amber face')
     assert.ok(visible.some((w) => w.opts.src === 'dawn.png'), 'dawn icon instead of the dusk icon')
     assert.ok(!visible.some((w) => w.opts.src === 'civil.png'))
     const texts = visible.filter((w) => w.type === 'W.TEXT_IMG' && w.opts.dot_image === 'k_h.png')
@@ -361,9 +364,9 @@ for (const variant of VARIANTS) {
     for (const z of zones) {
       assert.ok(z.h >= 44, `zone at ${z.x},${z.y} is only ${z.h} px tall`)
     }
-    // the two thin text rows (UV/humidity/sun countdown, sunrise/date/sunset) were hard to hit: >= 48 px
+    // the two thin text rows (UV/humidity | sun countdown, weekday + date) were hard to hit: >= 48 px
     const rows = zones.filter((z) => z.y === 128 || z.y === 262)
-    assert.equal(rows.length, 4)
+    assert.equal(rows.length, 3)
     for (const z of rows) {
       assert.ok(z.h >= 48, `row zone at ${z.x},${z.y} is ${z.h} px tall`)
       for (const [x, y] of [[z.x, z.y], [z.x + z.w, z.y], [z.x, z.y + z.h], [z.x + z.w, z.y + z.h]]) {
@@ -546,16 +549,16 @@ for (const variant of VARIANTS) {
     assert.deepEqual(lines.filter((t) => ['sb', 'nd', 'pn'].includes(t)), ['sb', 'nd', 'pn'], 'today is Saturday: 3 days')
     assert.ok(lines.includes('1°/-4°') && lines.includes('2°/-6°') && lines.includes('4°/-1°'), 'high/low for 3 days')
     const icons = sim.widgets.filter((w) => w.type === 'W.BUTTON' && w.visible && w.opts.w === 56)
-    assert.deepEqual(icons.map((w) => w.opts.normal_src.replace('night/', '')), ['b_start.png', 'b_sky.png', 'b_torch.png', 'b_diag.png'])
+    assert.deepEqual(icons.map((w) => w.opts.normal_src.replace('night/', '')), ['b_start.png', 'b_torch.png', 'b_diag.png'])
     assert.ok(icons.every((w) => w.opts.text === ''), 'icon buttons have no text, so nothing can scroll')
-    assert.ok(lines.includes('SpO2') && lines.includes('stres'), 'labels')
+    assert.ok(lines.includes('SpO2') && !lines.includes('stres'), 'SpO2 label; no stress since 1.10.0')
     const system = sim.widgets.filter((w) => w.type === 'W.TEXT_IMG' && w.visible && ['D.SPO2', 'D.STRESS'].includes(w.opts.type))
-    assert.equal(system.length, 2, 'SpO2 and stress from the system data, as the watch shows them')
+    assert.equal(system.length, 1, 'SpO2 from the system data, as the watch shows it')
     assert.ok(!lines.some((t) => t.startsWith('SpO2 ')), 'no fallback text when the data types exist')
     const bars = sim.widgets.filter((w) => w.type === 'W.FILL_RECT' && w.visible && w.opts.w < 20)
     assert.equal(bars.length, 25, 'one bar per hour, -24 h .. now')
     assert.deepEqual(sim.launched, [], 'opens no app')
-    at(190, 400).opts.click_func() // flashlight: the face's own white screen, no app
+    at(406, 196).opts.click_func() // flashlight: the face's own white screen, no app
     assert.deepEqual(sim.launched, [])
     assert.deepEqual(texts(), ['dotknij, aby zgasić'], 'TEREN closed, only the flashlight hint')
     const white = sim.widgets.filter((w) => w.type === 'W.FILL_RECT' && w.visible && w.opts.w === 454)
@@ -565,12 +568,12 @@ for (const variant of VARIANTS) {
     assert.equal(texts().length, 0)
     assert.deepEqual({ ...sim.screen }, { brightness: 40, auto: true, keepOn: 0 })
     at(20, 200).opts.click_func()
-    at(190, 400).opts.click_func()
+    at(406, 196).opts.click_func()
     sim.widgets.find((w) => w.type === 'W.WIDGET_DELEGATE').opts.pause_call() // screen off also turns it off
     assert.deepEqual({ ...sim.screen }, { brightness: 40, auto: true, keepOn: 0 })
     assert.equal(texts().length, 0)
     at(20, 200).opts.click_func()
-    at(264, 400).opts.click_func()
+    at(227, 400).opts.click_func()
     const diag = texts()
     assert.equal(diag[0], 'DIAGNOSTYKA')
     assert.ok(diag.includes('czujnik 1009.4 · wys. 412 m'), diag.join(' | '))
@@ -592,7 +595,7 @@ for (const variant of VARIANTS) {
     const sim = simulate(variant, 'night')
     sim.widgets.find((w) => w.type === 'W.BUTTON' && w.visible).opts.click_func() // amber face
     const amberEnd = sim.widgets.length
-    const moon = sim.widgets.filter((w) => w.type === 'W.BUTTON' && w.visible && w.opts.x === 14).at(-1)
+    const moon = sim.widgets.filter((w) => w.type === 'W.BUTTON' && w.visible && w.opts.x === 14 && w.opts.y === 178).at(-1)
     moon.opts.click_func()
     const firstText = sim.widgets.findIndex((w) => w.type === 'W.TEXT' && w.visible)
     assert.ok(firstText >= amberEnd, 'TEREN drawn above the amber face')
@@ -600,8 +603,9 @@ for (const variant of VARIANTS) {
     const page = sim.widgets.slice(amberEnd).filter((w) => w.visible && 'color' in w.opts).map((w) => w.opts.color)
     for (const c of page) assert.equal(c & 0xff, 0, 'amber TEREN (texts, bars, axis, buttons): no blue')
     const icon = (src) => sim.widgets.filter((w) => w.type === 'W.BUTTON' && w.visible && w.opts.normal_src === src).at(-1)
-    assert.ok(icon('night/b_sky.png') && icon('night/b_torch.png'), 'amber icons at night')
-    icon('night/b_sky.png').opts.click_func()
+    assert.ok(icon('night/b_torch.png') && icon('night/b_diag.png'), 'amber icons at night')
+    sim.widgets.filter((w) => w.type === 'W.BUTTON' && w.visible && w.opts.w === 454).at(-1).opts.click_func() // closes TEREN
+    sim.widgets.filter((w) => w.type === 'W.BUTTON' && w.visible && w.opts.x === 14 && w.opts.y === 222).at(-1).opts.click_func() // NIEBO
     assert.ok(sim.widgets.some((w) => w.type === 'W.TEXT' && w.visible && w.opts.text === 'słońce i księżyc'), 'NIEBO, amber too')
     const sky = sim.widgets.slice(amberEnd).filter((w) => w.visible && 'color' in w.opts).map((w) => w.opts.color)
     for (const c of sky) assert.equal(c & 0xff, 0, 'amber NIEBO: no blue')
@@ -614,7 +618,7 @@ for (const variant of VARIANTS) {
   })
 }
 
-test('sky: place, civil twilight and moon times from sunrise and sunset', () => {
+test('sky: place and civil twilight from sunrise and sunset', () => {
   const { context: c } = simulate('color', 'day')
   c.toMin = (t) => t.hour * 60 + t.minute
   // Szczecin 53.43 N 14.55 E, 2026-12-06 (CET, UTC+1): sunrise 08:02, sunset 15:44; civil dawn 07:18, civil dusk 16:27
@@ -627,10 +631,6 @@ test('sky: place, civil twilight and moon times from sunrise and sunset', () => 
   assert.ok(Math.abs(c.toMin(civil.sunset) - (16 * 60 + 27)) <= 2, `civil dusk ${JSON.stringify(civil.sunset)}`)
   assert.equal(c.placeFromSun(6 * 60, 18 * 60, c.j2000(Date.UTC(2026, 2, 20, 12)), 0).lat, null,
     'equinox: day length says nothing about latitude')
-  // Warsaw 52.23 N 21.01 E, 2026-12-06 (UTC+1): moonrise 05:01, moonset 13:21 per timeanddate.com
-  const m = c.moonTimes(Date.UTC(2026, 11, 5, 23), 52.23, 21.01)
-  assert.ok(Math.abs(c.toMin(m.rise) - (5 * 60 + 1)) <= 6, `moonrise ${JSON.stringify(m.rise)}`)
-  assert.ok(Math.abs(c.toMin(m.set) - (13 * 60 + 21)) <= 6, `moonset ${JSON.stringify(m.set)}`)
 })
 
 test('TEREN pressure bars: one per hour, empty hours stay empty', () => {
@@ -670,8 +670,9 @@ test('v1.7.5: every value except the time is 32 px (battery 27, alarm 22) and st
   const sim = simulate('color', 'day')
   const L = JSON.parse(readFileSync(join(root, 'tools', 'layout.json'), 'utf8'))
   const size = L.layout
-  const one = ['pressure', 'temp', 'uv', 'humidity', 'dusk', 'sunrise', 'date', 'sunset', 'steps', 'heart', 'altitude']
+  const one = ['pressure', 'temp', 'uv', 'humidity', 'dusk', 'steps', 'heart', 'altitude']
   for (const k of one) assert.equal(size[k].size, 32, `${k} is not 32 px`)
+  assert.equal(size.date.size, 35, 'since 1.10.0 the weekday + date row is 35 px (no sunrise / sunset times)')
   assert.equal(size.battery.size, 27)
   assert.equal(size.alarm_time.size, 22)
   const byType = (t) => sim.widgets.find((w) => w.type === 'W.TEXT_IMG' && String(w.opts.type) === t)
@@ -764,9 +765,10 @@ test('pressure: read from text, from getAirPressure() and shown raw in diagnosti
 
 test('TEREN without SpO2/STRESS data types falls back to the sensors as text', () => {
   const sim = simulate('color', 'day', { dataTypes: ['BATTERY', 'STEP', 'HEART', 'WEATHER_CURRENT', 'ALTIMETER', 'ALTITUDE'] })
-  sim.widgets.filter((w) => w.type === 'W.BUTTON' && w.visible && w.opts.x === 14).at(-1).opts.click_func()
+  sim.widgets.filter((w) => w.type === 'W.BUTTON' && w.visible && w.opts.x === 14 && w.opts.y === 178).at(-1).opts.click_func()
   const lines = sim.widgets.filter((w) => w.type === 'W.TEXT' && w.visible).map((w) => w.opts.text)
-  assert.ok(lines.includes('SpO2 97% · stres 32'), lines.join(' | '))
+  assert.ok(lines.includes('SpO2 97%'), lines.join(' | '))
+  assert.ok(!lines.some((t) => /stres/.test(t)), 'no stress since 1.10.0')
 })
 
 test('pressure from the barometric altitude when the watch gives no air pressure (T-Rex 2)', () => {
@@ -814,10 +816,10 @@ test('TEREN, diagnostics and flashlight texts never scroll (cut with "…" inste
   const tap = (x, y) => sim.widgets.filter((w) => w.type === 'W.BUTTON' && w.visible &&
     w.opts.x <= x && x < w.opts.x + w.opts.w && w.opts.y <= y && y < w.opts.y + w.opts.h).at(-1).opts.click_func()
   tap(20, 200)
-  tap(277, 396) // diag.
+  tap(227, 396) // diag.
   tap(227, 227)
   tap(20, 200)
-  tap(177, 396) // latarka
+  tap(406, 196) // latarka
   const texts = sim.widgets.filter((w) => w.type === 'W.TEXT')
   assert.ok(texts.length > 20)
   for (const w of texts) assert.equal(w.opts.text_style, 'TS.ELLIPSIS', `${w.opts.text} would scroll`)
@@ -861,8 +863,13 @@ test('TEREN: start button, turnaround halfway to civil dusk, "wracaj teraz" afte
   assert.equal(dark.sub, 'start 17:57 · zawracanie liczę w dzień')
   const early = c.terrainTexts({ hpa: null, bars: [], now: 300, civil, start: 300 })
   assert.equal(early.turn, 'zawracaj o 10:30', 'a start before dawn: halfway to dusk')
-  const night = c.skyTexts({ sun: { az: 260, alt: -12 }, riseSet: { rise: 128, set: 232 }, afterSunset: true, noon: 698, lat: 52, moonFrac: 0.05, dark: { kind: 'dark' }, moon: null, climb: null })
+  const night = c.skyTexts({ sun: { az: 260, alt: -12 }, riseSet: { rise: 128, set: 232 }, afterSunset: true, noon: 698, lat: 52, moonFrac: 0.05, dark: { kind: 'dark' }, climb: null })
   assert.equal(night.pointLine, 'wsch. 128°')
+  assert.equal(night.height, 'Gwiazda Polarna 52° nad N', 'at night: how high above the north Polaris is (= latitude)')
+  assert.equal(night.polaris, true)
+  const south = c.skyTexts({ sun: { az: 200, alt: -20 }, riseSet: null, afterSunset: true, noon: 700, lat: -34, moonFrac: 0, dark: null, climb: null })
+  assert.equal(south.height, '', 'no Polaris in the southern hemisphere')
+  assert.equal(south.polaris, false)
   assert.equal(night.noonLine, 'pod horyzontem · południe 11:38', 'after sunset the page says the sun is below the horizon')
 })
 
@@ -885,12 +892,17 @@ test('NIEBO: sun direction, solar noon, moon light and darkness, climb of the da
   for (const alt of [402, 398, 410, 430, 425, 412]) s = c.climbStep(s, alt, 'a').c
   assert.deepEqual(JSON.parse(JSON.stringify(s)), { day: 'a', up: 30, down: 18, max: 430, ref: 412 })
   assert.equal(c.climbStep(s, 500, 'b').c.up, 0)
-  const t = c.skyTexts({ sun: { az: 214 }, riseSet: { rise: 128, set: 231 }, afterSunset: false, noon: 712, lat: 52, moonFrac: 0.38,
-    dark: { kind: 'darkUntil', at: { hour: 2, minute: 10 } }, moon: { rise: { hour: 5, minute: 20 }, set: { hour: 13, minute: 28 } }, climb: s })
+  const t = c.skyTexts({ sun: { az: 214, alt: 12.4 }, riseSet: { rise: 128, set: 231 }, afterSunset: false, noon: 712, lat: 52, moonFrac: 0.38,
+    dark: { kind: 'darkUntil', at: { hour: 2, minute: 10 } }, climb: s })
   assert.deepEqual(JSON.parse(JSON.stringify(t)), {
-    sunLine: 'słońce 214°', pointLine: 'zach. 231°', noonLine: 'południe 11:52 (słońce na S)', moonLine: '38% · ciemno do 02:10',
-    times: 'wsch. 05:20 zach. 13:28', climbLine: 'dziś w górę 30 m, w dół 18 m', maxLine: 'najwyżej 430 m'
+    sunLine: 'słońce 214°', pointLine: 'zach. 231°', noonLine: 'cień na 34° (NE) · południe 11:52', moonLine: '38% · ciemno do 02:10',
+    height: '12° nad horyzontem · 1 pięść', polaris: false, climbLine: 'dziś w górę 30 m, w dół 18 m', maxLine: 'najwyżej 430 m'
   })
+  const low = (alt) => c.skyTexts({ sun: { az: 230, alt }, riseSet: null, afterSunset: false, noon: 712, lat: 52, moonFrac: 0, dark: null, climb: null }).height
+  assert.equal(low(3), '3° nad horyzontem · < 1 pięść')
+  assert.equal(low(31), '31° nad horyzontem · 3 pięści')
+  // the longest lines fit the 22 px row in the watch's wider system font (~0.57 em per character)
+  for (const line of [low(45), '45° above horizon · < 1 fist', 'Gwiazda Polarna 71° nad N']) assert.ok(line.length * 22 * 0.57 <= 380, line)
 })
 
 test('flashlight SOS: flashes · · · — — — · · · with Morse timing, a tap stops it and restores brightness', () => {
@@ -898,7 +910,7 @@ test('flashlight SOS: flashes · · · — — — · · · with Morse timing, a
   const tap = (x, y) => sim.widgets.filter((w) => w.type === 'W.BUTTON' && w.visible &&
     w.opts.x <= x && x < w.opts.x + w.opts.w && w.opts.y <= y && y < w.opts.y + w.opts.h).at(-1).opts.click_func()
   tap(20, 200)
-  tap(190, 400) // flashlight
+  tap(406, 196) // flashlight
   tap(227, 376) // SOS
   const light = sim.widgets.filter((w) => w.type === 'W.FILL_RECT' && w.visible && w.opts.w === 454).at(-1)
   const timer = sim.timers.at(-1)
@@ -915,16 +927,14 @@ test('NIEBO: the sun and the sunset point differ by shape (mono, night), with a 
   const sim = simulate('mono', 'day')
   const tap = (x, y) => sim.widgets.filter((w) => w.type === 'W.BUTTON' && w.visible &&
     w.opts.x <= x && x < w.opts.x + w.opts.w && w.opts.y <= y && y < w.opts.y + w.opts.h).at(-1).opts.click_func()
-  tap(20, 200)
-  tap(406, 196)
+  tap(40, 250) // the sun under the moon
   const imgs = sim.widgets.filter((w) => w.type === 'W.IMG' && w.visible).map((w) => w.opts.src)
   assert.equal(imgs.filter((x) => x === 'n_sun.png').length, 2, 'sun on the dial and in the legend')
   assert.equal(imgs.filter((x) => x === 'n_set.png').length, 2, 'sunset ring on the dial and in the legend')
   assert.ok(!sim.widgets.some((w) => w.type === 'W.BUTTON' && w.visible && w.opts.w === 56), 'NIEBO has no buttons')
   tap(227, 400) // a tap anywhere closes it
   assert.equal(sim.widgets.filter((w) => w.type === 'W.TEXT' && w.visible).length, 0, 'back to the face')
-  tap(20, 200)
-  tap(406, 196) // NIEBO again: the dots are drawn again, not added twice
+  tap(40, 250) // NIEBO again: the dots are drawn again, not added twice
   const again = sim.widgets.filter((w) => w.type === 'W.IMG' && w.visible).map((w) => w.opts.src)
   assert.equal(again.filter((x) => x === 'n_sun.png').length, 2)
 })
@@ -1009,7 +1019,8 @@ test('language: Polish watch -> Polish texts, any other language -> English text
   assert.ok(texts(en).includes('go back now') && texts(en).includes('pressure 24 h'), texts(en).join(' | '))
   assert.ok(texts(en).includes('light till 16:14'))
   assert.ok(!texts(en).some((t) => /[ąćęłńóśźż]/i.test(t)), 'no Polish letters in English')
-  tap(en, 406, 196) // NIEBO
+  tap(en, 227, 100) // closes TEREN
+  tap(en, 40, 250) // NIEBO: the sun under the moon
   assert.ok(texts(en).includes('sun and moon'), texts(en).join(' | '))
   assert.ok(!texts(en).some((t) => /[ąćęłńóśźż]|wsch\.|zach\./i.test(t)), texts(en).join(' | '))
   // every Polish text has an English one, with the same kind (text or function)
@@ -1033,4 +1044,105 @@ test('the moon phase icon is explained with a picture: real phase, empty circle 
     const text = readFileSync(join(root, doc), 'utf8')
     assert.ok(text.includes('images/moon-phases.png') && text.includes(words), doc)
   }
+})
+
+test('1.10.0: amber from civil dusk, clock only from 22:00 until civil dawn, fixed hours without weather', () => {
+  const { context: c } = simulate('mono', 'day')
+  const civil = { sunrise: { hour: 7, minute: 2 }, sunset: { hour: 16, minute: 14 } }
+  assert.equal(c.screenFor(13, 13 * 60, civil), 'day')
+  assert.equal(c.screenFor(16, 16 * 60 + 30, civil), 'nightFull', 'December 16:30: already amber, the whole face')
+  assert.equal(c.screenFor(21, 21 * 60 + 59, civil), 'nightFull')
+  assert.equal(c.screenFor(22, 22 * 60, civil), 'night', 'from 22:00 the clock only')
+  assert.equal(c.screenFor(6, 6 * 60 + 30, civil), 'night', 'before civil dawn: still night')
+  assert.equal(c.screenFor(7, 7 * 60 + 5, civil), 'day')
+  assert.equal(c.screenFor(16, 16 * 60 + 30, null), 'day', 'no sun times: 22-6 as before')
+  assert.equal(c.screenFor(23, 23 * 60, null), 'night')
+  const sim = simulate('mono', { hour: 17, minute: 0 })
+  assert.ok(sim.widgets.some((w) => w.visible && w.opts.src === 'night/bg.png'), 'a wake at 17:00 shows the amber face at once')
+})
+
+test('1.10.0: tonight\'s low instead of UV after dusk, snowflake at 0° or less', () => {
+  const { context: c } = simulate('mono', 'day')
+  const civil = { sunrise: { hour: 7, minute: 2 }, sunset: { hour: 16, minute: 14 } }
+  const fc = [{ high: 1, low: -4 }, { high: 2, low: -6 }]
+  assert.equal(c.nightLow(fc, 17 * 60, civil), -6, 'evening: tomorrow\'s low (the coldest hour is before dawn)')
+  assert.equal(c.nightLow(fc, 3 * 60, civil), -4, 'after midnight: today\'s low')
+  assert.equal(c.nightLow(null, 17 * 60, civil), null)
+  const sim = simulate('mono', { hour: 17, minute: 0 })
+  const vis = (re) => sim.widgets.filter((w) => w.visible && re.test(w.opts.src || ''))
+  assert.equal(vis(/nl_frost\.png$/).length, 1, 'frost: snowflake')
+  const text = sim.widgets.find((w) => w.visible && w.type === 'W.TEXT_IMG' && /t_unit\.png$/.test(w.opts.dot_image || ''))
+  assert.equal(text.opts.text, '6.', '"6°" with the "." drawn as "°"')
+  assert.equal(vis(/t_minus\.png$/).filter((w) => w.type === 'W.IMG').length, 1, 'minus sign')
+  assert.ok(!sim.widgets.some((w) => w.visible && w.opts.type === 'D.UVI'), 'no UV at night')
+  const day = simulate('mono', 'day')
+  assert.ok(day.widgets.some((w) => w.visible && w.opts.type === 'D.UVI'), 'UV by day')
+  assert.ok(!day.widgets.some((w) => w.visible && /nl_(moon|frost)/.test(w.opts.src || '')))
+})
+
+test('1.10.0: trip on -> time since the start instead of the heart rate; "?" when the altitude is below -30 m', () => {
+  const nowMin = Math.floor(Date.UTC(2026, 11, 5, 13, 17) / 60000)
+  const sim = simulate('mono', 'day', { history: { p: [], b: [], start: nowMin - 135 } })
+  const vis = sim.widgets.filter((w) => w.visible)
+  assert.ok(vis.some((w) => w.opts.src === 'trip_flag.png'))
+  assert.ok(!vis.some((w) => w.opts.type === 'D.HEART'), 'heart rate hidden during a trip')
+  assert.ok(vis.some((w) => w.opts.dot_image === 'k_h.png' && w.opts.text === '2.15'), '2h15 since the start')
+  const calm = simulate('mono', 'day')
+  assert.ok(calm.widgets.some((w) => w.visible && w.opts.type === 'D.HEART'), 'no trip: heart rate')
+  assert.ok(!calm.widgets.some((w) => w.visible && w.opts.src === 'alt_q.png'), '412 m: no "?"')
+  const low = simulate('mono', 'day', { sensors: { pressure: 1009.4, pressure3hAgo: 1013, battery: 87, altitude: -82, sunset: { hour: 15, minute: 32 } } })
+  assert.ok(low.widgets.some((w) => w.visible && w.opts.src === 'alt_q.png'), '-82 m: calibrate')
+})
+
+test('1.10.0: walking up or down shows the gauge, not a trend arrow', () => {
+  const nowMin = Math.floor(Date.UTC(2026, 11, 5, 13, 17) / 60000)
+  // 3 h ago 1013, 30 min ago 1012.4 (a climb since then: -1.6 hPa = about 13 m, below the 2.5 hPa step reset)
+  const sim = simulate('mono', 'day', {
+    sensors: { pressure: 1010.8, battery: 87, sunset: { hour: 15, minute: 32 } },
+    history: { p: [[nowMin - 180, 1013], [nowMin - 30, 1012.4]], b: [] }
+  })
+  const icon = sim.widgets.find((w) => /^(baro|trend_\w+)\.png$/.test(w.opts.src || ''))
+  assert.equal(icon.opts.src, 'baro.png')
+  const still = simulate('mono', 'day', {
+    sensors: { pressure: 1010.8, battery: 87, sunset: { hour: 15, minute: 32 } },
+    history: { p: [[nowMin - 180, 1013], [nowMin - 30, 1011]], b: [] }
+  })
+  assert.equal(still.widgets.find((w) => /^(baro|trend_\w+)\.png$/.test(w.opts.src || '')).opts.src, 'trend_down.png', 'steady fall: arrow')
+})
+
+test('1.10.0: weekday + date instead of sunrise and sunset, the countdown opens the Sun app', () => {
+  const L = JSON.parse(readFileSync(join(root, 'tools', 'layout.json'), 'utf8'))
+  const d = L.layout.date
+  assert.ok(!('sunrise' in L.layout) && !('sunset' in L.layout), 'no sunrise / sunset times on the face')
+  for (const variant of ['color', 'mono']) {
+    for (const lang of ['pl', 'en']) {
+      const sim = simulate(variant, 'day', { language: lang === 'pl' ? 9 : 2 })
+      const shown = sim.widgets.filter((w) => w.visible)
+      const wd = shown.find((w) => w.type === 'W.IMG' && /^wd_\d/.test(w.opts.src))
+      assert.equal(wd.opts.src, lang === 'pl' ? 'wd_5.png' : 'wd_5_en.png', 'Saturday (week 6): SO / SA')
+      assert.equal(wd.opts.x, d.weekday_x)
+      const dates = shown.filter((w) => w.type === 'W.TEXT_IMG' && w.opts.dot_image === 'dt_slash.png')
+      assert.deepEqual(dates.map((w) => w.opts.text), ['05.12.', '26'])
+      const slash = readFileSync(join(root, 'faces', variant, 'assets', 'trex2', 'dt_slash.png')).readUInt32BE(16)
+      const dateLeft = d.split_x - (4 * L.images.dt.tab_w + 2 * slash + 5 * d.h_space) // "05.12." right-aligned at split_x
+      assert.ok(d.weekday_x + d.weekday_w <= dateLeft, 'the weekday ends before the date starts')
+    }
+    const png = (f) => readFileSync(join(root, 'faces', variant, 'assets', 'trex2', f))
+    for (let i = 0; i < 7; i++) {
+      for (const f of [`wd_${i}.png`, `wd_${i}_en.png`, `wdn_${i}.png`, `night/wd_${i}.png`]) {
+        assert.equal(png(f).readUInt32BE(16), d.weekday_w, `${variant} ${f}: every weekday is equally wide`)
+      }
+    }
+  }
+  // the row stays inside the screen: left and right ends at the top and bottom of the 40 px digits
+  const right = d.split_x + 2 * L.images.dt.tab_w + 1
+  for (const [x, y] of [[d.weekday_x, d.baseline - 30], [right, d.baseline - 30], [d.weekday_x, d.baseline], [right, d.baseline]]) {
+    assert.ok((x - 227) ** 2 + (y - 227) ** 2 < 210 ** 2, `date row point ${x},${y} reaches the rim ticks`)
+  }
+  assert.ok(d.baseline - 30 > L.layout.time.baseline + 4, 'the date stays below the time')
+  const c = simulate('mono', 'day').context
+  assert.deepEqual([1, 7, 0, undefined, 8].map(c.weekdayIndex), [0, 6, 0, 0, 0])
+  const sim = simulate('color', 'day')
+  sim.tapAll()
+  assert.equal(sim.launched.filter((a) => a === 'TideScreen').length, 1, 'one Sun zone: the countdown')
 })

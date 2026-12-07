@@ -11,7 +11,7 @@ Writes:
   docs/images/<variant>-zones.png         tap zones overlay
   docs/images/diagnostics.png             the diagnostics screen (TEREN page -> diag.)
   docs/images/terrain*.png                the TEREN page (tap on the moon phase): colour, mono, night
-  docs/images/sky*.png                   the NIEBO page (TEREN -> sun button): colour, mono, night
+  docs/images/sky*.png                   the NIEBO page (the sun under the moon): colour, mono, night
   docs/images/flashlight.png             the flashlight (TEREN page -> latarka): white screen
   docs/images/overview.png                everything side by side
 """
@@ -152,14 +152,13 @@ ANATOMY = [
     (9, (150, 180)),  # hours
     (10, (300, 180)),  # minutes
     (11, (430, 200)),  # alarm on + next alarm
-    (12, (60, 316)),  # sunrise
-    (13, (227, 316)),  # date
-    (14, (392, 316)),  # sunset
-    (15, (118, 336)),  # steps
-    (16, (100, 372)),  # heart rate
-    (17, (354, 372)),  # altitude
-    (18, (300, 416)),  # version mark (shown 10 s after a wake)
-    (19, (358, 336)),  # compass shortcut
+    (12, (80, 286)),  # weekday + date (since 1.10.0: no sunrise / sunset times)
+    (13, (118, 336)),  # steps
+    (14, (100, 372)),  # heart rate
+    (15, (354, 372)),  # altitude
+    (16, (300, 416)),  # version mark (shown 10 s after a wake)
+    (17, (358, 336)),  # compass shortcut
+    (18, (24, 280)),  # sun on its day arc under the moon (opens NIEBO)
 ]
 
 
