@@ -203,6 +203,13 @@ def main() -> None:
     render("mono", "day", action="terrain", lang="en").save(DOCS / "en-terrain.png")
     render("mono", "day", action="sky", lang="en").save(DOCS / "en-sky.png")
     render("mono", "day", action="diagnostics", lang="en").save(DOCS / "en-diagnostics.png")
+    # the moon phase icon through a month (new, crescent, first quarter, ..., full, ..., last quarter, crescent, new)
+    phases = [0, 4, 7, 11, 15, 19, 22, 26, 29]
+    strip = Image.new("RGB", (len(phases) * 72, 72), (0, 0, 0))
+    for i, k in enumerate(phases):
+        moon = Image.open(ROOT / "faces" / "mono" / "assets" / "trex2" / f"moon_{k}.png").convert("RGBA").resize((64, 64), Image.LANCZOS)
+        strip.paste(moon, (i * 72 + 4, 4), moon)
+    strip.save(DOCS / "moon-phases.png")
     # the start flag's two states (mono, as most watches run it), twice the real size, for the manuals
     for name, src in (("flag-off.png", "b_start.png"), ("flag-on.png", "b_start_on.png")):
         icon = Image.open(ROOT / "faces" / "mono" / "assets" / "trex2" / src).convert("RGBA")

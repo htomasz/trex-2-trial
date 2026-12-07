@@ -6,6 +6,12 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.9.11] - 2026-12-07
+
+### Added
+- Docs (README, manual PL/EN): the moon phase icon shows the real phase from the watch (30 pictures); around new moon it
+  is an empty circle, which is correct. Picture of the phases through a month: `docs/images/moon-phases.png`.
+
 ## [1.9.10] - 2026-12-07
 
 ### Changed
@@ -476,7 +482,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - One-click installers for Windows, macOS and Linux.
 - Asset generator, simulator-based tests, preview renderer and CI.
 
-[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.9.10...HEAD
+[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.9.11...HEAD
+[1.9.11]: https://github.com/htomasz/trex-2-trial/compare/v1.9.10...v1.9.11
 [1.9.10]: https://github.com/htomasz/trex-2-trial/compare/v1.9.9...v1.9.10
 [1.9.9]: https://github.com/htomasz/trex-2-trial/compare/v1.9.8...v1.9.9
 [1.9.8]: https://github.com/htomasz/trex-2-trial/compare/v1.9.7...v1.9.8

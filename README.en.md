@@ -58,7 +58,7 @@ Details in the [user manual](docs/manual.en.md#what-is-on-the-face).
 | | |
 | --- | --- |
 | **Time** | Large bold HH:MM. Seconds on a 60-tick bezel: the current tick is 25% longer and changes colour. |
-| **Weather** | Icon and temperature, pressure (hPa) with a **trend arrow**, UV index, humidity, **time until civil dusk**, and at night **until civil dawn** (`2h57`), large sunrise and sunset times next to the time, moon phase |
+| **Weather** | Icon and temperature, pressure (hPa) with a **trend arrow**, UV index, humidity, **time until civil dusk**, and at night **until civil dawn** (`2h57`), large sunrise and sunset times next to the time, moon phase (the real one, from the watch; an empty circle around new moon, [what it looks like](docs/manual.en.md#moon-phase)) |
 | **Activity** | Steps, heart rate, altitude |
 | **Status** | Battery in percent and **in days** (`87% ~9 dni`), alarm icon with the next alarm (hour above minutes), large date (`05/12/26`), a small version mark next to the S for 10 s after the screen turns on |
 

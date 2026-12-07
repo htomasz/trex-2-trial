@@ -42,7 +42,7 @@ Installing and updating: [step-by-step installation guide](install.en.md).
 | 5 | UV | UV index (0–11+). |
 | 6 | Humidity | Relative humidity in %. |
 | 7 | Until dusk / dawn | By day the time until civil dusk (`2h57`, sun below the horizon), at night the time until civil dawn (`14h02` with a rising-sun icon). During a trip (flag on the TEREN page): a flag and the time until you turn back. |
-| 8 | Moon phase | Current moon phase. A tap opens the [TEREN page](#teren-page). |
+| 8 | Moon phase | The current moon phase from the watch (30 pictures, changes by itself every day). A tap opens the [TEREN page](#teren-page). [What it looks like](#moon-phase). |
 | 9 | Hours | Large bold digits. |
 | 10 | Minutes | Large bold digits. |
 | 11 | Alarm | Alarm-clock icon when an alarm is on, and the next alarm below it (hour above minutes). |
@@ -58,6 +58,15 @@ Installing and updating: [step-by-step installation guide](install.en.md).
 The **N, E, S, W** letters on the rim are decorative. The face does not measure direction itself:
 running the magnetometer all the time drains the battery. When you need a compass, tap the compass icon in the
 steps pill: the watch's Compass app opens.
+
+### Moon phase
+
+<img src="images/moon-phases.png" width="540" alt="The moon phase icon through a month: new, crescent, first quarter, full, last quarter, crescent, new">
+
+From the left: new moon, waxing crescent, first quarter, gibbous, **full moon**, gibbous, last quarter, waning crescent, new.
+The icon shows the real phase from the watch, with no text or percent. **Around new moon it looks like an empty circle**
+with a very thin crescent (or none): that is correct, not a bug. How much of the moon is lit in percent is on the
+[NIEBO page](#niebo-page).
 
 ## Tap zones
 

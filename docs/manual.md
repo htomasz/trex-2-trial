@@ -41,7 +41,7 @@ Instalacja i aktualizacja: [instrukcja instalacji krok po kroku](install.md).
 | 5 | UV | Indeks UV (0–11+). |
 | 6 | Wilgotność | Wilgotność powietrza w %. |
 | 7 | Do zmierzchu / do świtu | W dzień czas do zmierzchu cywilnego (`2h57`, słońce pod horyzontem), w nocy czas do świtu cywilnego (`14h02` z ikoną wschodzącego słońca). W trakcie wyprawy (flaga na stronie TEREN): flaga i czas do zawrócenia. |
-| 8 | Faza księżyca | Aktualna faza księżyca. Dotknięcie otwiera [stronę TEREN](#strona-teren). |
+| 8 | Faza księżyca | Aktualna faza księżyca z zegarka (30 obrazków, zmienia się sama co dzień). Dotknięcie otwiera [stronę TEREN](#strona-teren). [Jak wygląda](#faza-księżyca). |
 | 9 | Godziny | Duże, pogrubione cyfry. |
 | 10 | Minuty | Duże, pogrubione cyfry. |
 | 11 | Alarm | Ikona budzika, gdy alarm jest włączony, a pod nią godzina najbliższego alarmu (godzina nad minutami). |
@@ -57,6 +57,14 @@ Instalacja i aktualizacja: [instrukcja instalacji krok po kroku](install.md).
 Litery **N, E, S, W** na brzegu to ozdobne oznaczenia stron świata.
 Tarcza sama nie mierzy kierunku, bo ciągły pomiar magnetometrem zjada baterię. Gdy potrzebujesz kompasu,
 dotknij ikony kompasu w pigułce kroków: otworzy się systemowa aplikacja Kompas.
+
+### Faza księżyca
+
+<img src="images/moon-phases.png" width="540" alt="Ikona fazy księżyca przez miesiąc: nów, sierp, I kwadra, pełnia, III kwadra, sierp, nów">
+
+Od lewej: nów, rosnący sierp, I kwadra, garb, **pełnia**, garb, III kwadra, malejący sierp, nów.
+Ikona pokazuje prawdziwą fazę z zegarka, bez napisów i procentów. **Przy nowiu wygląda jak puste kółko** z bardzo cienkim
+sierpem (albo bez niego): to poprawne, nie błąd. Ile księżyca świeci w procentach, pokazuje strona [NIEBO](#strona-niebo).
 
 ## Strefy dotyku
 

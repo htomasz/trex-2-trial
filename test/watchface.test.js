@@ -1009,3 +1009,11 @@ test('language: Polish watch -> Polish texts, any other language -> English text
     }
   }
 })
+
+test('the moon phase icon is explained with a picture: real phase, empty circle around new moon', () => {
+  assert.ok(existsSync(join(root, 'docs', 'images', 'moon-phases.png')))
+  for (const [doc, words] of [['docs/manual.md', 'puste kółko'], ['docs/manual.en.md', 'empty circle']]) {
+    const text = readFileSync(join(root, doc), 'utf8')
+    assert.ok(text.includes('images/moon-phases.png') && text.includes(words), doc)
+  }
+})
