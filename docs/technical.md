@@ -132,8 +132,9 @@ Watch faces get no position, so `index.js` (section *Sky*) works it out from the
 - **Tonight's low** (1.10.0): after civil dusk the UV value is hidden and `nightLow(forecast, local, civil)` shows the low
   of tomorrow's forecast day (today's after midnight), `nl_moon.png`, or `nl_frost.png` at 0° or below. The forecast
   is read at most once an hour (`forecastNow()`).
-- **Trip time** (1.10.0): with `history.start` set, the heart-rate value gives way to `trip_flag.png` + the time since
-  the start (`2h15`).
+- **Trip time** (1.10.1): with `history.start` set, the weekday + date row is swapped for a second copy moved left
+  (`trip_weekday_x`, `trip_split_x`, ending at `L.trip.right` = 420) followed by `trip_watch.png` (stopwatch) and the
+  time since the start in the 30 px `tr_*` digits. Visibility changes only when the trip starts or ends (`f.tripOn`).
 - **Altitude check** (1.10.0): altitude below `ALT_CHECK_M` (−30 m) shows `alt_q.png` (circled `?`) over the mountain icon.
 - **Moving** (1.10.0): if the saved pressure changed more than `MOVE_HPA` (1.5) against the reading nearest to
   `MOVE_MINUTES` (30) ago (at least 10 min old), the trend is not shown and `baro.png` stands in for the arrow.

@@ -46,9 +46,9 @@ Szczegóły w [instrukcji obsługi](docs/manual.md#co-jest-na-tarczy).
 | 9 | Godziny | Alarm |
 | 10 | Minuty | Odliczanie (timer) |
 | 11 | Najbliższy alarm (godzina nad minutami) | |
-| 12 | Dzień tygodnia i data, np. `PN 05/12/26` | Kalendarz |
+| 12 | Dzień tygodnia i data, np. `PN 05/12/26`; w trakcie wyprawy przesunięte w lewo, a za nimi stoper i czas od startu (`⏱1h57`) | Kalendarz |
 | 13 | Kroki | Aktywność dziś |
-| 14 | Tętno (w trakcie wyprawy flaga i czas od startu) | Tętno |
+| 14 | Tętno | Tętno |
 | 15 | Wysokość (`?` w kółku = nieskalibrowana) | Barometr / wysokościomierz |
 | 16 | Numer wersji (przez 10 s po wybudzeniu) | |
 | 17 | Ikona kompasu w pigułce kroków | Kompas |
@@ -58,8 +58,8 @@ Szczegóły w [instrukcji obsługi](docs/manual.md#co-jest-na-tarczy).
 | --- | --- |
 | **Czas** | Duże, pogrubione HH:MM. Sekundy na pierścieniu z 60 kreskami: kreska bieżącej sekundy jest o 25% dłuższa i zmienia kolor. |
 | **Pogoda** | Ikona i temperatura, ciśnienie (hPa) ze **strzałką trendu**, indeks UV, wilgotność, **czas do zmierzchu cywilnego**, a w nocy **do świtu** (`2h57`), po zmierzchu zamiast UV najniższa temperatura nocy (płatek śniegu przy przymrozku), faza księżyca (prawdziwa, z zegarka; przy nowiu puste kółko, [jak wygląda](docs/manual.md#faza-księżyca)) |
-| **Aktywność** | Kroki, tętno (w trakcie wyprawy czas od startu), wysokość n.p.m. (`?` w kółku, gdy wysokość nie jest skalibrowana) |
-| **Status** | Bateria w procentach i **w dniach** (`87% ~9 dni`), ikona włączonego alarmu z godziną najbliższego alarmu (godzina nad minutami), duży dzień tygodnia i data (`PN 05/12/26`), przez 10 s po włączeniu ekranu mały numer wersji przy S |
+| **Aktywność** | Kroki, tętno, wysokość n.p.m. (`?` w kółku, gdy wysokość nie jest skalibrowana) |
+| **Status** | Bateria w procentach i **w dniach** (`87% ~9 dni`), ikona włączonego alarmu z godziną najbliższego alarmu (godzina nad minutami), duży dzień tygodnia i data (`PN 05/12/26`, w trakcie wyprawy ze stoperem i czasem od startu), przez 10 s po włączeniu ekranu mały numer wersji przy S |
 
 ### Na wyjazd w teren
 

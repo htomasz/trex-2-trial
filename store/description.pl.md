@@ -4,7 +4,7 @@
 - Ciśnienie ze strzałką trendu z 3 godzin; strzałka z dwoma grotami ostrzega przed szybkim spadkiem (burza)
 - Pogoda, UV, wilgotność, czas do zmierzchu cywilnego, a w nocy czas do świtu i najniższa temperatura nocy (płatek śniegu przy przymrozku)
 - Faza księżyca, duży dzień tygodnia i data (PN 05/12/26)
-- Kroki, tętno (w trakcie wyprawy czas od startu), wysokość (z „?”, gdy nieskalibrowana), skrót do kompasu; bateria w procentach i w dniach
+- Kroki, tętno, w trakcie wyprawy stoper z czasem od startu przy dacie, wysokość (z „?”, gdy nieskalibrowana), skrót do kompasu; bateria w procentach i w dniach
 - Najbliższy alarm
 - Strona TEREN (dotknij księżyca): wykres ciśnienia z 24 h, „jasno do”, pogoda na 3 dni, SpO2
 - Flaga wyprawy: „zawracaj o …”, żeby wrócić przed zmrokiem; potem duże WRACAJ TERAZ na tarczy i wibracja, aż przytrzymasz palec na tarczy

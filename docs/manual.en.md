@@ -46,9 +46,9 @@ Installing and updating: [step-by-step installation guide](install.en.md).
 | 9 | Hours | Large bold digits. |
 | 10 | Minutes | Large bold digits. |
 | 11 | Alarm | Alarm-clock icon when an alarm is on, and the next alarm below it (hour above minutes). |
-| 12 | Weekday and date | E.g. `MO 05/12/26` (`PN` … `NE` on a Polish watch). Since 1.10.0 in place of the sunrise and sunset times: the countdown (7) tells how much light is left, and the Sun and moon app (tap the countdown) has the sunrise and sunset times. |
+| 12 | Weekday and date | E.g. `MO 05/12/26` (`PN` … `NE` on a Polish watch). Since 1.10.0 in place of the sunrise and sunset times: the countdown (7) tells how much light is left, and the Sun and moon app (tap the countdown) has the sunrise and sunset times. During a trip the date moves left, followed by a stopwatch and the time since the start (`⏱1h57`). |
 | 13 | Steps | Steps today. |
-| 14 | Heart rate | Last heart-rate reading (beats per minute). No "bpm" label: the heart icon says what it is. During a trip (flag on), instead of the heart rate: **a flag and the time since the start** (`2h15`). |
+| 14 | Heart rate | Last heart-rate reading (beats per minute). No "bpm" label: the heart icon says what it is. |
 | 15 | Altitude | Altitude in metres (no "m" label: the mountain icon says what it is), as the watch calculates it from air pressure. Without calibration it can be wrong, even below zero: see [Troubleshooting](#troubleshooting). Below -30 m a **circled `?`** appears on the mountain icon: the altitude is not calibrated. |
 | 16 | Version | A small version mark, e.g. `v1.6.8`. Shows for 10 s after a wake, then hides. |
 | 17 | Compass | Compass icon at the right end of the steps pill. Tap it to open the watch's Compass app. |
@@ -311,7 +311,7 @@ At night (from civil dusk) the page is amber like the whole face.
 | Before the turnaround | After the turnaround |
 | :-: | :-: |
 | <img src="images/trip.png" width="220" alt="A flag and 0h30 in the UV row"> | <img src="images/trip-back.png" width="220" alt="WRACAJ TERAZ instead of pressure and weather"> |
-| a flag and the time left until you turn back (`0h30`) in the UV row instead of the time to dusk, and in place of the heart rate a flag and the time since the start (`2h15`) | the pressure and weather pill becomes a full, bright **WRACAJ TERAZ** (go back now); the UV row shows the time to dusk again (light left for the way back) |
+| a flag and the time left until you turn back (`0h30`) in the UV row instead of the time to dusk, and the date moves left, followed by **a stopwatch and the time since the start** (`⏱2h15`; the flag is only for the turnaround) | the pressure and weather pill becomes a full, bright **WRACAJ TERAZ** (go back now); the UV row shows the time to dusk again (light left for the way back) |
 
 When the face first shows WRACAJ TERAZ, the watch **starts vibrating and keeps going until you silence it** (once per
 trip, like an alarm). **To stop the vibration: press and hold the face.** Then go back to Trail. A watch face does

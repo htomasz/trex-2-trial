@@ -87,6 +87,8 @@ L = {
     # v1.10.0 (v64 B): weekday + date "PN 05/12/26" at 35 px (user: 40 a bit too big), centred; sunrise / sunset times are gone (the countdown in
     # the UV row and the Sun app give them). weekday_w is the widest weekday picture, computed in place_rows().
     "date": {"baseline": 298, "size": 35, "h_space": 1, "gap": 12},
+    # v67 (1.10.1): during a trip the date row moves left and a stopwatch + time since the start ("1h57", 30 px) follows
+    "trip": {"size": 30, "gap": 10, "icon_w": 26, "weekday_gap": 8, "right": 420},
     # v65: the sun on its day arc under the moon, mirrored about y 227 (moon at y 197 -> icon centre y 257); 48 x 30
     "sky_icon": {"x": 36, "y": 242, "w": 48, "h": 30, "r": 18, "steps": 12},
     "steps": {"x": 162, "baseline": 348, "size": 32},
@@ -227,6 +229,15 @@ def place_rows() -> None:
     d["weekday_x"] = rnd(start)
     date_x = start + d["weekday_w"] + d["gap"]
     d["split_x"] = rnd(date_x + glyphs_w("05/12/", d["size"], d["h_space"]) + d["h_space"])
+    # trip on: [weekday] [date] [stopwatch 1h57] as one row ending at tr["right"] (inside the rim ticks), so it
+    # starts right of the sun icon under the moon; digits are tabular, so "9h59" is as wide as "1h57"
+    tr = L["trip"]
+    trip_w = tr["icon_w"] + 2 + glyphs_w("9h59", tr["size"])
+    start_t = tr["right"] - (d["weekday_w"] + tr["weekday_gap"] + date_w + tr["gap"] + trip_w)
+    d["trip_weekday_x"] = rnd(start_t)
+    d["trip_split_x"] = rnd(start_t + d["weekday_w"] + tr["weekday_gap"] + glyphs_w("05/12/", d["size"], d["h_space"]) + d["h_space"])
+    tr["icon_x"] = rnd(start_t + d["weekday_w"] + tr["weekday_gap"] + date_w + tr["gap"])
+    tr["x"] = tr["icon_x"] + tr["icon_w"] + 2
     al = L["alarm_time"]
     half = glyphs_w("30", al["size"]) / 2 + al["stroke"]
     al["left_x"], al["right_x"] = rnd(al["center_x"] - half), rnd(al["center_x"] + half)
@@ -562,9 +573,11 @@ def face_assets(night_screen: bool) -> None:
                   for s in (1, -1) for b in (40, -40))
         for a in (90, 30, -30))
     save_svg("nl_frost.png", 30, 30, blk + f'<g stroke="{SNOW}" stroke-width="2.2" stroke-linecap="round">{arms}</g>')
-    # trip on: a flag over the heart icon (the heart rate gives way to the time since the start)
-    save_svg("trip_flag.png", 30, 30, blk + f'<line x1="10" y1="4" x2="10" y2="26" stroke="{SAND}" stroke-width="2.8" stroke-linecap="round"/>'
-             f'<path d="M11.5,4 L25,9.2 L11.5,14.4 Z" fill="{SAND}"/>')
+    # trip on: a stopwatch before the time since the start, right of the date (the flag stays for the turnaround)
+    save_svg("trip_watch.png", 26, 30, f'<circle cx="13" cy="17" r="9.5" fill="none" stroke="{SAND}" stroke-width="2.6"/>'
+             f'<rect x="10" y="2" width="6" height="3.5" rx="1" fill="{SAND}"/><line x1="13" y1="5" x2="13" y2="8" stroke="{SAND}" stroke-width="2"/>'
+             f'<path d="M13,11 V17 H18" fill="none" stroke="{SAND}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>')
+    digit_set("tr", L["trip"]["size"], SAND, extra={"h": "h"})
     # altitude below -30 m: a circled "?" over the mountain icon = calibrate the altitude
     q = Image.new("RGBA", (26 * SS, 26 * SS), (0, 0, 0, 255))
     qd = ImageDraw.Draw(q)

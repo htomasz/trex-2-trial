@@ -45,9 +45,9 @@ Instalacja i aktualizacja: [instrukcja instalacji krok po kroku](install.md).
 | 9 | Godziny | Duże, pogrubione cyfry. |
 | 10 | Minuty | Duże, pogrubione cyfry. |
 | 11 | Alarm | Ikona budzika, gdy alarm jest włączony, a pod nią godzina najbliższego alarmu (godzina nad minutami). |
-| 12 | Dzień tygodnia i data | Np. `PN 05/12/26` (`PN WT SR CZ PI SO NE`; na zegarku po angielsku `MO`…`SU`). Od 1.10.0 w miejscu godzin wschodu i zachodu słońca: odliczanie (nr 7) mówi, ile zostało światła, a godziny wschodu i zachodu pokazuje aplikacja Słońce i księżyc (dotknij odliczania). |
+| 12 | Dzień tygodnia i data | Np. `PN 05/12/26` (`PN WT SR CZ PI SO NE`; na zegarku po angielsku `MO`…`SU`). Od 1.10.0 w miejscu godzin wschodu i zachodu słońca: odliczanie (nr 7) mówi, ile zostało światła, a godziny wschodu i zachodu pokazuje aplikacja Słońce i księżyc (dotknij odliczania). W trakcie wyprawy data przesuwa się w lewo, a za nią jest stoper i czas od startu (`⏱1h57`). |
 | 13 | Kroki | Kroki dzisiaj. |
-| 14 | Tętno | Ostatni pomiar tętna (uderzeń na minutę). Bez napisu „bpm”, ikona serca mówi, co to jest. W trakcie wyprawy (flaga włączona) zamiast tętna: **flaga i czas od startu** (`2h15`). |
+| 14 | Tętno | Ostatni pomiar tętna (uderzeń na minutę). Bez napisu „bpm”, ikona serca mówi, co to jest. |
 | 15 | Wysokość | Wysokość n.p.m. w metrach (bez litery „m”, ikona góry mówi, co to jest), tak jak liczy ją zegarek z ciśnienia. Bez kalibracji może być zła, nawet ujemna: zobacz [Rozwiązywanie problemów](#rozwiązywanie-problemów). Poniżej -30 m na ikonie góry pojawia się **`?` w kółku**: wysokość nie jest skalibrowana. |
 | 16 | Wersja | Mały numer wersji, np. `v1.6.8`. Widać go 10 s po wybudzeniu, potem znika. |
 | 17 | Kompas | Ikona kompasu na prawym końcu pigułki kroków. Dotknięcie otwiera systemową aplikację Kompas. |
@@ -305,7 +305,7 @@ W nocy (od zmierzchu cywilnego) strona jest bursztynowa jak cała tarcza.
 | Przed zawróceniem | Po czasie zawracania |
 | :-: | :-: |
 | <img src="images/trip.png" width="220" alt="Flaga i 0h30 w rzędzie UV"> | <img src="images/trip-back.png" width="220" alt="WRACAJ TERAZ zamiast ciśnienia i pogody"> |
-| w rzędzie UV flaga i czas do zawrócenia (`0h30`) zamiast czasu do zmierzchu, a w miejscu tętna flaga i czas od startu (`2h15`) | pigułka ciśnienia i pogody zmienia się na pełne, jasne **WRACAJ TERAZ**; w rzędzie UV znów czas do zmierzchu (ile światła zostało na powrót) |
+| w rzędzie UV flaga i czas do zawrócenia (`0h30`) zamiast czasu do zmierzchu, a data przesuwa się w lewo i za nią stoi **stoper i czas od startu** (`⏱2h15`; flaga zostaje tylko przy zawracaniu) | pigułka ciśnienia i pogody zmienia się na pełne, jasne **WRACAJ TERAZ**; w rzędzie UV znów czas do zmierzchu (ile światła zostało na powrót) |
 
 Gdy tarcza pierwszy raz pokaże WRACAJ TERAZ, zegarek **zaczyna wibrować i wibruje, dopóki go nie uciszysz**
 (tylko raz na wyprawę, tak jak budzik). **Jak wyłączyć wibrację: przytrzymaj palec na tarczy.** Potem wróć do Trail.

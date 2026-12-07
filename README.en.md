@@ -46,9 +46,9 @@ Details in the [user manual](docs/manual.en.md#what-is-on-the-face).
 | 9 | Hours | Alarm |
 | 10 | Minutes | Countdown timer |
 | 11 | Next alarm (hour above minutes) | |
-| 12 | Weekday and date, e.g. `MO 05/12/26` (`PN` on a Polish watch) | Calendar |
+| 12 | Weekday and date, e.g. `MO 05/12/26` (`PN` on a Polish watch); during a trip moved left, followed by a stopwatch and the time since the start (`⏱1h57`) | Calendar |
 | 13 | Steps | Today's activity |
-| 14 | Heart rate (during a trip: a flag and the time since the start) | Heart rate |
+| 14 | Heart rate | Heart rate |
 | 15 | Altitude (circled `?` = not calibrated) | Barometer / altimeter |
 | 16 | Version mark (10 s after a wake) | |
 | 17 | Compass icon in the steps pill | Compass |
@@ -58,8 +58,8 @@ Details in the [user manual](docs/manual.en.md#what-is-on-the-face).
 | --- | --- |
 | **Time** | Large bold HH:MM. Seconds on a 60-tick bezel: the current tick is 25% longer and changes colour. |
 | **Weather** | Icon and temperature, pressure (hPa) with a **trend arrow**, UV index, humidity, **time until civil dusk**, and at night **until civil dawn** (`2h57`), after dusk tonight's low instead of UV (a snowflake for frost), moon phase (the real one, from the watch; an empty circle around new moon, [what it looks like](docs/manual.en.md#moon-phase)) |
-| **Activity** | Steps, heart rate (during a trip: time since the start), altitude (circled `?` when not calibrated) |
-| **Status** | Battery in percent and **in days** (`87% ~9 dni`), alarm icon with the next alarm (hour above minutes), large weekday and date (`MO 05/12/26`), a small version mark next to the S for 10 s after the screen turns on |
+| **Activity** | Steps, heart rate, altitude (circled `?` when not calibrated) |
+| **Status** | Battery in percent and **in days** (`87% ~9 dni`), alarm icon with the next alarm (hour above minutes), large weekday and date (`MO 05/12/26`, with a stopwatch and the time since the start during a trip), a small version mark next to the S for 10 s after the screen turns on |
 
 The labels on the watch are in Polish (`dni` = days); everything else is numbers and icons.
 

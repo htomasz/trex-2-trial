@@ -6,12 +6,19 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.10.1] - 2026-12-07
+
+### Changed
+- The time since the start of a trip no longer replaces the heart rate under a second flag (two flags were confusing):
+  during a trip the weekday + date row moves left and a stopwatch with the time since the start follows it
+  (`SO 05/12/26 ⏱1h57`). The flag stays only for the turnaround (`⚑0h30`); the heart rate is always shown.
+
 ## [1.10.0] - 2026-12-07
 
 ### Added
 - Night low instead of UV after civil dusk: a moon icon and tonight's lowest temperature, or a snowflake when it falls to
   0° or below (frost). From the daily forecast, so it is the day's low, not an hourly value.
-- During a trip (flag on) the heart rate pill shows a flag and the time since the start (`2h15`).
+- During a trip (flag on) the heart rate pill shows a flag and the time since the start (`2h15`); moved next to the date in 1.10.1.
 - A circled `?` on the mountain icon when the altitude is below -30 m: the barometric altitude is not calibrated (set it
   in the watch's Barometer app).
 - NIEBO, while the sun is up: shadow direction at solar noon, e.g. `cień na 34° (NE) · południe 11:52`.
@@ -525,7 +532,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - One-click installers for Windows, macOS and Linux.
 - Asset generator, simulator-based tests, preview renderer and CI.
 
-[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.10.0...HEAD
+[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.10.1...HEAD
+[1.10.1]: https://github.com/htomasz/trex-2-trial/compare/v1.10.0...v1.10.1
 [1.10.0]: https://github.com/htomasz/trex-2-trial/compare/v1.9.12...v1.10.0
 [1.9.12]: https://github.com/htomasz/trex-2-trial/compare/v1.9.11...v1.9.12
 [1.9.11]: https://github.com/htomasz/trex-2-trial/compare/v1.9.10...v1.9.11

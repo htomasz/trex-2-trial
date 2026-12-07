@@ -41,7 +41,7 @@ const TURN_VIBRATE = true
 /** Seconds ring: runs for this many seconds after the screen turns on, then hides (0 = always runs). */
 const SECONDS_RUN_S = 10
 
-/** Version mark (e.g. "v1.10.0" right of the S): shown for this many seconds after a wake, then hidden (0 = never).
+/** Version mark (e.g. "v1.10.1" right of the S): shown for this many seconds after a wake, then hidden (0 = never).
  *  10 = as long as the seconds ring, so it costs no extra timer. */
 const VERSION_SHOW_S = 10
 
@@ -939,13 +939,21 @@ function buildFace(p) {
   // texts ("05.12." and "26") meeting at split_x, because one long text was cut off on the watch; the "." is drawn
   // as a slash. The weekday is a picture (wd_0 = Monday), changed by updateDate().
   const d = L.date
-  const weekday = img(d.weekday_x, topOf(d, 'dt'), 'wd_0.png')
   // under the moon, mirrored about the clock's middle (y 227): the sun on its day arc, a tap opens NIEBO
   const skyIcon = img(L.sky_icon.x, L.sky_icon.y, 'sky_none.png')
-  const date = [
-    textWidget(d.split_x - 160, d, 'dt', 160, { dot: 'dt_slash.png', align: hmUI.align.RIGHT, h_space: d.h_space }),
-    textWidget(d.split_x, d, 'dt', 120, { dot: 'dt_slash.png', h_space: d.h_space })
-  ]
+  const dateRow = (wx, sx) => ({
+    weekday: img(wx, topOf(d, 'dt'), 'wd_0.png'),
+    date: [
+      textWidget(sx - 160, d, 'dt', 160, { dot: 'dt_slash.png', align: hmUI.align.RIGHT, h_space: d.h_space }),
+      textWidget(sx, d, 'dt', 120, { dot: 'dt_slash.png', h_space: d.h_space })
+    ]
+  })
+  const calmRow = dateRow(d.weekday_x, d.split_x)
+  // trip on (TEREN flag): the same row moved left, then a stopwatch and the time since the start ("1h57")
+  const tripRow = dateRow(d.trip_weekday_x, d.trip_split_x)
+  const tr = L.trip
+  tripRow.icon = img(tr.icon_x, d.baseline - 27, 'trip_watch.png')
+  tripRow.text = textWidget(tr.x, { baseline: d.baseline }, 'tr', tr.right - tr.x + 4, { dot: 'tr_h.png' })
 
   // --- steps, heart rate | altitude --------------------------------------
   add(numberWidget(p, L.steps.x, L.steps, 'st', hmUI.data_type.STEP, { w: 120 }))
@@ -954,7 +962,6 @@ function buildFace(p) {
     negative: 'd_minus.png', invalid: 'd_invalid.png', w: 92
   }))
   // trip on (TEREN flag): a flag over the heart icon and the time since the start ("2h15") instead of the heart rate
-  const trip = { flag: img(105, 371, 'trip_flag.png'), text: textWidget(L.heart.x, L.heart, 'k', 88, { dot: 'k_h.png' }) }
   // altitude below ALT_CHECK_M: a circled "?" over the mountain icon (calibrate the altitude in the Barometer app)
   const altCheck = img(228, 373, 'alt_q.png')
 
@@ -965,7 +972,7 @@ function buildFace(p) {
   const v = L.version
   const version = img(v.x, v.baseline - IMG.version.ascent, 'version.png')
 
-  return { p, all, batteryTilde, batteryDays, trendIcon, duskIcon, duskText, back, uv, nightLow, heart, trip, altCheck, skyIcon, skySrc: 'sky_none.png', weekday, date, secMark, version }
+  return { p, all, batteryTilde, batteryDays, trendIcon, duskIcon, duskText, back, uv, nightLow, heart, altCheck, skyIcon, skySrc: 'sky_none.png', calmRow, tripRow, secMark, version }
 }
 
 // ---------------------------------------------------------------------------
@@ -1093,13 +1100,13 @@ WatchFace({
     let latChanged = false
 
     const updateDate = () => {
-      const pairs = [...faces.map((f) => f.date), nightDate]
+      const pairs = [...faces.flatMap((f) => [f.calmRow.date, f.tripRow.date]), nightDate]
       for (const [dayMonth, year] of pairs) {
         dayMonth.setProperty(hmUI.prop.TEXT, `${pad2(time.day)}.${pad2(time.month)}.`)
         year.setProperty(hmUI.prop.TEXT, pad2(time.year % 100))
       }
       const wd = (prefix) => langImg(`${prefix}_${weekdayIndex(time.week)}.png`)
-      faces.forEach((f) => f.weekday.setProperty(hmUI.prop.SRC, f.p + wd('wd')))
+      faces.forEach((f) => [f.calmRow, f.tripRow].forEach((row) => row.weekday.setProperty(hmUI.prop.SRC, f.p + wd('wd'))))
       nightWeekday.setProperty(hmUI.prop.SRC, wd('wdn'))
     }
 
@@ -1147,11 +1154,17 @@ WatchFace({
         if (TURN_VIBRATE) buzz()
       }
 
-      // trip on: time since the start instead of the heart rate
-      show(f.heart, started === null)
-      show(f.trip.flag, started !== null)
-      show(f.trip.text, started !== null)
-      if (started !== null) f.trip.text.setProperty(hmUI.prop.TEXT, `${Math.floor((local - started) / 60)}.${pad2((local - started) % 60)}`)
+      // trip on: the date row moves left and the time since the start follows it (stopwatch); heart rate stays
+      if (f.tripOn !== (started !== null)) { // only when the trip starts or ends: no needless redraws on a wake
+        f.tripOn = started !== null
+        for (const [row, on] of [[f.calmRow, !f.tripOn], [f.tripRow, f.tripOn]]) {
+          show(row.weekday, on)
+          row.date.forEach((w) => show(w, on))
+        }
+        show(f.tripRow.icon, f.tripOn)
+        show(f.tripRow.text, f.tripOn)
+      }
+      if (started !== null) f.tripRow.text.setProperty(hmUI.prop.TEXT, `${Math.floor((local - started) / 60)}.${pad2((local - started) % 60)}`)
 
       // after civil dusk (until civil dawn): tonight's low instead of UV, a snowflake when it freezes
       const low = civil && (local >= toMin(civil.sunset) || local < toMin(civil.sunrise)) ? nightLow(forecastNow(), local, civil) : null
@@ -1731,6 +1744,7 @@ WatchFace({
         night.forEach((w) => show(w, mode === 'night'))
         zones.forEach((w) => show(w, mode === 'day'))
         amberZones.forEach((w) => show(w, mode === 'nightFull'))
+        faces.forEach((f) => { f.tripOn = undefined }) // everything was just shown: updateExtras sorts the date rows again
         shown = mode
       }
       faces.forEach((f) => show(f.version, VERSION_SHOW_S > 0 && f === active() && mode !== 'night'))

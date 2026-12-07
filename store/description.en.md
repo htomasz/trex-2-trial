@@ -4,7 +4,7 @@
 - Pressure with a 3-hour trend arrow; an arrow with two heads warns of a fast fall (storm)
 - Weather, UV, humidity, time until civil dusk, and at night time until civil dawn and tonight's low (a snowflake for frost)
 - Moon phase, large weekday and date (MO 05/12/26)
-- Steps, heart rate (during a trip: time since the start), altitude (with a "?" when not calibrated), compass shortcut; battery in % and estimated days left
+- Steps, heart rate, during a trip a stopwatch with the time since the start next to the date, altitude (with a "?" when not calibrated), compass shortcut; battery in % and estimated days left
 - Next alarm
 - TEREN page (tap the moon): 24-hour pressure chart, light until, 3-day forecast, SpO2
 - Trip flag: "turn back by …" to be back before dark; then a big WRACAJ TERAZ (go back now) on the face and a vibration until you press and hold the face
