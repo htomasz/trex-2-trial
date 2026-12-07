@@ -860,7 +860,7 @@ test('TEREN: start button, turnaround halfway to civil dusk, "wracaj teraz" afte
   const civil = { sunrise: { hour: 7, minute: 0 }, sunset: { hour: 16, minute: 0 } }
   const dark = c.terrainTexts({ hpa: null, bars: [], now: 1077, civil, start: 1077 })
   assert.equal(dark.turn, 'po zmierzchu', 'the flag after dusk still shows that it was tapped')
-  assert.equal(dark.sub, 'start 17:57 · zawracanie liczę w dzień')
+  assert.equal(dark.sub, 'start 17:57 · liczę tylko za dnia')
   const early = c.terrainTexts({ hpa: null, bars: [], now: 300, civil, start: 300 })
   assert.equal(early.turn, 'zawracaj o 10:30', 'a start before dawn: halfway to dusk')
   const night = c.skyTexts({ sun: { az: 260, alt: -12 }, riseSet: { rise: 128, set: 232 }, afterSunset: true, noon: 698, lat: 52, moonFrac: 0.05, dark: { kind: 'dark' }, climb: null })
@@ -870,7 +870,8 @@ test('TEREN: start button, turnaround halfway to civil dusk, "wracaj teraz" afte
   const south = c.skyTexts({ sun: { az: 200, alt: -20 }, riseSet: null, afterSunset: true, noon: 700, lat: -34, moonFrac: 0, dark: null, climb: null })
   assert.equal(south.height, '', 'no Polaris in the southern hemisphere')
   assert.equal(south.polaris, false)
-  assert.equal(night.noonLine, 'pod horyzontem · południe 11:38', 'after sunset the page says the sun is below the horizon')
+  assert.equal(night.shadowLine, 'słońce pod horyzontem', 'after sunset the page says the sun is below the horizon')
+  assert.equal(night.noonLine, 'południe 11:38')
 })
 
 test('NIEBO: sun direction, solar noon, moon light and darkness, climb of the day', () => {
@@ -895,14 +896,14 @@ test('NIEBO: sun direction, solar noon, moon light and darkness, climb of the da
   const t = c.skyTexts({ sun: { az: 214, alt: 12.4 }, riseSet: { rise: 128, set: 231 }, afterSunset: false, noon: 712, lat: 52, moonFrac: 0.38,
     dark: { kind: 'darkUntil', at: { hour: 2, minute: 10 } }, climb: s })
   assert.deepEqual(JSON.parse(JSON.stringify(t)), {
-    sunLine: 'słońce 214°', pointLine: 'zach. 231°', noonLine: 'cień na 34° (NE) · południe 11:52', moonLine: '38% · ciemno do 02:10',
-    height: '12° nad horyzontem · 1 pięść', polaris: false, climbLine: 'dziś w górę 30 m, w dół 18 m', maxLine: 'najwyżej 430 m'
+    sunLine: 'słońce 214°', pointLine: 'zach. 231°', shadowLine: 'cień na 34° (NE)', noonLine: 'południe 11:52', moonLine: '38% · ciemno do 02:10',
+    height: '12° nad horyzontem · 1 pięść', polaris: false, climbLine: 'w górę 30 m, w dół 18 m', maxLine: 'dziś najwyżej 430 m'
   })
   const low = (alt) => c.skyTexts({ sun: { az: 230, alt }, riseSet: null, afterSunset: false, noon: 712, lat: 52, moonFrac: 0, dark: null, climb: null }).height
   assert.equal(low(3), '3° nad horyzontem · < 1 pięść')
   assert.equal(low(31), '31° nad horyzontem · 3 pięści')
-  // the longest lines fit the 22 px row in the watch's wider system font (~0.57 em per character)
-  for (const line of [low(45), '45° above horizon · < 1 fist', 'Gwiazda Polarna 71° nad N']) assert.ok(line.length * 22 * 0.57 <= 380, line)
+  // the longest lines fit the 24 px row (400 px wide since 1.10.2) in the watch's wider system font (~0.57 em per character)
+  for (const line of [low(45), '45° above horizon · < 1 fist', 'Gwiazda Polarna 71° nad N']) assert.ok(line.length * 24 * 0.57 <= 400, line)
 })
 
 test('flashlight SOS: flashes · · · — — — · · · with Morse timing, a tap stops it and restores brightness', () => {

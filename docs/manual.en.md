@@ -301,7 +301,7 @@ At night (from civil dusk) the page is amber like the whole face.
 2. The TEREN page shows `zawracaj o 14:45` (turn back by 14:45) and below `start 13:17 · zostało 1h28`
    (time left until you turn back). The turnaround is halfway between the start and civil dusk.
 3. **After that time** it says `wracaj teraz` (go back now), and below `zmierzch za …` (dusk in).
-4. **Started after dusk** (or once dusk has passed): `po zmierzchu` (after dusk) and `zawracanie liczę w dzień`
+4. **Started after dusk** (or once dusk has passed): `po zmierzchu` (after dusk) and `liczę tylko za dnia`
    (the turnaround is counted in daylight). There is nothing to count towards at night.
 5. **End**: tap the flag again. The flag is empty again and the page shows `zmierzch za …` and
    `na starcie dotknij flagi` (tap the flag at the start). If you forget, a start from an earlier day is dropped.
@@ -331,14 +331,14 @@ approximate position (from sunrise and sunset, see 7), without GPS.
 | Line | Meaning |
 | --- | --- |
 | direction dial | N at the top. **Sun with rays** = where the sun is now, **empty ring** = where it sets (at night: where it rises). The same symbols stand next to the numbers below the dial, so it works in mono and at night too. Turn the watch to match a compass. |
-| `☀ słońce 214°  ○ zach. 231°` | Azimuth of the sun now and of the sunset (at night `wsch.`, sunrise), in degrees from north. About 1–2° accurate. After sunset the line below says `pod horyzontem` (below the horizon). |
-| `cień na 34° (NE) · południe 11:52` | By day (English watch: `shadow 34° (NE) · noon 11:52`): where your shadow points now (azimuth and compass point), exactly opposite the sun. Without a compass: stand with your back to the sun and you face that direction. At solar noon (the time given) shadows point north. |
+| `☀ słońce 214°  ○ zach. 231°` | Azimuth of the sun now and of the sunset (at night `wsch.`, sunrise), in degrees from north. About 1–2° accurate. After sunset the line below says `słońce pod horyzontem` (sun below the horizon). |
+| `cień na 34° (NE)`, below it `południe 11:52` | By day (English watch: `shadow 34° (NE)`, `noon 11:52`): where your shadow points now (azimuth and compass point), exactly opposite the sun. Without a compass: stand with your back to the sun and you face that direction. At solar noon (the time given) shadows point north. |
 | `południe 11:52 (słońce na S)` | At night: solar noon, the sun is due south. In the southern hemisphere `słońce na N`. |
 | `38% · ciemno do 02:10` | How much of the moon is lit and what the night will be like (civil dusk to civil dawn): `noc ciemna` (dark night: no moon, or under 25% lit), `noc jasna` (bright: up all night), `ciemno do …` (dark until it rises), `ciemno od …` (dark after it sets). |
 | `12° nad horyzontem · 1 pięść` | By day (English watch: `12° above horizon · 1 fist`): how high the sun is. A fist at arm's length covers about 10° of sky, so it is easy to check and to judge the time left to sunset (in a Polish winter the sun sinks about a fist an hour, or slower). Sun and moon rise and set times are in the Sun and moon app (tap the countdown on the face). |
 | `Gwiazda Polarna 53° nad N` | At night (`Polaris 53° above N`): how high above the north to look for Polaris (the angle = your latitude). A star under the N on the dial. Polaris stands almost exactly north, so it gives north without a compass. Empty in the southern hemisphere. |
-| `dziś w górę 412 m, w dół 380 m` | Today's climb and descent from the barometric altitude (counted while the screen is on, steps of 5 m or more). Weather also moves the barometric altitude (about 8 m per hPa), so it is an estimate. |
-| `najwyżej 1245 m` | Highest altitude today, as the watch gives it (negative = altitude not calibrated, see Troubleshooting). |
+| `w górę 412 m, w dół 380 m` | Today's climb and descent from the barometric altitude (counted while the screen is on, steps of 5 m or more). Weather also moves the barometric altitude (about 8 m per hPa), so it is an estimate. |
+| `dziś najwyżej 1245 m` | Highest altitude today, as the watch gives it (negative = altitude not calibrated, see Troubleshooting). |
 
 The page has no buttons: a tap anywhere closes it (back to the face). It also closes when the screen turns off.
 

@@ -485,7 +485,7 @@ const STR = {
     goBack: 'wracaj teraz',
     startDusk: (s, t) => `start ${s} · zmierzch za ${t}`,
     afterDusk: 'po zmierzchu',
-    dayOnly: (s) => `start ${s} · zawracanie liczę w dzień`,
+    dayOnly: (s) => `start ${s} · liczę tylko za dnia`,
     days3: ['dziś', 'jutro', 'pojutrze'],
     weekdays: ['pn', 'wt', 'śr', 'cz', 'pt', 'sb', 'nd'],
     body: (a) => `SpO2 ${a}`,
@@ -496,14 +496,15 @@ const STR = {
     riseAz: (d) => `wsch. ${d}`,
     setAz: (d) => `zach. ${d}`,
     noon: (t, side) => `południe ${t} (słońce na ${side})`,
-    belowNoon: (t) => `pod horyzontem · południe ${t}`,
-    shadow: (d, dir, t) => `cień na ${d} (${dir}) · południe ${t}`,
+    noonAt: (t) => `południe ${t}`,
+    below: 'słońce pod horyzontem',
+    shadow: (d, dir) => `cień na ${d} (${dir})`,
     night: { dark: ' · noc ciemna', bright: ' · noc jasna', darkUntil: (t) => ` · ciemno do ${t}`, darkFrom: (t) => ` · ciemno od ${t}` },
     sunUp: (d, n) => `${d} nad horyzontem · ${n < 1 ? '< 1 pięść' : n === 1 ? '1 pięść' : `${n} pięści`}`,
     polaris: (d) => `Gwiazda Polarna ${d} nad N`,
-    climb: (u, d) => `dziś w górę ${u} m, w dół ${d} m`,
+    climb: (u, d) => `w górę ${u} m, w dół ${d} m`,
     climbNone: 'przewyższenie: brak danych',
-    max: (m) => `najwyżej ${m} m`,
+    max: (m) => `dziś najwyżej ${m} m`,
     skyTitle: 'słońce i księżyc',
     none: 'brak',
     diagTitle: 'DIAGNOSTYKA',
@@ -551,14 +552,15 @@ const STR = {
     riseAz: (d) => `rise ${d}`,
     setAz: (d) => `set ${d}`,
     noon: (t, side) => `noon ${t} (sun in the ${side})`,
-    belowNoon: (t) => `below horizon · noon ${t}`,
-    shadow: (d, dir, t) => `shadow ${d} (${dir}) · noon ${t}`,
+    noonAt: (t) => `noon ${t}`,
+    below: 'sun below horizon',
+    shadow: (d, dir) => `shadow ${d} (${dir})`,
     night: { dark: ' · dark night', bright: ' · bright night', darkUntil: (t) => ` · dark until ${t}`, darkFrom: (t) => ` · dark from ${t}` },
     sunUp: (d, n) => `${d} above horizon · ${n < 1 ? '< 1 fist' : n === 1 ? '1 fist' : `${n} fists`}`,
     polaris: (d) => `Polaris ${d} above N`,
-    climb: (u, d) => `today up ${u} m, down ${d} m`,
+    climb: (u, d) => `up ${u} m, down ${d} m`,
     climbNone: 'climb: no data',
-    max: (m) => `highest ${m} m`,
+    max: (m) => `today highest ${m} m`,
     skyTitle: 'sun and moon',
     none: 'none',
     diagTitle: 'DIAGNOSTICS',
@@ -657,12 +659,15 @@ function skyTexts({ sun, riseSet, afterSunset, noon, lat, moonFrac, dark, climb 
   const deg = (v) => `${Math.round(v)}°`
   const sunLine = sun ? s.sun(deg(sun.az)) : s.sunNone
   const pointLine = riseSet ? (afterSunset ? s.riseAz(deg(riseSet.rise)) : s.setAz(deg(riseSet.set))) : ''
+  // two lines since 1.10.2 (bigger text): where the shadow points (or that the sun is down), then solar noon
   let noonLine = typeof noon === 'number' ? s.noon(hhmm(fromMin(noon)), lat < 0 ? 'N' : 'S') : ''
+  let shadowLine = ''
   const noonAt = typeof noon === 'number' ? hhmm(fromMin(noon)) : '--:--'
-  if (sun && sun.alt < 0) noonLine = s.belowNoon(noonAt)
+  if (sun) noonLine = s.noonAt(noonAt)
+  if (sun && sun.alt < 0) shadowLine = s.below
   else if (sun) { // where the shadows point: a direction without the compass (opposite the sun)
     const away = (Math.round(sun.az) + 180) % 360
-    noonLine = s.shadow(`${away}°`, POINTS16[Math.round(away / 22.5) % 16], noonAt)
+    shadowLine = s.shadow(`${away}°`, POINTS16[Math.round(away / 22.5) % 16])
   }
   let moonLine = `${Math.round(moonFrac * 100)}%`
   if (dark) {
@@ -677,7 +682,7 @@ function skyTexts({ sun, riseSet, afterSunset, noon, lat, moonFrac, dark, climb 
   else if (polaris) height = s.polaris(deg(lat))
   const climbLine = climb ? s.climb(climb.up, climb.down) : s.climbNone
   const maxLine = climb ? s.max(climb.max) : ''
-  return { sunLine, pointLine, noonLine, moonLine, height, polaris, climbLine, maxLine }
+  return { sunLine, pointLine, shadowLine, noonLine, moonLine, height, polaris, climbLine, maxLine }
 }
 
 /**
@@ -1348,7 +1353,7 @@ WatchFace({
     let terrain = null
     let sky = null
     let moonCache = null // { key, lat, lon, dark }: tonight's darkness is calculated once a day
-    const T = { graph: { x: 96, w: 262, top: 102, h: 46 } }
+    const T = { graph: { x: 96, w: 262, top: 96, h: 42 } }
 
     /** Shared builder for a full-screen page: black background, a full-screen close button, texts, icon buttons. */
     function page(onClose) {
@@ -1379,25 +1384,25 @@ WatchFace({
       const t = {
         p,
         all,
-        title: text(77, 26, 300, 24),
-        pressure: text(47, 58, 360, 30),
+        title: text(77, 20, 300, 26),
+        pressure: text(47, 52, 360, 30),
         bars: Array.from({ length: 25 }, (_, i) => add(hmUI.createWidget(hmUI.widget.FILL_RECT, {
           x: Math.round(g.x + i * bw + 1.5), y: g.top + g.h - 2, w: Math.round(bw - 3), h: 2, color: 0xe9dcc0, show_level: NORMAL
         }))),
         axis: add(hmUI.createWidget(hmUI.widget.FILL_RECT, { x: g.x, y: g.top + g.h + 1, w: g.w, h: 1, color: 0x8d8676, show_level: NORMAL })),
-        from: text(g.x, 150, 100, 15, hmUI.align.LEFT),
-        to: text(g.x + g.w - 100, 150, 100, 15, hmUI.align.RIGHT),
-        light: text(80, 172, 294, 32), // between the round buttons (they end at x 76 and start at x 378)
-        turn: text(80, 208, 294, 30),
-        sub: text(47, 244, 360, 18), // below the buttons: wider
-        dayLabels: [0, 1, 2].map((i) => text(77 + i * 100, 268, 100, 18)),
-        dayTemps: [0, 1, 2].map((i) => text(77 + i * 100, 288, 100, 26)),
-        body: text(47, 326, 360, 28),
+        from: text(g.x, 140, 120, 20, hmUI.align.LEFT),
+        to: text(g.x + g.w - 120, 140, 120, 20, hmUI.align.RIGHT),
+        light: text(80, 168, 294, 34), // between the round buttons (they end at x 76 and start at x 378)
+        turn: text(80, 206, 294, 32),
+        sub: text(32, 244, 390, 22), // below the buttons: wider
+        dayLabels: [0, 1, 2].map((i) => text(47 + i * 120, 274, 120, 22)),
+        dayTemps: [0, 1, 2].map((i) => text(47 + i * 120, 300, 120, 30)),
+        body: text(47, 340, 360, 28),
         // SpO2 as the system shows it (data type), when this firmware has it; else `body` text. Centred: no stress
-        spo2Label: text(100, 326, 100, 28, hmUI.align.RIGHT)
+        spo2Label: text(100, 340, 100, 28, hmUI.align.RIGHT)
       }
       const value = (x, set, type, extra) => type === null ? null : add(hmUI.createWidget(hmUI.widget.TEXT_IMG, {
-        x, y: 358 - IMG[set].ascent, w: 100, h: IMG[set].cell_h + 8, font_array: digits(p + set), h_space: 0,
+        x, y: 372 - IMG[set].ascent, w: 100, h: IMG[set].cell_h + 8, font_array: digits(p + set), h_space: 0,
         align_h: hmUI.align.LEFT, type, show_level: NORMAL, ...extra
       }))
       t.spo2 = value(210, 's', dataType('SPO2'), { unit_en: p + 's_pct.png', unit_sc: p + 's_pct.png', unit_tc: p + 's_pct.png', invalid_image: p + 's_invalid.png' })
@@ -1407,7 +1412,7 @@ WatchFace({
       // since 1.10.0 NIEBO opens from the sun under the moon on the face, so the flashlight takes the sun's place
       // opposite the flag (easy to find in the dark) and diagnostics sits alone at the bottom
       t.flashlight = button(378, 168, 'b_torch.png', openTorch)()
-      t.diag = button(199, 372, 'b_diag.png', () => { closeTerrain(); openDiagnostics() })()
+      t.diag = button(199, 386, 'b_diag.png', () => { closeTerrain(); openDiagnostics() })()
       return t
     }
 
@@ -1521,20 +1526,21 @@ WatchFace({
       const t = {
         p,
         all,
-        title: text(77, 14, 300, 24),
+        title: text(77, 12, 300, 26),
         dial: image(DIAL.x, DIAL.y, 'n_dial.png'),
         // legend under the dial: the sun symbol + its azimuth, the ring + the sunset (sunrise) azimuth
-        sunKey: image(52, 189, 'n_sun.png'),
-        sunLine: text(80, 182, 168, 26, hmUI.align.LEFT),
-        pointKey: image(254, 193, 'n_set.png'),
-        pointLine: text(274, 182, 150, 26, hmUI.align.LEFT),
-        noon: text(37, 218, 380, 20),
-        moonIcon: image(40, 259, 't_moon.png'),
-        moon: text(68, 249, 368, 28, hmUI.align.LEFT),
-        height: text(37, 288, 380, 22),
+        sunKey: image(30, 189, 'n_sun.png'),
+        sunLine: text(58, 181, 186, 28, hmUI.align.LEFT),
+        pointKey: image(252, 193, 'n_set.png'),
+        pointLine: text(272, 181, 160, 28, hmUI.align.LEFT),
+        shadow: text(37, 216, 380, 24),
+        noon: text(37, 244, 380, 24),
+        moonIcon: image(40, 288, 't_moon.png'),
+        moon: text(68, 280, 368, 28, hmUI.align.LEFT),
+        height: text(27, 314, 400, 24),
         star: image(DIAL.x + DIAL.r - 9, DIAL.y + 30, 'n_star.png'),
-        climb: text(47, 322, 360, 22),
-        max: text(77, 348, 300, 20)
+        climb: text(47, 344, 360, 24),
+        max: text(77, 374, 300, 22)
       }
       t.dots = []
       return t // no buttons: a tap anywhere closes the page
@@ -1586,6 +1592,7 @@ WatchFace({
       set(sky.title, tx().skyTitle, c.v)
       set(sky.sunLine, texts.sunLine, c.v)
       set(sky.pointLine, texts.pointLine, c.v)
+      set(sky.shadow, texts.shadowLine, c.mid)
       set(sky.noon, texts.noonLine, c.mid)
       set(sky.moon, texts.moonLine, c.v)
       set(sky.height, texts.height, c.v)

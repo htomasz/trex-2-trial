@@ -295,7 +295,7 @@ W nocy (od zmierzchu cywilnego) strona jest bursztynowa jak cała tarcza.
 2. Na stronie TEREN pojawia się `zawracaj o 14:45`, a pod spodem `start 13:17 · zostało 1h28`
    (ile zostało do zawrócenia). Godzina zawracania to połowa czasu od startu do zmierzchu cywilnego.
 3. **Po tej godzinie** napis zmienia się na `wracaj teraz`, a pod spodem widać `zmierzch za …`.
-4. **Start po zmierzchu** (albo gdy zmierzch minie): widać `po zmierzchu` i `zawracanie liczę w dzień`.
+4. **Start po zmierzchu** (albo gdy zmierzch minie): widać `po zmierzchu` i `liczę tylko za dnia`.
    Zawracanie liczy się tylko do zmierzchu, w nocy nie ma do czego liczyć.
 5. **Koniec**: dotknij flagi drugi raz. Flaga znów jest pusta, a strona pokazuje `zmierzch za …`
    i `na starcie dotknij flagi`. Jeśli zapomnisz, start z poprzedniego dnia znika sam.
@@ -325,14 +325,14 @@ Otwierasz ją, dotykając słońca pod księżycem na tarczy (nr 18). Wszystko l
 | Wiersz | Co znaczy |
 | --- | --- |
 | tarcza kierunków | N u góry. **Słońce z promieniami** = gdzie jest teraz słońce, **puste kółko** = gdzie zajdzie (w nocy: gdzie wzejdzie). Te same znaczki stoją pod tarczą przy liczbach, więc działa też w monochromie i nocą. Ustaw zegarek zgodnie z kompasem. |
-| `☀ słońce 214°  ○ zach. 231°` | Azymut słońca teraz i miejsca zachodu (w nocy `wsch.`), w stopniach od północy. Dokładność około 1–2°. Po zachodzie wiersz niżej mówi `pod horyzontem`. |
-| `cień na 34° (NE) · południe 11:52` | W dzień: w którą stronę pada teraz Twój cień (azymut i strona świata), czyli kierunek dokładnie przeciwny do słońca. Bez kompasu: stań tyłem do słońca, patrzysz w stronę z wiersza. W południe słoneczne (podana godzina) cień wskazuje północ. |
+| `☀ słońce 214°  ○ zach. 231°` | Azymut słońca teraz i miejsca zachodu (w nocy `wsch.`), w stopniach od północy. Dokładność około 1–2°. Po zachodzie wiersz niżej mówi `słońce pod horyzontem`. |
+| `cień na 34° (NE)`, pod spodem `południe 11:52` | W dzień: w którą stronę pada teraz Twój cień (azymut i strona świata), czyli kierunek dokładnie przeciwny do słońca. Bez kompasu: stań tyłem do słońca, patrzysz w stronę z wiersza. W południe słoneczne (podana godzina) cień wskazuje północ. |
 | `południe 11:52 (słońce na S)` | W nocy: o tej godzinie słońce stoi dokładnie na południu. Na półkuli południowej `słońce na N`. |
 | `38% · ciemno do 02:10` | Ile księżyca jest oświetlone i jaka będzie noc (od zmierzchu do świtu cywilnego): `noc ciemna` (księżyca nie ma albo jest go mniej niż 25%), `noc jasna` (świeci całą noc), `ciemno do …` (wschodzi w nocy), `ciemno od …` (zachodzi w nocy). |
 | `12° nad horyzontem · 1 pięść` | W dzień: jak wysoko jest słońce. Pięść na wyciągniętej ręce zasłania około 10° nieba, więc łatwo to sprawdzić i ocenić, ile zostało do zachodu (zimą w Polsce słońce opada mniej więcej o pięść na godzinę albo wolniej). Godziny wschodu i zachodu słońca i księżyca pokazuje aplikacja Słońce i księżyc (dotknij odliczania na tarczy). |
 | `Gwiazda Polarna 53° nad N` | W nocy: jak wysoko nad północą szukać Gwiazdy Polarnej (kąt = szerokość geograficzna). Na tarczy kierunków gwiazdka pod N. Polarna stoi prawie dokładnie na północy, więc to sposób na północ bez kompasu. Na półkuli południowej wiersz jest pusty. |
-| `dziś w górę 412 m, w dół 380 m` | Przewyższenie dnia z wysokości barometrycznej (liczone przy włączonym ekranie, zmiany od 5 m). Zmiana pogody też zmienia wysokość barometryczną (około 8 m na 1 hPa), więc to szacunek. Gdy siedzisz w miejscu, zostaje 0 m. |
-| `najwyżej 1245 m` | Najwyższa wysokość dzisiaj, tak jak podaje ją zegarek (ujemna = wysokość nieskalibrowana, patrz Rozwiązywanie problemów). |
+| `w górę 412 m, w dół 380 m` | Przewyższenie dnia z wysokości barometrycznej (liczone przy włączonym ekranie, zmiany od 5 m). Zmiana pogody też zmienia wysokość barometryczną (około 8 m na 1 hPa), więc to szacunek. Gdy siedzisz w miejscu, zostaje 0 m. |
+| `dziś najwyżej 1245 m` | Najwyższa wysokość dzisiaj, tak jak podaje ją zegarek (ujemna = wysokość nieskalibrowana, patrz Rozwiązywanie problemów). |
 
 Strona nie ma przycisków: dotknięcie w dowolnym miejscu ją zamyka (wracasz do tarczy). Zamyka się też sama, gdy ekran zgaśnie.
 

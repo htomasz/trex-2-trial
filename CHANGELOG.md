@@ -6,6 +6,18 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.10.2] - 2026-12-07
+
+### Changed
+- Bigger text on the TEREN and NIEBO pages (nothing overlaps; checked with a wide font as well, since the watch's
+  system font is wider than Coda). TEREN: title 26 px, chart labels 15 → 20, `jasno do` 34, `zawracaj o` 32, the
+  start line 18 → 22, weekdays 18 → 22, forecast temperatures 26 → 30 (wider columns); the chart is 4 px lower and
+  the `i` button 14 px lower. NIEBO: title 26, sun / sunset row 28, all small lines 20–22 → 24.
+- NIEBO: the shadow and solar noon are two lines (`cień na 34° (NE)` / `południe 11:52`; at night
+  `słońce pod horyzontem`), so they fit at 24 px.
+- Shorter texts so they fit: `liczę tylko za dnia` (was `zawracanie liczę w dzień`), `w górę 412 m, w dół 380 m` and
+  `dziś najwyżej 1245 m` (English: `up … , down …`, `today highest …`).
+
 ## [1.10.1] - 2026-12-07
 
 ### Changed
@@ -532,7 +544,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - One-click installers for Windows, macOS and Linux.
 - Asset generator, simulator-based tests, preview renderer and CI.
 
-[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.10.1...HEAD
+[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.10.2...HEAD
+[1.10.2]: https://github.com/htomasz/trex-2-trial/compare/v1.10.1...v1.10.2
 [1.10.1]: https://github.com/htomasz/trex-2-trial/compare/v1.10.0...v1.10.1
 [1.10.0]: https://github.com/htomasz/trex-2-trial/compare/v1.9.12...v1.10.0
 [1.9.12]: https://github.com/htomasz/trex-2-trial/compare/v1.9.11...v1.9.12
