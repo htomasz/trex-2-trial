@@ -6,6 +6,10 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Documentation
+- New real photo `docs/images/photos/noc-pelna.jpg`: the whole amber face on a T-Rex 2 in the evening, version 1.12.5
+  (bigger values, weekday + date, dimmer bezel letters). Without any metadata, 1600 px.
+
 ## [1.12.5] - 2026-12-20
 
 ### Changed

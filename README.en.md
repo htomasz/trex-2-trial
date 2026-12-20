@@ -163,7 +163,7 @@ From **22:00 to civil dawn** a wake shows only the time and date, and **one tap*
 colour, so your eyes stay adapted to the dark. Normal colours return at civil dawn.
 Without weather data (no sunrise and sunset times) night mode runs from 22:00 to 06:00 as before.
 
-<p align="center"><img src="docs/images/photos/noc-pelna.jpg" width="320" alt="Photo of a real T-Rex 2 at night: the whole amber face, version 1.6.8"></p>
+<p align="center"><img src="docs/images/photos/noc-pelna.jpg" width="320" alt="Photo of a real T-Rex 2 in the evening: the whole amber face from dusk, version 1.12.5"></p>
 
 *The real watch at 0:47 at night, after a tap. A phone photo, colours not edited.*
 

@@ -163,7 +163,7 @@ Od **22:00 do świtu cywilnego** po wybudzeniu widać tylko godzinę i datę, a 
 w tym samym kolorze, żeby oko nie traciło przyzwyczajenia do ciemności. O świcie cywilnym wracają normalne kolory.
 Bez danych pogodowych (brak godzin wschodu i zachodu) tryb nocny trwa jak dawniej od 22:00 do 6:00.
 
-<p align="center"><img src="docs/images/photos/noc-pelna.jpg" width="320" alt="Zdjęcie prawdziwego T-Rex 2 nocą: cała bursztynowa tarcza, wersja 1.6.8"></p>
+<p align="center"><img src="docs/images/photos/noc-pelna.jpg" width="320" alt="Zdjęcie prawdziwego T-Rex 2 wieczorem: cała bursztynowa tarcza od zmierzchu, wersja 1.12.5"></p>
 
 *Prawdziwy zegarek, 0:47 w nocy, po dotknięciu ekranu. Zdjęcie z telefonu, bez obróbki kolorów.*
 
