@@ -34,7 +34,7 @@ jobs:
           NAME="Trail-T-Rex2-${VERSION}"
           mkdir -p "dist/$NAME"
           cp -r README.md LICENSE NOTICE.md CHANGELOG.md Zainstaluj-Windows.bat Zainstaluj-macOS.command \
-            zainstaluj-linux.sh install faces "dist/$NAME/"
+            zainstaluj-linux.sh install faces apps "dist/$NAME/"
           mkdir -p "dist/$NAME/docs/images" && cp docs/images/*.png "dist/$NAME/docs/images/"
           cp docs/install.md docs/install.en.md docs/manual.md docs/manual.en.md "dist/$NAME/docs/"
           (cd dist && zip -qr "$NAME.zip" "$NAME")
@@ -47,6 +47,7 @@ jobs:
           for v in color mono; do
             (cd "faces/$v" && zeus build && cp dist/*.zab "../../dist/trail-$v.zab")
           done
+          (cd apps/pozycja && zeus build && cp dist/*.zab ../../dist/trail-pozycja.zab)
 
       - name: Store kit for watch-face sites (upload files, previews, texts)
         run: |

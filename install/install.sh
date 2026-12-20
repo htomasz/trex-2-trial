@@ -4,7 +4,7 @@
 # Co robi:
 #   1. pobiera Node.js do folderu ~/.trail-watchface (bez uprawnień administratora),
 #   2. instaluje tam narzędzie Zepp (zeus-cli),
-#   3. pyta o wersję tarczy (kolor / monochrom),
+#   3. pyta, co zainstalować: tarczę (kolor / monochrom) albo dodatek Trail Pozycja (pozycja GPS),
 #   4. uruchamia "zeus preview", które pokazuje kod QR do zeskanowania w aplikacji Zepp.
 #
 # Nic nie jest instalowane w systemie. Żeby wszystko usunąć, skasuj folder ~/.trail-watchface.
@@ -118,19 +118,23 @@ main() {
   if [ -n "${TRAIL_DRY_RUN:-}" ]; then  # used by CI: check the setup, skip the watch part
     info "node $(node -v), zeus-cli $(node -p "require('$TOOLS_DIR/zeus/node_modules/@zeppos/zeus-cli/package.json').version")"
     [ -f "$REPO_DIR/faces/color/app.json" ] && [ -f "$REPO_DIR/faces/mono/app.json" ] || fail "brak folderu faces/"
+    [ -f "$REPO_DIR/apps/pozycja/app.json" ] || fail "brak folderu apps/pozycja/"
     bold "Test instalatora OK"
     return 0
   fi
 
   echo
-  bold "Którą wersję tarczy zainstalować?"
-  info "1) Kolor"
-  info "2) Monochrom"
-  local choice variant
-  read -r -p "  Wpisz 1 lub 2 i naciśnij Enter [1]: " choice </dev/tty || choice=1
+  bold "Co zainstalować?"
+  info "1) Tarcza Trail – kolor"
+  info "2) Tarcza Trail – monochrom"
+  info "3) Trail Pozycja – dodatek: pozycja GPS dużymi cyframi (guzik z pinezką na stronie TEREN)"
+  info "   Dodatek instaluje się osobno, po tarczy: uruchom instalator drugi raz i wybierz 3."
+  local choice dir
+  read -r -p "  Wpisz 1, 2 lub 3 i naciśnij Enter [1]: " choice </dev/tty || choice=1
   case "${choice:-1}" in
-    2) variant=mono ;;
-    *) variant=color ;;
+    2) dir=faces/mono ;;
+    3) dir=apps/pozycja ;;
+    *) dir=faces/color ;;
   esac
 
   echo
@@ -143,7 +147,7 @@ main() {
   echo
   read -r -p "  Naciśnij Enter, żeby kontynuować… " _ </dev/tty || true
 
-  cd "$REPO_DIR/faces/$variant"
+  cd "$REPO_DIR/$dir"
   "$zeus" preview
 }
 

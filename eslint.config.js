@@ -23,6 +23,15 @@ export default [
     languageOptions: { ecmaVersion: 2020, sourceType: 'script', globals: zeppGlobals }
   },
   {
+    // the Trail Pozycja mini app: API 2.1 modules (@zos/*)
+    files: ['apps/**/*.js'],
+    languageOptions: {
+      ecmaVersion: 2020,
+      sourceType: 'module',
+      globals: { App: 'readonly', Page: 'readonly', console: 'readonly', setInterval: 'readonly', clearInterval: 'readonly' }
+    }
+  },
+  {
     files: ['tools/**/*.mjs', 'test/**/*.js', 'eslint.config.js'],
     languageOptions: { ecmaVersion: 2023, sourceType: 'module', globals: globals.node }
   }

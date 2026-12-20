@@ -94,10 +94,13 @@ Instalator potrzebuje programów `curl` i `tar`. Prawie każdy Linux je ma; jeś
 
 ## 4. Wybierz wersję i zaloguj się
 
-1. Instalator zapyta: **1 – kolor**, **2 – monochrom**. Wpisz cyfrę i naciśnij **Enter**.
+1. Instalator zapyta: **1 – kolor**, **2 – monochrom**, **3 – Trail Pozycja**. Wpisz cyfrę i naciśnij **Enter**.
    - **Kolor:** kolorowe ikony i strzałki (np. pomarańczowa strzałka burzy, czerwone serce).
    - **Monochrom:** wszystko w ciepłej bieli, spokojniejsze.
    Obie mają te same funkcje i ten sam bursztynowy tryb nocny. Zawsze możesz zainstalować drugą później.
+   - **Trail Pozycja** (dodatek, nieobowiązkowy): mała aplikacja z Twoją pozycją GPS dużymi cyframi, otwierana
+     pinezką na stronie TEREN ([co robi](manual.md#pozycja-gps-trail-pozycja)). Najpierw zainstaluj tarczę (1 albo 2),
+     a potem **uruchom instalator jeszcze raz**, wybierz **3** i zeskanuj drugi kod QR (kroki 4 i 5).
 2. Instalator pokaże krótką listę przypomnień. Naciśnij **Enter**.
 3. Za pierwszym razem otworzy się **przeglądarka** ze stroną logowania Zepp. Zaloguj się **tym samym kontem**
    co w aplikacji Zepp w telefonie. Jeśli pojawi się pytanie o urządzenie, wybierz **T-Rex 2**.
@@ -127,6 +130,7 @@ około 6 godzinach noszenia. Dlaczego, wyjaśnia [instrukcja obsługi](manual.md
 1. Pobierz nową paczkę ze strony **[najnowszego wydania](https://github.com/htomasz/trex-2-trial/releases/latest)**
    i rozpakuj ją (krok 2).
 2. Uruchom instalator z nowego folderu (krok 3), wybierz wersję i zeskanuj nowy kod QR (kroki 4 i 5).
+   Jeśli masz dodatek Trail Pozycja, zaktualizuj go tak samo (wybierz **3**).
 3. Sprawdź numer wersji przy literze S.
 
 Starej wersji nie trzeba usuwać: nowa ją zastępuje. Tryb dewelopera zostaje włączony, a logowanie zwykle też jest zapamiętane.

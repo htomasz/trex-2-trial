@@ -128,13 +128,13 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
   build:
-    name: Zepp build (${{ matrix.variant }})
+    name: Zepp build (${{ matrix.dir }})
     runs-on: ubuntu-latest
     # Zepp's build tool talks to Zepp servers; keep it informative, not blocking.
     continue-on-error: true
     strategy:
       matrix:
-        variant: [color, mono]
+        dir: [faces/color, faces/mono, apps/pozycja]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -144,10 +144,10 @@ jobs:
           node-version: 22
       - run: npm install -g @zeppos/zeus-cli@${{ env.ZEUS_CLI_VERSION }}
       - name: zeus build
-        working-directory: faces/${{ matrix.variant }}
+        working-directory: ${{ matrix.dir }}
         run: zeus build
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: trail-${{ matrix.variant }}-zab
-          path: faces/${{ matrix.variant }}/dist/*.zab
+          name: trail-${{ strategy.job-index }}-zab
+          path: ${{ matrix.dir }}/dist/*.zab
           if-no-files-found: warn

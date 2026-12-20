@@ -549,7 +549,7 @@ for (const variant of VARIANTS) {
     assert.deepEqual(lines.filter((t) => ['sb', 'nd', 'pn'].includes(t)), ['sb', 'nd', 'pn'], 'today is Saturday: 3 days')
     assert.ok(lines.includes('1°/-4°') && lines.includes('2°/-6°') && lines.includes('4°/-1°'), 'high/low for 3 days')
     const icons = sim.widgets.filter((w) => w.type === 'W.BUTTON' && w.visible && w.opts.w === 56)
-    assert.deepEqual(icons.map((w) => w.opts.normal_src.replace('night/', '')), ['b_start.png', 'b_torch.png', 'b_diag.png'])
+    assert.deepEqual(icons.map((w) => w.opts.normal_src.replace('night/', '')), ['b_start.png', 'b_torch.png', 'b_diag.png', 'b_pos.png'])
     assert.ok(icons.every((w) => w.opts.text === ''), 'icon buttons have no text, so nothing can scroll')
     assert.ok(lines.includes('SpO2') && !lines.includes('stres'), 'SpO2 label; no stress since 1.10.0')
     const system = sim.widgets.filter((w) => w.type === 'W.TEXT_IMG' && w.visible && ['D.SPO2', 'D.STRESS'].includes(w.opts.type))
@@ -573,7 +573,12 @@ for (const variant of VARIANTS) {
     assert.deepEqual({ ...sim.screen }, { brightness: 40, auto: true, keepOn: 0 })
     assert.equal(texts().length, 0)
     at(20, 200).opts.click_func()
-    at(227, 400).opts.click_func()
+    at(268, 414).opts.click_func() // the pin: opens the Trail Pozycja mini app and closes TEREN
+    assert.deepEqual(sim.launched, ['1085519/page/index'], 'the position app, by its app id')
+    assert.equal(texts().length, 0, 'TEREN closed')
+    sim.launched.length = 0
+    at(20, 200).opts.click_func()
+    at(186, 414).opts.click_func()
     const diag = texts()
     assert.equal(diag[0], 'DIAGNOSTYKA')
     assert.ok(diag.includes('czujnik 1009.4 · wys. 412 m'), diag.join(' | '))
@@ -816,7 +821,7 @@ test('TEREN, diagnostics and flashlight texts never scroll (cut with "…" inste
   const tap = (x, y) => sim.widgets.filter((w) => w.type === 'W.BUTTON' && w.visible &&
     w.opts.x <= x && x < w.opts.x + w.opts.w && w.opts.y <= y && y < w.opts.y + w.opts.h).at(-1).opts.click_func()
   tap(20, 200)
-  tap(227, 396) // diag.
+  tap(186, 414) // diag.
   tap(227, 227)
   tap(20, 200)
   tap(406, 196) // latarka

@@ -790,6 +790,17 @@ function isNight(hour) {
 /** Text that does not fit is cut with "…" instead of scrolling (the system default, hmUI.text_style.NONE, scrolls). */
 const STATIC = hmUI.text_style ? hmUI.text_style.ELLIPSIS : undefined
 
+/** The Trail Pozycja mini app (apps/pozycja), installed separately: GPS position in big digits. */
+const POSITION_APP_ID = 1085519
+
+function openPosition() {
+  try {
+    hmApp.startApp({ appid: POSITION_APP_ID, url: 'page/index', native: false })
+  } catch (e) {
+    console.log(`[trail] cannot open Trail Pozycja: ${e}`)
+  }
+}
+
 function openApp(url) {
   try {
     hmApp.startApp({ appid: 1, url, native: true })
@@ -1412,7 +1423,9 @@ WatchFace({
       // since 1.10.0 NIEBO opens from the sun under the moon on the face, so the flashlight takes the sun's place
       // opposite the flag (easy to find in the dark) and diagnostics sits alone at the bottom
       t.flashlight = button(378, 168, 'b_torch.png', openTorch)()
-      t.diag = button(199, 386, 'b_diag.png', () => { closeTerrain(); openDiagnostics() })()
+      // 1.11.0: diagnostics and the position pin share the bottom row (the pin opens the Trail Pozycja app)
+      t.diag = button(158, 386, 'b_diag.png', () => { closeTerrain(); openDiagnostics() })()
+      t.pos = button(240, 386, 'b_pos.png', () => { closeTerrain(); openPosition() })()
       return t
     }
 

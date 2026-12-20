@@ -1,0 +1,57 @@
+{
+  "configVersion": "v2",
+  "app": {
+    "appId": 1085519,
+    "appName": "Trail Pozycja",
+    "appType": "app",
+    "version": {
+      "code": 11100,
+      "name": "1.11.0"
+    },
+    "icon": "icon.png",
+    "vender": "htomasz",
+    "description": "GPS position in big digits for the Trail watch face (Amazfit T-Rex 2)"
+  },
+  "permissions": [
+    "device:os.geolocation"
+  ],
+  "runtime": {
+    "apiVersion": {
+      "compatible": "2.1",
+      "target": "2.1",
+      "minVersion": "2.1.0"
+    }
+  },
+  "i18n": {
+    "en-US": {
+      "appName": "Trail Position"
+    },
+    "pl-PL": {
+      "appName": "Trail Pozycja"
+    }
+  },
+  "defaultLanguage": "en-US",
+  "debug": false,
+  "targets": {
+    "trex2": {
+      "module": {
+        "page": {
+          "pages": [
+            "page/index"
+          ]
+        }
+      },
+      "platforms": [
+        {
+          "name": "trex2",
+          "deviceSource": 418
+        },
+        {
+          "name": "trex2-w",
+          "deviceSource": 419
+        }
+      ],
+      "designWidth": 454
+    }
+  }
+}

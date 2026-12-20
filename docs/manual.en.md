@@ -24,6 +24,7 @@ Installing and updating: [step-by-step installation guide](install.en.md).
 - [FAQ](#faq)
 - [TEREN page](#teren-page)
 - [NIEBO page](#niebo-page)
+- [GPS position (Trail Pozycja)](#gps-position-trail-pozycja)
 - [Diagnostics](#diagnostics)
 - [Troubleshooting](#troubleshooting)
 
@@ -285,7 +286,8 @@ Buttons (icons only, no text, so nothing can scroll):
 | --- | --- |
 | flag (left) | Empty flag in a thin ring = no trip. Full bright disc with a black flag = trip on. **Start a trip**: saves the start time and shows `zawracaj o …`. After dusk it shows `po zmierzchu` (after dusk: the turnaround is for daytime). A second tap ends the trip. A start from an earlier day is dropped. Step by step: [Flag](#flag-turn-back-before-dark). |
 | flashlight (right) | A white screen at full brightness for 2 minutes (a watch face cannot open the system flashlight, so it draws its own). The **SOS** button flashes the screen `··· — — — ···` in Morse timing until you tap. A tap turns it off and restores your brightness; it also goes off with the screen. Picture: [flashlight.png](images/flashlight.png). |
-| “i” (bottom centre) | Opens [diagnostics](#diagnostics). |
+| “i” (bottom left) | Opens [diagnostics](#diagnostics). |
+| pin (bottom right) | Opens the **Trail Pozycja** add-on: your GPS position in big digits. The add-on is installed separately, see [GPS position](#gps-position-trail-pozycja). |
 
 At night (from civil dusk) the page is amber like the whole face.
 
@@ -341,6 +343,38 @@ approximate position (from sunrise and sunset, see 7), without GPS.
 | `dziś najwyżej 1245 m` | Highest altitude today, as the watch gives it (negative = altitude not calibrated, see Troubleshooting). |
 
 The page has no buttons: a tap anywhere closes it (back to the face). It also closes when the screen turns off.
+
+## GPS position (Trail Pozycja)
+
+<p align="center"><img src="images/en-position.png" width="660" alt="Trail Pozycja: searching GPS with dashes instead of digits, a confirmed GPS position in big digits, the last position with its time and a REFRESH button"></p>
+
+On the TEREN page tap the **pin** (bottom right). A small app, **Trail Pozycja** (Trail Position), shows where you are:
+latitude and longitude in big digits, and below the same in degrees, minutes and seconds. You can read it out to
+rescuers on the phone (**112**).
+
+Step by step:
+
+1. **SEARCHING GPS…** – dashes instead of digits. Go under open sky (away from walls, dense forest, ravines). The time
+   it has been searching is shown. The screen stays on.
+2. **GPS POSITION** (green title, white digits) – the position is **confirmed**: the watch gave 3 valid readings in a
+   row, no more than 50 m apart. Only then do the digits appear. One bad reading starts the count again, so the screen
+   never shows a guessed position.
+3. **LAST POSITION** – one minute after the fix (or when the watch loses the signal) GPS turns off to save battery. The
+   last confirmed position stays with its time (`at 16:05`). **REFRESH** searches again.
+4. **NO GPS** – after 3 minutes without a signal the app stops searching. **SEARCH** tries again.
+
+Good to know:
+
+- The app **sends nothing**: it needs no phone and no signal. The watch cannot send a text message by itself (Zepp OS
+  gives no access to it), so you read the position out or type it into a message on your phone.
+- GPS runs only while the app is open, at most about 4 minutes. Leaving the app always turns it off. The face itself
+  never turns GPS on.
+- The watch does not report accuracy in metres, so the app does not show it. Under open sky GPS is usually a few
+  metres off.
+- Trail Pozycja is a separate app (a watch face cannot read GPS), so it is installed separately: run the installer a
+  second time and choose **3**, see [installation](install.en.md). Without it the pin does nothing. The app is also in
+  the watch's app list.
+- Texts are in Polish when the watch is set to Polish; in every other language in English.
 
 ## Diagnostics
 

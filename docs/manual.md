@@ -23,6 +23,7 @@ Instalacja i aktualizacja: [instrukcja instalacji krok po kroku](install.md).
 - [Najczęstsze pytania](#najczęstsze-pytania)
 - [Strona TEREN](#strona-teren)
 - [Strona NIEBO](#strona-niebo)
+- [Pozycja GPS (Trail Pozycja)](#pozycja-gps-trail-pozycja)
 - [Diagnostyka](#diagnostyka)
 - [Rozwiązywanie problemów](#rozwiązywanie-problemów)
 
@@ -279,7 +280,8 @@ Przyciski (same ikony, bez napisów, żeby nic się nie przewijało):
 | --- | --- |
 | flaga (z lewej) | Pusta flaga w cienkim kółku = wyprawa wyłączona. Pełne jasne koło z czarną flagą = wyprawa trwa. **Start wyprawy**: zapisuje godzinę wyjścia i pokazuje `zawracaj o …`. Po zmierzchu pokazuje `po zmierzchu` (zawracanie liczy się tylko w dzień). Drugie dotknięcie kończy wyprawę. Start z poprzedniego dnia sam znika. Krok po kroku: [Flaga](#flaga-zawracanie-przed-zmrokiem). |
 | latarka (z prawej) | Biały ekran na pełnej jasności przez 2 minuty (tarcza nie może otworzyć systemowej latarki, więc rysuje własną). Przycisk **SOS** miga ekranem `··· — — — ···` w rytmie alfabetu Morse'a, aż dotkniesz ekranu. Dotknięcie gasi latarkę i przywraca Twoją jasność; gaśnie też razem z ekranem. Obrazek: [flashlight.png](images/flashlight.png). |
-| „i” (na dole, na środku) | Otwiera [diagnostykę](#diagnostyka). |
+| „i” (na dole, z lewej) | Otwiera [diagnostykę](#diagnostyka). |
+| pinezka (na dole, z prawej) | Otwiera dodatek **Trail Pozycja**: Twoja pozycja GPS dużymi cyframi. Dodatek trzeba zainstalować osobno, patrz [Pozycja GPS](#pozycja-gps-trail-pozycja). |
 
 W nocy (od zmierzchu cywilnego) strona jest bursztynowa jak cała tarcza.
 
@@ -335,6 +337,39 @@ Otwierasz ją, dotykając słońca pod księżycem na tarczy (nr 18). Wszystko l
 | `dziś najwyżej 1245 m` | Najwyższa wysokość dzisiaj, tak jak podaje ją zegarek (ujemna = wysokość nieskalibrowana, patrz Rozwiązywanie problemów). |
 
 Strona nie ma przycisków: dotknięcie w dowolnym miejscu ją zamyka (wracasz do tarczy). Zamyka się też sama, gdy ekran zgaśnie.
+
+## Pozycja GPS (Trail Pozycja)
+
+<p align="center"><img src="images/position.png" width="660" alt="Trail Pozycja: szukam GPS z kreskami zamiast cyfr, potwierdzona pozycja GPS dużymi cyframi, ostatnia pozycja z godziną i przyciskiem ODŚWIEŻ"></p>
+
+Na stronie TEREN dotknij **pinezki** (na dole, z prawej). Otworzy się mała aplikacja **Trail Pozycja**, która pokazuje,
+gdzie jesteś: szerokość i długość geograficzną dużymi cyframi, a pod spodem to samo w stopniach, minutach i sekundach.
+Możesz ją przeczytać ratownikom przez telefon (**112**, w górach także GOPR/TOPR **985** lub **601 100 300**).
+
+Jak to działa, krok po kroku:
+
+1. **SZUKAM GPS…** – zamiast cyfr są kreski. Wyjdź na otwarte niebo (z dala od ścian, gęstego lasu, wąwozu). Obok widać,
+   jak długo już szuka. Ekran sam nie gaśnie.
+2. **POZYCJA GPS** (zielony napis, białe cyfry) – pozycja jest **potwierdzona**: zegarek podał 3 ważne odczyty pod rząd,
+   nie dalej niż 50 m od siebie. Dopiero wtedy pokazują się cyfry. Jeden zły odczyt liczy wszystko od nowa, więc na
+   ekranie nigdy nie ma zgadywanej pozycji.
+3. **OSTATNIA POZYCJA** – po minucie od potwierdzenia (albo gdy zegarek zgubi sygnał) GPS się wyłącza, żeby oszczędzać
+   baterię. Na ekranie zostaje ostatnia potwierdzona pozycja z godziną (`z godz. 16:05`). **ODŚWIEŻ** szuka od nowa.
+4. **BRAK GPS** – po 3 minutach bez sygnału aplikacja przestaje szukać. **SZUKAJ** próbuje jeszcze raz.
+
+Co warto wiedzieć:
+
+- Aplikacja **niczego nie wysyła**: nie potrzebuje telefonu ani zasięgu. Zegarek nie umie sam wysłać SMS-a
+  (Zepp OS nie daje do tego dostępu), dlatego pozycję podajesz głosem albo przepisujesz do SMS-a w telefonie.
+- GPS działa tylko wtedy, gdy aplikacja jest otwarta, najwyżej około 4 minut. Wyjście z aplikacji zawsze go wyłącza.
+  Tarcza sama nigdy nie włącza GPS.
+- Zegarek nie podaje dokładności w metrach, więc aplikacja jej nie pokazuje. Pod gołym niebem GPS zwykle myli się
+  o kilka metrów.
+- Trail Pozycja to osobna aplikacja (tarcza nie może sama czytać GPS-u), więc instaluje się ją osobno: uruchom
+  instalator drugi raz i wybierz **3**, patrz [instalacja](install.md#4-wybierz-wersję-i-zaloguj-się). Bez niej pinezka
+  nic nie robi. Aplikację znajdziesz też na liście aplikacji zegarka.
+- Napisy są po polsku, gdy zegarek jest ustawiony na polski; w każdym innym języku po angielsku
+  ([wygląd po angielsku](images/en-position.png)).
 
 ## Diagnostyka
 

@@ -42,7 +42,7 @@ Details in the [user manual](docs/manual.en.md#what-is-on-the-face).
 | 5 | UV, after dusk tonight's low (snowflake = frost) | Weather |
 | 6 | Humidity | Weather |
 | 7 | Until civil dusk, at night until civil dawn | Sun and moon |
-| 8 | Moon phase | TEREN page (24 h pressure, light until, turnaround, 3-day forecast, buttons: flag, flashlight with SOS, diagnostics) |
+| 8 | Moon phase | TEREN page (24 h pressure, light until, turnaround, 3-day forecast, buttons: flag, flashlight with SOS, diagnostics, a pin with the GPS position) |
 | 9 | Hours | Alarm |
 | 10 | Minutes | Countdown timer |
 | 11 | Next alarm (hour above minutes) | |
@@ -75,7 +75,11 @@ The labels on the watch are in Polish (`dni` = days); everything else is numbers
   The face calculates this itself from the sunrise and sunset in the watch's weather data (sync with the phone now and then).
 - **TEREN page** (Polish for terrain). Tap the moon phase: a 24-hour pressure chart (one bar per hour), “jasno do 16:14”
   (light until), **“zawracaj o 13:47”** (turn back by, to be back before dusk) after a tap on the start flag, a 3-day
-  forecast, SpO2. Round buttons: trip start, a flashlight (with Morse **SOS**) and diagnostics.
+  forecast, SpO2. Round buttons: trip start, a flashlight (with Morse **SOS**), diagnostics and a pin.
+- **GPS position** (the Trail Pozycja add-on, installed separately): the pin on the TEREN page shows your coordinates in
+  big digits, only after a confirmed GPS fix, to read out to rescuers. GPS runs only while the app is open; it sends
+  nothing. [More](docs/manual.en.md#gps-position-trail-pozycja).
+  <img src="docs/images/en-position.png" width="480" alt="Trail Pozycja: searching GPS, GPS position, last position">
 - **NIEBO page** (sky). Sun direction on a dial and in degrees, where it sets, shadow direction, solar noon (sun due south), how much of
   the moon is lit and whether the night will be dark, the sun's height (in fists), Polaris at night, climb and descent of the day.
   Open it with the sun under the moon on the face.

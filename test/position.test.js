@@ -1,0 +1,154 @@
+// Trail Pozycja (apps/pozycja): the mini app that shows the GPS position. Its logic is plain JS (page/gps.js).
+import { test, describe } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { NEED, SEARCH_S, KEEP_S, valid, degrees, metres, start, step, decimal, dms, screen, STR } from '../apps/pozycja/page/gps.js'
+
+const root = join(import.meta.dirname, '..')
+const read = (p) => readFileSync(join(root, p), 'utf8')
+const KRK = [50.06142, 19.93721]
+
+/** Feeds readings once a second from t0; each is [status, lat, lon]. */
+function run(readings, t0 = 1000) {
+  let s = start(t0)
+  readings.forEach((r, i) => { s = step(s, t0 + i + 1, ...r) })
+  return s
+}
+
+describe('valid', () => {
+  test('only status A with real coordinates', () => {
+    assert.equal(valid('A', ...KRK), true)
+    assert.equal(valid('V', ...KRK), false)
+    assert.equal(valid('A', null, null), false)
+    assert.equal(valid('A', NaN, 19), false)
+    assert.equal(valid('A', 91, 19), false)
+    assert.equal(valid('A', 50, 181), false)
+    assert.equal(valid('A', 0, 0), false, 'the empty 0,0 is not a position')
+    assert.equal(valid('A', -33.86, 151.2), true, 'south and east')
+  })
+})
+
+describe('degrees', () => {
+  test('a number stays, a DMS object is converted', () => {
+    assert.equal(degrees(50.5), 50.5)
+    assert.ok(Math.abs(degrees({ direction: 'N', degrees: 50, minutes: 3, seconds: 41.1 }) - 50.06142) < 1e-4)
+    assert.ok(degrees({ direction: 'W', degrees: 3, minutes: 30, seconds: 0 }) === -3.5)
+    assert.equal(degrees(undefined), null)
+    assert.equal(degrees({}), null)
+  })
+})
+
+describe('fix gate: send nothing, show nothing until the fix is confirmed', () => {
+  test(`needs ${NEED} valid readings in a row`, () => {
+    const s = run([['A', ...KRK], ['A', ...KRK]])
+    assert.equal(s.phase, 'search')
+    assert.equal(s.fix, null)
+    const f = run([['A', ...KRK], ['A', ...KRK], ['A', ...KRK]])
+    assert.equal(f.phase, 'fix')
+    assert.deepEqual(f.fix, { lat: KRK[0], lon: KRK[1] })
+  })
+  test('one invalid reading starts the count again', () => {
+    const s = run([['A', ...KRK], ['A', ...KRK], ['V', 0, 0], ['A', ...KRK], ['A', ...KRK]])
+    assert.equal(s.phase, 'search')
+    assert.equal(run([['A', ...KRK], ['A', ...KRK], ['V', 0, 0], ['A', ...KRK], ['A', ...KRK], ['A', ...KRK]]).phase, 'fix')
+  })
+  test('readings that jump apart do not count as one fix', () => {
+    const far = [KRK[0] + 0.01, KRK[1]] // about 1.1 km north
+    assert.equal(run([['A', ...KRK], ['A', ...KRK], ['A', ...far]]).phase, 'search')
+    assert.ok(metres({ lat: KRK[0], lon: KRK[1] }, { lat: far[0], lon: far[1] }) > 1000)
+    assert.ok(metres({ lat: 50, lon: 20 }, { lat: 50.0001, lon: 20 }) < 12, '0.0001° of latitude is about 11 m')
+  })
+  test(`gives up after ${SEARCH_S} s without a fix`, () => {
+    const s = run(Array.from({ length: SEARCH_S }, () => ['V', 0, 0]))
+    assert.equal(s.phase, 'none')
+    assert.equal(s.fix, null)
+  })
+  test(`after the fix: live for ${KEEP_S} s, then held (GPS off) with the last position`, () => {
+    const moving = Array.from({ length: NEED + KEEP_S }, (_, i) => ['A', KRK[0] + i * 0.00001, KRK[1]])
+    const s = run(moving)
+    assert.equal(s.phase, 'held')
+    assert.ok(Math.abs(s.fix.lat - (KRK[0] + (NEED + KEEP_S - 1) * 0.00001)) < 1e-9, 'the newest confirmed position')
+    assert.equal(step(s, 99999, 'A', 1, 1), s, 'held: nothing changes until ODŚWIEŻ')
+  })
+  test('a lost fix keeps the last confirmed position (held), never a guess', () => {
+    const s = run([['A', ...KRK], ['A', ...KRK], ['A', ...KRK], ['V', 0, 0]])
+    assert.equal(s.phase, 'held')
+    assert.deepEqual(s.fix, { lat: KRK[0], lon: KRK[1] })
+  })
+})
+
+describe('formats', () => {
+  test('decimal degrees, 5 places, letter first', () => {
+    assert.equal(decimal(50.061424, 'N', 'S'), 'N 50.06142°')
+    assert.equal(decimal(-3.5, 'E', 'W'), 'W 3.50000°')
+  })
+  test('degrees, minutes, seconds', () => {
+    assert.equal(dms(50.06142, 'N', 'S'), '50°03\'41.1"N')
+    assert.equal(dms(19.93721, 'E', 'W'), '19°56\'14.0"E')
+    assert.equal(dms(-0.5, 'E', 'W'), '0°30\'00.0"W')
+    assert.equal(dms(49.9999999, 'N', 'S'), '50°00\'00.0"N', 'rounding carries over')
+  })
+})
+
+describe('screen', () => {
+  test('searching: dashes, no button, the waiting time', () => {
+    const v = screen(start(1000), 1042, 'pl', null)
+    assert.equal(v.title, 'SZUKAM GPS…')
+    assert.equal(v.ready, false)
+    assert.equal(v.lat, '-- . -----°')
+    assert.equal(v.button, null)
+    assert.equal(v.info, 'wyjdź na otwarte niebo · 0:42')
+  })
+  test('fix, held and none', () => {
+    const f = run([['A', ...KRK], ['A', ...KRK], ['A', ...KRK]])
+    const v = screen(f, 1004, 'pl', { hour: 16, minute: 5 })
+    assert.equal(v.title, 'POZYCJA GPS')
+    assert.equal(v.lat, 'N 50.06142°')
+    assert.equal(v.lon, 'E 19.93721°')
+    assert.equal(v.dms, '50°03\'41.1"N  19°56\'14.0"E')
+    assert.equal(v.info, 'podaj ratownikom · 112')
+    const h = screen({ ...f, phase: 'held' }, 1100, 'pl', { hour: 16, minute: 5 })
+    assert.equal(h.title, 'OSTATNIA POZYCJA')
+    assert.equal(h.info, 'z godz. 16:05 · 112')
+    assert.equal(h.button, 'ODŚWIEŻ')
+    const n = screen({ ...start(0), phase: 'none' }, 200, 'en', null)
+    assert.deepEqual([n.title, n.info, n.button, n.ready], ['NO GPS', 'no position found', 'SEARCH', false])
+  })
+  test('the same texts in Polish and English, short enough for the screen', () => {
+    assert.deepEqual(Object.keys(STR.pl).sort(), Object.keys(STR.en).sort())
+    const f = run([['A', -33.85678, -151.21529], ['A', -33.85678, -151.21529], ['A', -33.85678, -151.21529]])
+    const v = screen(f, 0, 'pl', null)
+    // the watch's system font: at most ~0.57 em per character; rows are 414 px wide
+    for (const [line, size] of [[v.lat, 48], [v.lon, 48], [v.dms, 24], [`${STR.pl.sky} · 2:59`, 22], [STR.en.search, 30]]) {
+      assert.ok(line.length * size * 0.57 <= 414, `${line} fits`)
+    }
+  })
+})
+
+describe('mini app files', () => {
+  const app = JSON.parse(read('apps/pozycja/app.json'))
+  const pkg = JSON.parse(read('package.json'))
+  test('app.json: own id, the version of the face, only the GPS permission, T-Rex 2 only, API 2.1', () => {
+    assert.equal(app.app.appType, 'app')
+    assert.equal(app.app.appId, 1085519)
+    assert.match(read('src/watchface/index.js'), /POSITION_APP_ID = 1085519/, 'the face opens this id')
+    assert.equal(app.app.version.name, pkg.version)
+    assert.deepEqual(app.permissions, ['device:os.geolocation'])
+    assert.equal(app.runtime.apiVersion.minVersion, '2.1.0', 'Geolocation starts at API 2.1 (T-Rex 2 has 2.1)')
+    assert.deepEqual(app.targets.trex2.platforms.map((p) => p.deviceSource).sort(), [418, 419])
+    assert.deepEqual(app.targets.trex2.module.page.pages, ['page/index'])
+  })
+  test('the page uses only APIs from level 2.1 or older and always stops GPS', () => {
+    const src = read('apps/pozycja/page/index.js')
+    const imports = [...src.matchAll(/import \{([^}]+)\} from '(@zos\/[a-z]+)'/g)].map((m) => `${m[2]}:${m[1].trim()}`)
+    assert.deepEqual(imports, [
+      '@zos/ui:createWidget, widget, align, prop, text_style',
+      '@zos/sensor:Geolocation, Time',
+      '@zos/settings:getLanguage',
+      '@zos/display:setPageBrightTime'
+    ])
+    assert.match(src, /onDestroy\(\) \{\s*stopGps\(\)/, 'leaving the app turns GPS off')
+    assert.ok(!/fetch|messaging|@zos\/ble/.test(src), 'nothing is sent anywhere')
+  })
+})

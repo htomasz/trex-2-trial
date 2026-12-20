@@ -63,6 +63,7 @@ so the day and night faces are the same code. `setMode()` only toggles visibilit
 | Amber night face (its widgets + its 13 tap zones) | Built only on the first night tap, not at start; its tap zones are created after it, so they stay on top |
 | NIEBO page | Built on the first tap of the sun under the moon (since 1.10.0), like TEREN; sun position on every opening, tonight's darkness once a day (cached), climb from the saved state |
 | Flashlight SOS | A 250 ms timer only while SOS runs; stopped on tap, screen off or wake |
+| GPS (Trail Pozycja) | Never from the face. The separate app (`apps/pozycja`) runs GPS and a 1 s timer only while it is open: at most 3 min searching + 1 min after the fix, then both stop; `onDestroy` always stops them |
 | TEREN page | Built on the first tap of the moon phase, filled on each opening, hidden on the next wake; rebuilt when the amber face is built later or the mode changes, so it stays on top and in the right colours |
 | Diagnostics screen (12 widgets) | Built on the first tap of the TEREN page's diag. button, filled on each opening, hidden on the next wake; rebuilt if the amber face is built later, so it stays on top |
 | Visibility of all widgets | Only when the mode changes (day, night, amber); a wake in the same mode skips it |
@@ -161,7 +162,7 @@ Tests compare these with the values above (`test/watchface.test.js`, *sky*).
   the moon altitude every 10 min from civil dusk to civil dawn; under 25 % lit counts as dark.
 - **Climb**: `climbStep` keeps `history.c = {day, up, down, max, ref}` and counts a change only when it reaches
   `CLIMB_STEP_M` (5 m) from the last counted point; a new day starts at 0. Saved only when it changes.
-- **Buttons** are 56 × 56 `BUTTON`s with pictures only (`b_start` / `b_start_on`: two buttons in one place, only the one for the current trip state is shown, told apart by shape; `b_sky`, `b_torch`, `b_diag`, `b_sos`); NIEBO has none (a tap anywhere closes it): BUTTON
+- **Buttons** are 56 × 56 `BUTTON`s with pictures only (`b_start` / `b_start_on`: two buttons in one place, only the one for the current trip state is shown, told apart by shape; `b_sky`, `b_torch`, `b_diag`, `b_pos`, `b_sos`); NIEBO has none (a tap anywhere closes it): BUTTON
   text uses the system font, which is wider than Coda and scrolls when it does not fit.
 
 ## Zepp OS findings (tested on a real T-Rex 2)
@@ -218,3 +219,20 @@ so the screenshots in the docs are made from the shipped images.
 GitHub Actions are pinned to commit SHAs, workflows have least privilege, pull requests get a dependency review,
 releases ship `SHA256SUMS.txt` and a build provenance attestation, and the installers verify the pinned Node.js
 download with SHA-256 before unpacking it. See [SECURITY.md](https://github.com/htomasz/trex-2-trial/blob/main/SECURITY.md).
+
+## Trail Pozycja (apps/pozycja)
+
+A watch face on Zepp OS cannot read GPS (the face uses the API 1.0 globals, which have no geolocation) and has no
+side service, so the position is a separate mini app with its own id (`1085519`), API 2.1 (`@zos/*` modules, the
+level of the T-Rex 2) and one permission, `device:os.geolocation`. The TEREN pin opens it with
+`hmApp.startApp({ appid: 1085519, url: 'page/index', native: false })`.
+
+- `page/gps.js`: plain logic, no Zepp imports, tested in `test/position.test.js`. The watch reports only `A` (valid) /
+  `V`; a fix counts as confirmed after `NEED` = 3 valid readings in a row within `AGREE_M` = 50 m. Phases
+  `search` → `fix` → `held` (GPS off, last confirmed position and its time) or `none` (gave up after `SEARCH_S`).
+- `page/index.js`: five centred `TEXT` rows and one `BUTTON` (ODŚWIEŻ / SZUKAJ), a 1 s `setInterval` polling
+  `getStatus()`, `setPageBrightTime` so the screen stays on while it searches.
+- Nothing is sent: Zepp OS gives no SMS access, and a side service could only reach the internet (paid SMS gateway or a
+  chat bot), which needs mobile data that is often missing where it matters.
+- `tools/sync-faces.mjs` keeps its version equal to `package.json`; `tools/preview_position.py` renders the docs images
+  from `gps.js`.

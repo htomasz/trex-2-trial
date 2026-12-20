@@ -2,6 +2,7 @@
 // Builds the two Zepp OS projects in faces/ (color, mono) from src/.
 // - prepends the generated LAYOUT (tools/layout.json) to the watch-face code
 // - writes app.json with the right id, name and version for each variant
+// - keeps the version of the Trail Pozycja mini app (apps/pozycja/app.json) the same as the face's
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -36,3 +37,9 @@ for (const [variant, meta] of Object.entries(VARIANTS)) {
   writeFileSync(join(dir, 'app.json'), JSON.stringify(app, null, 2) + '\n')
   console.log(`faces/${variant}: ${meta.name} ${pkg.version}`)
 }
+
+const posPath = join(root, 'apps', 'pozycja', 'app.json')
+const pos = JSON.parse(readFileSync(posPath, 'utf8'))
+pos.app.version = { code: major * 10000 + minor * 100 + patch, name: pkg.version }
+writeFileSync(posPath, JSON.stringify(pos, null, 2) + '\n')
+console.log(`apps/pozycja: ${pos.app.appName} ${pkg.version}`)

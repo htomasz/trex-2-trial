@@ -42,7 +42,7 @@ Szczegóły w [instrukcji obsługi](docs/manual.md#co-jest-na-tarczy).
 | 5 | UV, po zmierzchu najniższa temperatura nocy (płatek śniegu = przymrozek) | Pogoda |
 | 6 | Wilgotność | Pogoda |
 | 7 | Do zmierzchu cywilnego, w nocy do świtu | Słońce i księżyc |
-| 8 | Faza księżyca | Strona TEREN (ciśnienie 24 h, jasno do, zawracanie, pogoda na 3 dni, przyciski: flaga, latarka z SOS, diagnostyka) |
+| 8 | Faza księżyca | Strona TEREN (ciśnienie 24 h, jasno do, zawracanie, pogoda na 3 dni, przyciski: flaga, latarka z SOS, diagnostyka, pinezka z pozycją GPS) |
 | 9 | Godziny | Alarm |
 | 10 | Minuty | Odliczanie (timer) |
 | 11 | Najbliższy alarm (godzina nad minutami) | |
@@ -75,7 +75,11 @@ Szczegóły w [instrukcji obsługi](docs/manual.md#co-jest-na-tarczy).
   Tarcza liczy to sama z godzin wschodu i zachodu z danych pogodowych zegarka (wymaga połączenia z telefonem co jakiś czas).
 - **Strona TEREN.** Dotknij fazy księżyca: wykres ciśnienia z 24 godzin (słupek co godzinę), „jasno do 16:14”,
   **„zawracaj o 13:47”** po dotknięciu flagi na starcie (żeby wrócić przed zmierzchem), pogoda na 3 dni, SpO2.
-  Okrągłe przyciski: start wyprawy, latarka (z **SOS** alfabetem Morse'a) i diagnostyka.
+  Okrągłe przyciski: start wyprawy, latarka (z **SOS** alfabetem Morse'a), diagnostyka i pinezka.
+- **Pozycja GPS** (dodatek Trail Pozycja, instalowany osobno): pinezka na stronie TEREN pokazuje współrzędne dużymi
+  cyframi, dopiero po potwierdzonym sygnale GPS, do podania ratownikom. GPS działa tylko, gdy aplikacja jest otwarta;
+  niczego nie wysyła. [Więcej](docs/manual.md#pozycja-gps-trail-pozycja).
+  <img src="docs/images/position.png" width="480" alt="Trail Pozycja: szukam GPS, pozycja GPS, ostatnia pozycja">
 - **Strona NIEBO.** Kierunek słońca na tarczy kierunków i w stopniach, miejsce zachodu, kierunek cienia, południe słoneczne
   (słońce na S), oświetlenie księżyca i czy noc będzie ciemna, wysokość słońca (w pięściach), a nocą Gwiazda Polarna, przewyższenie dnia.
   Otwierasz ją słońcem pod księżycem na tarczy.

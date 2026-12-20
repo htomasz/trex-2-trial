@@ -113,7 +113,7 @@ export function simulate(variant = 'color', scene = 'day', { dataTypes, sensors 
       SysProGetChars: (k) => store.get(k),
       SysProSetChars: (k, v) => { calls.storageWrites++; store.set(k, v); return 0 }
     },
-    hmApp: { startApp: (o) => launched.push(o.url) },
+    hmApp: { startApp: (o) => launched.push(o.appid === 1 ? o.url : `${o.appid}/${o.url}`) },
     hmSetting: {
       getLanguage: () => language, // Zepp OS code: 9 = Polish, 2 = English (US)
       getBrightness: () => screen.brightness,

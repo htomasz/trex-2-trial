@@ -614,6 +614,10 @@ def face_assets(night_screen: bool) -> None:
     torch_rays = '<line x1="28" y1="16" x2="28" y2="10"/><line x1="21" y1="17" x2="17.5" y2="12"/><line x1="35" y1="17" x2="38.5" y2="12"/>'
     save_svg("b_torch.png", 56, 56, ring(GREY) + f'<g {stroke}>{torch_rays}<path d="M19,20 H37 L32.5,28.5 H23.5 Z"/>'
              '<rect x="23.5" y="28.5" width="9" height="16.5" rx="1.5"/><line x1="26.5" y1="34" x2="29.5" y2="34"/></g>')
+    # position: a map pin (opens the Trail Pozycja app, GPS position in big digits)
+    save_svg("b_pos.png", 56, 56, ring(GREY) + f'<path d="M28,43 C23,35.5 19.5,30.5 19.5,24.5 A8.5,8.5 0 0 1 36.5,24.5 '
+             f'C36.5,30.5 33,35.5 28,43 Z" fill="none" stroke="{SAND}" stroke-width="2.4" stroke-linejoin="round"/>'
+             f'<circle cx="28" cy="24.5" r="3.2" fill="{SAND}"/>')
     save_svg("b_diag.png", 56, 56, ring(GREY) + f'<circle cx="28" cy="18" r="2.4" fill="{SAND}"/>'
              f'<line x1="28" y1="25" x2="28" y2="39" stroke="{SAND}" stroke-width="3.2" stroke-linecap="round"/>')
     # NIEBO page: a compass dial with N E S W, the sun now and where it sets
@@ -721,9 +725,20 @@ def face_assets(night_screen: bool) -> None:
     layout_out["seconds"] = pos
 
 
+def position_app_icon() -> None:
+    """Icon of the Trail Pozycja mini app (apps/pozycja): the map pin on black, 248 x 248."""
+    global OUT
+    OUT = ROOT / "apps" / "pozycja" / "assets" / "trex2"
+    OUT.mkdir(parents=True, exist_ok=True)
+    save_svg("icon.png", 248, 248, '<circle cx="124" cy="124" r="122" fill="#000000" stroke="#8fb37a" stroke-width="4"/>'
+             '<path d="M124,200 C102,166 86,144 86,118 A38,38 0 0 1 162,118 C162,144 146,166 124,200 Z" fill="#8fb37a"/>'
+             '<circle cx="124" cy="118" r="14" fill="#000000"/>')
+
+
 if __name__ == "__main__":
     import sys
 
     os.chdir(ROOT)
     for v in (sys.argv[1:] or ["color", "mono"]):
         main(v)
+    position_app_icon()

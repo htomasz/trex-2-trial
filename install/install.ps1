@@ -3,7 +3,7 @@
 # Co robi:
 #   1. pobiera Node.js do folderu %LOCALAPPDATA%\trail-watchface (bez uprawnień administratora),
 #   2. instaluje tam narzędzie Zepp (zeus-cli),
-#   3. pyta o wersję tarczy (kolor / monochrom),
+#   3. pyta, co zainstalować: tarczę (kolor / monochrom) albo dodatek Trail Pozycja (pozycja GPS),
 #   4. uruchamia "zeus preview", które pokazuje kod QR do zeskanowania w aplikacji Zepp.
 #
 # Nic nie jest instalowane w systemie. Żeby wszystko usunąć, skasuj folder %LOCALAPPDATA%\trail-watchface.
@@ -97,15 +97,18 @@ if ($env:TRAIL_DRY_RUN) {
   foreach ($v in 'color', 'mono') {
     if (-not (Test-Path (Join-Path $RepoDir "faces\$v\app.json"))) { Fail 'brak folderu faces\' }
   }
+  if (-not (Test-Path (Join-Path $RepoDir 'apps\pozycja\app.json'))) { Fail 'brak folderu apps\pozycja\' }
   Title 'Test instalatora OK'
   exit 0
 }
 
-Title 'Którą wersję tarczy zainstalować?'
-Say '1) Kolor'
-Say '2) Monochrom'
-$choice = Read-Host '  Wpisz 1 lub 2 i naciśnij Enter [1]'
-$variant = if ($choice -eq '2') { 'mono' } else { 'color' }
+Title 'Co zainstalować?'
+Say '1) Tarcza Trail – kolor'
+Say '2) Tarcza Trail – monochrom'
+Say '3) Trail Pozycja – dodatek: pozycja GPS dużymi cyframi (guzik z pinezką na stronie TEREN)'
+Say '   Dodatek instaluje się osobno, po tarczy: uruchom instalator drugi raz i wybierz 3.'
+$choice = Read-Host '  Wpisz 1, 2 lub 3 i naciśnij Enter [1]'
+$dir = switch ($choice) { '2' { 'faces\mono' } '3' { 'apps\pozycja' } default { 'faces\color' } }
 
 Title 'Zanim zeskanujesz kod QR:'
 Say '• Zegarek musi być połączony z telefonem w aplikacji Zepp.'
@@ -115,5 +118,5 @@ Say '• Jeśli pojawi się pytanie o urządzenie, wybierz T-Rex 2.'
 Say '• Potem: Zepp → Profil → Ustawienia → Tryb dewelopera → Skanuj i zeskanuj kod QR z tego okna.'
 Read-Host '  Naciśnij Enter, żeby kontynuować' | Out-Null
 
-Set-Location (Join-Path $RepoDir "faces\$variant")
+Set-Location (Join-Path $RepoDir $dir)
 & $zeus preview

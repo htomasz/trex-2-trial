@@ -1,6 +1,6 @@
 {
   "name": "trex-2-trial",
-  "version": "1.10.2",
+  "version": "1.11.0",
   "private": true,
   "description": "Trail: outdoor watch face for Amazfit T-Rex 2 (Zepp OS), in colour and monochrome",
   "license": "MIT",
@@ -11,7 +11,7 @@
   "scripts": {
     "assets": "python3 tools/generate_assets.py",
     "sync": "node tools/sync-faces.mjs",
-    "preview": "python3 tools/preview.py",
+    "preview": "python3 tools/preview.py && python3 tools/preview_position.py",
     "build:faces": "npm run assets && npm run sync && npm run preview",
     "lint": "eslint .",
     "test": "node --test",

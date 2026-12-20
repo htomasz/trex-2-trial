@@ -6,6 +6,20 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.11.0] - 2026-12-20
+
+### Added
+- **Trail Pozycja** (`apps/pozycja`), a small add-on app (Zepp OS API 2.1) that shows the GPS position in big digits
+  (`N 50.06142°` / `E 19.93721°`, and degrees-minutes-seconds below) to read out to rescuers. The digits appear only
+  after a confirmed fix: 3 valid readings in a row, no more than 50 m apart (one bad reading starts again). GPS stops
+  1 minute after the fix or when the fix is lost (the last confirmed position stays, with its time, and **ODŚWIEŻ**
+  searches again), and after 3 minutes without a fix (**SZUKAJ**). Leaving the app always stops GPS. Nothing is sent
+  anywhere: Zepp OS gives apps no SMS access. Polish or English like the face.
+- TEREN: a pin button (bottom right) opens Trail Pozycja; the `i` (diagnostics) button moves left next to it.
+- Installers: a third choice, **3 – Trail Pozycja**. CI and releases build `apps/pozycja` too
+  (`trail-pozycja.zab`). Previews `docs/images/position.png` / `en-position.png` from the app's own logic
+  (`tools/preview_position.py`).
+
 ## [1.10.2] - 2026-12-07
 
 ### Changed
@@ -544,7 +558,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - One-click installers for Windows, macOS and Linux.
 - Asset generator, simulator-based tests, preview renderer and CI.
 
-[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.10.2...HEAD
+[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.11.0...HEAD
+[1.11.0]: https://github.com/htomasz/trex-2-trial/compare/v1.10.2...v1.11.0
 [1.10.2]: https://github.com/htomasz/trex-2-trial/compare/v1.10.1...v1.10.2
 [1.10.1]: https://github.com/htomasz/trex-2-trial/compare/v1.10.0...v1.10.1
 [1.10.0]: https://github.com/htomasz/trex-2-trial/compare/v1.9.12...v1.10.0

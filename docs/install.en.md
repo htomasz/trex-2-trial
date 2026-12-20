@@ -95,11 +95,14 @@ The installer needs `curl` and `tar`. Almost every Linux has them; if not, insta
 
 ## 4. Choose a version and sign in
 
-1. The installer asks **"Którą wersję tarczy zainstalować?"** (which version): **1 – Kolor** (colour),
-   **2 – Monochrom**. Type the number and press **Enter**.
+1. The installer asks **"Co zainstalować?"** (what to install): **1 – Kolor** (colour), **2 – Monochrom**,
+   **3 – Trail Pozycja**. Type the number and press **Enter**.
    - **Colour:** coloured icons and arrows (e.g. an orange storm arrow, a red heart).
    - **Monochrome:** everything in warm white, calmer.
    Both have the same features and the same amber night mode. You can install the other one later.
+   - **Trail Pozycja** (add-on, optional): a small app with your GPS position in big digits, opened with the pin on
+     the TEREN page ([what it does](manual.en.md#gps-position-trail-pozycja)). Install the face first (1 or 2), then
+     **run the installer again**, choose **3** and scan the second QR code (steps 4 and 5).
 2. It shows a short list of reminders ("Zanim zeskanujesz kod QR"). Press **Enter**.
 3. The first time a **browser** opens with the Zepp sign-in page. Sign in with the **same account** as in the Zepp
    app on your phone. If asked for a device, choose **T-Rex 2**.
@@ -129,6 +132,7 @@ The first hours: the pressure trend arrow appears after about 3 hours and the ba
 1. Download the new package from the **[latest release](https://github.com/htomasz/trex-2-trial/releases/latest)**
    and unzip it (step 2).
 2. Run the installer from the new folder (step 3), choose the version and scan the new QR code (steps 4 and 5).
+   If you have the Trail Pozycja add-on, update it the same way (choose **3**).
 3. Check the version number next to the S.
 
 You do not need to remove the old version: the new one replaces it. Developer mode stays on, and the sign-in is
