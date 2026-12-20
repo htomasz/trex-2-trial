@@ -45,6 +45,35 @@ function button(x, w, size) {
 
 const show = (w, on) => w.setProperty(prop.VISIBLE, on)
 
+/** The saved base, or null. Storage errors never stop the page (a missing or broken storage only loses the base). */
+function loadBase() {
+  try {
+    return readBase(localStorage.getItem(BASE_KEY, ''))
+  } catch (e) {
+    console.log(`[pozycja] cannot read the base: ${e}`)
+    return null
+  }
+}
+
+function saveBase(b) {
+  try {
+    localStorage.setItem(BASE_KEY, JSON.stringify(b))
+  } catch (e) {
+    console.log(`[pozycja] cannot save the base: ${e}`)
+  }
+}
+
+/** Shows an error on the screen instead of a black page, so a photo tells what went wrong. */
+function fail(where, e) {
+  console.log(`[pozycja] ${where}: ${e}`)
+  try {
+    createWidget(widget.TEXT, {
+      x: 40, y: 150, w: 374, h: 160, text: `${where}: ${e}`, text_size: 22, color: 0xff9800,
+      align_h: align.CENTER_H, align_v: align.CENTER_V, text_style: text_style.WRAP
+    })
+  } catch { /* nothing more to do */ }
+}
+
 /** One centred button, or two side by side; the ids are kept so a press knows what it was. */
 function setButtons(ids) {
   ui.ids = ids
@@ -66,7 +95,7 @@ function press(x) {
   if (id === 'renew') armed = true
   if ((id === 'save' || id === 'sure') && state.fix) {
     base = makeBase(state.fix, { day: clock.getDate(), month: clock.getMonth(), hour: clock.getHours(), minute: clock.getMinutes() })
-    localStorage.setItem(BASE_KEY, JSON.stringify(base))
+    saveBase(base)
     armed = false
   }
   draw()
@@ -97,6 +126,15 @@ function draw() {
 }
 
 function tick() {
+  try {
+    step1()
+  } catch (e) {
+    stopGps()
+    fail('gps', e)
+  }
+}
+
+function step1() {
   if (gps === null) return
   const now = seconds()
   const status = gps.getStatus()
@@ -130,8 +168,25 @@ function stopGps() {
 
 Page({
   build() {
-    lang = getLanguage() === POLISH ? 'pl' : 'en'
-    base = readBase(localStorage.getItem(BASE_KEY, ''))
+    try {
+      lang = getLanguage() === POLISH ? 'pl' : 'en'
+    } catch {
+      lang = 'en'
+    }
+    base = loadBase()
+    try {
+      buildPage()
+      startGps()
+    } catch (e) {
+      fail('build', e)
+    }
+  },
+  onDestroy() {
+    stopGps() // leaving the app always turns GPS off
+  }
+})
+
+function buildPage() {
     ui = {
       ids: [],
       title: text(64, 40, 30, GREY),
@@ -148,9 +203,4 @@ Page({
       left: button(62, 160, 26),
       right: button(232, 160, 26)
     }
-    startGps()
-  },
-  onDestroy() {
-    stopGps() // leaving the app always turns GPS off
-  }
-})
+}

@@ -6,6 +6,13 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.12.1] - 2026-12-20
+
+### Fixed
+- Trail Pozycja: a black screen on the watch after 1.12.0. The page now never stops on an error: reading or saving
+  the base cannot break it (the base is only lost), and any other error is written on the screen (orange text) instead
+  of leaving it black, so a photo shows the cause.
+
 ## [1.12.0] - 2026-12-20
 
 Survival review: what does not help in the field goes, what helps comes in.
