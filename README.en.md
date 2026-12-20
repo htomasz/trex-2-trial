@@ -165,7 +165,7 @@ Without weather data (no sunrise and sunset times) night mode runs from 22:00 to
 
 <p align="center"><img src="docs/images/photos/noc-pelna.jpg" width="320" alt="Photo of a real T-Rex 2 in the evening: the whole amber face from dusk, version 1.12.5"></p>
 
-*The real watch at 0:47 at night, after a tap. A phone photo, colours not edited.*
+*The real watch at 18:38 in the evening (after dusk, before 22:00), version 1.12.5: the full face right away, no tap. A phone photo, only cropped.*
 
 #### Why amber and not red
 

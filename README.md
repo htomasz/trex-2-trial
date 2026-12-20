@@ -165,7 +165,7 @@ Bez danych pogodowych (brak godzin wschodu i zachodu) tryb nocny trwa jak dawnie
 
 <p align="center"><img src="docs/images/photos/noc-pelna.jpg" width="320" alt="Zdjęcie prawdziwego T-Rex 2 wieczorem: cała bursztynowa tarcza od zmierzchu, wersja 1.12.5"></p>
 
-*Prawdziwy zegarek, 0:47 w nocy, po dotknięciu ekranu. Zdjęcie z telefonu, bez obróbki kolorów.*
+*Prawdziwy zegarek, 18:38 wieczorem (po zmierzchu, przed 22:00), wersja 1.12.5: cała tarcza od razu, bez dotykania. Zdjęcie z telefonu, tylko przycięte.*
 
 #### Dlaczego bursztyn, a nie czerwień
 
