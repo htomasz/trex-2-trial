@@ -6,6 +6,12 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.12.4] - 2026-12-20
+
+### Changed
+- TEREN and NIEBO keep the screen on while open (up to 60 s, `PAGE_ON_S`), so they do not go dark while you read.
+  Closing the page gives back the watch's own screen timeout at once.
+
 ## [1.12.3] - 2026-12-20
 
 ### Fixed

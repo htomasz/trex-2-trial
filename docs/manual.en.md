@@ -269,6 +269,8 @@ With large digits a full date does not fit between the sunrise and sunset times.
 
 **Tap the moon phase** (left of the hours). A tap anywhere outside the buttons closes the page; it also closes when
 the screen turns off. TEREN is Polish for terrain; the page is in Polish like the face labels.
+While the page is open the screen stays on (at most a minute, to save battery); back on the face the watch's own
+screen timeout applies again. The NIEBO page works the same.
 
 | Line | Meaning |
 | --- | --- |

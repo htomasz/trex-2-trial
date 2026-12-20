@@ -47,6 +47,9 @@ const VERSION_SHOW_S = 10
 
 /** Flashlight on the TEREN page: how long (seconds) the white screen stays on at full brightness. */
 const TORCH_S = 120
+/** TEREN and NIEBO keep the screen on for up to this many seconds (1.12.4); closing the page gives back the system
+ *  screen timeout at once. A limit, so a page left open cannot drain the battery. */
+const PAGE_ON_S = 60
 /** Dim amber light (since 1.12.0, the default at night): brightness in % (white is 100). Keeps night vision. */
 const TORCH_DIM = 20
 /** SOS on the flashlight screen: length of one Morse unit (ms). */
@@ -1422,6 +1425,7 @@ WatchFace({
     // Built on the first tap of the moon phase, on top of everything. Round icon buttons (no text, which the
     // system font would scroll): start (left), NIEBO page (right), flashlight and diagnostics (bottom).
     let terrain = null
+    let pageLit = false // TEREN or NIEBO is keeping the screen on (pageLight)
     let sky = null
     let moonCache = null // { key, lat, lon, dark }: tonight's darkness is calculated once a day
 
@@ -1557,10 +1561,24 @@ WatchFace({
       set(terrain.stale, texts.stale, c.hi)
       terrain.all.forEach((w) => show(w, true))
       show(started === null ? terrain.startOn : terrain.start, false) // the flag shows whether a trip is on
+      pageLight(true)
     }
 
     function closeTerrain() {
       if (terrain !== null) terrain.all.forEach((w) => show(w, false))
+      pageLight(false)
+    }
+
+    /** Screen kept on while TEREN or NIEBO is open (at most PAGE_ON_S), the system timeout again after it closes. */
+    function pageLight(on) {
+      if (on === pageLit) return
+      pageLit = on
+      try {
+        if (on) hmSetting.setBrightScreen(PAGE_ON_S)
+        else hmSetting.setBrightScreenCancel()
+      } catch (e) {
+        console.log(`[trail] screen timeout not available: ${e}`)
+      }
     }
 
     function closePages() {
@@ -1668,10 +1686,12 @@ WatchFace({
       if (pos) sky.dots.push(dot(pos.az, 24, 'n_sun.png'))
       sky.all.forEach((w) => show(w, true))
       show(sky.star, texts.polaris) // Polaris under the N only at night, in the northern hemisphere
+      pageLight(true)
     }
 
     function closeSky() {
       if (sky !== null) sky.all.forEach((w) => show(w, false))
+      pageLight(false)
     }
 
     // --- Flashlight: a white screen at full brightness, or (1.12.0, default at night) dim amber ------------

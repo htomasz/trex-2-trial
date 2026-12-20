@@ -558,6 +558,7 @@ for (const variant of VARIANTS) {
     const bars = sim.widgets.filter((w) => w.type === 'W.FILL_RECT' && w.visible && w.opts.w < 454)
     assert.equal(bars.length, 0, 'no 24 h chart since 1.12.0')
     assert.deepEqual(sim.launched, [], 'opens no app')
+    assert.equal(sim.screen.keepOn, 60, 'TEREN keeps the screen on for up to 60 s')
     at(406, 196).opts.click_func() // flashlight: the face's own white screen, no app
     assert.deepEqual(sim.launched, [])
     assert.deepEqual(texts(), ['dotknij, aby zgasić'], 'TEREN closed, only the flashlight hint')
@@ -598,6 +599,7 @@ for (const variant of VARIANTS) {
     at(20, 200).opts.click_func()
     at(227, 100).opts.click_func() // anywhere outside the buttons closes TEREN
     assert.equal(texts().length, 0)
+    assert.equal(sim.screen.keepOn, 0, 'closing TEREN gives back the system screen timeout')
     at(20, 200).opts.click_func()
     const delegate = sim.widgets.find((w) => w.type === 'W.WIDGET_DELEGATE').opts
     delegate.pause_call()

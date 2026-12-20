@@ -262,7 +262,8 @@ Przy dużych cyfrach pełna data nie mieści się między godzinami wschodu i za
 | <img src="images/terrain.png" width="280" alt="Strona TEREN: ciśnienie 24 h, spada 3.4 hPa, przewyższenie dnia, jasno do, zawracaj o, pogoda na 3 dni, okrągłe przyciski"> | <img src="images/terrain-night.png" width="280" alt="Strona TEREN nocą, bursztynowa"> |
 
 **Dotknij fazy księżyca** (z lewej strony godziny). Dotknięcie w dowolnym miejscu poza przyciskami zamyka stronę;
-zamyka się też sama, gdy ekran zgaśnie.
+zamyka się też sama, gdy ekran zgaśnie. Póki strona jest otwarta, ekran nie gaśnie (najwyżej przez minutę, żeby
+oszczędzać baterię); po powrocie do tarczy wraca zwykły czas wygaszania z ustawień zegarka. Tak samo strona NIEBO.
 
 | Wiersz | Co znaczy |
 | --- | --- |
