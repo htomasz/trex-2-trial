@@ -6,6 +6,12 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.12.5] - 2026-12-20
+
+### Changed
+- Trail Pozycja: the MGRS grid reference is bigger (28 → 36 px). The `112` after the time is gone (it was only a
+  reminder of the emergency number and was unclear): `z godz. 18:27`, and `podaj ratownikom` after a fresh fix.
+
 ## [1.12.4] - 2026-12-20
 
 ### Changed

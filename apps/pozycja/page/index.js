@@ -298,11 +298,11 @@ function buildPage() {
     ui = {
       ids: [],
       title: text(64, 40, 30, GREY),
-      lat: text(104, 58, 48, DIM),
-      lon: text(160, 58, 48, DIM),
-      dms: text(220, 30, 22, GREY),
-      grid: text(250, 36, 28, SAND),
-      info: text(284, 30, 22, GREY),
+      lat: text(102, 58, 48, DIM),
+      lon: text(154, 58, 48, DIM),
+      dms: text(210, 30, 22, GREY),
+      grid: text(240, 46, 36, SAND), // 1.12.5: MGRS bigger (28 -> 36 px)
+      info: text(286, 30, 22, GREY),
       dist: text(98, 80, 64, WHITE),
       az: text(178, 46, 36, SAND),
       when: text(226, 30, 22, GREY),

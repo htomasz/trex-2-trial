@@ -18,8 +18,8 @@ FONT = ROOT / "tools" / "fonts" / "Coda-Regular.ttf"
 S = 454
 WHITE, SAND, GREY, DIM, GREEN = "#ffffff", "#e9dcc0", "#9a9a9a", "#4a4a4a", "#78c85a"
 # y, h, size of each row in page/index.js
-ROWS = {"title": (64, 40, 30), "lat": (104, 58, 48), "lon": (160, 58, 48), "dms": (220, 30, 22), "grid": (250, 36, 28),
-        "info": (284, 30, 22)}
+ROWS = {"title": (64, 40, 30), "lat": (102, 58, 48), "lon": (154, 58, 48), "dms": (210, 30, 22), "grid": (240, 46, 36),
+        "info": (286, 30, 22)}
 BASE_ROWS = {"title": (64, 40, 30), "dist": (98, 80, 64), "az": (178, 46, 36), "info": (226, 30, 22), "how": (256, 30, 22)}
 
 JS = """

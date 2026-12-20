@@ -158,7 +158,7 @@ export const POLISH = 9 // getLanguage() code, as on the face
 export const STR = {
   pl: {
     search: 'SZUKAM GPS…', fix: 'POZYCJA GPS', held: 'OSTATNIA POZYCJA', none: 'BRAK GPS',
-    sky: 'wyjdź na otwarte niebo', at: 'z godz.', tell: 'podaj ratownikom · 112',
+    sky: 'wyjdź na otwarte niebo', at: 'z godz.', tell: 'podaj ratownikom',
     noneHint: 'nie złapałem pozycji', again: 'SZUKAJ', refresh: 'ODŚWIEŻ',
     base: 'BAZA', toBase: 'DO BAZY', position: 'POZYCJA', saveHere: 'ZAPISZ TU', deleteBase: 'USUŃ BAZĘ', sure: 'NA PEWNO?',
     noBase: 'brak zapisanej bazy', saveHint: 'zapisz, dokąd chcesz wrócić', baseFrom: 'baza z',
@@ -167,7 +167,7 @@ export const STR = {
   },
   en: {
     search: 'SEARCHING GPS…', fix: 'GPS POSITION', held: 'LAST POSITION', none: 'NO GPS',
-    sky: 'go under open sky', at: 'at', tell: 'tell the rescuers · 112',
+    sky: 'go under open sky', at: 'at', tell: 'tell the rescuers',
     noneHint: 'no position found', again: 'SEARCH', refresh: 'REFRESH',
     base: 'BASE', toBase: 'TO BASE', position: 'POSITION', saveHere: 'SAVE HERE', deleteBase: 'DELETE', sure: 'SURE?',
     noBase: 'no base saved', saveHint: 'save the place to come back to', baseFrom: 'base from',
@@ -201,7 +201,7 @@ export function screen(s, now, lang, clock) {
     return { ...base, info: `${t.sky} · ${Math.floor(w / 60)}:${pad2(w % 60)}` }
   }
   if (s.phase === 'fix') return { ...base, info: t.tell, buttons: ['base'] }
-  if (s.phase === 'held') return { ...base, info: clock ? `${t.at} ${pad2(clock.hour)}:${pad2(clock.minute)} · 112` : t.tell, buttons: ['refresh', 'base'] }
+  if (s.phase === 'held') return { ...base, info: clock ? `${t.at} ${pad2(clock.hour)}:${pad2(clock.minute)}` : t.tell, buttons: ['refresh', 'base'] }
   return { ...base, info: t.noneHint, buttons: ['again'] }
 }
 

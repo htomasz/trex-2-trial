@@ -112,11 +112,11 @@ describe('screen', () => {
     assert.equal(v.lon, 'E 19.93721°')
     assert.equal(v.dms, '50°03\'41.1"N  19°56\'14.0"E')
     assert.equal(v.grid, '34U DA 2393 4600', 'MGRS, 10 m')
-    assert.equal(v.info, 'podaj ratownikom · 112')
+    assert.equal(v.info, 'podaj ratownikom')
     assert.deepEqual(v.buttons, ['base'])
     const h = screen({ ...f, phase: 'held' }, 1100, 'pl', { hour: 16, minute: 5 })
     assert.equal(h.title, 'OSTATNIA POZYCJA')
-    assert.equal(h.info, 'z godz. 16:05 · 112')
+    assert.equal(h.info, 'z godz. 16:05', 'no 112 on the screen (1.12.5)')
     assert.deepEqual(h.buttons.map((b) => buttonText(b, 'pl')), ['ODŚWIEŻ', 'BAZA'])
     const n = screen({ ...start(0), phase: 'none' }, 200, 'en', null)
     assert.deepEqual([n.title, n.info, buttonText(n.buttons[0], 'en'), n.ready], ['NO GPS', 'no position found', 'SEARCH', false])
@@ -126,7 +126,7 @@ describe('screen', () => {
     const f = run([['A', -33.85678, -151.21529], ['A', -33.85678, -151.21529], ['A', -33.85678, -151.21529]])
     const v = screen(f, 0, 'pl', null)
     // the watch's system font: at most ~0.57 em per character; rows are 414 px wide
-    for (const [line, size] of [[v.lat, 48], [v.lon, 48], [v.dms, 22], [v.grid, 28], [`${STR.pl.sky} · 2:59`, 22], [STR.en.search, 30]]) {
+    for (const [line, size] of [[v.lat, 48], [v.lon, 48], [v.dms, 22], [v.grid, 36], [`${STR.pl.sky} · 2:59`, 22], [STR.en.search, 30]]) {
       assert.ok(line.length * size * 0.57 <= 414, `${line} fits`)
     }
     // base view rows (414 px) and the buttons: 30 px in 240 alone, 26 px in 160 side by side
