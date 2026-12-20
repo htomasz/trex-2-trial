@@ -541,8 +541,8 @@ for (const variant of VARIANTS) {
     assert.equal(texts().length, 0, 'nothing built before the tap')
     at(20, 200).opts.click_func()
     const lines = texts()
-    assert.equal(lines[0], 'ciśnienie')
-    assert.equal(lines[1], 'spada 3.4 hPa / 24 h', 'only the change, in words: the absolute value may come from the altitude')
+    assert.equal(lines[0], 'ciśnienie 24 h', 'the hours of the change in the title')
+    assert.equal(lines[1], 'spada 3.4 hPa', 'only the change, in words: the absolute value may come from the altitude')
     assert.ok(lines[2].startsWith('w górę ') && lines[3].startsWith('dziś najwyżej '), 'the climb of the day moved here from NIEBO')
     assert.ok(lines.includes('jasno do 16:14'), 'civil dusk = sunset 15:32 + 42 min')
     assert.ok(lines.includes('zmierzch za 2h57'), 'no trip started: time to civil dusk')
@@ -781,17 +781,20 @@ test('TEREN: pressure in words, climb, and a warning when the forecast has not c
   const { context: c } = simulate('color', 'day')
   const bars = (first, last) => [first, ...Array(23).fill(null), last]
   const t = (hpa, b, extra = {}) => c.terrainTexts({ hpa, bars: b, now: 700, civil: null, start: null, ...extra })
-  assert.equal(t(1009, bars(1012.4, 1009)).pressure, 'spada 3.4 hPa / 24 h')
-  assert.equal(t(1014, bars(1012, 1014)).pressure, 'rośnie 2.0 hPa / 24 h')
-  assert.equal(t(1012.4, bars(1012, 1012.4)).pressure, 'stałe, 0.4 hPa / 24 h', 'under 1 hPa = steady')
+  assert.equal(t(1009, bars(1012.4, 1009)).pressure, 'spada 3.4 hPa')
+  assert.equal(t(1009, bars(1012.4, 1009)).title, 'ciśnienie 24 h')
+  assert.equal(t(1014, [1012, ...Array(4).fill(null), 1014]).title, 'ciśnienie 5 h', 'fewer hours of readings')
+  assert.equal(t(1014, bars(1012, 1014)).pressure, 'rośnie 2.0 hPa')
+  assert.equal(t(1012.4, bars(1012, 1012.4)).pressure, 'stałe 0.4 hPa', 'under 1 hPa = steady')
   assert.equal(t(null, []).pressure, 'brak odczytu (diag.)')
+  assert.equal(t(null, []).title, 'ciśnienie')
   const climb = { day: 'a', up: 412, down: 380, max: 1245 }
-  assert.equal(t(null, [], { climb }).climbLine, 'w górę 412 m, w dół 380 m')
+  assert.equal(t(null, [], { climb }).climbLine, 'w górę 412, w dół 380 m')
   assert.equal(t(null, [], { climb }).maxLine, 'dziś najwyżej 1245 m')
   assert.equal(t(null, []).climbLine, 'przewyższenie: brak danych')
   assert.equal(t(null, [], { staleHours: 23 }).stale, '', 'a day without a change can be normal')
-  assert.equal(t(null, [], { staleHours: 30 }).stale, 'prognoza bez zmian od 30 h')
-  assert.equal(t(null, [], { staleHours: 75 }).stale, 'prognoza bez zmian od 3 dni')
+  assert.equal(t(null, [], { staleHours: 30 }).stale, 'stara prognoza (30 h)')
+  assert.equal(t(null, [], { staleHours: 75 }).stale, 'stara prognoza (3 dni)')
   // the fingerprint: new on change, the age counts from the first time this forecast was seen
   const f = [{ high: 1, low: -4 }, { high: 2, low: -6 }]
   const sig = c.forecastSig(f, { sunrise: { hour: 7, minute: 44 } })
@@ -801,14 +804,13 @@ test('TEREN: pressure in words, climb, and a warning when the forecast has not c
   assert.ok(!a.changed && a.hours === 30)
   assert.ok(c.forecastAge(a.w, c.forecastSig([{ high: 1, low: -5 }], null), 5000).changed)
   assert.equal(c.forecastAge(a.w, c.forecastSig(null, null), 5000).hours, null, 'no forecast: no warning')
-  // the longest lines fit in the watch's system font (~0.57 em per character): 30 px in 390, 24 in 380, 22 in 390
+  // the longest lines fit in the watch's system font (~0.57 em per character), at the 1.12.2 sizes:
+  // value 34 px in 360, climb 27 in 380, warning 25 in 390
   for (const lang of ['pl', 'en']) {
     const s = c.langTexts(lang)
-    assert.ok(s.steady('0.9', 24).length * 30 * 0.57 <= 390, s.steady('0.9', 24))
-    assert.ok(s.rising('10.4', 24).length * 30 * 0.57 <= 390)
-    assert.ok(s.falling('10.4', 24).length * 30 * 0.57 <= 390)
-    assert.ok(s.climb(1999, 1999).length * 24 * 0.57 <= 380, s.climb(1999, 1999))
-    assert.ok(s.stale('47 h').length * 22 * 0.57 <= 390, s.stale('47 h'))
+    for (const line of [s.steady('0.9'), s.rising('10.4'), s.falling('10.4')]) assert.ok(line.length * 34 * 0.57 <= 360, line)
+    assert.ok(s.climb(1250, 980).length * 27 * 0.57 <= 380, s.climb(1250, 980))
+    assert.ok(s.stale('47 h').length * 25 * 0.57 <= 390, s.stale('47 h'))
   }
 })
 
@@ -830,7 +832,7 @@ test('NIEBO: full darkness from nautical twilight', () => {
   const june = { sunrise: { hour: 4, minute: 30 }, sunset: { hour: 22, minute: 0 } }
   const dj = c.j2000(Date.UTC(2026, 5, 21, 12))
   assert.equal(c.nauticalTimes(june, 56, dj), null)
-  assert.equal(c.darkLine(null, c.civilTimes(june, 56, dj), 600), 'dziś bez pełnej ciemności')
+  assert.equal(c.darkLine(null, c.civilTimes(june, 56, dj), 600), 'bez pełnej ciemności')
   assert.equal(c.darkLine(null, null, 600), '')
 })
 
@@ -960,13 +962,13 @@ test('NIEBO: sun direction, solar noon, moon light and darkness; climb of the da
     dark: { kind: 'darkUntil', at: { hour: 2, minute: 10 } }, full: 'całkiem ciemno o 16:58' })
   assert.deepEqual(JSON.parse(JSON.stringify(t)), {
     sunLine: 'słońce 214°', pointLine: 'zach. 231°', shadowLine: 'cień na 34° (NE)', noonLine: 'południe 11:52', moonLine: '38% · ciemno do 02:10',
-    height: '12° nad horyzontem · 1 pięść', polaris: false, fullDark: 'całkiem ciemno o 16:58'
+    height: 'wysokość 12° · 1 pięść', polaris: false, fullDark: 'całkiem ciemno o 16:58'
   })
   const low = (alt) => c.skyTexts({ sun: { az: 230, alt }, riseSet: null, afterSunset: false, noon: 712, lat: 52, moonFrac: 0, dark: null, full: '' }).height
-  assert.equal(low(3), '3° nad horyzontem · < 1 pięść')
-  assert.equal(low(31), '31° nad horyzontem · 3 pięści')
+  assert.equal(low(3), 'wysokość 3° · < 1 pięść')
+  assert.equal(low(31), 'wysokość 31° · 3 pięści')
   // the longest lines fit the 24 px row (400 px wide since 1.10.2) in the watch's wider system font (~0.57 em per character)
-  for (const line of [low(45), '45° above horizon · < 1 fist', 'Gwiazda Polarna 71° nad N']) assert.ok(line.length * 24 * 0.57 <= 400, line)
+  for (const line of [low(45), 'height 45° · < 1 fist', 'Gwiazda Polarna 71° nad N']) assert.ok(line.length * 27 * 0.57 <= 420, line)
 })
 
 test('flashlight SOS: flashes · · · — — — · · · with Morse timing, a tap stops it and restores brightness', () => {

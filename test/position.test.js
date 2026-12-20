@@ -133,11 +133,11 @@ describe('screen', () => {
     for (const lang of ['pl', 'en']) {
       const t = STR[lang]
       for (const [line, size] of [['124 km', 64], [`${t.azimuth} 359° (NW)`, 36], [t.noBase, 36], [t.here, 36],
-        [t.saveHint, 22], [t.how, 22], [`${t.baseFrom} 20.12 09:12`, 22]]) {
+        [t.saveHint, 22], [t.how, 22], [t.notSaved, 22], [`${t.baseFrom} 20.12 09:12`, 22]]) {
         assert.ok(line.length * size * 0.57 <= 414, `${line} fits`)
       }
       for (const id of ['again']) assert.ok(buttonText(id, lang).length * 30 * 0.57 <= 220, id)
-      for (const id of ['refresh', 'base', 'position', 'save', 'renew', 'sure']) {
+      for (const id of ['refresh', 'base', 'position', 'save', 'delete', 'sure']) {
         assert.ok(buttonText(id, lang).length * 26 * 0.57 <= 150, `${lang} ${buttonText(id, lang)} fits`)
       }
     }
@@ -167,13 +167,14 @@ describe('base: the way back to a saved place', () => {
     assert.deepEqual([0, 44, 46, 226, 350].map(point8), ['N', 'NE', 'NE', 'SW', 'N'])
     assert.deepEqual([24, 850, 2182, 15430, 123456].map(far), ['20 m', '850 m', '2.2 km', '15.4 km', '123 km'])
   })
-  test('the base view: saved, near, none, and a second tap to overwrite', () => {
+  test('one base: saved, near, none, and a second tap to delete it', () => {
     const v = baseScreen(here, car, 'pl', false)
     assert.deepEqual(v, { title: 'DO BAZY', dist: '2.2 km', az: 'azymut 226° (SW)', info: 'baza z 20.12 09:12',
-      how: 'z kompasem albo cieniem (NIEBO)', buttons: ['position', 'renew'] })
-    assert.deepEqual(baseScreen(here, car, 'pl', true).buttons, ['position', 'sure'], 'NOWA BAZA asks NA PEWNO? first')
+      how: 'z kompasem albo cieniem (NIEBO)', buttons: ['position', 'delete'] })
+    assert.deepEqual(baseScreen(here, car, 'pl', true).buttons, ['position', 'sure'], 'USUŃ BAZĘ asks NA PEWNO? first')
     const near = baseScreen(here, makeBase({ lat: here.lat + 0.0001, lon: here.lon }, car), 'pl', false)
     assert.equal(near.az, 'jesteś przy bazie', `closer than ${HERE_M} m: no direction`)
+    assert.equal(baseScreen(here, car, 'pl', false, true).info, 'nie zapisano, tylko do wyjścia', 'a failed save is said')
     const none = baseScreen(here, null, 'en', false)
     assert.deepEqual([none.title, none.az, none.buttons], ['BASE', 'no base saved', ['position', 'save']])
   })
@@ -208,6 +209,7 @@ describe('mini app files', () => {
       '@zos/storage:localStorage'
     ])
     assert.match(src, /onDestroy\(\) \{\s*stopGps\(\)/, 'leaving the app turns GPS off')
+    assert.ok(src.includes('hmFS.SysProSetChars(BASE_KEY') && src.includes('localStorage.setItem(BASE_KEY'), 'the base is kept in two stores')
     assert.ok(!/fetch|messaging|@zos\/ble/.test(src), 'nothing is sent anywhere')
   })
 })

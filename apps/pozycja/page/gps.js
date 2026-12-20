@@ -160,17 +160,19 @@ export const STR = {
     search: 'SZUKAM GPS…', fix: 'POZYCJA GPS', held: 'OSTATNIA POZYCJA', none: 'BRAK GPS',
     sky: 'wyjdź na otwarte niebo', at: 'z godz.', tell: 'podaj ratownikom · 112',
     noneHint: 'nie złapałem pozycji', again: 'SZUKAJ', refresh: 'ODŚWIEŻ',
-    base: 'BAZA', toBase: 'DO BAZY', position: 'POZYCJA', saveHere: 'ZAPISZ TU', newBase: 'NOWA BAZA', sure: 'NA PEWNO?',
+    base: 'BAZA', toBase: 'DO BAZY', position: 'POZYCJA', saveHere: 'ZAPISZ TU', deleteBase: 'USUŃ BAZĘ', sure: 'NA PEWNO?',
     noBase: 'brak zapisanej bazy', saveHint: 'zapisz, dokąd chcesz wrócić', baseFrom: 'baza z',
-    azimuth: 'azymut', here: 'jesteś przy bazie', how: 'z kompasem albo cieniem (NIEBO)'
+    azimuth: 'azymut', here: 'jesteś przy bazie', how: 'z kompasem albo cieniem (NIEBO)',
+    notSaved: 'nie zapisano, tylko do wyjścia'
   },
   en: {
     search: 'SEARCHING GPS…', fix: 'GPS POSITION', held: 'LAST POSITION', none: 'NO GPS',
     sky: 'go under open sky', at: 'at', tell: 'tell the rescuers · 112',
     noneHint: 'no position found', again: 'SEARCH', refresh: 'REFRESH',
-    base: 'BASE', toBase: 'TO BASE', position: 'POSITION', saveHere: 'SAVE HERE', newBase: 'NEW BASE', sure: 'SURE?',
+    base: 'BASE', toBase: 'TO BASE', position: 'POSITION', saveHere: 'SAVE HERE', deleteBase: 'DELETE', sure: 'SURE?',
     noBase: 'no base saved', saveHint: 'save the place to come back to', baseFrom: 'base from',
-    azimuth: 'bearing', here: 'you are at the base', how: 'use the compass or your shadow'
+    azimuth: 'bearing', here: 'you are at the base', how: 'use the compass or your shadow',
+    notSaved: 'not saved: only until you leave'
   }
 }
 
@@ -206,7 +208,7 @@ export function screen(s, now, lang, clock) {
 /** Button texts by id. */
 export function buttonText(id, lang) {
   const t = STR[lang] || STR.en
-  return { again: t.again, refresh: t.refresh, base: t.base, position: t.position, save: t.saveHere, renew: t.newBase, sure: t.sure }[id]
+  return { again: t.again, refresh: t.refresh, base: t.base, position: t.position, save: t.saveHere, delete: t.deleteBase, sure: t.sure }[id]
 }
 
 /** A base to keep: the confirmed position and when it was saved ({ day, month, hour, minute } from the watch clock). */
@@ -226,14 +228,16 @@ export function readBase(v) {
 
 /**
  * The base view: distance and true bearing from the confirmed position `fix` to the saved `base`, or how to save one.
- * `armed` = NOWA BAZA was tapped once: the second tap (NA PEWNO?) overwrites the base, so one stray tap cannot lose it.
+ * One base only (the user's wish): save it, check the way back, or delete it and save a new one. `armed` = USUŃ BAZĘ
+ * was tapped once: the second tap (NA PEWNO?) deletes it, so one stray tap cannot lose it.
+ * `notSaved` = the watch did not keep it: shown instead of the save time, so nobody walks off trusting it.
  */
-export function baseScreen(fix, base, lang, armed) {
+export function baseScreen(fix, base, lang, armed, notSaved = false) {
   const t = STR[lang] || STR.en
   if (!base) return { title: t.base, dist: '', az: t.noBase, info: t.saveHint, how: '', buttons: ['position', 'save'] }
   const d = distance(fix, base)
-  const when = `${t.baseFrom} ${pad2(base.day)}.${pad2(base.month)} ${pad2(base.hour)}:${pad2(base.minute)}`
-  const buttons = ['position', armed ? 'sure' : 'renew']
+  const when = notSaved ? t.notSaved : `${t.baseFrom} ${pad2(base.day)}.${pad2(base.month)} ${pad2(base.hour)}:${pad2(base.minute)}`
+  const buttons = ['position', armed ? 'sure' : 'delete']
   if (d < HERE_M) return { title: t.toBase, dist: far(d), az: t.here, info: when, how: '', buttons }
   const deg = bearing(fix, base)
   return { title: t.toBase, dist: far(d), az: `${t.azimuth} ${deg}° (${point8(deg)})`, info: when, how: t.how, buttons }

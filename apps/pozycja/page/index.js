@@ -22,8 +22,9 @@ let ui = null
 let lang = 'en'
 let fixClock = null // { hour, minute } of the last confirmed reading, from the watch clock (local time)
 let view = 'pos' // 'pos' (position) or 'base' (distance and bearing to the saved base)
-let armed = false // NOWA BAZA tapped once; the second tap overwrites the base
+let armed = false // USUŃ BAZĘ tapped once; the second tap deletes the base
 let base = null
+let saveFailed = false // the last ZAPISZ TU could not be read back: say so instead of pretending
 const clock = new Time()
 const seconds = () => Math.floor(clock.getTime() / 1000)
 const STYLE = text_style.ELLIPSIS !== undefined ? text_style.ELLIPSIS : text_style.NONE // cut, never scroll
@@ -35,7 +36,7 @@ function text(y, h, size, color) {
   })
 }
 
-/** Two buttons side by side use 26 px, so "NOWA BAZA" fits 160 px also in the watch's wider system font. */
+/** Two buttons side by side use 26 px, so "USUŃ BAZĘ" fits 160 px also in the watch's wider system font. */
 function button(x, w, size) {
   return createWidget(widget.BUTTON, {
     x, y: 320, w, h: 64, radius: 32, text: '', text_size: size, color: 0x000000,
@@ -45,21 +46,67 @@ function button(x, w, size) {
 
 const show = (w, on) => w.setProperty(prop.VISIBLE, on)
 
-/** The saved base, or null. Storage errors never stop the page (a missing or broken storage only loses the base). */
+/* global hmFS */
+/**
+ * Where the base is kept. 1.12.2: first the system key-value store (hmFS.SysProSetChars, which the Trail face uses
+ * on the T-Rex 2 every day), then @zos/storage localStorage as a second copy: on the user's watch localStorage kept
+ * nothing (1.12.1). Each one is tried on its own; an error never stops the page.
+ */
+const STORES = [
+  {
+    get: () => (typeof hmFS !== 'undefined' ? hmFS.SysProGetChars(BASE_KEY) : null),
+    set: (v) => { hmFS.SysProSetChars(BASE_KEY, v) }
+  },
+  {
+    get: () => localStorage.getItem(BASE_KEY, ''),
+    set: (v) => { localStorage.setItem(BASE_KEY, v) }
+  }
+]
+
+/** The saved base, or null. */
 function loadBase() {
-  try {
-    return readBase(localStorage.getItem(BASE_KEY, ''))
-  } catch (e) {
-    console.log(`[pozycja] cannot read the base: ${e}`)
-    return null
+  for (const store of STORES) {
+    try {
+      const b = readBase(store.get())
+      if (b) return b
+    } catch (e) {
+      console.log(`[pozycja] cannot read the base: ${e}`)
+    }
+  }
+  return null
+}
+
+/** Saves to every store that works; true when the base can be read back. */
+function saveBase(b) {
+  const text = JSON.stringify(b)
+  for (const store of STORES) {
+    try {
+      store.set(text)
+    } catch (e) {
+      console.log(`[pozycja] cannot save the base: ${e}`)
+    }
+  }
+  return loadBase() !== null
+}
+
+/** Clears the base in every store. */
+function deleteBase() {
+  for (const store of STORES) {
+    try {
+      store.set('')
+    } catch (e) {
+      console.log(`[pozycja] cannot delete the base: ${e}`)
+    }
   }
 }
 
-function saveBase(b) {
+/** Today's date and time from the watch clock (or the JS clock if a call is missing). */
+function now() {
   try {
-    localStorage.setItem(BASE_KEY, JSON.stringify(b))
-  } catch (e) {
-    console.log(`[pozycja] cannot save the base: ${e}`)
+    return { day: clock.getDate(), month: clock.getMonth(), hour: clock.getHours(), minute: clock.getMinutes() }
+  } catch {
+    const d = new Date()
+    return { day: d.getDate(), month: d.getMonth() + 1, hour: d.getHours(), minute: d.getMinutes() }
   }
 }
 
@@ -88,14 +135,28 @@ function setButtons(ids) {
 }
 
 function press(x) {
+  try {
+    pressed(x)
+  } catch (e) {
+    fail('press', e)
+  }
+}
+
+function pressed(x) {
   const id = ui.ids.length === 1 ? ui.ids[0] : ui.ids[x < 227 ? 0 : 1]
   if (id === 'again' || id === 'refresh') { stopGps(); startGps(); return }
   if (id === 'base') view = 'base'
   if (id === 'position') { view = 'pos'; armed = false }
-  if (id === 'renew') armed = true
-  if ((id === 'save' || id === 'sure') && state.fix) {
-    base = makeBase(state.fix, { day: clock.getDate(), month: clock.getMonth(), hour: clock.getHours(), minute: clock.getMinutes() })
-    saveBase(base)
+  if (id === 'delete') armed = true
+  if (id === 'sure') { // one base only: delete it, then ZAPISZ TU saves the new one
+    deleteBase()
+    base = null
+    saveFailed = false
+    armed = false
+  }
+  if (id === 'save' && state.fix) {
+    base = makeBase(state.fix, now())
+    saveFailed = !saveBase(base)
     armed = false
   }
   draw()
@@ -107,7 +168,7 @@ function draw() {
   ;[ui.lat, ui.lon, ui.dms, ui.grid, ui.info].forEach((w) => show(w, !onBase))
   ;[ui.dist, ui.az, ui.when, ui.how].forEach((w) => show(w, onBase))
   if (onBase) {
-    const b = baseScreen(state.fix, base, lang, armed)
+    const b = baseScreen(state.fix, base, lang, armed, saveFailed)
     ui.title.setProperty(prop.MORE, { text: b.title, color: GREEN })
     ui.dist.setProperty(prop.TEXT, b.dist)
     ui.az.setProperty(prop.TEXT, b.az)

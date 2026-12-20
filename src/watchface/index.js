@@ -494,10 +494,10 @@ const STR = {
     noReading: 'brak odczytu (diag.)',
     collecting: 'zbieram odczyty',
     change: (d, h) => `zmiana ${d} hPa / ${h} h`,
-    falling: (d, h) => `spada ${d} hPa / ${h} h`,
-    rising: (d, h) => `rośnie ${d} hPa / ${h} h`,
-    steady: (d, h) => `stałe, ${d} hPa / ${h} h`,
-    stale: (t) => `prognoza bez zmian od ${t}`,
+    falling: (d) => `spada ${d} hPa`,
+    rising: (d) => `rośnie ${d} hPa`,
+    steady: (d) => `stałe ${d} hPa`,
+    stale: (t) => `stara prognoza (${t})`,
     lightNone: 'Jasno: brak danych',
     needSun: 'potrzebne godziny słońca z pogody',
     lightFrom: (t) => `jasno od ${t}`,
@@ -514,7 +514,7 @@ const STR = {
     dayOnly: (s) => `start ${s} · liczę tylko za dnia`,
     days3: ['dziś', 'jutro', 'pojutrze'],
     weekdays: ['pn', 'wt', 'śr', 'cz', 'pt', 'sb', 'nd'],
-    terrainTitle: 'ciśnienie',
+    terrainTitle: (h) => (h ? `ciśnienie ${h} h` : 'ciśnienie'),
     now: 'teraz',
     sun: (d) => `słońce ${d}`,
     sunNone: 'słońce: brak danych',
@@ -525,14 +525,14 @@ const STR = {
     below: 'słońce pod horyzontem',
     shadow: (d, dir) => `cień na ${d} (${dir})`,
     night: { dark: ' · noc ciemna', bright: ' · noc jasna', darkUntil: (t) => ` · ciemno do ${t}`, darkFrom: (t) => ` · ciemno od ${t}` },
-    sunUp: (d, n) => `${d} nad horyzontem · ${n < 1 ? '< 1 pięść' : n === 1 ? '1 pięść' : `${n} pięści`}`,
+    sunUp: (d, n) => `wysokość ${d} · ${n < 1 ? '< 1 pięść' : n === 1 ? '1 pięść' : `${n} pięści`}`,
     polaris: (d) => `Gwiazda Polarna ${d} nad N`,
-    climb: (u, d) => `w górę ${u} m, w dół ${d} m`,
+    climb: (u, d) => `w górę ${u}, w dół ${d} m`,
     climbNone: 'przewyższenie: brak danych',
     max: (m) => `dziś najwyżej ${m} m`,
     fullDark: (t) => `całkiem ciemno o ${t}`,
     firstLight: (t) => `szarówka od ${t}`,
-    noFullDark: 'dziś bez pełnej ciemności',
+    noFullDark: 'bez pełnej ciemności',
     skyTitle: 'słońce i księżyc',
     none: 'brak',
     diagTitle: 'DIAGNOSTYKA',
@@ -557,10 +557,10 @@ const STR = {
     noReading: 'no reading (diag.)',
     collecting: 'collecting readings',
     change: (d, h) => `change ${d} hPa / ${h} h`,
-    falling: (d, h) => `falls ${d} hPa / ${h} h`,
-    rising: (d, h) => `rises ${d} hPa / ${h} h`,
-    steady: (d, h) => `steady, ${d} hPa / ${h} h`,
-    stale: (t) => `forecast unchanged for ${t}`,
+    falling: (d) => `falls ${d} hPa`,
+    rising: (d) => `rises ${d} hPa`,
+    steady: (d) => `steady ${d} hPa`,
+    stale: (t) => `old forecast (${t})`,
     lightNone: 'Light: no data',
     needSun: 'needs sun times from weather',
     lightFrom: (t) => `light from ${t}`,
@@ -577,7 +577,7 @@ const STR = {
     dayOnly: (s) => `start ${s} · only before dusk`,
     days3: ['today', 'tomorrow', 'next day'],
     weekdays: ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'],
-    terrainTitle: 'pressure',
+    terrainTitle: (h) => (h ? `pressure ${h} h` : 'pressure'),
     now: 'now',
     sun: (d) => `sun ${d}`,
     sunNone: 'sun: no data',
@@ -588,9 +588,9 @@ const STR = {
     below: 'sun below horizon',
     shadow: (d, dir) => `shadow ${d} (${dir})`,
     night: { dark: ' · dark night', bright: ' · bright night', darkUntil: (t) => ` · dark until ${t}`, darkFrom: (t) => ` · dark from ${t}` },
-    sunUp: (d, n) => `${d} above horizon · ${n < 1 ? '< 1 fist' : n === 1 ? '1 fist' : `${n} fists`}`,
+    sunUp: (d, n) => `height ${d} · ${n < 1 ? '< 1 fist' : n === 1 ? '1 fist' : `${n} fists`}`,
     polaris: (d) => `Polaris ${d} above N`,
-    climb: (u, d) => `up ${u} m, down ${d} m`,
+    climb: (u, d) => `up ${u}, down ${d} m`,
     climbNone: 'climb: no data',
     max: (m) => `today highest ${m} m`,
     fullDark: (t) => `full dark at ${t}`,
@@ -632,6 +632,7 @@ const langImg = (name) => (LANG === 'pl' ? name : name.replace('.png', '_en.png'
 function terrainTexts({ hpa, bars, now, civil, start, forecast, week, climb, staleHours }) {
   const s = tx()
   let pressure = s.noReading
+  let title = s.terrainTitle(0)
   if (hpa !== null) {
     const first = bars.findIndex((v) => v !== null)
     const hours = bars.length - 1 - first
@@ -639,7 +640,9 @@ function terrainTexts({ hpa, bars, now, civil, start, forecast, week, climb, sta
     if (first >= 0 && hours >= 1) { // in words since 1.12.0 (the 24 h chart is gone: it had gaps when nobody looked)
       const delta = hpa - bars[first]
       const size = Math.abs(delta).toFixed(1)
-      pressure = Math.abs(delta) < TREND_STEADY_HPA ? s.steady(size, hours) : delta < 0 ? s.falling(size, hours) : s.rising(size, hours)
+      // 1.12.2: the hours go to the title ("ciśnienie 24 h"), so the value line is short enough for bigger text
+      pressure = Math.abs(delta) < TREND_STEADY_HPA ? s.steady(size) : delta < 0 ? s.falling(size) : s.rising(size)
+      title = s.terrainTitle(hours)
     }
   }
   let light = s.lightNone
@@ -690,7 +693,7 @@ function terrainTexts({ hpa, bars, now, civil, start, forecast, week, climb, sta
   // the forecast has not changed for STALE_HOURS: the phone has not synced, so the days may be old
   const stale = typeof staleHours === 'number' && staleHours >= STALE_HOURS
     ? s.stale(staleHours < 48 ? `${staleHours} h` : `${Math.floor(staleHours / 24)} ${LANG === 'pl' ? 'dni' : 'days'}`) : ''
-  return { pressure, light, turn, turnAccent, sub, days, climbLine, maxLine, stale }
+  return { title, pressure, light, turn, turnAccent, sub, days, climbLine, maxLine, stale }
 }
 
 /**
@@ -1450,17 +1453,18 @@ WatchFace({
         p,
         all,
         // since 1.12.0: the pressure change in words and the climb of the day instead of the 24 h chart
-        title: text(77, 18, 300, 24),
-        pressure: text(32, 46, 390, 30),
-        climb: text(37, 88, 380, 24),
-        max: text(77, 120, 300, 22),
-        light: text(80, 168, 294, 34), // between the round buttons (they end at x 76 and start at x 378)
-        turn: text(80, 206, 294, 32),
-        sub: text(32, 244, 390, 22), // below the buttons: wider
-        dayLabels: [0, 1, 2].map((i) => text(47 + i * 120, 274, 120, 22)),
-        dayTemps: [0, 1, 2].map((i) => text(47 + i * 120, 300, 120, 30)),
+        // 1.12.2: every text 3 px bigger (temperatures 2), checked against the round edge with a wide font
+        title: text(77, 20, 300, 27),
+        pressure: text(47, 54, 360, 34),
+        climb: text(37, 96, 380, 27),
+        max: text(77, 128, 300, 25),
+        light: text(80, 162, 294, 37), // between the round buttons (they end at x 76 and start at x 378)
+        turn: text(32, 218, 390, 35), // just below the buttons: the whole width
+        sub: text(32, 258, 390, 25),
+        dayLabels: [0, 1, 2].map((i) => text(35 + i * 128, 286, 128, 25)),
+        dayTemps: [0, 1, 2].map((i) => text(35 + i * 128, 313, 128, 32)),
         // SpO2 gone since 1.12.0 (mostly "--", and no decision below ~2500 m): here a warning when the forecast is old
-        stale: text(32, 340, 390, 22)
+        stale: text(32, 350, 390, 25)
       }
       t.start = button(20, 168, 'b_start.png', toggleStart)() // no trip: empty flag
       t.startOn = button(20, 168, 'b_start_on.png', toggleStart)() // trip on: full disc
@@ -1541,7 +1545,7 @@ WatchFace({
         w.setProperty(hmUI.prop.TEXT, value)
         w.setProperty(hmUI.prop.COLOR, color)
       }
-      set(terrain.title, tx().terrainTitle, c.v)
+      set(terrain.title, texts.title, c.v)
       set(terrain.pressure, texts.pressure, c.v)
       set(terrain.climb, texts.climbLine, c.v)
       set(terrain.max, texts.maxLine, c.mid)
@@ -1572,21 +1576,22 @@ WatchFace({
       const t = {
         p,
         all,
-        title: text(77, 12, 300, 26),
+        // 1.12.2: texts 2-4 px bigger; the sun height moved up next to the shadow, where the screen is widest
+        title: text(77, 10, 300, 29),
         dial: image(DIAL.x, DIAL.y, 'n_dial.png'),
         // legend under the dial: the sun symbol + its azimuth, the ring + the sunset (sunrise) azimuth
-        sunKey: image(30, 189, 'n_sun.png'),
-        sunLine: text(58, 181, 186, 28, hmUI.align.LEFT),
-        pointKey: image(252, 193, 'n_set.png'),
-        pointLine: text(272, 181, 160, 28, hmUI.align.LEFT),
-        shadow: text(37, 216, 380, 24),
-        noon: text(37, 244, 380, 24),
-        moonIcon: image(40, 288, 't_moon.png'),
-        moon: text(68, 280, 368, 28, hmUI.align.LEFT),
-        height: text(27, 314, 400, 24),
+        sunKey: image(30, 183, 'n_sun.png'),
+        sunLine: text(58, 174, 186, 30, hmUI.align.LEFT),
+        pointKey: image(244, 187, 'n_set.png'),
+        pointLine: text(264, 174, 170, 30, hmUI.align.LEFT),
+        shadow: text(27, 209, 400, 28),
+        height: text(17, 242, 420, 27),
+        noon: text(22, 275, 410, 28),
+        moonIcon: image(34, 318, 't_moon.png'),
+        moon: text(62, 310, 372, 30, hmUI.align.LEFT),
         star: image(DIAL.x + DIAL.r - 9, DIAL.y + 30, 'n_star.png'),
         // since 1.12.0 full darkness (nautical twilight) here; the climb of the day moved to TEREN
-        full: text(27, 344, 400, 24)
+        full: text(27, 346, 400, 27)
       }
       t.dots = []
       return t // no buttons: a tap anywhere closes the page

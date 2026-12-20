@@ -6,6 +6,22 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.12.2] - 2026-12-20
+
+### Fixed
+- Trail Pozycja: the base was not kept on the watch (`localStorage` saved nothing). It is now saved in the system
+  key-value store the Trail face already uses on the T-Rex 2 (`hmFS.SysProSetChars`), with `localStorage` as a second
+  copy, and read back right away: if neither keeps it, the base view says `nie zapisano, tylko do wyjścia`
+  instead of a save time. Button errors are shown on the screen too.
+
+### Changed
+- Trail Pozycja: one base only. **NOWA BAZA** is now **USUŃ BAZĘ** (second tap **NA PEWNO?**): delete the base, then
+  **ZAPISZ TU** saves a new one.
+- Bigger text on TEREN (+3 px, temperatures +2: `jasno do` 37, `zawracaj o` 35, pressure 34) and NIEBO (+2 to +4 px),
+  checked against the round edge with a wider font than the watch's. To fit: TEREN title `ciśnienie 24 h` with
+  `spada 3.4 hPa` below, `zawracaj o` below the buttons, `w górę 412, w dół 380 m`, `stara prognoza (30 h)`; NIEBO sun
+  height `wysokość 11° · 1 pięść` moved up under the shadow (widest part of the screen), `bez pełnej ciemności`.
+
 ## [1.12.1] - 2026-12-20
 
 ### Fixed

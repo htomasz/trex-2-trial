@@ -73,7 +73,7 @@ The labels on the watch are in Polish (`dni` = days); everything else is numbers
   when it really gets dark without a torch (sun 6° below the horizon, usually 35–60 min after sunset).
   After dusk a rising-sun icon shows the time until **civil dawn**, e.g. `14h02`.
   The face calculates this itself from the sunrise and sunset in the watch's weather data (sync with the phone now and then).
-- **TEREN page** (Polish for terrain). Tap the moon phase: the pressure change in words (“spada 3.4 hPa / 24 h”,
+- **TEREN page** (Polish for terrain). Tap the moon phase: the pressure change in words (“ciśnienie 24 h: spada 3.4 hPa”,
   falls), the climb of the day, “jasno do 16:14” (light until), **“zawracaj o 13:47”** (turn back by, to be back before
   dusk) after a tap on the start flag, a 3-day forecast and a warning when the forecast is old (no phone sync for a
   day). Round buttons: trip start, a flashlight (dim amber or white, with Morse **SOS**), diagnostics and a pin.

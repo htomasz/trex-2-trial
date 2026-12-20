@@ -73,7 +73,7 @@ Szczegóły w [instrukcji obsługi](docs/manual.md#co-jest-na-tarczy).
   czyli do chwili, gdy bez latarki robi się naprawdę ciemno (słońce 6° pod horyzontem, zwykle 35–60 min po zachodzie).
   Po zmierzchu pojawia się ikona wschodzącego słońca i czas do **świtu cywilnego**, np. `14h02`.
   Tarcza liczy to sama z godzin wschodu i zachodu z danych pogodowych zegarka (wymaga połączenia z telefonem co jakiś czas).
-- **Strona TEREN.** Dotknij fazy księżyca: zmiana ciśnienia słowami („spada 3.4 hPa / 24 h”), przewyższenie dnia,
+- **Strona TEREN.** Dotknij fazy księżyca: zmiana ciśnienia słowami („ciśnienie 24 h: spada 3.4 hPa”), przewyższenie dnia,
   „jasno do 16:14”, **„zawracaj o 13:47”** po dotknięciu flagi na starcie (żeby wrócić przed zmierzchem), pogoda na 3 dni
   i ostrzeżenie, gdy prognoza jest stara (telefon dawno się nie łączył). Okrągłe przyciski: start wyprawy, latarka
   (bursztynowa przyciemniona albo biała, z **SOS** alfabetem Morse'a), diagnostyka i pinezka.

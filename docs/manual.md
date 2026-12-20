@@ -259,21 +259,21 @@ Przy dużych cyfrach pełna data nie mieści się między godzinami wschodu i za
 
 | Kolor | Noc |
 | :-: | :-: |
-| <img src="images/terrain.png" width="280" alt="Strona TEREN: spada 3.4 hPa / 24 h, przewyższenie dnia, jasno do, zawracaj o, pogoda na 3 dni, okrągłe przyciski"> | <img src="images/terrain-night.png" width="280" alt="Strona TEREN nocą, bursztynowa"> |
+| <img src="images/terrain.png" width="280" alt="Strona TEREN: ciśnienie 24 h, spada 3.4 hPa, przewyższenie dnia, jasno do, zawracaj o, pogoda na 3 dni, okrągłe przyciski"> | <img src="images/terrain-night.png" width="280" alt="Strona TEREN nocą, bursztynowa"> |
 
 **Dotknij fazy księżyca** (z lewej strony godziny). Dotknięcie w dowolnym miejscu poza przyciskami zamyka stronę;
 zamyka się też sama, gdy ekran zgaśnie.
 
 | Wiersz | Co znaczy |
 | --- | --- |
-| `spada 3.4 hPa / 24 h` | O ile zmieniło się ciśnienie od najstarszego zapisanego odczytu (najwyżej sprzed 24 h), słowami: `spada`, `rośnie` albo `stałe` (mniej niż 1 hPa). Na początku `zbieram odczyty`. Tylko zmiana, bo na T-Rex 2 tarcza liczy ciśnienie z wysokości (patrz niżej), a sama wartość zależy od kalibracji wysokości. Szybki spadek (3 hPa w 3 h i więcej) to klasyczna zapowiedź burzy. Od 1.12.0 nie ma wykresu: miał dziury (tarcza zapisuje ciśnienie tylko przy włączonym ekranie), a pełny wykres jest w aplikacji Barometr. |
-| `w górę 412 m, w dół 380 m` | Przewyższenie dnia z wysokości barometrycznej (liczone przy włączonym ekranie, zmiany od 5 m). Zmiana pogody też zmienia wysokość barometryczną (około 8 m na 1 hPa), więc to szacunek. Gdy siedzisz w miejscu, zostaje 0 m. Do 1.11.0 było na stronie NIEBO. |
+| `ciśnienie 24 h`, pod spodem `spada 3.4 hPa` | O ile zmieniło się ciśnienie od najstarszego zapisanego odczytu (najwyżej sprzed 24 h; w tytule, z ilu godzin), słowami: `spada`, `rośnie` albo `stałe` (mniej niż 1 hPa). Na początku `zbieram odczyty`. Tylko zmiana, bo na T-Rex 2 tarcza liczy ciśnienie z wysokości (patrz niżej), a sama wartość zależy od kalibracji wysokości. Szybki spadek (3 hPa w 3 h i więcej) to klasyczna zapowiedź burzy. Od 1.12.0 nie ma wykresu: miał dziury (tarcza zapisuje ciśnienie tylko przy włączonym ekranie), a pełny wykres jest w aplikacji Barometr. |
+| `w górę 412, w dół 380 m` | Przewyższenie dnia z wysokości barometrycznej (liczone przy włączonym ekranie, zmiany od 5 m). Zmiana pogody też zmienia wysokość barometryczną (około 8 m na 1 hPa), więc to szacunek. Gdy siedzisz w miejscu, zostaje 0 m. Do 1.11.0 było na stronie NIEBO. |
 | `dziś najwyżej 1245 m` | Najwyższa wysokość dzisiaj, tak jak podaje ją zegarek (ujemna = wysokość nieskalibrowana, patrz Rozwiązywanie problemów). |
 | `jasno do 16:14` | Godzina zmierzchu cywilnego; w nocy `jasno od 07:02` (świt cywilny). |
 | `zmierzch za 2h57` | Ile światła zostało. Po dotknięciu flagi zamiast tego: |
 | `zawracaj o 13:47` | Kiedy zawrócić, żeby wrócić przed zmierzchem cywilnym: połowa czasu od startu do zmierzchu to droga tam, druga połowa to powrót. Pod spodem godzina startu i ile zostało. Po tej godzinie: `wracaj teraz`. Zakłada, że powrót trwa tyle co droga tam; przy podejściu pod górę zawróć wcześniej. |
 | `sb nd pn`, `1°/-4°` | Prognoza na dziś i 2 kolejne dni: najwyższa / najniższa temperatura. |
-| `prognoza bez zmian od 30 h` | Ostrzeżenie: prognoza nie zmieniła się od doby, czyli telefon dawno nie połączył się z zegarkiem i dni prognozy mogą być stare. Przy połączonym telefonie prognoza zmienia się co najmniej raz dziennie. Zegarek nie podaje godziny synchronizacji, więc tarcza liczy od chwili, w której pierwszy raz zobaczyła tę prognozę na stronie TEREN (to przybliżenie, raczej za krótkie niż za długie). Gdy prognoza jest świeża, wiersza nie ma. SpO2 od 1.12.0 nie ma: na T-Rex 2 zwykle pokazywało `--`, a poniżej ~2500 m nie daje żadnej decyzji. |
+| `stara prognoza (30 h)` | Ostrzeżenie: prognoza nie zmieniła się od 30 godzin (pokazuje się po dobie bez zmian), czyli telefon dawno nie połączył się z zegarkiem i dni prognozy mogą być stare. Przy połączonym telefonie prognoza zmienia się co najmniej raz dziennie. Zegarek nie podaje godziny synchronizacji, więc tarcza liczy od chwili, w której pierwszy raz zobaczyła tę prognozę na stronie TEREN (to przybliżenie, raczej za krótkie niż za długie). Gdy prognoza jest świeża, wiersza nie ma. SpO2 od 1.12.0 nie ma: na T-Rex 2 zwykle pokazywało `--`, a poniżej ~2500 m nie daje żadnej decyzji. |
 
 Przyciski (same ikony, bez napisów, żeby nic się nie przewijało):
 
@@ -332,9 +332,9 @@ Otwierasz ją, dotykając słońca pod księżycem na tarczy (nr 18). Wszystko l
 | `cień na 34° (NE)`, pod spodem `południe 11:52` | W dzień: w którą stronę pada teraz Twój cień (azymut i strona świata), czyli kierunek dokładnie przeciwny do słońca. Bez kompasu: stań tyłem do słońca, patrzysz w stronę z wiersza. W południe słoneczne (podana godzina) cień wskazuje północ. |
 | `południe 11:52 (słońce na S)` | W nocy: o tej godzinie słońce stoi dokładnie na południu. Na półkuli południowej `słońce na N`. |
 | `38% · ciemno do 02:10` | Ile księżyca jest oświetlone i jaka będzie noc (od zmierzchu do świtu cywilnego): `noc ciemna` (księżyca nie ma albo jest go mniej niż 25%), `noc jasna` (świeci całą noc), `ciemno do …` (wschodzi w nocy), `ciemno od …` (zachodzi w nocy). |
-| `12° nad horyzontem · 1 pięść` | W dzień: jak wysoko jest słońce. Pięść na wyciągniętej ręce zasłania około 10° nieba, więc łatwo to sprawdzić i ocenić, ile zostało do zachodu (zimą w Polsce słońce opada mniej więcej o pięść na godzinę albo wolniej). Godziny wschodu i zachodu słońca i księżyca pokazuje aplikacja Słońce i księżyc (dotknij odliczania na tarczy). |
+| `wysokość 12° · 1 pięść` | W dzień: jak wysoko jest słońce nad horyzontem. Pięść na wyciągniętej ręce zasłania około 10° nieba, więc łatwo to sprawdzić i ocenić, ile zostało do zachodu (zimą w Polsce słońce opada mniej więcej o pięść na godzinę albo wolniej). Godziny wschodu i zachodu słońca i księżyca pokazuje aplikacja Słońce i księżyc (dotknij odliczania na tarczy). |
 | `Gwiazda Polarna 53° nad N` | W nocy: jak wysoko nad północą szukać Gwiazdy Polarnej (kąt = szerokość geograficzna). Na tarczy kierunków gwiazdka pod N. Polarna stoi prawie dokładnie na północy, więc to sposób na północ bez kompasu. Na półkuli południowej wiersz jest pusty. |
-| `całkiem ciemno o 16:52` | W dzień: o której kończy się zmierzch żeglarski (słońce 12° pod horyzontem). Po zmierzchu cywilnym (nr 7) da się jeszcze rozróżnić kształty i horyzont; po tej godzinie jest całkiem ciemno, widać tylko gwiazdy. W nocy `szarówka od 06:21`: od tej godziny pierwsze szare światło. Latem na północy (od około 54° N w czerwcu) słońce nie schodzi tak nisko: `dziś bez pełnej ciemności`. Przewyższenie dnia jest od 1.12.0 na stronie TEREN. |
+| `całkiem ciemno o 16:52` | W dzień: o której kończy się zmierzch żeglarski (słońce 12° pod horyzontem). Po zmierzchu cywilnym (nr 7) da się jeszcze rozróżnić kształty i horyzont; po tej godzinie jest całkiem ciemno, widać tylko gwiazdy. W nocy `szarówka od 06:21`: od tej godziny pierwsze szare światło. Latem na północy (od około 54° N w czerwcu) słońce nie schodzi tak nisko: `bez pełnej ciemności`. Przewyższenie dnia jest od 1.12.0 na stronie TEREN. |
 
 Strona nie ma przycisków: dotknięcie w dowolnym miejscu ją zamyka (wracasz do tarczy). Zamyka się też sama, gdy ekran zgaśnie.
 
@@ -373,8 +373,8 @@ Przycisk **BAZA** pojawia się, gdy pozycja jest potwierdzona.
    magnetyczny pokazuje północ około 5–7° na wschód od geograficznej; na kilku kilometrach to kilkaset metrów różnicy,
    więc przy kompasie igłowym dodaj tę różnicę.
 3. Bliżej niż 30 m: `jesteś przy bazie` (bliżej GPS nie umie pokazać kierunku).
-4. **NOWA BAZA** zapisuje bieżące miejsce zamiast starego, ale dopiero po drugim dotknięciu (**NA PEWNO?**), żeby
-   przypadkowe dotknięcie nie skasowało bazy. **POZYCJA** wraca do współrzędnych.
+4. Baza jest zawsze jedna. **USUŃ BAZĘ** kasuje ją, ale dopiero po drugim dotknięciu (**NA PEWNO?**), żeby
+   przypadkowe dotknięcie jej nie skasowało. Potem **ZAPISZ TU** zapisuje nową. **POZYCJA** wraca do współrzędnych.
 
 To kierunek w linii prostej, nie trasa: omijaj przeszkody i sprawdzaj odległość po drodze. Baza nie wymaga treningu ani
 stałego GPS, dlatego oszczędza baterię (jeden pomiar przy każdym otwarciu).

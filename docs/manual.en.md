@@ -272,14 +272,14 @@ the screen turns off. TEREN is Polish for terrain; the page is in Polish like th
 
 | Line | Meaning |
 | --- | --- |
-| `spada 3.4 hPa / 24 h` (falls) | How much the pressure changed since the oldest saved reading (at most 24 h ago), in words: `spada` / `falls`, `rośnie` / `rises` or `stałe` / `steady` (under 1 hPa). At first `zbieram odczyty` (collecting readings). Only the change, because on a T-Rex 2 the face calculates pressure from the altitude (see below), and the value itself depends on the altitude calibration. A fast fall (3 hPa in 3 h or more) is the classic sign of a coming storm. No chart since 1.12.0: it had gaps (the face records pressure only while the screen is on), and the Barometer app has the full one. |
-| `w górę 412 m, w dół 380 m` (up, down) | Today's climb and descent from the barometric altitude (counted while the screen is on, steps of 5 m or more). Weather also moves the barometric altitude (about 8 m per hPa), so it is an estimate. On the NIEBO page until 1.11.0. |
+| `ciśnienie 24 h`, below it `spada 3.4 hPa` (falls) | How much the pressure changed since the oldest saved reading (at most 24 h ago; the title says over how many hours), in words: `spada` / `falls`, `rośnie` / `rises` or `stałe` / `steady` (under 1 hPa). At first `zbieram odczyty` (collecting readings). Only the change, because on a T-Rex 2 the face calculates pressure from the altitude (see below), and the value itself depends on the altitude calibration. A fast fall (3 hPa in 3 h or more) is the classic sign of a coming storm. No chart since 1.12.0: it had gaps (the face records pressure only while the screen is on), and the Barometer app has the full one. |
+| `w górę 412, w dół 380 m` (up, down) | Today's climb and descent from the barometric altitude (counted while the screen is on, steps of 5 m or more). Weather also moves the barometric altitude (about 8 m per hPa), so it is an estimate. On the NIEBO page until 1.11.0. |
 | `dziś najwyżej 1245 m` (today highest) | Today's highest altitude as the watch gives it (negative = uncalibrated altitude, see Troubleshooting). |
 | `jasno do 16:14` (light until) | Civil dusk; at night `jasno od 07:02` (light from, civil dawn). |
 | `zmierzch za 2h57` (dusk in) | How much light is left. After a tap on the flag instead: |
 | `zawracaj o 13:47` (turn back by) | When to turn back to be back before civil dusk: half the time from the start to dusk is the way out, the other half the way back. Below: the start time and the time left. After it: `wracaj teraz` (go back now). It assumes the way back takes as long as the way out; turn back earlier after a climb. |
 | `sb nd pn`, `1°/-4°` | Forecast for today and the next 2 days: high / low (Polish day names). |
-| `prognoza bez zmian od 30 h` (forecast unchanged for) | A warning: the forecast has not changed for a day, so the phone has not synced with the watch for a long time and the forecast days may be old. With the phone connected the forecast changes at least once a day. The watch gives no sync time, so the face counts from the moment it first saw this forecast on the TEREN page (approximate, rather too short than too long). No line while the forecast is fresh. SpO2 is gone since 1.12.0: on the T-Rex 2 it mostly showed `--`, and below ~2500 m it gives no decision to make. |
+| `stara prognoza (30 h)` (old forecast) | A warning: the forecast has not changed for 30 hours (shown after a day without a change), so the phone has not synced with the watch for a long time and the forecast days may be old. With the phone connected the forecast changes at least once a day. The watch gives no sync time, so the face counts from the moment it first saw this forecast on the TEREN page (approximate, rather too short than too long). No line while the forecast is fresh. SpO2 is gone since 1.12.0: on the T-Rex 2 it mostly showed `--`, and below ~2500 m it gives no decision to make. |
 
 Buttons (icons only, no text, so nothing can scroll):
 
@@ -338,9 +338,9 @@ approximate position (from sunrise and sunset, see 7), without GPS.
 | `cień na 34° (NE)`, below it `południe 11:52` | By day (English watch: `shadow 34° (NE)`, `noon 11:52`): where your shadow points now (azimuth and compass point), exactly opposite the sun. Without a compass: stand with your back to the sun and you face that direction. At solar noon (the time given) shadows point north. |
 | `południe 11:52 (słońce na S)` | At night: solar noon, the sun is due south. In the southern hemisphere `słońce na N`. |
 | `38% · ciemno do 02:10` | How much of the moon is lit and what the night will be like (civil dusk to civil dawn): `noc ciemna` (dark night: no moon, or under 25% lit), `noc jasna` (bright: up all night), `ciemno do …` (dark until it rises), `ciemno od …` (dark after it sets). |
-| `12° nad horyzontem · 1 pięść` | By day (English watch: `12° above horizon · 1 fist`): how high the sun is. A fist at arm's length covers about 10° of sky, so it is easy to check and to judge the time left to sunset (in a Polish winter the sun sinks about a fist an hour, or slower). Sun and moon rise and set times are in the Sun and moon app (tap the countdown on the face). |
+| `wysokość 12° · 1 pięść` | By day (English watch: `height 12° · 1 fist`): how high the sun is above the horizon. A fist at arm's length covers about 10° of sky, so it is easy to check and to judge the time left to sunset (in a Polish winter the sun sinks about a fist an hour, or slower). Sun and moon rise and set times are in the Sun and moon app (tap the countdown on the face). |
 | `Gwiazda Polarna 53° nad N` | At night (`Polaris 53° above N`): how high above the north to look for Polaris (the angle = your latitude). A star under the N on the dial. Polaris stands almost exactly north, so it gives north without a compass. Empty in the southern hemisphere. |
-| `całkiem ciemno o 16:52` | By day (`full dark at 16:52`): when nautical dusk ends (the sun 12° below the horizon). After civil dusk (no. 7) you can still tell shapes and the horizon; after this time it is fully dark, only stars. At night `szarówka od 06:21` (`first light 06:21`): the first grey light. In summer in the north (from about 54° N in June) the sun does not get that low: `dziś bez pełnej ciemności` (no full dark tonight). The climb of the day is on the TEREN page since 1.12.0. |
+| `całkiem ciemno o 16:52` | By day (`full dark at 16:52`): when nautical dusk ends (the sun 12° below the horizon). After civil dusk (no. 7) you can still tell shapes and the horizon; after this time it is fully dark, only stars. At night `szarówka od 06:21` (`first light 06:21`): the first grey light. In summer in the north (from about 54° N in June) the sun does not get that low: `bez pełnej ciemności` (no full dark tonight). The climb of the day is on the TEREN page since 1.12.0. |
 
 The page has no buttons: a tap anywhere closes it (back to the face). It also closes when the screen turns off.
 
@@ -379,8 +379,8 @@ The **BASE** button appears once the position is confirmed.
    points a few degrees off true north (in Poland about 5–7° east); over several kilometres that is hundreds of metres,
    so add it with a needle compass.
 3. Closer than 30 m: `you are at the base` (GPS cannot give a direction that close).
-4. **NEW BASE** saves the current place instead, but only after a second tap (**SURE?**), so a stray tap cannot lose
-   the base. **POSITION** goes back to the coordinates.
+4. There is always one base. **DELETE** removes it, but only after a second tap (**SURE?**), so a stray tap cannot
+   lose it. Then **SAVE HERE** saves a new one. **POSITION** goes back to the coordinates.
 
 It is the straight-line direction, not a route: go round obstacles and check the distance on the way. It needs no
 workout and no continuous GPS, so it saves battery (one fix each time you open it).
