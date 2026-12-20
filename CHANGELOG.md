@@ -6,6 +6,13 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.12.3] - 2026-12-20
+
+### Fixed
+- Trail Pozycja: the base still was not kept on the T-Rex 2 (1.12.2 showed `nie zapisano, tylko do wyjścia`). It is
+  now written first to a file of the app (`@zos/fs`, `trail_base.json`), then to the two stores as before. If none
+  keeps it, the line under the warning says what each one did (`fs:ok sys:w! ls:0`), so a photo shows why.
+
 ## [1.12.2] - 2026-12-20
 
 ### Fixed

@@ -206,10 +206,11 @@ describe('mini app files', () => {
       '@zos/sensor:Geolocation, Time',
       '@zos/settings:getLanguage',
       '@zos/display:setPageBrightTime',
-      '@zos/storage:localStorage'
+      '@zos/storage:localStorage',
+      '@zos/fs:openSync, readSync, writeSync, closeSync, statSync, O_RDONLY, O_WRONLY, O_CREAT, O_TRUNC'
     ])
     assert.match(src, /onDestroy\(\) \{\s*stopGps\(\)/, 'leaving the app turns GPS off')
-    assert.ok(src.includes('hmFS.SysProSetChars(BASE_KEY') && src.includes('localStorage.setItem(BASE_KEY'), 'the base is kept in two stores')
+    assert.ok(src.includes('hmFS.SysProSetChars(BASE_KEY') && src.includes('localStorage.setItem(BASE_KEY') && src.includes('writeSync({ fd'), 'the base is kept in a file and two stores')
     assert.ok(!/fetch|messaging|@zos\/ble/.test(src), 'nothing is sent anywhere')
   })
 })

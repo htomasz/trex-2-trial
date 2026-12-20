@@ -6,6 +6,7 @@ import { Geolocation, Time } from '@zos/sensor'
 import { getLanguage } from '@zos/settings'
 import { setPageBrightTime } from '@zos/display'
 import { localStorage } from '@zos/storage'
+import { openSync, readSync, writeSync, closeSync, statSync, O_RDONLY, O_WRONLY, O_CREAT, O_TRUNC } from '@zos/fs'
 import { SEARCH_S, KEEP_S, POLISH, start, step, screen, degrees, baseScreen, buttonText, makeBase, readBase } from './gps'
 
 const WHITE = 0xffffff
@@ -47,17 +48,45 @@ function button(x, w, size) {
 const show = (w, on) => w.setProperty(prop.VISIBLE, on)
 
 /* global hmFS */
+const BASE_FILE = 'trail_base.json' // in the app's own data folder
+
+/** ASCII only (the base is digits and punctuation): one byte per character. */
+function toBytes(text) {
+  const b = new Uint8Array(text.length)
+  for (let i = 0; i < text.length; i++) b[i] = text.charCodeAt(i) & 0xff
+  return b.buffer
+}
+
+function readFile() {
+  const st = statSync({ path: BASE_FILE })
+  if (!st || !st.size) return ''
+  const fd = openSync({ path: BASE_FILE, flag: O_RDONLY })
+  const buf = new ArrayBuffer(st.size)
+  readSync({ fd, buffer: buf })
+  closeSync({ fd })
+  return String.fromCharCode.apply(null, new Uint8Array(buf))
+}
+
+function writeFile(text) {
+  const fd = openSync({ path: BASE_FILE, flag: O_WRONLY | O_CREAT | O_TRUNC })
+  if (text.length) writeSync({ fd, buffer: toBytes(text) })
+  closeSync({ fd })
+}
+
 /**
- * Where the base is kept. 1.12.2: first the system key-value store (hmFS.SysProSetChars, which the Trail face uses
- * on the T-Rex 2 every day), then @zos/storage localStorage as a second copy: on the user's watch localStorage kept
- * nothing (1.12.1). Each one is tried on its own; an error never stops the page.
+ * Where the base is kept, tried one by one; an error in one never stops the page or the others.
+ * 1.12.3: a file of the app (@zos/fs) first: on the user's T-Rex 2 neither localStorage nor the system store kept it
+ * (1.12.2 said "nie zapisano"). `name` goes into the on-screen note when nothing works, so a photo shows why.
  */
 const STORES = [
+  { name: 'fs', get: readFile, set: writeFile },
   {
+    name: 'sys',
     get: () => (typeof hmFS !== 'undefined' ? hmFS.SysProGetChars(BASE_KEY) : null),
     set: (v) => { hmFS.SysProSetChars(BASE_KEY, v) }
   },
   {
+    name: 'ls',
     get: () => localStorage.getItem(BASE_KEY, ''),
     set: (v) => { localStorage.setItem(BASE_KEY, v) }
   }
@@ -70,23 +99,41 @@ function loadBase() {
       const b = readBase(store.get())
       if (b) return b
     } catch (e) {
-      console.log(`[pozycja] cannot read the base: ${e}`)
+      console.log(`[pozycja] cannot read the base (${store.name}): ${e}`)
     }
   }
   return null
 }
 
-/** Saves to every store that works; true when the base can be read back. */
+/**
+ * Saves to every store; true when at least one gives it back. `storeNote` says per store what happened
+ * (ok = kept, w! = write failed, r! = read failed, 0 = read back empty), shown when nothing kept it.
+ */
+let storeNote = ''
 function saveBase(b) {
   const text = JSON.stringify(b)
+  const notes = []
+  let kept = false
   for (const store of STORES) {
+    let mark = 'ok'
     try {
       store.set(text)
     } catch (e) {
-      console.log(`[pozycja] cannot save the base: ${e}`)
+      mark = 'w!'
+      console.log(`[pozycja] cannot save the base (${store.name}): ${e}`)
     }
+    if (mark === 'ok') {
+      try {
+        if (readBase(store.get())) kept = true
+        else mark = '0'
+      } catch {
+        mark = 'r!'
+      }
+    }
+    notes.push(`${store.name}:${mark}`)
   }
-  return loadBase() !== null
+  storeNote = notes.join(' ')
+  return kept
 }
 
 /** Clears the base in every store. */
@@ -173,7 +220,7 @@ function draw() {
     ui.dist.setProperty(prop.TEXT, b.dist)
     ui.az.setProperty(prop.TEXT, b.az)
     ui.when.setProperty(prop.TEXT, b.info)
-    ui.how.setProperty(prop.TEXT, b.how)
+    ui.how.setProperty(prop.TEXT, saveFailed ? storeNote : b.how)
     setButtons(b.buttons)
     return
   }

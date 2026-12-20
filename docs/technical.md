@@ -238,7 +238,7 @@ level of the T-Rex 2) and one permission, `device:os.geolocation`. The TEREN pin
 - `page/index.js`: centred `TEXT` rows, one centred `BUTTON` or two side by side (ids from `screen()` / `baseScreen()`),
   a 1 s `setInterval` polling `getStatus()`, `setPageBrightTime` so the screen stays on while it searches.
 - 1.12.0: `mgrs()` (WGS84 UTM + MGRS letters, Norway/Svalbard zones, '' beyond 84° N / 80° S; checked against the
-  Python `mgrs` library on 4000 random points, at most one 10 m digit off by rounding). **Base**: `hmFS.SysProSetChars` (since 1.12.2; `localStorage` kept nothing on the watch) plus `localStorage`
+  Python `mgrs` library on 4000 random points, at most one 10 m digit off by rounding). **Base**: a file `trail_base.json` via `@zos/fs` (since 1.12.3), then `hmFS.SysProSetChars` and `localStorage` (neither kept it on the watch)
   (`@zos/storage`, API 2.0+) key `trail.base` = `{lat, lon, day, month, hour, minute}`; `distance()` (haversine),
   `bearing()` (initial, true north), `baseScreen()`; one base only: USUŃ BAZĘ needs a second tap (`armed`), then ZAPISZ TU saves a new one.
 - Nothing is sent: Zepp OS gives no SMS access, and a side service could only reach the internet (paid SMS gateway or a
