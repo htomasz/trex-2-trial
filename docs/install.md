@@ -131,7 +131,7 @@ około 6 godzinach noszenia. Dlaczego, wyjaśnia [instrukcja obsługi](manual.md
    i rozpakuj ją (krok 2).
 2. Uruchom instalator z nowego folderu (krok 3), wybierz wersję i zeskanuj nowy kod QR (kroki 4 i 5).
    Jeśli masz dodatek Trail Pozycja, zaktualizuj go tak samo (wybierz **3**).
-3. Sprawdź numer wersji przy literze S.
+3. Sprawdź numer wersji na dole na środku.
 
 Starej wersji nie trzeba usuwać: nowa ją zastępuje. Tryb dewelopera zostaje włączony, a logowanie zwykle też jest zapamiętane.
 Co się zmieniło w każdej wersji, opisuje [lista zmian](https://github.com/htomasz/trex-2-trial/blob/main/CHANGELOG.md).
@@ -161,7 +161,7 @@ Co się zmieniło w każdej wersji, opisuje [lista zmian](https://github.com/hto
 | W Zepp nie ma „Tryb dewelopera” ani „Skanuj” | Wróć do kroku 1: 7 szybkich stuknięć w ikonę w **O aplikacji**. |
 | Kod QR jest ucięty lub nieczytelny | Powiększ okno instalatora albo zmniejsz czcionkę. |
 | Skanowanie działa, ale tarcza nie trafia na zegarek | Zegarek ma być połączony z telefonem (Bluetooth, zegarek obok), aplikacja Zepp otwarta. Spróbuj jeszcze raz. |
-| Na zegarku jest stara wersja | Sprawdź numer przy S. Upewnij się, że uruchamiasz instalator z **nowego** folderu. |
+| Na zegarku jest stara wersja | Sprawdź numer na dole na środku. Upewnij się, że uruchamiasz instalator z **nowego** folderu. |
 
 Nadal nie działa? Załóż zgłoszenie w [Issues](https://github.com/htomasz/trex-2-trial/issues) i dopisz system
 komputera, numer wersji i treść błędu z okna instalatora. Problemy z samą tarczą (np. brak trendu ciśnienia)

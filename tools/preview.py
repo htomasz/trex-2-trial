@@ -37,8 +37,8 @@ LEVEL = {"D.BATTERY": 4, "D.WEATHER_CURRENT": 0, "D.MOON": 10}
 TIME = {"day": (13, 17), "night": (23, 12)}
 ZONE_COLORS = ["#ff3b30", "#0a84ff", "#64d2ff", "#ffd60a", "#30d158", "#ffd60a", "#ffb340", "#64d2ff",
                "#bf5af2", "#ff375f", "#ff9f0a", "#ff6961", "#5ac8fa", "#e8ff6a"]
-ZONE_LABELS = ["ALARM", "TIMER", "BAROMETR", "POGODA", "BATERIA", "POGODA", "WSCHÓD", "ZACHÓD", "KALENDARZ",
-               "AKTYWNOŚĆ", "KOMPAS", "TĘTNO", "BAROMETR", "TEREN"]
+ZONE_LABELS = ["ALARM", "TIMER", "BAROMETR", "POGODA", "BATERIA", "POGODA", "SŁOŃCE", "KALENDARZ", "AKTYWNOŚĆ",
+               "KOMPAS", "TĘTNO", "BAROMETR", "TEREN", "NIEBO"]  # in the order of ZONES in src/watchface/index.js
 
 
 def simulate(variant: str, scene: str, action: str = "", lang: str = "pl") -> list[dict]:
@@ -100,8 +100,9 @@ def render(variant: str, scene: str, zones: bool = False, action: str = "", lang
                 x += im.width + o.get("h_space", 0)
         elif t == "W.FILL_RECT":
             col = o["color"]
-            ImageDraw.Draw(canvas).rectangle([o["x"], o["y"], o["x"] + o["w"], o["y"] + o["h"]],
-                                             fill=((col >> 16) & 255, (col >> 8) & 255, col & 255, 255))
+            ImageDraw.Draw(canvas).rounded_rectangle([o["x"], o["y"], o["x"] + o["w"], o["y"] + o["h"]],
+                                                     radius=o.get("radius", 0),
+                                                     fill=((col >> 16) & 255, (col >> 8) & 255, col & 255, 255))
         elif t == "W.TEXT":
             # the watch uses its system font; Coda is close enough for a preview
             col = o["color"]
@@ -145,20 +146,19 @@ ANATOMY = [
     (2, (104, 60)),   # battery % and days left
     (3, (92, 82)),   # pressure + trend arrow
     (4, (362, 82)),   # weather + temperature
-    (5, (52, 154)),  # UV index
-    (6, (160, 134)),  # humidity
-    (7, (282, 134)),  # time to sunset (at night: to sunrise)
-    (8, (34, 186)),   # moon phase
-    (9, (150, 180)),  # hours
-    (10, (300, 180)),  # minutes
-    (11, (430, 200)),  # alarm on + next alarm
-    (12, (80, 286)),  # weekday + date (since 1.10.0: no sunrise / sunset times)
-    (13, (118, 336)),  # steps
-    (14, (100, 372)),  # heart rate
-    (15, (354, 372)),  # altitude
-    (16, (300, 416)),  # version mark (shown 10 s after a wake)
-    (17, (358, 336)),  # compass shortcut
-    (18, (24, 280)),  # sun on its day arc under the moon (opens NIEBO)
+    (5, (104, 152)),  # UV index (in the evening: "noc -6°"); since 1.13.0 no humidity on the face
+    (6, (236, 152)),  # time to dusk (at night: to sunrise)
+    (7, (34, 186)),   # moon phase
+    (8, (150, 180)),  # hours
+    (9, (300, 180)),  # minutes
+    (10, (430, 200)),  # alarm on + next alarm
+    (11, (80, 286)),  # weekday + date (since 1.10.0: no sunrise / sunset times)
+    (12, (118, 336)),  # steps
+    (13, (100, 372)),  # heart rate
+    (14, (354, 372)),  # altitude
+    (15, (270, 428)),  # version mark (shown 10 s after a wake)
+    (16, (358, 336)),  # compass shortcut
+    (17, (24, 280)),  # sun on its day arc under the moon (opens NIEBO)
 ]
 
 

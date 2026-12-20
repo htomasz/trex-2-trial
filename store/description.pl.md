@@ -2,18 +2,19 @@
 
 - Duża, pogrubiona godzina, pierścień 60 kresek sekund
 - Ciśnienie ze strzałką trendu z 3 godzin; strzałka z dwoma grotami ostrzega przed szybkim spadkiem (burza)
-- Pogoda, UV, wilgotność, czas do zmierzchu cywilnego, a w nocy czas do świtu i najniższa temperatura nocy (płatek śniegu przy przymrozku)
+- Pogoda, UV, czas do zmierzchu cywilnego, a w nocy czas do świtu i najniższa temperatura nocy („noc -6°”, płatek śniegu przy przymrozku)
 - Faza księżyca, duży dzień tygodnia i data (PN 05/12/26)
 - Kroki, tętno, w trakcie wyprawy stoper z czasem od startu przy dacie, wysokość (z „?”, gdy nieskalibrowana), skrót do kompasu; bateria w procentach i w dniach
 - Najbliższy alarm
-- Strona TEREN (dotknij księżyca): zmiana ciśnienia słowami, przewyższenie dnia, „jasno do”, pogoda na 3 dni, ostrzeżenie o starej prognozie
+- Strona TEREN (dotknij księżyca): zmiana ciśnienia słowami, przewyższenie dnia, „jasno do”, pogoda na 3 dni, krótkie ostrzeżenia (! zimno i mokro, ! w nocy mróz, ! upał, stara prognoza), wilgotność
 - Flaga wyprawy: „zawracaj o …”, żeby wrócić przed zmrokiem; potem duże WRACAJ TERAZ na tarczy i wibracja, aż przytrzymasz palec na tarczy
 - Strona NIEBO: kierunek słońca i zachodu, kierunek cienia, południe słoneczne, księżyc i czy noc będzie ciemna, o której całkiem ciemno
 - Latarka: bursztynowa przyciemniona (nocą) albo biała, z SOS alfabetem Morse'a
-- Dodatek Trail Pozycja: pozycja GPS dużymi cyframi i w siatce MGRS, BAZA z odległością i azymutem powrotu
+- Dodatek Trail Pozycja: pozycja GPS dużymi cyframi i w siatce MGRS, BAZA z odległością, azymutem powrotu i czy zdążysz przed zmrokiem
 - Tryb nocny w bursztynie (bez niebieskiego światła) od zmierzchu cywilnego; od 22:00 do świtu sama godzina i data, jedno dotknięcie pokazuje całą tarczę
 - 14 stref dotyku otwiera odpowiednie aplikacje; duże pola, wygodne w rękawicach
 - Napisy po polsku albo po angielsku, automatycznie według języka zegarka
+- Poniżej 20% baterii oszczędza sama (bez sekund, strony gasną jak tarcza)
 - Przyjazna dla daltonistów i w monochromie: nic nie zależy od samego koloru
 
 Trend ciśnienia i dni baterii tarcza liczy z własnych odczytów, więc pojawiają się po kilku godzinach.

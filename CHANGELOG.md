@@ -6,7 +6,35 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.13.0] - 2026-12-20
+
+Everything on the screen explains itself (the user's rule): short plain words, a "!" pill for a warning, no advice.
+
+### Added
+- Trail Pozycja, BAZA: will you be back before dark? Under the azimuth one green line `zdążysz przed zmrokiem`, or a
+  `!` pill `! NIE ZDĄŻYSZ PRZED ZMROKIEM` / `! JUŻ CIEMNO`, and below it why: `dojście ok. 1 h, ciemno o 16:27`.
+  Walk = the straight line × 1.3 (paths wind) at 4 km/h; civil dusk from the GPS position itself (checked against the
+  astral library: Kraków, Sydney, Svalbard). The `z kompasem albo cieniem (NIEBO)` line is gone to make room.
+- Trail Pozycja: `! bateria 18%` (orange) under the buttons below 20 %.
+- TEREN: one warning pill at a time, from the daily forecast (the face cannot read the current temperature or the
+  humidity as numbers): `! zimno i mokro` (rain, sleet or wet snow on a day of 10° or less), `! w nocy mróz -6°`,
+  `! upał` (30° or more, until dusk). Without a warning or an old forecast: the humidity (`wilgotność 82%`).
+- Below 20 % battery the face saves by itself, nothing to set: no seconds ring, TEREN and NIEBO do not keep the
+  screen on.
+
+### Changed
+- Main face, tidier: no E, S, W letters on the rim (they looked like a compass; N stays at the top), no small `hPa`,
+  humidity moved to TEREN, in the evening `noc -6°` instead of a bare `-6°` next to the current temperature.
+- Main face, aligned (v82): arrow + pressure and weather + temperature centred in their halves of the pill; UV (or
+  `noc -6°`) right under the pressure half and the dusk countdown under the weather half (tap zones 173 × 50 each);
+  the version mark centred at the bottom. Anatomy numbers: 6 (humidity) is gone, 7–18 are now 6–17.
+- NIEBO: the moon icon sits right before its text, the pair centred.
+- Trail Pozycja: no `podaj ratownikom` under a fresh position; GPS stays live 15 s after the fix (was 60 s), 0 s on a
+  low battery; once GPS is off the screen stays on 30 s (10 s on a low battery) instead of the whole search time.
+
 ### Documentation
+- The tap-zone pictures (`docs/images/*-zones.png`) name every zone right again (the date row was labelled ZACHÓD,
+  the steps KALENDARZ, the moon BAROMETR since 1.10.0).
 - New real photo `docs/images/photos/noc-pelna.jpg`: the whole amber face on a T-Rex 2 in the evening, version 1.12.5
   (bigger values, weekday + date, dimmer bezel letters). Without any metadata, 1600 px.
 - The photo caption now tells the truth: 18:38 in the evening (after dusk, before 22:00), full face without a tap,
@@ -637,7 +665,8 @@ Survival review: what does not help in the field goes, what helps comes in.
 - One-click installers for Windows, macOS and Linux.
 - Asset generator, simulator-based tests, preview renderer and CI.
 
-[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.11.0...HEAD
+[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.13.0...HEAD
+[1.13.0]: https://github.com/htomasz/trex-2-trial/compare/v1.12.5...v1.13.0
 [1.11.0]: https://github.com/htomasz/trex-2-trial/compare/v1.10.2...v1.11.0
 [1.10.2]: https://github.com/htomasz/trex-2-trial/compare/v1.10.1...v1.10.2
 [1.10.1]: https://github.com/htomasz/trex-2-trial/compare/v1.10.0...v1.10.1

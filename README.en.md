@@ -40,32 +40,31 @@ Details in the [user manual](docs/manual.en.md#what-is-on-the-face).
 | 3 | Pressure with trend arrow (two heads = storm) | Barometer |
 | 4 | Weather and temperature | Weather |
 | 5 | UV, after dusk tonight's low (snowflake = frost) | Weather |
-| 6 | Humidity | Weather |
-| 7 | Until civil dusk, at night until civil dawn | Sun and moon |
-| 8 | Moon phase | TEREN page (pressure change, climb, light until, turnaround, 3-day forecast, buttons: flag, flashlight with SOS, diagnostics, a pin with the GPS position) |
-| 9 | Hours | Alarm |
-| 10 | Minutes | Countdown timer |
-| 11 | Next alarm (hour above minutes) | |
-| 12 | Weekday and date, e.g. `MO 05/12/26` (`PN` on a Polish watch); during a trip moved left, followed by a stopwatch and the time since the start (`⏱1h57`) | Calendar |
-| 13 | Steps | Today's activity |
-| 14 | Heart rate | Heart rate |
-| 15 | Altitude (circled `?` = not calibrated) | Barometer / altimeter |
-| 16 | Version mark (10 s after a wake) | |
-| 17 | Compass icon in the steps pill | Compass |
-| 18 | Sun on an arc under the moon: the dot shows how much of the day has gone (sunrise left, sunset right), a star after sunset | NIEBO page |
+| 6 | Until civil dusk, at night until civil dawn | Sun and moon |
+| 7 | Moon phase | TEREN page (pressure change, climb, light until, turnaround, 3-day forecast, buttons: flag, flashlight with SOS, diagnostics, a pin with the GPS position) |
+| 8 | Hours | Alarm |
+| 9 | Minutes | Countdown timer |
+| 10 | Next alarm (hour above minutes) | |
+| 11 | Weekday and date, e.g. `MO 05/12/26` (`PN` on a Polish watch); during a trip moved left, followed by a stopwatch and the time since the start (`⏱1h57`) | Calendar |
+| 12 | Steps | Today's activity |
+| 13 | Heart rate | Heart rate |
+| 14 | Altitude (circled `?` = not calibrated) | Barometer / altimeter |
+| 15 | Version mark (10 s after a wake) | |
+| 16 | Compass icon in the steps pill | Compass |
+| 17 | Sun on an arc under the moon: the dot shows how much of the day has gone (sunrise left, sunset right), a star after sunset | NIEBO page |
 
 | | |
 | --- | --- |
 | **Time** | Large bold HH:MM. Seconds on a 60-tick bezel: the current tick is 25% longer and changes colour. |
-| **Weather** | Icon and temperature, pressure (hPa) with a **trend arrow**, UV index, humidity, **time until civil dusk**, and at night **until civil dawn** (`2h57`), after dusk tonight's low instead of UV (a snowflake for frost), moon phase (the real one, from the watch; an empty circle around new moon, [what it looks like](docs/manual.en.md#moon-phase)) |
+| **Weather** | Icon and temperature, pressure (hPa, no label) with a **trend arrow**, UV index, **time until civil dusk**, and at night **until civil dawn** (`2h57`), after dusk `night -6°`, tonight's low, instead of UV (a snowflake for frost); humidity is on the TEREN page, moon phase (the real one, from the watch; an empty circle around new moon, [what it looks like](docs/manual.en.md#moon-phase)) |
 | **Activity** | Steps, heart rate, altitude (circled `?` when not calibrated) |
-| **Status** | Battery in percent and **in days** (`87% ~9 dni`), alarm icon with the next alarm (hour above minutes), large weekday and date (`MO 05/12/26`, with a stopwatch and the time since the start during a trip), a small version mark next to the S for 10 s after the screen turns on |
+| **Status** | Battery in percent and **in days** (`87% ~9 dni`), alarm icon with the next alarm (hour above minutes), large weekday and date (`MO 05/12/26`, with a stopwatch and the time since the start during a trip), a small version mark at the bottom centre for 10 s after the screen turns on |
 
 The labels on the watch are in Polish (`dni` = days); everything else is numbers and icons.
 
 ### Built for the backcountry
 
-- **Pressure trend.** An arrow before “hPa”: ↑ rising, ↓ falling, → steady (compared with about 3 hours ago).
+- **Pressure trend.** An arrow before the pressure: ↑ rising, ↓ falling, → steady (compared with about 3 hours ago).
   A **down arrow with two arrowheads** (orange in the colour face) is a fall of 3 hPa or more in 3 hours, the classic sign of an
   incoming storm. The face does not vibrate on a storm (it calculates pressure from the altitude, so a recalibration could give a false alarm). For a vibration on a storm use the **watch's own storm alert**: open the **Barometer** app (tap the pressure on the face) and turn on the **bell** at the bottom. It uses the real pressure and works with the screen off. The watch does not give watch faces a pressure history, so the face records readings itself whenever
   you look at it. For the first ~3 hours after installing, a barometer icon is shown instead of the arrow.
@@ -75,21 +74,23 @@ The labels on the watch are in Polish (`dni` = days); everything else is numbers
   The face calculates this itself from the sunrise and sunset in the watch's weather data (sync with the phone now and then).
 - **TEREN page** (Polish for terrain). Tap the moon phase: the pressure change in words (“ciśnienie 24 h: spada 3.4 hPa”,
   falls), the climb of the day, “jasno do 16:14” (light until), **“zawracaj o 13:47”** (turn back by, to be back before
-  dusk) after a tap on the start flag, a 3-day forecast and a warning when the forecast is old (no phone sync for a
-  day). Round buttons: trip start, a flashlight (dim amber or white, with Morse **SOS**), diagnostics and a pin.
+  dusk) after a tap on the start flag, a 3-day forecast and one short warning at a time: `! cold and wet`,
+  `! frost tonight -6°`, `! heat` or an old forecast (no phone sync for a day); without a warning the humidity shows
+  there. Round buttons: trip start, a flashlight (dim amber or white, with Morse **SOS**), diagnostics and a pin.
 - **GPS position** (the Trail Pozycja add-on, installed separately): the pin on the TEREN page shows your coordinates in
-  big digits and as an **MGRS** grid reference (`34U DA 2393 4600`), only after a confirmed GPS fix, to read out to
-  rescuers. **BASE**: save a place (car, camp), later see the distance and bearing back (`2.2 km`, `bearing 226° (SW)`).
-  GPS runs only while the app is open; it sends nothing. [More](docs/manual.en.md#gps-position-trail-pozycja).
+  big digits and as an **MGRS** grid reference (`34U DA 2393 4600`), only after a confirmed GPS fix. **BASE**: save a
+  place (car, camp), later see the distance and bearing back (`2.2 km`, `bearing 226° (SW)`) and whether you are
+  **back before dark** (or `! DARK BEFORE YOU ARRIVE`, `! ALREADY DARK`). Below 20 % battery `! battery 18%`.
+  GPS runs only while the app is open (off 15 s after the fix); it sends nothing. [More](docs/manual.en.md#gps-position-trail-pozycja).
   <img src="docs/images/en-position.png" width="480" alt="Trail Pozycja: searching GPS, GPS position with the MGRS grid, last position">
-  <img src="docs/images/en-position-base.png" width="320" alt="Trail Pozycja: no base saved, the way to the base: 2.2 km, bearing 226° (SW)">
+  <img src="docs/images/en-position-base.png" width="640" alt="Trail Pozycja, base: no base saved; 2.2 km, back before dark; 10.8 km, dark before you arrive; already dark">
 - **NIEBO page** (sky). Sun direction on a dial and in degrees, where it sets, shadow direction, solar noon (sun due south), how much of
   the moon is lit and whether the night will be dark, the sun's height (in fists), Polaris at night, when it gets fully dark (nautical dusk).
   Open it with the sun under the moon on the face.
 - **Battery in days.** `~9 dni` is an **estimate** from the discharge rate over the last day (at least 6 hours of data).
   It restarts after charging; until then only the percentage is shown. Below 2 days the estimate hides.
 - **Large tap zones.** Steps, the compass icon, heart rate and altitude have big zones, easy to hit with gloves.
-  The thin text rows (UV and humidity, the sun countdown, weekday and date) have zones at least 48 px tall, with no gaps between them.
+  The thin text rows (UV, the sun countdown, weekday and date) have zones at least 48 px tall, with no gaps between them.
 
 ### TEREN page
 
@@ -135,8 +136,8 @@ to set. After changing the watch language, go back to the face (or select it aga
 | battery | Battery settings | 222 × 46 |
 | pressure | Barometer / altimeter | 146 × 52 |
 | weather and temperature | Weather | 146 × 52 |
-| UV (at night tonight's low) and humidity | Weather | 230 × 50 |
-| time to dusk or dawn | Sun and moon (sunrise and sunset times) | 116 × 50 |
+| UV (in the evening "night -6°"), under the left half of the pill | Weather | 173 × 50 |
+| time to dusk or dawn, under the right half | Sun and moon (sunrise and sunset times) | 173 × 50 |
 | hours | Alarm | 132 × 84 |
 | minutes | Countdown timer | 152 × 84 |
 | the whole weekday and date row | Calendar | 342 × 48 |
@@ -223,7 +224,7 @@ In short:
 4. **Choose the version** (1 – colour, 2 – mono) and sign in in the browser with your **Zepp account** (the same as on
    the phone).
 5. **Scan the QR code:** Zepp → **Profile** → **Settings** → **Developer mode** → **Scan**. Done!
-   For 10 s after a wake the version number shows next to the S.
+   For 10 s after a wake the version number shows at the bottom centre.
 
 **Updating:** download the new `.zip`, run the installer from the new folder and scan the new QR code. No need to
 remove the old version.

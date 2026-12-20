@@ -71,15 +71,17 @@ L = {
     # v1.7.5: every value except HH:MM is 32 px (easy to read at any age), except the battery row (27 px: the
     # widest that stays inside the rim ticks) and the next alarm (22 px: a two-digit hour would reach the E)
     "battery": {"baseline": 70, "size": 27, "gap": 12},
-    # pressure: right next to the divider; the top pill reaches almost to the rim (81..373)
-    "pressure": {"x": 120, "baseline": 114, "size": 32},
-    "weather_icon": {"center": [255, 102], "w": 48, "h": 44},
-    "temp": {"x": 287, "baseline": 114, "size": 32},
-    # UV + humidity + time to dusk row (x positions are computed in place_rows(), room for "11" and "100%")
-    "uv": {"baseline": 165, "size": 32, "label_size": 17, "gap": 24},
-    "humidity": {"baseline": 165, "size": 32},
-    "dusk": {"baseline": 165, "size": 32},
-    "trend": {"center": [104, 102]},
+    # top pill 81..373 split at x 227: since 1.13.0 (v82) arrow + pressure (no "hPa") centred in the left half,
+    # weather icon + temperature centred in the right half
+    "pressure": {"x": 129, "baseline": 114, "size": 32},
+    "weather_icon": {"center": [267, 102], "w": 48, "h": 44},
+    "temp": {"x": 299, "baseline": 114, "size": 32},
+    # UV + time to dusk row, right under the pill's two halves (x positions computed in place_rows()); since 1.13.0
+    # no humidity on the face (it is on the TEREN page). In the evening "noc -6°" takes the UV place.
+    "uv": {"baseline": 165, "size": 32, "label_size": 17, "left": 154},
+    "dusk": {"baseline": 165, "size": 32, "right": 300},
+    "night_low": {"word_size": 26, "gap": 4},
+    "trend": {"center": [113, 102]},
     "alarm_icon": {"center": [396, 190.5]},
     # next alarm in two lines: hour above, minutes below (bold)
     "alarm_time": {"center_x": 396, "hour_baseline": 236, "minute_baseline": 261, "size": 22, "stroke": 0.5},
@@ -95,8 +97,8 @@ L = {
     "heart": {"x": 136, "baseline": 399, "size": 32},
     "altitude": {"x": 254, "baseline": 399, "size": 32},
     "night_moon": {"center": [227, 350]},
-    # version "v1.6.8" right of the S, shown for a few seconds after a wake (src/watchface: VERSION_SHOW_S)
-    "version": {"x": 238, "baseline": 431, "size": 14},
+    # version "v1.13.0" centred at the bottom, shown for a few seconds after a wake (src/watchface: VERSION_SHOW_S)
+    "version": {"baseline": 431, "size": 14},
     "seconds": {"outer": 224, "minor": 9, "major": 14, "grow": 1.25, "box": 26},
 }
 
@@ -208,19 +210,23 @@ def place_rows() -> None:
     bt["icon"] = [rnd(x0), rnd(bt["baseline"] - cap_height(bt["size"]) / 2 - 6.5)]
     bt["text_x"] = rnd(x0 + 32)
     bt["days_x"] = rnd(x0 + 32 + glyphs_w("100%", bt["size"]) + bt["gap"])
-    u, h, k = L["uv"], L["humidity"], L["dusk"]
-    a = text_w("UV", u["label_size"]) + 5 + glyphs_w("11", u["size"])
-    b = 18 + glyphs_w("100%", h["size"])
-    c = 19 + glyphs_w("2", k["size"]) + text_w("h", k["size"]) + glyphs_w("15", k["size"])
-    x0 = 227 - (a + b + c + 2 * u["gap"]) / 2
+    u, k, n = L["uv"], L["dusk"], L["night_low"]
+    # "UV 3" centred under the pressure half, "2h57" under the weather half (centred for the usual widths)
+    a = text_w("UV", u["label_size"]) + 5 + glyphs_w("3", u["size"])
+    x0 = u["left"] - a / 2
     u["label_x"] = rnd(x0)
     u["x"] = rnd(x0 + text_w("UV", u["label_size"]) + 5)
-    xb = x0 + a + u["gap"]
-    h["icon"] = [rnd(xb + 7), rnd(h["baseline"] - cap_height(h["size"]) / 2)]
-    h["x"] = rnd(xb + 18)
-    xc = xb + b + u["gap"]
+    c = 19 + glyphs_w("2", k["size"]) + text_w("h", k["size"]) + glyphs_w("57", k["size"])
+    xc = k["right"] - c / 2
     k["icon"] = [rnd(xc + 7), rnd(k["baseline"] - cap_height(k["size"]) / 2)]
     k["x"] = rnd(xc + 19)
+    # evening: [moon or snowflake 30] [word "noc" / "night"] [-] [6] [°], centred under the pressure half for "-6°"
+    for lang, word in (("pl", "noc"), ("en", "night")):
+        ww = int(math.ceil(text_w(word, n["word_size"])))
+        total = 30 + n["gap"] + ww + n["gap"] + 14 + glyphs_w("6", L["temp"]["size"]) + 14
+        x = u["left"] - total / 2
+        n[lang] = {"icon_x": rnd(x), "word_x": rnd(x + 30 + n["gap"]), "word_w": ww,
+                   "minus_x": rnd(x + 30 + 2 * n["gap"] + ww), "x": rnd(x + 30 + 2 * n["gap"] + ww + 14)}
     # one row: "PN 05/12/26" (weekday picture, then the date; the "." of the date is drawn as a slash)
     d = L["date"]
     d["weekday_w"] = max(int(math.ceil(text_w(w, d["size"]))) for w in WEEKDAYS["pl"] + WEEKDAYS["en"])
@@ -421,17 +427,13 @@ def background_full() -> str:
         sw = 2.6 if i == 0 else (2.4 if maj else 1.8)
         o.append(f'<line x1="{a[0]:.1f}" y1="{a[1]:.1f}" x2="{b[0]:.1f}" y2="{b[1]:.1f}" stroke="{col}" '
                  f'stroke-opacity="{op}" stroke-width="{sw}" stroke-linecap="round"/>')
-    # 1.12.0: the letters are dimmer (N sand, E S W grey), so nobody takes them for a compass: the face cannot read one
-    for lab, ang, sz, col in (("N", 0, 16, SAND), ("E", 90, 16, GREY), ("S", 180, 16, GREY), ("W", 270, 16, GREY)):
-        x, y = P(ang, 194 if len(lab) == 1 else 192)
-        o.append(txt(f"{x:.1f}", f"{y+sz*0.36:.1f}", lab, sz, col))
+    # 1.13.0: only N marks the top. E S W are gone: they looked like a compass, but the face cannot read one
+    x, y = P(0, 194)
+    o.append(txt(f"{x:.1f}", f"{y+16*0.36:.1f}", "N", 16, SAND))
     # top pill: pressure | weather
     o.append(f'<rect x="81" y="78" width="292" height="48" rx="24" fill="none" stroke="{SAND}" stroke-opacity=".3"/>')
     o.append(f'<line x1="227" y1="88" x2="227" y2="116" stroke="{SAND}" stroke-opacity=".3"/>')
-    # info row: UV, humidity
-    u, h = L["uv"], L["humidity"]
-    o.append(txt(u["label_x"], u["baseline"], "UV", u["label_size"], MOSS, "start"))
-    o.append(ic_drop(h["icon"][0], h["icon"][1], 0.95, SAND))
+    # info row: the "UV" label is its own picture since 1.13.0 (uv_label.png), hidden when tonight's low shows
     # colon
     o.append(f'<circle cx="227" cy="210" r="4.5" fill="{ACC}"/><circle cx="227" cy="244" r="4.5" fill="{ACC}"/>')
     # steps pill (one value, icon + number centred)
@@ -508,13 +510,20 @@ def face_assets(night_screen: bool) -> None:
         digit_set(prefix, t["size"], col, tabular=True, **bold)
 
     # data digit sets
-    m_p = digit_set("p", L["pressure"]["size"], SAND)
-    unit_image("p_unit.png", "hPa", 12, MOSS, m_p["cell_h"], m_p["ascent"], pad_left=2)
+    digit_set("p", L["pressure"]["size"], SAND)  # no "hPa" since 1.13.0: the only tiny label on the face
     m_t = digit_set("t", L["temp"]["size"], SAND, extra={"minus": "-"})
     unit_image("t_unit.png", "°", L["temp"]["size"], SAND, m_t["cell_h"], m_t["ascent"], pad_left=1)
     glyph_image("--", L["temp"]["size"], SAND, m_t["cell_h"], m_t["ascent"]).save(OUT / "t_invalid.png")
     su = L["uv"]["size"]
     m_s = digit_set("s", su, SAND)
+    # "UV" label (it was printed on the background), baseline on the UV digits' baseline
+    uh = cap_height(L["uv"]["label_size"]) + 2
+    glyph_image("UV", L["uv"]["label_size"], MOSS, uh + 2, uh).save(OUT / "uv_label.png")
+    layout_out["images"]["uv_label"] = {"ascent": uh}
+    # evening: the word before tonight's low ("noc -6°"), on the temperature digits' baseline
+    for lang, word in (("pl", "noc"), ("en", "night")):
+        glyph_image(word, L["night_low"]["word_size"], SAND, m_t["cell_h"], m_t["ascent"]).save(
+            OUT / f"nl_word{'' if lang == 'pl' else '_en'}.png")
     unit_image("s_pct.png", "%", su, SAND, m_s["cell_h"], m_s["ascent"], pad_left=1)
     glyph_image("--", su, SAND, m_s["cell_h"], m_s["ascent"]).save(OUT / "s_invalid.png")
     m_d = digit_set("d", L["altitude"]["size"], SAND, extra={"minus": "-"})
@@ -709,8 +718,10 @@ def face_assets(night_screen: bool) -> None:
     v = L["version"]
     ver = "v" + json.loads((ROOT / "package.json").read_text())["version"]
     m_v = cap_height(v["size"]) + 2
-    glyph_image(ver, v["size"], VER, m_v + 4, m_v).save(OUT / "version.png")
-    layout_out["images"]["version"] = {"text": ver, "ascent": m_v}
+    vim = glyph_image(ver, v["size"], VER, m_v + 4, m_v)
+    vim.save(OUT / "version.png")
+    # 1.13.0: centred at the bottom (the S is gone), whatever the length of the version
+    layout_out["images"]["version"] = {"text": ver, "ascent": m_v, "x": rnd(227 - vim.width / 2)}
 
     # alarm-on indicator
     save_svg("alarm_on.png", 26, 26, ic_alarm(13, 13, 1.0, SAND))

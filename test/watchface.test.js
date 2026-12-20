@@ -555,8 +555,13 @@ for (const variant of VARIANTS) {
     assert.ok(!lines.some((t) => /SpO2|stres/.test(t)), 'no SpO2 (since 1.12.0) and no stress (since 1.10.0)')
     const system = sim.widgets.filter((w) => w.type === 'W.TEXT_IMG' && w.visible && ['D.SPO2', 'D.STRESS'].includes(w.opts.type))
     assert.equal(system.length, 0)
-    const bars = sim.widgets.filter((w) => w.type === 'W.FILL_RECT' && w.visible && w.opts.w < 454)
+    const bars = sim.widgets.filter((w) => w.type === 'W.FILL_RECT' && w.visible && w.opts.w < 454 && !w.opts.radius)
     assert.equal(bars.length, 0, 'no 24 h chart since 1.12.0')
+    // 1.13.0: one warning pill (tonight -4° in the sample forecast); the humidity shows only without a warning
+    assert.ok(lines.includes('! w nocy mróz -4°'), 'frost tonight')
+    const warnPill = sim.widgets.find((w) => w.type === 'W.FILL_RECT' && w.visible && w.opts.radius === 14)
+    assert.ok(warnPill && Math.abs(warnPill.opts.x + warnPill.opts.w / 2 - 227) <= 1, 'the pill is centred')
+    assert.ok(!lines.includes('wilgotność'), 'humidity hidden while a warning shows')
     assert.deepEqual(sim.launched, [], 'opens no app')
     assert.equal(sim.screen.keepOn, 60, 'TEREN keeps the screen on for up to 60 s')
     at(406, 196).opts.click_func() // flashlight: the face's own white screen, no app
@@ -686,7 +691,7 @@ test('v1.7.5: every value except the time is 32 px (battery 27, alarm 22) and st
   const sim = simulate('color', 'day')
   const L = JSON.parse(readFileSync(join(root, 'tools', 'layout.json'), 'utf8'))
   const size = L.layout
-  const one = ['pressure', 'temp', 'uv', 'humidity', 'dusk', 'steps', 'heart', 'altitude']
+  const one = ['pressure', 'temp', 'uv', 'dusk', 'steps', 'heart', 'altitude'] // no humidity on the face since 1.13.0
   for (const k of one) assert.equal(size[k].size, 32, `${k} is not 32 px`)
   assert.equal(size.date.size, 35, 'since 1.10.0 the weekday + date row is 35 px (no sunrise / sunset times)')
   assert.equal(size.battery.size, 27)
@@ -699,10 +704,11 @@ test('v1.7.5: every value except the time is 32 px (battery 27, alarm 22) and st
   assert.equal(heart.opts.font_array[0], 'hb_0.png')
   // the longest values fit their widget and stay left of the pill divider (x = 227)
   const img = L.images
-  const w = (set, digits, unitW) => digits * img[set].tab_w + unitW // unit image: hPa 23 px wide
+  const w = (set, digits, unitW) => digits * img[set].tab_w + unitW
   assert.ok(pressure.opts.x + pressure.opts.w <= 227, 'pressure widget crosses the divider')
   assert.ok(heart.opts.x + heart.opts.w <= 227, 'heart-rate widget crosses the divider')
-  assert.ok(w('p', 4, 23) <= pressure.opts.w, '"1038 hPa" does not fit')
+  assert.ok(w('p', 4, 0) <= pressure.opts.w, '"1038" does not fit')
+  assert.ok(!pressure.opts.unit_en, 'no "hPa" since 1.13.0 (the only tiny label)')
   assert.ok(w('hb', 3, 0) <= heart.opts.w, '"188" does not fit')
   assert.ok(!heart.opts.unit_en, 'heart rate has no unit (the heart icon says it)')
   assert.ok(w('st', 5, 0) <= steps.opts.w, '"28888" steps do not fit')

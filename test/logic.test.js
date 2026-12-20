@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import vm from 'node:vm'
-import { simulate } from '../tools/sim/simulate.mjs'
+import { simulate, SENSORS } from '../tools/sim/simulate.mjs'
 
 const root = join(import.meta.dirname, '..')
 const sim = simulate('color', 'day')
@@ -155,10 +155,11 @@ describe('saved history', () => {
 })
 
 describe('layout: worst-case values fit their fields', () => {
-  // digits, plus which extra image is drawn: e.g. "-27°", "1032 hPa", "188", "2499", "23456"
+  // digits, plus which extra image is drawn: e.g. "-27°", "1032" (no "hPa" since 1.13.0), "188", "2499", "23456"
+  // (no humidity on the face since 1.13.0: it is on the TEREN page)
   const WORST = {
     'D.BATTERY': [3], 'D.ALTIMETER': [4], 'D.WEATHER_CURRENT': [2, 'negative_image'], 'D.UVI': [2],
-    'D.HUMIDITY': [3], 'D.STEP': [5],
+    'D.STEP': [5],
     'D.HEART': [3], 'D.ALTITUDE': [4]
   }
   const width = (variant, file) => readFileSync(join(root, 'faces', variant, 'assets', 'trex2', file)).readUInt32BE(16)
@@ -203,5 +204,52 @@ describe('installers', () => {
   test('never use sudo, eval or pipe a download into a shell', () => {
     assert.doesNotMatch(sh, /\bsudo\b|\beval\b|curl[^\n|]*\|\s*(ba)?sh/)
     assert.doesNotMatch(ps, /Invoke-Expression|\biex\b/i)
+  })
+})
+
+describe('TEREN warnings (1.13.0): short, one at a time, from the daily forecast', () => {
+  const civil = { sunrise: hm(7, 40), sunset: hm(16, 14) }
+  const day = (index, high, low) => ({ index, high, low })
+  test('rain on a cold day = cold and wet, before frost and heat', () => {
+    assert.deepEqual(plain(f.terrainWarning([day(5, 6, -2), day(3, 4, -6)], 13 * 60, civil)), { kind: 'wet', text: '! zimno i mokro' })
+    assert.equal(f.terrainWarning([day(5, 14, 8), day(3, 15, 6)], 13 * 60, civil), null, 'rain at 14°: no warning')
+    assert.equal(f.terrainWarning([day(8, -3, -9), day(3, 1, 2)], 13 * 60, civil).kind, 'frost', 'dry snow below 0°: not wet (frost instead)')
+    assert.equal(f.terrainWarning([day(6, 1, -1), day(3, 4, 2)], 13 * 60, civil).kind, 'wet', 'wet snow near 0°')
+  })
+  test('frost tonight: the night low (today before dusk, tomorrow after it)', () => {
+    assert.equal(f.terrainWarning([day(3, 5, -4), day(3, 6, 2)], 13 * 60, civil).text, '! w nocy mróz -4°')
+    assert.equal(f.terrainWarning([day(3, 5, -4), day(3, 6, 2)], 18 * 60, civil), null, 'after dusk: tomorrow morning, +2°')
+    assert.equal(f.terrainWarning([day(3, 5, 0), day(3, 6, 2)], 13 * 60, civil).text, '! w nocy mróz 0°')
+  })
+  test('heat from 30°, only until dusk; nothing without a forecast', () => {
+    assert.equal(f.terrainWarning([day(3, 31, 18), day(3, 30, 17)], 13 * 60, civil).text, '! upał')
+    assert.equal(f.terrainWarning([day(3, 31, 18), day(3, 30, 17)], 20 * 60, civil), null)
+    assert.equal(f.terrainWarning([day(3, 29, 18)], 13 * 60, civil), null)
+    assert.equal(f.terrainWarning(null, 13 * 60, civil), null)
+    assert.equal(f.terrainWarning([], 13 * 60, civil), null)
+  })
+  test('English texts', () => {
+    const en = f.langTexts('en')
+    assert.equal(en.warnWet, '! cold and wet')
+    assert.equal(en.warnFrost('-4°'), '! frost tonight -4°')
+    assert.equal(en.warnHeat, '! heat')
+  })
+})
+
+describe('battery saver below 20 % (1.13.0)', () => {
+  test('lowBattery', () => {
+    for (const [pct, low] of [[19, true], [1, true], [20, false], [87, false], [0, false], [undefined, false]]) {
+      assert.equal(f.lowBattery(pct), low, String(pct))
+    }
+  })
+  test('no seconds ring and no screen kept on for TEREN', () => {
+    const low = simulate('color', 'day', { sensors: { ...SENSORS, battery: 15 } })
+    assert.ok(!low.timers.some((t) => !t.stopped && t.period === 1000), 'no 1 s timer')
+    assert.ok(low.timers.some((t) => !t.stopped && t.period === 60000), 'the minute updates go on')
+    const mark = low.widgets.find((w) => /(^|\/)sec_\d+\.png$/.test(w.opts.src ?? ''))
+    assert.ok(!mark.visible, 'no seconds tick shown')
+    low.widgets.filter((w) => w.type === 'W.BUTTON' && w.visible && w.opts.x <= 20 && 20 < w.opts.x + w.opts.w &&
+      w.opts.y <= 200 && 200 < w.opts.y + w.opts.h).at(-1).opts.click_func()
+    assert.equal(low.screen.keepOn, 0, 'TEREN goes dark like the face')
   })
 })

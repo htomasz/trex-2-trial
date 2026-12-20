@@ -133,7 +133,7 @@ The first hours: the pressure trend arrow appears after about 3 hours and the ba
    and unzip it (step 2).
 2. Run the installer from the new folder (step 3), choose the version and scan the new QR code (steps 4 and 5).
    If you have the Trail Pozycja add-on, update it the same way (choose **3**).
-3. Check the version number next to the S.
+3. Check the version number at the bottom centre.
 
 You do not need to remove the old version: the new one replaces it. Developer mode stays on, and the sign-in is
 usually remembered too. What changed in each version is in the
@@ -163,7 +163,7 @@ click **Watch** → **Custom** → **Releases** on GitHub (needs a GitHub accoun
 | No "Developer mode" or "Scan" in Zepp | Go back to step 1: 7 quick taps on the icon in **About**. |
 | The QR code is cut off or unreadable | Make the installer window bigger or the font smaller. |
 | The scan works but the face does not reach the watch | The watch must be connected to the phone (Bluetooth on, watch nearby) and the Zepp app open. Try again. |
-| The watch shows the old version | Check the number next to the S. Make sure you run the installer from the **new** folder. |
+| The watch shows the old version | Check the number at the bottom centre. Make sure you run the installer from the **new** folder. |
 
 Still stuck? Open an [issue](https://github.com/htomasz/trex-2-trial/issues) with your computer's system, the version
 number and the error text from the installer window. Problems with the face itself (e.g. no pressure trend) are in

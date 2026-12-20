@@ -56,18 +56,19 @@ so the day and night faces are the same code. `setMode()` only toggles visibilit
 
 | What | When it runs |
 | --- | --- |
-| Seconds ring | Every second for `SECONDS_RUN_S` (10) seconds after the screen turns on, then hidden |
+| Seconds ring | Every second for `SECONDS_RUN_S` (10) seconds after the screen turns on, then hidden; not at all below `SAVER_PCT` (20 %) battery (`lowBattery()`, since 1.13.0) |
 | Version mark | Shown on wake, hidden on the tick after `VERSION_SHOW_S` (10) seconds, together with the seconds ring; one image, `version.png`, generated from `package.json` |
 | Extras (trend, civil dusk/dawn, battery days, storm check) | On wake, then on every full minute while the screen is on |
 | Saved readings (flash) | Read once per face start, written only when a new reading is added (about every 10 minutes) or the storm flag changes; before 1.6.5 every minute |
 | Amber night face (its widgets + its 13 tap zones) | Built only on the first night tap, not at start; its tap zones are created after it, so they stay on top |
 | NIEBO page | Built on the first tap of the sun under the moon (since 1.10.0), like TEREN; sun position on every opening, tonight's darkness once a day (cached), full darkness (nautical twilight) on every opening |
 | Flashlight SOS | A 250 ms timer only while SOS runs; stopped on tap, screen off or wake |
-| GPS (Trail Pozycja) | Never from the face. The separate app (`apps/pozycja`) runs GPS and a 1 s timer only while it is open: at most 3 min searching + 1 min after the fix, then both stop; `onDestroy` always stops them |
+| GPS (Trail Pozycja) | Never from the face. The separate app (`apps/pozycja`) runs GPS and a 1 s timer only while it is open: at most 3 min searching + `KEEP_S` (15 s, 0 below 20 % battery) after the fix, then both stop and the screen time drops to 30 s (10 s); `onDestroy` always stops them |
 | TEREN page | Built on the first tap of the moon phase, filled on each opening, hidden on the next wake; rebuilt when the amber face is built later or the mode changes, so it stays on top and in the right colours |
 | Diagnostics screen (12 widgets) | Built on the first tap of the TEREN page's diag. button, filled on each opening, hidden on the next wake; rebuilt if the amber face is built later, so it stays on top |
 | Visibility of all widgets | Only when the mode changes (day, night, amber); a wake in the same mode skips it |
-| Everything else | Updated by the system (`IMG_TIME`, `TEXT_IMG` data types): weather, UV and humidity are not polled by the face |
+| TEREN / NIEBO screen | `hmSetting.setBrightScreen(PAGE_ON_S)` while open, cancelled on close; skipped below `SAVER_PCT` |
+| Everything else | Updated by the system (`IMG_TIME`, `TEXT_IMG` data types): weather, UV and humidity (TEREN) are not polled by the face |
 
 When the screen turns off (`pause_call`) every timer stops. Throttling weather refreshes further would save nothing,
 because the face never asks for them: the system pushes new values after a phone sync.
@@ -130,6 +131,11 @@ Watch faces get no position, so `index.js` (section *Sky*) works it out from the
 - **Old forecast** (1.12.0): the weather API has no sync time, so `forecastSig()` makes a fingerprint of the daily
   highs/lows and today's sunrise and `forecastAge()` keeps `history.w = {sig, since}` (minutes); TEREN warns after
   `STALE_HOURS` (24) without a change. Checked only when TEREN opens (no extra work on the face).
+- **Warnings** (1.13.0): `terrainWarning(forecast, local, civil)` from the daily forecast only (the API 1.0 face reads
+  temperature and humidity only as system `TEXT_IMG` pictures, not as numbers): rain/sleet types (Zepp weather index
+  1, 5, 7, 10, 12, 15, 18–21, 24, 27, or snow 2, 6, 8, 9, 16 with a high ≥ 0°) and a high ≤ `WET_MAX_C` (10) = wet;
+  `nightLow()` ≤ 0 = frost; a high ≥ `HEAT_C` (30) before dusk = heat. One `FILL_RECT` pill (radius 14) + text in the
+  old-forecast row; without either, a `TEXT_IMG` with the `HUMIDITY` data type.
 - **Nautical twilight** (1.12.0): `nauticalTimes()` = `civilTimes(…, 12)`; `darkLine()` gives the NIEBO line.
 - **Weekday + date** (1.10.0, in place of the sunrise and sunset times): `IMG` `wd_N.png` (N = `weekdayIndex(time.week)`,
   0 = Monday; `_en` pictures on a non-Polish watch), set in `updateDate()`; all seven pictures are `weekday_w` wide.
@@ -241,6 +247,11 @@ level of the T-Rex 2) and one permission, `device:os.geolocation`. The TEREN pin
   Python `mgrs` library on 4000 random points, at most one 10 m digit off by rounding). **Base**: a file `trail_base.json` via `@zos/fs` (since 1.12.3), then `hmFS.SysProSetChars` and `localStorage` (neither kept it on the watch)
   (`@zos/storage`, API 2.0+) key `trail.base` = `{lat, lon, day, month, hour, minute}`; `distance()` (haversine),
   `bearing()` (initial, true north), `baseScreen()`; one base only: USUŃ BAZĘ needs a second tap (`armed`), then ZAPISZ TU saves a new one.
+- 1.13.0: `lightCheck()`: walk = `distance() × WINDING` (1.3) at `WALK_KMH` (4); `civilTwilight(lat, lon, utcMs, tz)`
+  (the sun 6° below the horizon, almanac formulas as on the face, checked against the Python `astral` library) for the
+  local day; `tzOffset()` from the watch's local clock and its UTC time. Status `ok` (green line), `late` / `dark`
+  (a `FILL_RECT` pill with radius under black text, width ~0.57 em per character). `batteryLine()` below
+  `LOW_BATTERY` (20 %) from `@zos/sensor` `Battery`; then `step(..., keep = 0)` stops GPS at the fix.
 - Nothing is sent: Zepp OS gives no SMS access, and a side service could only reach the internet (paid SMS gateway or a
   chat bot), which needs mobile data that is often missing where it matters.
 - `tools/sync-faces.mjs` keeps its version equal to `package.json`; `tools/preview_position.py` renders the docs images

@@ -35,6 +35,9 @@
    "ascent": 26,
    "tab_w": 20
   },
+  "uv_label": {
+   "ascent": 14
+  },
   "d": {
    "cell_h": 28,
    "ascent": 26,
@@ -89,8 +92,9 @@
    "tab_w": 19
   },
   "version": {
-   "text": "v1.12.5",
-   "ascent": 13
+   "text": "v1.13.0",
+   "ascent": 13,
+   "x": 208
   }
  },
  "seconds": [
@@ -355,20 +359,20 @@
    "days_x": 244
   },
   "pressure": {
-   "x": 120,
+   "x": 129,
    "baseline": 114,
    "size": 32
   },
   "weather_icon": {
    "center": [
-    255,
+    267,
     102
    ],
    "w": 48,
    "h": 44
   },
   "temp": {
-   "x": 287,
+   "x": 299,
    "baseline": 114,
    "size": 32
   },
@@ -376,31 +380,41 @@
    "baseline": 165,
    "size": 32,
    "label_size": 17,
-   "gap": 24,
-   "label_x": 64,
-   "x": 91
-  },
-  "humidity": {
-   "baseline": 165,
-   "size": 32,
-   "icon": [
-    162,
-    153
-   ],
-   "x": 173
+   "left": 154,
+   "label_x": 130,
+   "x": 158
   },
   "dusk": {
    "baseline": 165,
    "size": 32,
+   "right": 300,
    "icon": [
-    299,
+    258,
     153
    ],
-   "x": 311
+   "x": 270
+  },
+  "night_low": {
+   "word_size": 26,
+   "gap": 4,
+   "pl": {
+    "icon_x": 89,
+    "word_x": 123,
+    "word_w": 44,
+    "minus_x": 171,
+    "x": 185
+   },
+   "en": {
+    "icon_x": 81,
+    "word_x": 115,
+    "word_w": 61,
+    "minus_x": 180,
+    "x": 194
+   }
   },
   "trend": {
    "center": [
-    104,
+    113,
     102
    ]
   },
@@ -477,7 +491,6 @@
    ]
   },
   "version": {
-   "x": 238,
    "baseline": 431,
    "size": 14
   },

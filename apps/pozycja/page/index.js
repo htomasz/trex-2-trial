@@ -2,18 +2,21 @@
 // grid reference, and since 1.12.0 a BASE: a saved place (car, camp) with the distance and bearing back to it.
 // Nothing is sent anywhere. GPS runs only while this screen is open, at most SEARCH_S + KEEP_S seconds.
 import { createWidget, widget, align, prop, text_style } from '@zos/ui'
-import { Geolocation, Time } from '@zos/sensor'
+import { Geolocation, Time, Battery } from '@zos/sensor'
 import { getLanguage } from '@zos/settings'
 import { setPageBrightTime } from '@zos/display'
 import { localStorage } from '@zos/storage'
 import { openSync, readSync, writeSync, closeSync, statSync, O_RDONLY, O_WRONLY, O_CREAT, O_TRUNC } from '@zos/fs'
-import { SEARCH_S, KEEP_S, POLISH, start, step, screen, degrees, baseScreen, buttonText, makeBase, readBase } from './gps'
+import { SEARCH_S, KEEP_S, POLISH, start, step, screen, degrees, baseScreen, buttonText, makeBase, readBase, batteryLine, tzOffset } from './gps'
 
 const WHITE = 0xffffff
 const SAND = 0xe9dcc0
 const GREY = 0x9a9a9a
 const DIM = 0x4a4a4a
 const GREEN = 0x78c85a // the face's moss green; the state is also told by the title and by the dashes
+const ACC = 0xe8ff6a // the face's accent: the "!" pills (black text), told by the "!" and the words too
+const ORANGE = 0xff9800
+const AFTER_S = 30 // after GPS stops: the screen stays on this long to read it (10 s on a low battery)
 const BASE_KEY = 'trail.base'
 
 let gps = null
@@ -28,6 +31,25 @@ let base = null
 let saveFailed = false // the last ZAPISZ TU could not be read back: say so instead of pretending
 const clock = new Time()
 const seconds = () => Math.floor(clock.getTime() / 1000)
+
+/** Battery percentage, or undefined when it cannot be read. */
+function batteryPct() {
+  try {
+    return new Battery().getCurrent()
+  } catch {
+    return undefined
+  }
+}
+const lowBattery = () => batteryLine(batteryPct(), 'en') !== ''
+
+/** The watch's time zone (minutes east of UTC), from its local clock and its UTC time. */
+function zone() {
+  try {
+    return tzOffset(clock.getHours() * 60 + clock.getMinutes(), clock.getTime())
+  } catch {
+    return 0
+  }
+}
 const STYLE = text_style.ELLIPSIS !== undefined ? text_style.ELLIPSIS : text_style.NONE // cut, never scroll
 
 function text(y, h, size, color) {
@@ -213,17 +235,30 @@ function draw() {
   const v = screen(state, seconds(), lang, fixClock)
   const onBase = view === 'base' && v.ready
   ;[ui.lat, ui.lon, ui.dms, ui.grid, ui.info].forEach((w) => show(w, !onBase))
-  ;[ui.dist, ui.az, ui.when, ui.how].forEach((w) => show(w, onBase))
+  ;[ui.dist, ui.az, ui.when, ui.why].forEach((w) => show(w, onBase))
+  ui.battery.setProperty(prop.TEXT, batteryLine(batteryPct(), lang))
   if (onBase) {
-    const b = baseScreen(state.fix, base, lang, armed, saveFailed)
+    const b = baseScreen(state.fix, base, lang, armed, saveFailed, clock.getTime(), zone())
     ui.title.setProperty(prop.MORE, { text: b.title, color: GREEN })
     ui.dist.setProperty(prop.TEXT, b.dist)
     ui.az.setProperty(prop.TEXT, b.az)
     ui.when.setProperty(prop.TEXT, b.info)
-    ui.how.setProperty(prop.TEXT, saveFailed ? storeNote : b.how)
+    ui.why.setProperty(prop.TEXT, saveFailed ? storeNote : b.why)
+    // you will make it: a green line; you will not, or it is dark: a "!" pill as wide as its text
+    const pill = b.status === 'late' || b.status === 'dark'
+    show(ui.light, b.status === 'ok')
+    show(ui.pill, pill)
+    show(ui.pillText, pill)
+    if (b.status === 'ok') ui.light.setProperty(prop.TEXT, b.light)
+    if (pill) {
+      const w = Math.min(400, Math.ceil(b.light.length * 0.57 * 22) + 36)
+      ui.pill.setProperty(prop.MORE, { x: Math.round(227 - w / 2), y: 220, w, h: 36, radius: 18, color: ACC })
+      ui.pillText.setProperty(prop.TEXT, b.light)
+    }
     setButtons(b.buttons)
     return
   }
+  ;[ui.light, ui.pill, ui.pillText].forEach((w) => show(w, false))
   ui.title.setProperty(prop.MORE, { text: v.title, color: v.ready ? GREEN : GREY })
   ui.lat.setProperty(prop.MORE, { text: v.lat, color: v.ready ? WHITE : DIM })
   ui.lon.setProperty(prop.MORE, { text: v.lon, color: v.ready ? WHITE : DIM })
@@ -248,14 +283,18 @@ function step1() {
   const status = gps.getStatus()
   const ok = status === 'A'
   const dd = { format: 'DD' }
-  state = step(state, now, status, ok ? degrees(gps.getLatitude(dd)) : null, ok ? degrees(gps.getLongitude(dd)) : null)
+  const keep = low ? 0 : KEEP_S // low battery: GPS off right after the fix
+  state = step(state, now, status, ok ? degrees(gps.getLatitude(dd)) : null, ok ? degrees(gps.getLongitude(dd)) : null, keep)
   if (state.fixAt === now) fixClock = { hour: clock.getHours(), minute: clock.getMinutes() }
   if (state.fix === null) view = 'pos'
   draw()
   if (state.phase === 'held' || state.phase === 'none') stopGps()
 }
 
+let low = false // battery below LOW_BATTERY when GPS started
+
 function startGps() {
+  low = lowBattery()
   state = start(seconds())
   fixClock = null
   view = 'pos'
@@ -263,15 +302,21 @@ function startGps() {
   gps = new Geolocation()
   gps.start()
   timer = setInterval(tick, 1000)
-  setPageBrightTime({ brightTime: (SEARCH_S + KEEP_S) * 1000 }) // the screen stays on while it searches
+  setPageBrightTime({ brightTime: (SEARCH_S + (low ? 0 : KEEP_S)) * 1000 }) // the screen stays on while it searches
   draw()
 }
 
 function stopGps() {
   if (timer !== null) clearInterval(timer)
   timer = null
-  if (gps !== null) gps.stop()
+  if (gps === null) return
+  gps.stop()
   gps = null
+  try { // GPS is off: the screen no longer needs to stay on for the whole search time
+    setPageBrightTime({ brightTime: (low ? 10 : AFTER_S) * 1000 })
+  } catch (e) {
+    console.log(`[pozycja] screen time: ${e}`)
+  }
 }
 
 Page({
@@ -305,8 +350,13 @@ function buildPage() {
       info: text(286, 30, 22, GREY),
       dist: text(98, 80, 64, WHITE),
       az: text(178, 46, 36, SAND),
-      when: text(226, 30, 22, GREY),
-      how: text(256, 30, 22, GREY),
+      // 1.13.0: before dark? A green line or a "!" pill (FILL_RECT under its text), then why, then the base's date
+      light: text(220, 36, 28, GREEN),
+      pill: createWidget(widget.FILL_RECT, { x: 27, y: 220, w: 400, h: 36, radius: 18, color: ACC }),
+      pillText: text(220, 36, 22, 0x000000),
+      why: text(258, 28, 22, SAND),
+      when: text(290, 26, 20, GREY),
+      battery: text(389, 30, 22, ORANGE), // under the buttons: "! bateria 18%" below 20 %, else empty
       one: button(107, 240, 30),
       left: button(62, 160, 26),
       right: button(232, 160, 26)

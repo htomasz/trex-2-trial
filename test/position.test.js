@@ -5,7 +5,8 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import {
   NEED, SEARCH_S, KEEP_S, HERE_M, valid, degrees, metres, start, step, decimal, dms, screen, STR,
-  mgrs, distance, bearing, point8, far, baseScreen, buttonText, makeBase, readBase
+  mgrs, distance, bearing, point8, far, baseScreen, buttonText, makeBase, readBase,
+  civilTwilight, walkMinutes, walkText, tzOffset, batteryLine
 } from '../apps/pozycja/page/gps.js'
 
 const root = join(import.meta.dirname, '..')
@@ -74,6 +75,13 @@ describe('fix gate: send nothing, show nothing until the fix is confirmed', () =
     assert.ok(Math.abs(s.fix.lat - (KRK[0] + (NEED + KEEP_S - 1) * 0.00001)) < 1e-9, 'the newest confirmed position')
     assert.equal(step(s, 99999, 'A', 1, 1), s, 'held: nothing changes until ODŚWIEŻ')
   })
+  test('low battery (keep 0): GPS stops right after the confirmed fix', () => {
+    let s = start(0)
+    for (let i = 1; i <= NEED; i++) s = step(s, i, 'A', ...KRK, 0)
+    assert.equal(s.phase, 'held')
+    assert.deepEqual(s.fix, { lat: KRK[0], lon: KRK[1] })
+    assert.equal(KEEP_S, 15, 'otherwise 15 s live (was 60 s before 1.13.0)')
+  })
   test('a lost fix keeps the last confirmed position (held), never a guess', () => {
     const s = run([['A', ...KRK], ['A', ...KRK], ['A', ...KRK], ['V', 0, 0]])
     assert.equal(s.phase, 'held')
@@ -112,7 +120,7 @@ describe('screen', () => {
     assert.equal(v.lon, 'E 19.93721°')
     assert.equal(v.dms, '50°03\'41.1"N  19°56\'14.0"E')
     assert.equal(v.grid, '34U DA 2393 4600', 'MGRS, 10 m')
-    assert.equal(v.info, 'podaj ratownikom')
+    assert.equal(v.info, '', 'no "podaj ratownikom" since 1.13.0: no advice on the screen')
     assert.deepEqual(v.buttons, ['base'])
     const h = screen({ ...f, phase: 'held' }, 1100, 'pl', { hour: 16, minute: 5 })
     assert.equal(h.title, 'OSTATNIA POZYCJA')
@@ -133,9 +141,11 @@ describe('screen', () => {
     for (const lang of ['pl', 'en']) {
       const t = STR[lang]
       for (const [line, size] of [['124 km', 64], [`${t.azimuth} 359° (NW)`, 36], [t.noBase, 36], [t.here, 36],
-        [t.saveHint, 22], [t.how, 22], [t.notSaved, 22], [`${t.baseFrom} 20.12 09:12`, 22]]) {
+        [t.saveHint, 22], [t.notSaved, 22], [`${t.baseFrom} 20.12 09:12`, 20], [t.inTime, 28],
+        [`${t.walk('3,5 h')}, ${t.darkAt('16:18')}`, 22], [t.battery(18), 22]]) {
         assert.ok(line.length * size * 0.57 <= 414, `${line} fits`)
       }
+      for (const pill of [t.late, t.dark]) assert.ok(pill.length * 22 * 0.57 + 36 <= 400, `${pill} fits its pill`)
       for (const id of ['again']) assert.ok(buttonText(id, lang).length * 30 * 0.57 <= 220, id)
       for (const id of ['refresh', 'base', 'position', 'save', 'delete', 'sure']) {
         assert.ok(buttonText(id, lang).length * 26 * 0.57 <= 150, `${lang} ${buttonText(id, lang)} fits`)
@@ -170,13 +180,53 @@ describe('base: the way back to a saved place', () => {
   test('one base: saved, near, none, and a second tap to delete it', () => {
     const v = baseScreen(here, car, 'pl', false)
     assert.deepEqual(v, { title: 'DO BAZY', dist: '2.2 km', az: 'azymut 226° (SW)', info: 'baza z 20.12 09:12',
-      how: 'z kompasem albo cieniem (NIEBO)', buttons: ['position', 'delete'] })
+      status: '', light: '', why: '', buttons: ['position', 'delete'] })
     assert.deepEqual(baseScreen(here, car, 'pl', true).buttons, ['position', 'sure'], 'USUŃ BAZĘ asks NA PEWNO? first')
     const near = baseScreen(here, makeBase({ lat: here.lat + 0.0001, lon: here.lon }, car), 'pl', false)
     assert.equal(near.az, 'jesteś przy bazie', `closer than ${HERE_M} m: no direction`)
     assert.equal(baseScreen(here, car, 'pl', false, true).info, 'nie zapisano, tylko do wyjścia', 'a failed save is said')
     const none = baseScreen(here, null, 'en', false)
     assert.deepEqual([none.title, none.az, none.buttons], ['BASE', 'no base saved', ['position', 'save']])
+  })
+  test('back before dark? (1.13.0): plain words, a "!" pill when not', () => {
+    const at = (h, m) => Date.UTC(2026, 11, 20, h - 1, m) // 20 Dec 2026, Poland (UTC+1)
+    const ok = baseScreen(here, car, 'pl', false, false, at(13, 0), 60)
+    assert.deepEqual([ok.status, ok.light, ok.why], ['ok', 'zdążysz przed zmrokiem', 'dojście ok. 45 min, ciemno o 16:18'])
+    const hut = makeBase({ lat: 50.1310, lon: 19.8320 }, car)
+    const late = baseScreen(here, hut, 'pl', false, false, at(14, 30), 60)
+    assert.deepEqual([late.status, late.light, late.why], ['late', '! NIE ZDĄŻYSZ PRZED ZMROKIEM', 'dojście ok. 3,5 h, ciemno o 16:18'])
+    const dark = baseScreen(here, car, 'pl', false, false, at(17, 30), 60)
+    assert.deepEqual([dark.status, dark.light, dark.why], ['dark', '! JUŻ CIEMNO', 'dojście ok. 45 min'])
+    assert.equal(baseScreen(here, car, 'pl', false, false, at(5, 0), 60).status, 'dark', 'before civil dawn it is dark too')
+    const en = baseScreen(here, car, 'en', false, false, at(13, 0), 60)
+    assert.deepEqual([en.light, en.why], ['back before dark', 'walk about 45 min, dark at 16:18'])
+    assert.equal(baseScreen(here, car, 'pl', false, false, null).status, '', 'no clock: no guess')
+  })
+  test('civil twilight from the GPS position (checked against the astral library)', () => {
+    const hhmm = (ms, tz) => new Date(ms + tz * 60000).toISOString().slice(11, 16)
+    const krk = civilTwilight(here.lat, here.lon, Date.UTC(2026, 11, 20, 12), 60)
+    assert.deepEqual([hhmm(krk.dawn, 60), hhmm(krk.dusk, 60)], ['06:57', '16:18'], 'astral: 06:56 / 16:18')
+    const june = civilTwilight(here.lat, here.lon, Date.UTC(2026, 5, 21, 12), 120)
+    assert.deepEqual([hhmm(june.dawn, 120), hhmm(june.dusk, 120)], ['03:45', '21:38'], 'astral: 03:45 / 21:38')
+    const syd = civilTwilight(-33.86, 151.21, Date.UTC(2026, 11, 20, 2), 660)
+    assert.deepEqual([hhmm(syd.dawn, 660), hhmm(syd.dusk, 660)], ['05:11', '20:34'], 'Sydney, astral: 05:11 / 20:35')
+    assert.deepEqual(civilTwilight(78, 15, Date.UTC(2026, 5, 21, 12), 120), { always: 'light' }, 'Svalbard, June')
+    assert.deepEqual(civilTwilight(78, 15, Date.UTC(2026, 11, 21, 12), 60), { always: 'dark' }, 'Svalbard, December')
+  })
+  test('walking time and the time zone', () => {
+    assert.equal(walkText(walkMinutes(2200), 'pl'), '45 min', '2.2 km × 1.3 at 4 km/h')
+    assert.equal(walkText(60, 'pl'), '1 h')
+    assert.equal(walkText(200, 'pl'), '3,5 h')
+    assert.equal(walkText(90, 'en'), '1.5 h')
+    assert.equal(walkText(1, 'pl'), '5 min')
+    assert.equal(tzOffset(13 * 60, Date.UTC(2026, 11, 20, 12)), 60)
+    assert.equal(tzOffset(0, Date.UTC(2026, 11, 20, 23)), 60, 'across midnight')
+    assert.equal(tzOffset(20 * 60, Date.UTC(2026, 11, 21, 6)), -600, 'west of UTC')
+  })
+  test('low battery: one short line below 20 %', () => {
+    assert.equal(batteryLine(18, 'pl'), '! bateria 18%')
+    assert.equal(batteryLine(18.4, 'en'), '! battery 18%')
+    for (const pct of [20, 87, 0, undefined, null, NaN]) assert.equal(batteryLine(pct, 'pl'), '', String(pct))
   })
   test('a saved base is read back; broken data is ignored', () => {
     assert.deepEqual(readBase(JSON.stringify(car)), car)
@@ -203,7 +253,7 @@ describe('mini app files', () => {
     const imports = [...src.matchAll(/import \{([^}]+)\} from '(@zos\/[a-z]+)'/g)].map((m) => `${m[2]}:${m[1].trim()}`)
     assert.deepEqual(imports, [
       '@zos/ui:createWidget, widget, align, prop, text_style',
-      '@zos/sensor:Geolocation, Time',
+      '@zos/sensor:Geolocation, Time, Battery',
       '@zos/settings:getLanguage',
       '@zos/display:setPageBrightTime',
       '@zos/storage:localStorage',

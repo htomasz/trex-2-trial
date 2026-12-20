@@ -40,30 +40,29 @@ Szczegóły w [instrukcji obsługi](docs/manual.md#co-jest-na-tarczy).
 | 3 | Ciśnienie ze strzałką trendu (dwa groty = burza) | Barometr |
 | 4 | Pogoda i temperatura | Pogoda |
 | 5 | UV, po zmierzchu najniższa temperatura nocy (płatek śniegu = przymrozek) | Pogoda |
-| 6 | Wilgotność | Pogoda |
-| 7 | Do zmierzchu cywilnego, w nocy do świtu | Słońce i księżyc |
-| 8 | Faza księżyca | Strona TEREN (zmiana ciśnienia, przewyższenie, jasno do, zawracanie, pogoda na 3 dni, przyciski: flaga, latarka z SOS, diagnostyka, pinezka z pozycją GPS) |
-| 9 | Godziny | Alarm |
-| 10 | Minuty | Odliczanie (timer) |
-| 11 | Najbliższy alarm (godzina nad minutami) | |
-| 12 | Dzień tygodnia i data, np. `PN 05/12/26`; w trakcie wyprawy przesunięte w lewo, a za nimi stoper i czas od startu (`⏱1h57`) | Kalendarz |
-| 13 | Kroki | Aktywność dziś |
-| 14 | Tętno | Tętno |
-| 15 | Wysokość (`?` w kółku = nieskalibrowana) | Barometr / wysokościomierz |
-| 16 | Numer wersji (przez 10 s po wybudzeniu) | |
-| 17 | Ikona kompasu w pigułce kroków | Kompas |
-| 18 | Słońce na łuku pod księżycem: kropka pokazuje, ile dnia minęło (od wschodu z lewej do zachodu z prawej), po zachodzie gwiazdka | Strona NIEBO |
+| 6 | Do zmierzchu cywilnego, w nocy do świtu | Słońce i księżyc |
+| 7 | Faza księżyca | Strona TEREN (zmiana ciśnienia, przewyższenie, jasno do, zawracanie, pogoda na 3 dni, przyciski: flaga, latarka z SOS, diagnostyka, pinezka z pozycją GPS) |
+| 8 | Godziny | Alarm |
+| 9 | Minuty | Odliczanie (timer) |
+| 10 | Najbliższy alarm (godzina nad minutami) | |
+| 11 | Dzień tygodnia i data, np. `PN 05/12/26`; w trakcie wyprawy przesunięte w lewo, a za nimi stoper i czas od startu (`⏱1h57`) | Kalendarz |
+| 12 | Kroki | Aktywność dziś |
+| 13 | Tętno | Tętno |
+| 14 | Wysokość (`?` w kółku = nieskalibrowana) | Barometr / wysokościomierz |
+| 15 | Numer wersji (przez 10 s po wybudzeniu) | |
+| 16 | Ikona kompasu w pigułce kroków | Kompas |
+| 17 | Słońce na łuku pod księżycem: kropka pokazuje, ile dnia minęło (od wschodu z lewej do zachodu z prawej), po zachodzie gwiazdka | Strona NIEBO |
 
 | | |
 | --- | --- |
 | **Czas** | Duże, pogrubione HH:MM. Sekundy na pierścieniu z 60 kreskami: kreska bieżącej sekundy jest o 25% dłuższa i zmienia kolor. |
-| **Pogoda** | Ikona i temperatura, ciśnienie (hPa) ze **strzałką trendu**, indeks UV, wilgotność, **czas do zmierzchu cywilnego**, a w nocy **do świtu** (`2h57`), po zmierzchu zamiast UV najniższa temperatura nocy (płatek śniegu przy przymrozku), faza księżyca (prawdziwa, z zegarka; przy nowiu puste kółko, [jak wygląda](docs/manual.md#faza-księżyca)) |
+| **Pogoda** | Ikona i temperatura, ciśnienie (hPa, bez napisu) ze **strzałką trendu**, indeks UV, **czas do zmierzchu cywilnego**, a w nocy **do świtu** (`2h57`), po zmierzchu zamiast UV `noc -6°`, najniższa temperatura nocy (płatek śniegu przy przymrozku); wilgotność na stronie TEREN, faza księżyca (prawdziwa, z zegarka; przy nowiu puste kółko, [jak wygląda](docs/manual.md#faza-księżyca)) |
 | **Aktywność** | Kroki, tętno, wysokość n.p.m. (`?` w kółku, gdy wysokość nie jest skalibrowana) |
-| **Status** | Bateria w procentach i **w dniach** (`87% ~9 dni`), ikona włączonego alarmu z godziną najbliższego alarmu (godzina nad minutami), duży dzień tygodnia i data (`PN 05/12/26`, w trakcie wyprawy ze stoperem i czasem od startu), przez 10 s po włączeniu ekranu mały numer wersji przy S |
+| **Status** | Bateria w procentach i **w dniach** (`87% ~9 dni`), ikona włączonego alarmu z godziną najbliższego alarmu (godzina nad minutami), duży dzień tygodnia i data (`PN 05/12/26`, w trakcie wyprawy ze stoperem i czasem od startu), przez 10 s po włączeniu ekranu mały numer wersji na dole na środku |
 
 ### Na wyjazd w teren
 
-- **Trend ciśnienia.** Przed „hPa” stoi strzałka: ↑ rośnie, ↓ spada, → bez zmian (porównanie z odczytem sprzed około 3 godzin).
+- **Trend ciśnienia.** Przed ciśnieniem stoi strzałka: ↑ rośnie, ↓ spada, → bez zmian (porównanie z odczytem sprzed około 3 godzin).
   **Strzałka w dół z dwoma grotami** (w kolorze pomarańczowa) to spadek o 3 hPa lub więcej w 3 godziny, klasyczny znak nadchodzącej burzy.
   Tarcza nie wibruje przy burzy (liczy ciśnienie z wysokości, więc zmiana kalibracji mogłaby dać fałszywy alarm).
   Wibrację przy burzy daje **alarm burzowy zegarka**: otwórz aplikację **Barometr** (dotknij ciśnienia na tarczy) i włącz **dzwonek** na dole. Ten alarm liczy prawdziwe ciśnienie i działa też przy wygaszonym ekranie.
@@ -75,21 +74,23 @@ Szczegóły w [instrukcji obsługi](docs/manual.md#co-jest-na-tarczy).
   Tarcza liczy to sama z godzin wschodu i zachodu z danych pogodowych zegarka (wymaga połączenia z telefonem co jakiś czas).
 - **Strona TEREN.** Dotknij fazy księżyca: zmiana ciśnienia słowami („ciśnienie 24 h: spada 3.4 hPa”), przewyższenie dnia,
   „jasno do 16:14”, **„zawracaj o 13:47”** po dotknięciu flagi na starcie (żeby wrócić przed zmierzchem), pogoda na 3 dni
-  i ostrzeżenie, gdy prognoza jest stara (telefon dawno się nie łączył). Okrągłe przyciski: start wyprawy, latarka
+  i jedno krótkie ostrzeżenie naraz: `! zimno i mokro`, `! w nocy mróz -6°`, `! upał` albo stara prognoza (telefon dawno
+  się nie łączył); bez ostrzeżenia w tym miejscu jest wilgotność. Okrągłe przyciski: start wyprawy, latarka
   (bursztynowa przyciemniona albo biała, z **SOS** alfabetem Morse'a), diagnostyka i pinezka.
 - **Pozycja GPS** (dodatek Trail Pozycja, instalowany osobno): pinezka na stronie TEREN pokazuje współrzędne dużymi
-  cyframi i w siatce **MGRS** (`34U DA 2393 4600`), dopiero po potwierdzonym sygnale GPS, do podania ratownikom.
-  **BAZA**: zapisz miejsce (auto, obóz), a potem zobacz odległość i azymut powrotu (`2.2 km`, `azymut 226° (SW)`).
-  GPS działa tylko, gdy aplikacja jest otwarta; niczego nie wysyła. [Więcej](docs/manual.md#pozycja-gps-trail-pozycja).
+  cyframi i w siatce **MGRS** (`34U DA 2393 4600`), dopiero po potwierdzonym sygnale GPS.
+  **BAZA**: zapisz miejsce (auto, obóz), a potem zobacz odległość i azymut powrotu (`2.2 km`, `azymut 226° (SW)`) i czy
+  **zdążysz przed zmrokiem** (albo `! NIE ZDĄŻYSZ PRZED ZMROKIEM`, `! JUŻ CIEMNO`). Poniżej 20% baterii `! bateria 18%`.
+  GPS działa tylko, gdy aplikacja jest otwarta (15 s po złapaniu pozycji się wyłącza); niczego nie wysyła. [Więcej](docs/manual.md#pozycja-gps-trail-pozycja).
   <img src="docs/images/position.png" width="480" alt="Trail Pozycja: szukam GPS, pozycja GPS z siatką MGRS, ostatnia pozycja">
-  <img src="docs/images/position-base.png" width="320" alt="Trail Pozycja: brak zapisanej bazy, droga do bazy: 2.2 km, azymut 226° (SW)">
+  <img src="docs/images/position-base.png" width="640" alt="Trail Pozycja, baza: brak zapisanej bazy; 2.2 km, zdążysz przed zmrokiem; 10.8 km, nie zdążysz przed zmrokiem; już ciemno">
 - **Strona NIEBO.** Kierunek słońca na tarczy kierunków i w stopniach, miejsce zachodu, kierunek cienia, południe słoneczne
   (słońce na S), oświetlenie księżyca i czy noc będzie ciemna, wysokość słońca (w pięściach), a nocą Gwiazda Polarna, o której będzie całkiem ciemno (zmierzch żeglarski).
   Otwierasz ją słońcem pod księżycem na tarczy.
 - **Bateria w dniach.** `~9 dni` to **szacunek** z tempa rozładowania w ostatniej dobie (co najmniej 6 godzin danych).
   Po naładowaniu liczenie zaczyna się od nowa, a do tego czasu widać same procenty. Poniżej 2 dni szacunek się chowa.
 - **Duże strefy dotyku.** Kroki, ikona kompasu, tętno i wysokość mają duże pola dotyku, łatwe do trafienia w rękawicach.
-  Cienkie wiersze (UV i wilgotność, czas do zmierzchu, dzień tygodnia z datą) mają strefy wysokie na co najmniej 48 px, bez przerw między nimi.
+  Cienkie wiersze (UV, czas do zmierzchu, dzień tygodnia z datą) mają strefy wysokie na co najmniej 48 px, bez przerw między nimi.
 
 ### Strona TEREN
 
@@ -135,8 +136,8 @@ Po zmianie języka w zegarku wystarczy wrócić do tarczy (albo wybrać ją pono
 | baterię | Ustawienia baterii | 222 × 46 |
 | ciśnienie | Barometr / wysokościomierz | 146 × 52 |
 | pogodę i temperaturę | Pogoda | 146 × 52 |
-| UV (nocą najniższa temperatura) i wilgotność | Pogoda | 230 × 50 |
-| czas do zmierzchu lub świtu | Słońce i księżyc (godziny wschodu i zachodu) | 116 × 50 |
+| UV (wieczorem „noc -6°”), pod lewą połową pigułki | Pogoda | 173 × 50 |
+| czas do zmierzchu lub świtu, pod prawą połową | Słońce i księżyc (godziny wschodu i zachodu) | 173 × 50 |
 | godziny | Alarm | 132 × 84 |
 | minuty | Odliczanie (timer) | 152 × 84 |
 | cały wiersz z dniem tygodnia i datą | Kalendarz | 342 × 48 |
@@ -223,7 +224,7 @@ W skrócie:
 
 4. **Wybierz wersję** (1 – kolor, 2 – monochrom), zaloguj się w przeglądarce **kontem Zepp** (tym samym co w telefonie).
 5. **Zeskanuj kod QR:** Zepp → **Profil** → **Ustawienia** → **Tryb dewelopera** → **Skanuj**. Gotowe!
-   Przez 10 s po wybudzeniu przy literze S widać numer wersji.
+   Przez 10 s po wybudzeniu na dole na środku widać numer wersji.
 
 **Aktualizacja:** pobierz nowy plik `.zip`, uruchom instalator z nowego folderu i zeskanuj nowy kod QR.
 Starej wersji nie trzeba usuwać.
