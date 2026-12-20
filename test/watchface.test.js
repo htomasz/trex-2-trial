@@ -541,8 +541,9 @@ for (const variant of VARIANTS) {
     assert.equal(texts().length, 0, 'nothing built before the tap')
     at(20, 200).opts.click_func()
     const lines = texts()
-    assert.equal(lines[0], 'ciśnienie 24 h')
-    assert.equal(lines[1], 'zmiana -3.4 hPa / 24 h', 'only the change: the absolute value may come from the altitude')
+    assert.equal(lines[0], 'ciśnienie')
+    assert.equal(lines[1], 'spada 3.4 hPa / 24 h', 'only the change, in words: the absolute value may come from the altitude')
+    assert.ok(lines[2].startsWith('w górę ') && lines[3].startsWith('dziś najwyżej '), 'the climb of the day moved here from NIEBO')
     assert.ok(lines.includes('jasno do 16:14'), 'civil dusk = sunset 15:32 + 42 min')
     assert.ok(lines.includes('zmierzch za 2h57'), 'no trip started: time to civil dusk')
     assert.ok(lines.includes('na starcie dotknij flagi'))
@@ -551,19 +552,27 @@ for (const variant of VARIANTS) {
     const icons = sim.widgets.filter((w) => w.type === 'W.BUTTON' && w.visible && w.opts.w === 56)
     assert.deepEqual(icons.map((w) => w.opts.normal_src.replace('night/', '')), ['b_start.png', 'b_torch.png', 'b_diag.png', 'b_pos.png'])
     assert.ok(icons.every((w) => w.opts.text === ''), 'icon buttons have no text, so nothing can scroll')
-    assert.ok(lines.includes('SpO2') && !lines.includes('stres'), 'SpO2 label; no stress since 1.10.0')
+    assert.ok(!lines.some((t) => /SpO2|stres/.test(t)), 'no SpO2 (since 1.12.0) and no stress (since 1.10.0)')
     const system = sim.widgets.filter((w) => w.type === 'W.TEXT_IMG' && w.visible && ['D.SPO2', 'D.STRESS'].includes(w.opts.type))
-    assert.equal(system.length, 1, 'SpO2 from the system data, as the watch shows it')
-    assert.ok(!lines.some((t) => t.startsWith('SpO2 ')), 'no fallback text when the data types exist')
-    const bars = sim.widgets.filter((w) => w.type === 'W.FILL_RECT' && w.visible && w.opts.w < 20)
-    assert.equal(bars.length, 25, 'one bar per hour, -24 h .. now')
+    assert.equal(system.length, 0)
+    const bars = sim.widgets.filter((w) => w.type === 'W.FILL_RECT' && w.visible && w.opts.w < 454)
+    assert.equal(bars.length, 0, 'no 24 h chart since 1.12.0')
     assert.deepEqual(sim.launched, [], 'opens no app')
     at(406, 196).opts.click_func() // flashlight: the face's own white screen, no app
     assert.deepEqual(sim.launched, [])
     assert.deepEqual(texts(), ['dotknij, aby zgasić'], 'TEREN closed, only the flashlight hint')
+    const pill = (src) => sim.widgets.filter((w) => w.type === 'W.BUTTON' && w.visible && w.opts.normal_src === src).at(-1)
+    assert.ok(pill('b_dim.png') && !pill('b_white.png'), 'by day white first; the NOC button switches to dim amber')
     const white = sim.widgets.filter((w) => w.type === 'W.FILL_RECT' && w.visible && w.opts.w === 454)
     assert.equal(white.at(-1).opts.color, 0xffffff)
     assert.deepEqual({ ...sim.screen }, { brightness: 100, auto: false, keepOn: 120 }, 'full brightness, screen kept on 2 min')
+    pill('b_dim.png').opts.click_func()
+    assert.equal(white.at(-1).opts.color, 0xff9800, 'dim amber light')
+    assert.equal(sim.screen.brightness, 20)
+    assert.ok(pill('b_white.png') && !pill('b_dim.png'))
+    pill('b_white.png').opts.click_func()
+    assert.equal(white.at(-1).opts.color, 0xffffff)
+    assert.equal(sim.screen.brightness, 100)
     at(227, 227).opts.click_func() // a tap turns it off and restores the user's brightness
     assert.equal(texts().length, 0)
     assert.deepEqual({ ...sim.screen }, { brightness: 40, auto: true, keepOn: 0 })
@@ -768,12 +777,61 @@ test('pressure: read from text, from getAirPressure() and shown raw in diagnosti
   assert.equal(lines[2], 'czujnik "1013.2" · wys. brak', 'text from the sensor is shown in quotes')
 })
 
-test('TEREN without SpO2/STRESS data types falls back to the sensors as text', () => {
-  const sim = simulate('color', 'day', { dataTypes: ['BATTERY', 'STEP', 'HEART', 'WEATHER_CURRENT', 'ALTIMETER', 'ALTITUDE'] })
-  sim.widgets.filter((w) => w.type === 'W.BUTTON' && w.visible && w.opts.x === 14 && w.opts.y === 178).at(-1).opts.click_func()
-  const lines = sim.widgets.filter((w) => w.type === 'W.TEXT' && w.visible).map((w) => w.opts.text)
-  assert.ok(lines.includes('SpO2 97%'), lines.join(' | '))
-  assert.ok(!lines.some((t) => /stres/.test(t)), 'no stress since 1.10.0')
+test('TEREN: pressure in words, climb, and a warning when the forecast has not changed for a day', () => {
+  const { context: c } = simulate('color', 'day')
+  const bars = (first, last) => [first, ...Array(23).fill(null), last]
+  const t = (hpa, b, extra = {}) => c.terrainTexts({ hpa, bars: b, now: 700, civil: null, start: null, ...extra })
+  assert.equal(t(1009, bars(1012.4, 1009)).pressure, 'spada 3.4 hPa / 24 h')
+  assert.equal(t(1014, bars(1012, 1014)).pressure, 'rośnie 2.0 hPa / 24 h')
+  assert.equal(t(1012.4, bars(1012, 1012.4)).pressure, 'stałe, 0.4 hPa / 24 h', 'under 1 hPa = steady')
+  assert.equal(t(null, []).pressure, 'brak odczytu (diag.)')
+  const climb = { day: 'a', up: 412, down: 380, max: 1245 }
+  assert.equal(t(null, [], { climb }).climbLine, 'w górę 412 m, w dół 380 m')
+  assert.equal(t(null, [], { climb }).maxLine, 'dziś najwyżej 1245 m')
+  assert.equal(t(null, []).climbLine, 'przewyższenie: brak danych')
+  assert.equal(t(null, [], { staleHours: 23 }).stale, '', 'a day without a change can be normal')
+  assert.equal(t(null, [], { staleHours: 30 }).stale, 'prognoza bez zmian od 30 h')
+  assert.equal(t(null, [], { staleHours: 75 }).stale, 'prognoza bez zmian od 3 dni')
+  // the fingerprint: new on change, the age counts from the first time this forecast was seen
+  const f = [{ high: 1, low: -4 }, { high: 2, low: -6 }]
+  const sig = c.forecastSig(f, { sunrise: { hour: 7, minute: 44 } })
+  let a = c.forecastAge(null, sig, 1000)
+  assert.ok(a.changed && a.hours === 0)
+  a = c.forecastAge(a.w, sig, 1000 + 30 * 60)
+  assert.ok(!a.changed && a.hours === 30)
+  assert.ok(c.forecastAge(a.w, c.forecastSig([{ high: 1, low: -5 }], null), 5000).changed)
+  assert.equal(c.forecastAge(a.w, c.forecastSig(null, null), 5000).hours, null, 'no forecast: no warning')
+  // the longest lines fit in the watch's system font (~0.57 em per character): 30 px in 390, 24 in 380, 22 in 390
+  for (const lang of ['pl', 'en']) {
+    const s = c.langTexts(lang)
+    assert.ok(s.steady('0.9', 24).length * 30 * 0.57 <= 390, s.steady('0.9', 24))
+    assert.ok(s.rising('10.4', 24).length * 30 * 0.57 <= 390)
+    assert.ok(s.falling('10.4', 24).length * 30 * 0.57 <= 390)
+    assert.ok(s.climb(1999, 1999).length * 24 * 0.57 <= 380, s.climb(1999, 1999))
+    assert.ok(s.stale('47 h').length * 22 * 0.57 <= 390, s.stale('47 h'))
+  }
+})
+
+test('NIEBO: full darkness from nautical twilight', () => {
+  const { context: c } = simulate('color', 'day')
+  const sun = { sunrise: { hour: 7, minute: 44 }, sunset: { hour: 15, minute: 32 }, nextSunrise: { hour: 7, minute: 45 } }
+  const d = c.j2000(Date.UTC(2026, 11, 20, 12))
+  const civil = c.civilTimes(sun, 50, d)
+  const naut = c.nauticalTimes(sun, 50, d)
+  const toMin = (t) => t.hour * 60 + t.minute
+  const hhmm = (t) => `${String(t.hour).padStart(2, '0')}:${String(t.minute).padStart(2, '0')}`
+  assert.ok(toMin(naut.sunset) > toMin(civil.sunset) && toMin(naut.sunrise) < toMin(civil.sunrise), 'nautical is darker than civil')
+  // 50° N, 20 December: nautical dusk about 1h20 after sunset (Kraków: sunset 15:41, nautical dusk 17:00)
+  assert.ok(Math.abs(toMin(naut.sunset) - (16 * 60 + 52)) <= 4, JSON.stringify(naut.sunset))
+  assert.equal(c.darkLine(naut, civil, 12 * 60), `całkiem ciemno o ${hhmm(naut.sunset)}`)
+  assert.equal(c.darkLine(naut, civil, 20 * 60), `szarówka od ${hhmm(naut.nextSunrise)}`)
+  assert.equal(c.darkLine(naut, civil, 3 * 60), `szarówka od ${hhmm(naut.sunrise)}`)
+  // June at 56° N: the sun never gets 12° down
+  const june = { sunrise: { hour: 4, minute: 30 }, sunset: { hour: 22, minute: 0 } }
+  const dj = c.j2000(Date.UTC(2026, 5, 21, 12))
+  assert.equal(c.nauticalTimes(june, 56, dj), null)
+  assert.equal(c.darkLine(null, c.civilTimes(june, 56, dj), 600), 'dziś bez pełnej ciemności')
+  assert.equal(c.darkLine(null, null, 600), '')
 })
 
 test('pressure from the barometric altitude when the watch gives no air pressure (T-Rex 2)', () => {
@@ -868,18 +926,18 @@ test('TEREN: start button, turnaround halfway to civil dusk, "wracaj teraz" afte
   assert.equal(dark.sub, 'start 17:57 · liczę tylko za dnia')
   const early = c.terrainTexts({ hpa: null, bars: [], now: 300, civil, start: 300 })
   assert.equal(early.turn, 'zawracaj o 10:30', 'a start before dawn: halfway to dusk')
-  const night = c.skyTexts({ sun: { az: 260, alt: -12 }, riseSet: { rise: 128, set: 232 }, afterSunset: true, noon: 698, lat: 52, moonFrac: 0.05, dark: { kind: 'dark' }, climb: null })
+  const night = c.skyTexts({ sun: { az: 260, alt: -12 }, riseSet: { rise: 128, set: 232 }, afterSunset: true, noon: 698, lat: 52, moonFrac: 0.05, dark: { kind: 'dark' }, full: '' })
   assert.equal(night.pointLine, 'wsch. 128°')
   assert.equal(night.height, 'Gwiazda Polarna 52° nad N', 'at night: how high above the north Polaris is (= latitude)')
   assert.equal(night.polaris, true)
-  const south = c.skyTexts({ sun: { az: 200, alt: -20 }, riseSet: null, afterSunset: true, noon: 700, lat: -34, moonFrac: 0, dark: null, climb: null })
+  const south = c.skyTexts({ sun: { az: 200, alt: -20 }, riseSet: null, afterSunset: true, noon: 700, lat: -34, moonFrac: 0, dark: null, full: '' })
   assert.equal(south.height, '', 'no Polaris in the southern hemisphere')
   assert.equal(south.polaris, false)
   assert.equal(night.shadowLine, 'słońce pod horyzontem', 'after sunset the page says the sun is below the horizon')
   assert.equal(night.noonLine, 'południe 11:38')
 })
 
-test('NIEBO: sun direction, solar noon, moon light and darkness, climb of the day', () => {
+test('NIEBO: sun direction, solar noon, moon light and darkness; climb of the day (shown on TEREN)', () => {
   const { context: c } = simulate('color', 'day')
   // Warsaw 52.23 N 21.01 E, 2026-12-06 12:00 UTC (13:00 CET): sun at about 202°, 12.5° high; solar noon 11:27 CET
   const pos = c.sunAzimuth(Date.UTC(2026, 11, 6, 12), 52.23, 21.01)
@@ -899,12 +957,12 @@ test('NIEBO: sun direction, solar noon, moon light and darkness, climb of the da
   assert.deepEqual(JSON.parse(JSON.stringify(s)), { day: 'a', up: 30, down: 18, max: 430, ref: 412 })
   assert.equal(c.climbStep(s, 500, 'b').c.up, 0)
   const t = c.skyTexts({ sun: { az: 214, alt: 12.4 }, riseSet: { rise: 128, set: 231 }, afterSunset: false, noon: 712, lat: 52, moonFrac: 0.38,
-    dark: { kind: 'darkUntil', at: { hour: 2, minute: 10 } }, climb: s })
+    dark: { kind: 'darkUntil', at: { hour: 2, minute: 10 } }, full: 'całkiem ciemno o 16:58' })
   assert.deepEqual(JSON.parse(JSON.stringify(t)), {
     sunLine: 'słońce 214°', pointLine: 'zach. 231°', shadowLine: 'cień na 34° (NE)', noonLine: 'południe 11:52', moonLine: '38% · ciemno do 02:10',
-    height: '12° nad horyzontem · 1 pięść', polaris: false, climbLine: 'w górę 30 m, w dół 18 m', maxLine: 'dziś najwyżej 430 m'
+    height: '12° nad horyzontem · 1 pięść', polaris: false, fullDark: 'całkiem ciemno o 16:58'
   })
-  const low = (alt) => c.skyTexts({ sun: { az: 230, alt }, riseSet: null, afterSunset: false, noon: 712, lat: 52, moonFrac: 0, dark: null, climb: null }).height
+  const low = (alt) => c.skyTexts({ sun: { az: 230, alt }, riseSet: null, afterSunset: false, noon: 712, lat: 52, moonFrac: 0, dark: null, full: '' }).height
   assert.equal(low(3), '3° nad horyzontem · < 1 pięść')
   assert.equal(low(31), '31° nad horyzontem · 3 pięści')
   // the longest lines fit the 24 px row (400 px wide since 1.10.2) in the watch's wider system font (~0.57 em per character)
@@ -1021,8 +1079,8 @@ test('language: Polish watch -> Polish texts, any other language -> English text
   const texts = (sim) => sim.widgets.filter((w) => w.type === 'W.TEXT' && w.visible).map((w) => w.opts.text)
   tap(pl, 20, 200)
   tap(en, 20, 200)
-  assert.ok(texts(pl).includes('wracaj teraz') && texts(pl).includes('ciśnienie 24 h'))
-  assert.ok(texts(en).includes('go back now') && texts(en).includes('pressure 24 h'), texts(en).join(' | '))
+  assert.ok(texts(pl).includes('wracaj teraz') && texts(pl).includes('ciśnienie'))
+  assert.ok(texts(en).includes('go back now') && texts(en).includes('pressure'), texts(en).join(' | '))
   assert.ok(texts(en).includes('light till 16:14'))
   assert.ok(!texts(en).some((t) => /[ąćęłńóśźż]/i.test(t)), 'no Polish letters in English')
   tap(en, 227, 100) // closes TEREN

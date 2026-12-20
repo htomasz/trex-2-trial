@@ -61,7 +61,7 @@ so the day and night faces are the same code. `setMode()` only toggles visibilit
 | Extras (trend, civil dusk/dawn, battery days, storm check) | On wake, then on every full minute while the screen is on |
 | Saved readings (flash) | Read once per face start, written only when a new reading is added (about every 10 minutes) or the storm flag changes; before 1.6.5 every minute |
 | Amber night face (its widgets + its 13 tap zones) | Built only on the first night tap, not at start; its tap zones are created after it, so they stay on top |
-| NIEBO page | Built on the first tap of the sun under the moon (since 1.10.0), like TEREN; sun position on every opening, tonight's darkness once a day (cached), climb from the saved state |
+| NIEBO page | Built on the first tap of the sun under the moon (since 1.10.0), like TEREN; sun position on every opening, tonight's darkness once a day (cached), full darkness (nautical twilight) on every opening |
 | Flashlight SOS | A 250 ms timer only while SOS runs; stopped on tap, screen off or wake |
 | GPS (Trail Pozycja) | Never from the face. The separate app (`apps/pozycja`) runs GPS and a 1 s timer only while it is open: at most 3 min searching + 1 min after the fix, then both stop; `onDestroy` always stops them |
 | TEREN page | Built on the first tap of the moon phase, filled on each opening, hidden on the next wake; rebuilt when the amber face is built later or the mode changes, so it stays on top and in the right colours |
@@ -103,7 +103,7 @@ All computed on the watch, from data the face stores itself.
 
 History is kept in `hmFS.SysProGetChars/SysProSetChars('trail.history')` as JSON
 `{"p": [[minute, hPa], …], "b": [[minute, %], …]}`. A reading is added at most every 10 minutes, only while the
-screen is on; pressure is kept for `PRESSURE_KEEP_HOURS` (25 h, for the TEREN chart), battery for 24 h and cleared when the level
+screen is on; pressure is kept for `PRESSURE_KEEP_HOURS` (25 h, for the TEREN 24 h change), battery for 24 h and cleared when the level
 rises (charging).
 Every sensor call is wrapped in `try`: if the firmware lacks a sensor, the field is simply hidden.
 
@@ -125,9 +125,12 @@ Watch faces get no position, so `index.js` (section *Sky*) works it out from the
   values depend on the watch's altitude calibration, so the TEREN page shows only the change. `notWeather()`: a step from the last
   saved reading bigger than `JUMP_HPA` (1.5) and faster than `WEATHER_HPA_PER_HOUR` (1.5) clears the saved pressure and the
   storm flag (an altitude change while the screen was off is caught too, not only within 20 minutes as before 1.9.12).
-- **SpO2**: `TEXT_IMG` with `hmUI.data_type.SPO2` when the firmware has it (system value); otherwise `hmSensor.id.SPO2`
-  `.current` as text. The sensor gave `--` on a real T-Rex 2 (1.8.2); the data type is not yet verified. Stress was
-  removed in 1.10.0 (always empty on the watch).
+- **SpO2** was removed in 1.12.0 (the sensor gave `--` on a real T-Rex 2), like stress in 1.10.0; so was the 24 h
+  pressure chart (gaps whenever the screen was off). TEREN shows the change in words (`terrainTexts`).
+- **Old forecast** (1.12.0): the weather API has no sync time, so `forecastSig()` makes a fingerprint of the daily
+  highs/lows and today's sunrise and `forecastAge()` keeps `history.w = {sig, since}` (minutes); TEREN warns after
+  `STALE_HOURS` (24) without a change. Checked only when TEREN opens (no extra work on the face).
+- **Nautical twilight** (1.12.0): `nauticalTimes()` = `civilTimes(…, 12)`; `darkLine()` gives the NIEBO line.
 - **Weekday + date** (1.10.0, in place of the sunrise and sunset times): `IMG` `wd_N.png` (N = `weekdayIndex(time.week)`,
   0 = Monday; `_en` pictures on a non-Polish watch), set in `updateDate()`; all seven pictures are `weekday_w` wide.
 - **Tonight's low** (1.10.0): after civil dusk the UV value is hidden and `nightLow(forecast, local, civil)` shows the low
@@ -139,6 +142,8 @@ Watch faces get no position, so `index.js` (section *Sky*) works it out from the
 - **Altitude check** (1.10.0): altitude below `ALT_CHECK_M` (−30 m) shows `alt_q.png` (circled `?`) over the mountain icon.
 - **Moving** (1.10.0): if the saved pressure changed more than `MOVE_HPA` (1.5) against the reading nearest to
   `MOVE_MINUTES` (30) ago (at least 10 min old), the trend is not shown and `baro.png` stands in for the arrow.
+- **Dim amber flashlight** (1.12.0): `torchLight(dim)` switches the `FILL_RECT` between white at 100 % and `0xff9800`
+  at `TORCH_DIM` (20 %); it starts dim whenever the face is in a night mode. SOS always sets 100 % and flashes white.
 - **Flashlight**: `hmApp.startApp({ url: 'FlashLightScreen' })` did nothing on a real T-Rex 2 (1.8.0), so since 1.8.2 the face draws its own: white `FILL_RECT` + hint + close button (lazy), `hmSetting.setScreenAutoBright(false)`, `setBrightness(100)`, `setBrightScreen(TORCH_S = 120)`. On tap, screen off (`pause_call`) or the next wake it restores the saved brightness and auto brightness and calls `setBrightScreenCancel()`. Whether a watch face may change brightness on the T-Rex 2 is not yet verified; without it the screen is white at your brightness.
 
 Tests compare these with the values above (`test/watchface.test.js`, *sky*).
@@ -230,8 +235,12 @@ level of the T-Rex 2) and one permission, `device:os.geolocation`. The TEREN pin
 - `page/gps.js`: plain logic, no Zepp imports, tested in `test/position.test.js`. The watch reports only `A` (valid) /
   `V`; a fix counts as confirmed after `NEED` = 3 valid readings in a row within `AGREE_M` = 50 m. Phases
   `search` → `fix` → `held` (GPS off, last confirmed position and its time) or `none` (gave up after `SEARCH_S`).
-- `page/index.js`: five centred `TEXT` rows and one `BUTTON` (ODŚWIEŻ / SZUKAJ), a 1 s `setInterval` polling
-  `getStatus()`, `setPageBrightTime` so the screen stays on while it searches.
+- `page/index.js`: centred `TEXT` rows, one centred `BUTTON` or two side by side (ids from `screen()` / `baseScreen()`),
+  a 1 s `setInterval` polling `getStatus()`, `setPageBrightTime` so the screen stays on while it searches.
+- 1.12.0: `mgrs()` (WGS84 UTM + MGRS letters, Norway/Svalbard zones, '' beyond 84° N / 80° S; checked against the
+  Python `mgrs` library on 4000 random points, at most one 10 m digit off by rounding). **Base**: `localStorage`
+  (`@zos/storage`, API 2.0+) key `trail.base` = `{lat, lon, day, month, hour, minute}`; `distance()` (haversine),
+  `bearing()` (initial, true north), `baseScreen()`; NOWA BAZA needs a second tap (`armed`).
 - Nothing is sent: Zepp OS gives no SMS access, and a side service could only reach the internet (paid SMS gateway or a
   chat bot), which needs mobile data that is often missing where it matters.
 - `tools/sync-faces.mjs` keeps its version equal to `package.json`; `tools/preview_position.py` renders the docs images

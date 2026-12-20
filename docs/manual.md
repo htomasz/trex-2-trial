@@ -54,7 +54,7 @@ Instalacja i aktualizacja: [instrukcja instalacji krok po kroku](install.md).
 | 17 | Kompas | Ikona kompasu na prawym końcu pigułki kroków. Dotknięcie otwiera systemową aplikację Kompas. |
 | 18 | Słońce na łuku | Pod księżycem, symetrycznie do niego. Łuk nad linią horyzontu, a na nim kropka słońca: rano nisko z lewej, w południe na szczycie, przed zachodem nisko z prawej (ile dnia minęło). Po zachodzie gwiazdka (Gwiazda Polarna). Bez danych pogodowych sam łuk. Dotknięcie otwiera [stronę NIEBO](#strona-niebo). |
 
-Litery **N, E, S, W** na brzegu to ozdobne oznaczenia stron świata.
+Litery **N, E, S, W** na brzegu to ozdobne oznaczenia stron świata. Od 1.12.0 są przyciemnione (N jasne, reszta szara), żeby nikt nie wziął ich za kompas.
 Tarcza sama nie mierzy kierunku, bo ciągły pomiar magnetometrem zjada baterię. Gdy potrzebujesz kompasu,
 dotknij ikony kompasu w pigułce kroków: otworzy się systemowa aplikacja Kompas.
 
@@ -259,27 +259,28 @@ Przy dużych cyfrach pełna data nie mieści się między godzinami wschodu i za
 
 | Kolor | Noc |
 | :-: | :-: |
-| <img src="images/terrain.png" width="280" alt="Strona TEREN: wykres ciśnienia z 24 godzin, jasno do, zawracaj o, pogoda na 3 dni, SpO2, trzy okrągłe przyciski"> | <img src="images/terrain-night.png" width="280" alt="Strona TEREN nocą, bursztynowa"> |
+| <img src="images/terrain.png" width="280" alt="Strona TEREN: spada 3.4 hPa / 24 h, przewyższenie dnia, jasno do, zawracaj o, pogoda na 3 dni, okrągłe przyciski"> | <img src="images/terrain-night.png" width="280" alt="Strona TEREN nocą, bursztynowa"> |
 
 **Dotknij fazy księżyca** (z lewej strony godziny). Dotknięcie w dowolnym miejscu poza przyciskami zamyka stronę;
 zamyka się też sama, gdy ekran zgaśnie.
 
 | Wiersz | Co znaczy |
 | --- | --- |
-| `zmiana -3.4 hPa / 24 h` | O ile zmieniło się ciśnienie od najstarszego odczytu na wykresie. Na początku `zbieram odczyty`. Tylko zmiana, bo na T-Rex 2 tarcza liczy ciśnienie z wysokości (patrz niżej), a sama wartość zależy od kalibracji wysokości. |
-| wykres | Jeden słupek na godzinę, od 24 h temu (z lewej) do teraz (z prawej, wyróżniony). Wysokość słupka = ciśnienie; skala to co najmniej 4 hPa, żeby drobne wahania nie wyglądały jak burza. Pusty słupek = w tej godzinie nikt nie patrzył na zegarek (tarcza zapisuje ciśnienie tylko przy włączonym ekranie). |
+| `spada 3.4 hPa / 24 h` | O ile zmieniło się ciśnienie od najstarszego zapisanego odczytu (najwyżej sprzed 24 h), słowami: `spada`, `rośnie` albo `stałe` (mniej niż 1 hPa). Na początku `zbieram odczyty`. Tylko zmiana, bo na T-Rex 2 tarcza liczy ciśnienie z wysokości (patrz niżej), a sama wartość zależy od kalibracji wysokości. Szybki spadek (3 hPa w 3 h i więcej) to klasyczna zapowiedź burzy. Od 1.12.0 nie ma wykresu: miał dziury (tarcza zapisuje ciśnienie tylko przy włączonym ekranie), a pełny wykres jest w aplikacji Barometr. |
+| `w górę 412 m, w dół 380 m` | Przewyższenie dnia z wysokości barometrycznej (liczone przy włączonym ekranie, zmiany od 5 m). Zmiana pogody też zmienia wysokość barometryczną (około 8 m na 1 hPa), więc to szacunek. Gdy siedzisz w miejscu, zostaje 0 m. Do 1.11.0 było na stronie NIEBO. |
+| `dziś najwyżej 1245 m` | Najwyższa wysokość dzisiaj, tak jak podaje ją zegarek (ujemna = wysokość nieskalibrowana, patrz Rozwiązywanie problemów). |
 | `jasno do 16:14` | Godzina zmierzchu cywilnego; w nocy `jasno od 07:02` (świt cywilny). |
 | `zmierzch za 2h57` | Ile światła zostało. Po dotknięciu flagi zamiast tego: |
 | `zawracaj o 13:47` | Kiedy zawrócić, żeby wrócić przed zmierzchem cywilnym: połowa czasu od startu do zmierzchu to droga tam, druga połowa to powrót. Pod spodem godzina startu i ile zostało. Po tej godzinie: `wracaj teraz`. Zakłada, że powrót trwa tyle co droga tam; przy podejściu pod górę zawróć wcześniej. |
 | `sb nd pn`, `1°/-4°` | Prognoza na dziś i 2 kolejne dni: najwyższa / najniższa temperatura. |
-| SpO2 | Ostatni pomiar natlenienia krwi, tak jak pokazuje go system. `--` = brak pomiaru albo oprogramowanie nie podaje go tarczy. Stresu od 1.10.0 nie ma: na T-Rex 2 zawsze był pusty. |
+| `prognoza bez zmian od 30 h` | Ostrzeżenie: prognoza nie zmieniła się od doby, czyli telefon dawno nie połączył się z zegarkiem i dni prognozy mogą być stare. Przy połączonym telefonie prognoza zmienia się co najmniej raz dziennie. Zegarek nie podaje godziny synchronizacji, więc tarcza liczy od chwili, w której pierwszy raz zobaczyła tę prognozę na stronie TEREN (to przybliżenie, raczej za krótkie niż za długie). Gdy prognoza jest świeża, wiersza nie ma. SpO2 od 1.12.0 nie ma: na T-Rex 2 zwykle pokazywało `--`, a poniżej ~2500 m nie daje żadnej decyzji. |
 
 Przyciski (same ikony, bez napisów, żeby nic się nie przewijało):
 
 | Ikona | Co robi |
 | --- | --- |
 | flaga (z lewej) | Pusta flaga w cienkim kółku = wyprawa wyłączona. Pełne jasne koło z czarną flagą = wyprawa trwa. **Start wyprawy**: zapisuje godzinę wyjścia i pokazuje `zawracaj o …`. Po zmierzchu pokazuje `po zmierzchu` (zawracanie liczy się tylko w dzień). Drugie dotknięcie kończy wyprawę. Start z poprzedniego dnia sam znika. Krok po kroku: [Flaga](#flaga-zawracanie-przed-zmrokiem). |
-| latarka (z prawej) | Biały ekran na pełnej jasności przez 2 minuty (tarcza nie może otworzyć systemowej latarki, więc rysuje własną). Przycisk **SOS** miga ekranem `··· — — — ···` w rytmie alfabetu Morse'a, aż dotkniesz ekranu. Dotknięcie gasi latarkę i przywraca Twoją jasność; gaśnie też razem z ekranem. Obrazek: [flashlight.png](images/flashlight.png). |
+| latarka (z prawej) | Ekran-latarka przez 2 minuty (tarcza nie może otworzyć systemowej latarki, więc rysuje własną). W dzień biały na pełnej jasności; przycisk **NOC** u góry zmienia go na **bursztynowy, przyciemniony do 20%**, a **BIAŁA** z powrotem na biały. Po zmierzchu cywilnym latarka startuje od razu w bursztynie: biały błysk oślepia w ciemności na kilka minut, a bursztyn wystarcza do mapy i plecaka. Przycisk **SOS** (zawsze biały, pełna jasność) miga ekranem `··· — — — ···` w rytmie alfabetu Morse'a, aż dotkniesz ekranu. Dotknięcie gasi latarkę i przywraca Twoją jasność; gaśnie też razem z ekranem. Obrazek: [flashlight.png](images/flashlight.png). |
 | „i” (na dole, z lewej) | Otwiera [diagnostykę](#diagnostyka). |
 | pinezka (na dole, z prawej) | Otwiera dodatek **Trail Pozycja**: Twoja pozycja GPS dużymi cyframi. Dodatek trzeba zainstalować osobno, patrz [Pozycja GPS](#pozycja-gps-trail-pozycja). |
 
@@ -319,7 +320,7 @@ po podejściu pod górę, z ciężkim plecakiem albo zimą zawróć wcześniej.
 
 | Kolor | Noc |
 | :-: | :-: |
-| <img src="images/sky.png" width="280" alt="Strona NIEBO: tarcza kierunków ze słońcem, południe słoneczne, księżyc, przewyższenie dnia"> | <img src="images/sky-night.png" width="280" alt="Strona NIEBO nocą, bursztynowa"> |
+| <img src="images/sky.png" width="280" alt="Strona NIEBO: tarcza kierunków ze słońcem, południe słoneczne, księżyc, całkiem ciemno o"> | <img src="images/sky-night.png" width="280" alt="Strona NIEBO nocą, bursztynowa"> |
 
 Otwierasz ją, dotykając słońca pod księżycem na tarczy (nr 18). Wszystko liczy zegarek z przybliżonego położenia
 (z godzin wschodu i zachodu, patrz nr 7), bez GPS.
@@ -333,17 +334,18 @@ Otwierasz ją, dotykając słońca pod księżycem na tarczy (nr 18). Wszystko l
 | `38% · ciemno do 02:10` | Ile księżyca jest oświetlone i jaka będzie noc (od zmierzchu do świtu cywilnego): `noc ciemna` (księżyca nie ma albo jest go mniej niż 25%), `noc jasna` (świeci całą noc), `ciemno do …` (wschodzi w nocy), `ciemno od …` (zachodzi w nocy). |
 | `12° nad horyzontem · 1 pięść` | W dzień: jak wysoko jest słońce. Pięść na wyciągniętej ręce zasłania około 10° nieba, więc łatwo to sprawdzić i ocenić, ile zostało do zachodu (zimą w Polsce słońce opada mniej więcej o pięść na godzinę albo wolniej). Godziny wschodu i zachodu słońca i księżyca pokazuje aplikacja Słońce i księżyc (dotknij odliczania na tarczy). |
 | `Gwiazda Polarna 53° nad N` | W nocy: jak wysoko nad północą szukać Gwiazdy Polarnej (kąt = szerokość geograficzna). Na tarczy kierunków gwiazdka pod N. Polarna stoi prawie dokładnie na północy, więc to sposób na północ bez kompasu. Na półkuli południowej wiersz jest pusty. |
-| `w górę 412 m, w dół 380 m` | Przewyższenie dnia z wysokości barometrycznej (liczone przy włączonym ekranie, zmiany od 5 m). Zmiana pogody też zmienia wysokość barometryczną (około 8 m na 1 hPa), więc to szacunek. Gdy siedzisz w miejscu, zostaje 0 m. |
-| `dziś najwyżej 1245 m` | Najwyższa wysokość dzisiaj, tak jak podaje ją zegarek (ujemna = wysokość nieskalibrowana, patrz Rozwiązywanie problemów). |
+| `całkiem ciemno o 16:52` | W dzień: o której kończy się zmierzch żeglarski (słońce 12° pod horyzontem). Po zmierzchu cywilnym (nr 7) da się jeszcze rozróżnić kształty i horyzont; po tej godzinie jest całkiem ciemno, widać tylko gwiazdy. W nocy `szarówka od 06:21`: od tej godziny pierwsze szare światło. Latem na północy (od około 54° N w czerwcu) słońce nie schodzi tak nisko: `dziś bez pełnej ciemności`. Przewyższenie dnia jest od 1.12.0 na stronie TEREN. |
 
 Strona nie ma przycisków: dotknięcie w dowolnym miejscu ją zamyka (wracasz do tarczy). Zamyka się też sama, gdy ekran zgaśnie.
 
 ## Pozycja GPS (Trail Pozycja)
 
-<p align="center"><img src="images/position.png" width="660" alt="Trail Pozycja: szukam GPS z kreskami zamiast cyfr, potwierdzona pozycja GPS dużymi cyframi, ostatnia pozycja z godziną i przyciskiem ODŚWIEŻ"></p>
+<p align="center"><img src="images/position.png" width="660" alt="Trail Pozycja: szukam GPS z kreskami zamiast cyfr, potwierdzona pozycja GPS dużymi cyframi z siatką MGRS, ostatnia pozycja z godziną i przyciskami ODŚWIEŻ i BAZA"></p>
 
 Na stronie TEREN dotknij **pinezki** (na dole, z prawej). Otworzy się mała aplikacja **Trail Pozycja**, która pokazuje,
-gdzie jesteś: szerokość i długość geograficzną dużymi cyframi, a pod spodem to samo w stopniach, minutach i sekundach.
+gdzie jesteś: szerokość i długość geograficzną dużymi cyframi, a pod spodem to samo w stopniach, minutach i sekundach
+oraz w siatce **MGRS** (`34U DA 2393 4600`, dokładność 10 m). MGRS to siatka wojskowa, oparta na tej samej siatce UTM co
+polskie mapy topograficzne; podają ją też ratownicy górscy.
 Możesz ją przeczytać ratownikom przez telefon (**112**, w górach także GOPR/TOPR **985** lub **601 100 300**).
 
 Jak to działa, krok po kroku:
@@ -356,6 +358,26 @@ Jak to działa, krok po kroku:
 3. **OSTATNIA POZYCJA** – po minucie od potwierdzenia (albo gdy zegarek zgubi sygnał) GPS się wyłącza, żeby oszczędzać
    baterię. Na ekranie zostaje ostatnia potwierdzona pozycja z godziną (`z godz. 16:05`). **ODŚWIEŻ** szuka od nowa.
 4. **BRAK GPS** – po 3 minutach bez sygnału aplikacja przestaje szukać. **SZUKAJ** próbuje jeszcze raz.
+
+### Baza: droga powrotu
+
+<p align="center"><img src="images/position-base.png" width="440" alt="Trail Pozycja: brak zapisanej bazy z przyciskami POZYCJA i ZAPISZ TU; droga do bazy: 2.2 km, azymut 226° (SW), baza z 20.12 09:12"></p>
+
+Przycisk **BAZA** pojawia się, gdy pozycja jest potwierdzona.
+
+1. **Na starcie** (parking, obóz): poczekaj na `POZYCJA GPS`, dotknij **BAZA**, potem **ZAPISZ TU**. Zegarek pamięta
+   to miejsce, także po wyłączeniu aplikacji.
+2. **W drodze powrotnej**: otwórz Trail Pozycja, poczekaj na pozycję i dotknij **BAZA**. Widzisz `DO BAZY`,
+   odległość w linii prostej (`2.2 km`) i **azymut** (`226° (SW)`), w stopniach od północy geograficznej, oraz kiedy
+   bazę zapisano. Kierunek ustaw kompasem (ikona kompasu na tarczy) albo cieniem ze strony NIEBO. W Polsce kompas
+   magnetyczny pokazuje północ około 5–7° na wschód od geograficznej; na kilku kilometrach to kilkaset metrów różnicy,
+   więc przy kompasie igłowym dodaj tę różnicę.
+3. Bliżej niż 30 m: `jesteś przy bazie` (bliżej GPS nie umie pokazać kierunku).
+4. **NOWA BAZA** zapisuje bieżące miejsce zamiast starego, ale dopiero po drugim dotknięciu (**NA PEWNO?**), żeby
+   przypadkowe dotknięcie nie skasowało bazy. **POZYCJA** wraca do współrzędnych.
+
+To kierunek w linii prostej, nie trasa: omijaj przeszkody i sprawdzaj odległość po drodze. Baza nie wymaga treningu ani
+stałego GPS, dlatego oszczędza baterię (jeden pomiar przy każdym otwarciu).
 
 Co warto wiedzieć:
 
@@ -414,7 +436,7 @@ Nazwy są w jednym miejscu: `src/watchface/index.js`, obiekt `APPS`.
 - **Dni baterii** pojawiają się po co najmniej 6 godzinach od ostatniego ładowania, gdy bateria spadnie o 2% lub więcej.
 - **Czas do zmroku i do wschodu** wymaga aktualnych danych pogodowych (zsynchronizuj zegarek z telefonem).
 
-Ciśnienie na tarczy (cyfry hPa) podaje system. Strzałkę, ostrzeżenie burzowe i wykres na stronie TEREN tarcza liczy
+Ciśnienie na tarczy (cyfry hPa) podaje system. Strzałkę, ostrzeżenie burzowe i zmianę ciśnienia na stronie TEREN tarcza liczy
 sama. T-Rex 2 nie podaje tarczom ciśnienia, tylko wysokość z barometru, więc tarcza przelicza wysokość z powrotem na
 ciśnienie (od wersji 1.8.3; w diagnostyce widać wtedy „(z wys.)”). Zmiany są prawdziwe, ale wartość może się różnić
 o kilka hPa od cyfr na tarczy, zależnie od kalibracji wysokości. Po zmianie wysokości (kalibracja, także z GPS, winda, auto, podejście: skok o ponad 1,5 hPa szybciej niż 1,5 hPa na godzinę)

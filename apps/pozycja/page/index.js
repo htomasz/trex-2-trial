@@ -1,15 +1,19 @@
-// Trail Pozycja: shows the current GPS position in big digits, only after a confirmed fix (see gps.js).
+// Trail Pozycja: shows the current GPS position in big digits, only after a confirmed fix (see gps.js), with the MGRS
+// grid reference, and since 1.12.0 a BASE: a saved place (car, camp) with the distance and bearing back to it.
 // Nothing is sent anywhere. GPS runs only while this screen is open, at most SEARCH_S + KEEP_S seconds.
 import { createWidget, widget, align, prop, text_style } from '@zos/ui'
 import { Geolocation, Time } from '@zos/sensor'
 import { getLanguage } from '@zos/settings'
 import { setPageBrightTime } from '@zos/display'
-import { SEARCH_S, KEEP_S, POLISH, start, step, screen, degrees } from './gps'
+import { localStorage } from '@zos/storage'
+import { SEARCH_S, KEEP_S, POLISH, start, step, screen, degrees, baseScreen, buttonText, makeBase, readBase } from './gps'
 
 const WHITE = 0xffffff
+const SAND = 0xe9dcc0
 const GREY = 0x9a9a9a
 const DIM = 0x4a4a4a
 const GREEN = 0x78c85a // the face's moss green; the state is also told by the title and by the dashes
+const BASE_KEY = 'trail.base'
 
 let gps = null
 let timer = null
@@ -17,6 +21,9 @@ let state = null
 let ui = null
 let lang = 'en'
 let fixClock = null // { hour, minute } of the last confirmed reading, from the watch clock (local time)
+let view = 'pos' // 'pos' (position) or 'base' (distance and bearing to the saved base)
+let armed = false // NOWA BAZA tapped once; the second tap overwrites the base
+let base = null
 const clock = new Time()
 const seconds = () => Math.floor(clock.getTime() / 1000)
 const STYLE = text_style.ELLIPSIS !== undefined ? text_style.ELLIPSIS : text_style.NONE // cut, never scroll
@@ -28,15 +35,65 @@ function text(y, h, size, color) {
   })
 }
 
+/** Two buttons side by side use 26 px, so "NOWA BAZA" fits 160 px also in the watch's wider system font. */
+function button(x, w, size) {
+  return createWidget(widget.BUTTON, {
+    x, y: 320, w, h: 64, radius: 32, text: '', text_size: size, color: 0x000000,
+    normal_color: GREEN, press_color: 0x4f8a3a, click_func: () => press(x)
+  })
+}
+
+const show = (w, on) => w.setProperty(prop.VISIBLE, on)
+
+/** One centred button, or two side by side; the ids are kept so a press knows what it was. */
+function setButtons(ids) {
+  ui.ids = ids
+  show(ui.one, ids.length === 1)
+  show(ui.left, ids.length === 2)
+  show(ui.right, ids.length === 2)
+  if (ids.length === 1) ui.one.setProperty(prop.TEXT, buttonText(ids[0], lang))
+  if (ids.length === 2) {
+    ui.left.setProperty(prop.TEXT, buttonText(ids[0], lang))
+    ui.right.setProperty(prop.TEXT, buttonText(ids[1], lang))
+  }
+}
+
+function press(x) {
+  const id = ui.ids.length === 1 ? ui.ids[0] : ui.ids[x < 227 ? 0 : 1]
+  if (id === 'again' || id === 'refresh') { stopGps(); startGps(); return }
+  if (id === 'base') view = 'base'
+  if (id === 'position') { view = 'pos'; armed = false }
+  if (id === 'renew') armed = true
+  if ((id === 'save' || id === 'sure') && state.fix) {
+    base = makeBase(state.fix, { day: clock.getDate(), month: clock.getMonth(), hour: clock.getHours(), minute: clock.getMinutes() })
+    localStorage.setItem(BASE_KEY, JSON.stringify(base))
+    armed = false
+  }
+  draw()
+}
+
 function draw() {
   const v = screen(state, seconds(), lang, fixClock)
+  const onBase = view === 'base' && v.ready
+  ;[ui.lat, ui.lon, ui.dms, ui.grid, ui.info].forEach((w) => show(w, !onBase))
+  ;[ui.dist, ui.az, ui.when, ui.how].forEach((w) => show(w, onBase))
+  if (onBase) {
+    const b = baseScreen(state.fix, base, lang, armed)
+    ui.title.setProperty(prop.MORE, { text: b.title, color: GREEN })
+    ui.dist.setProperty(prop.TEXT, b.dist)
+    ui.az.setProperty(prop.TEXT, b.az)
+    ui.when.setProperty(prop.TEXT, b.info)
+    ui.how.setProperty(prop.TEXT, b.how)
+    setButtons(b.buttons)
+    return
+  }
   ui.title.setProperty(prop.MORE, { text: v.title, color: v.ready ? GREEN : GREY })
   ui.lat.setProperty(prop.MORE, { text: v.lat, color: v.ready ? WHITE : DIM })
   ui.lon.setProperty(prop.MORE, { text: v.lon, color: v.ready ? WHITE : DIM })
   ui.dms.setProperty(prop.TEXT, v.dms)
+  ui.grid.setProperty(prop.TEXT, v.grid)
   ui.info.setProperty(prop.TEXT, v.info)
-  ui.button.setProperty(prop.VISIBLE, v.button !== null)
-  if (v.button !== null) ui.button.setProperty(prop.TEXT, v.button)
+  setButtons(v.buttons)
 }
 
 function tick() {
@@ -47,6 +104,7 @@ function tick() {
   const dd = { format: 'DD' }
   state = step(state, now, status, ok ? degrees(gps.getLatitude(dd)) : null, ok ? degrees(gps.getLongitude(dd)) : null)
   if (state.fixAt === now) fixClock = { hour: clock.getHours(), minute: clock.getMinutes() }
+  if (state.fix === null) view = 'pos'
   draw()
   if (state.phase === 'held' || state.phase === 'none') stopGps()
 }
@@ -54,6 +112,8 @@ function tick() {
 function startGps() {
   state = start(seconds())
   fixClock = null
+  view = 'pos'
+  armed = false
   gps = new Geolocation()
   gps.start()
   timer = setInterval(tick, 1000)
@@ -71,16 +131,22 @@ function stopGps() {
 Page({
   build() {
     lang = getLanguage() === POLISH ? 'pl' : 'en'
+    base = readBase(localStorage.getItem(BASE_KEY, ''))
     ui = {
-      title: text(70, 40, 30, GREY),
-      lat: text(122, 62, 48, DIM),
-      lon: text(184, 62, 48, DIM),
-      dms: text(250, 32, 24, GREY),
-      info: text(286, 32, 22, GREY),
-      button: createWidget(widget.BUTTON, {
-        x: 107, y: 334, w: 240, h: 72, radius: 36, text: '', text_size: 34, color: 0x000000,
-        normal_color: GREEN, press_color: 0x4f8a3a, click_func: () => { stopGps(); startGps() }
-      })
+      ids: [],
+      title: text(64, 40, 30, GREY),
+      lat: text(104, 58, 48, DIM),
+      lon: text(160, 58, 48, DIM),
+      dms: text(220, 30, 22, GREY),
+      grid: text(250, 36, 28, SAND),
+      info: text(284, 30, 22, GREY),
+      dist: text(98, 80, 64, WHITE),
+      az: text(178, 46, 36, SAND),
+      when: text(226, 30, 22, GREY),
+      how: text(256, 30, 22, GREY),
+      one: button(107, 240, 30),
+      left: button(62, 160, 26),
+      right: button(232, 160, 26)
     }
     startGps()
   },

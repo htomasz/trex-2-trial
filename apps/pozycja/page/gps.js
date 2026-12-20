@@ -77,24 +77,109 @@ export function dms(v, pos, neg) {
   return `${d}°${String(m).padStart(2, '0')}'${sec.toFixed(1).padStart(4, '0')}"${v < 0 ? neg : pos}`
 }
 
+/** Great-circle distance in metres (haversine: right also for a base many kilometres away). */
+export function distance(a, b) {
+  const rad = Math.PI / 180
+  const h = Math.sin(((b.lat - a.lat) * rad) / 2) ** 2 +
+    Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(((b.lon - a.lon) * rad) / 2) ** 2
+  return 2 * 6371000 * Math.asin(Math.min(1, Math.sqrt(h)))
+}
+
+/** Initial bearing from a to b, degrees from geographic (true) north, 0..359. */
+export function bearing(a, b) {
+  const rad = Math.PI / 180
+  const dl = (b.lon - a.lon) * rad
+  const y = Math.sin(dl) * Math.cos(b.lat * rad)
+  const x = Math.cos(a.lat * rad) * Math.sin(b.lat * rad) - Math.sin(a.lat * rad) * Math.cos(b.lat * rad) * Math.cos(dl)
+  return ((Math.round(Math.atan2(y, x) / rad) % 360) + 360) % 360
+}
+
+const POINTS8 = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW']
+/** "N", "NE", ... for a bearing. */
+export function point8(deg) {
+  return POINTS8[Math.round(deg / 45) % 8]
+}
+
+/** "850 m", "2.2 km", "124 km". */
+export function far(m) {
+  if (m < 1000) return `${Math.round(m / 10) * 10} m`
+  return m < 99950 ? `${(m / 1000).toFixed(1)} km` : `${Math.round(m / 1000)} km`
+}
+
+/** Closer than this the GPS error (a few metres to tens of metres) makes the direction meaningless. */
+export const HERE_M = 30
+
+/**
+ * MGRS grid reference (WGS84), 10 m precision: "34U DA 2393 4600". The military grid; Polish topographic maps and
+ * mountain rescue use the same UTM grid. '' near the poles (beyond 84°N / 80°S, where MGRS uses another system).
+ */
+export function mgrs(lat, lon) {
+  if (typeof lat !== 'number' || typeof lon !== 'number' || lat > 84 || lat < -80) return ''
+  let zone = Math.floor((lon + 180) / 6) + 1
+  if (zone > 60) zone = 60
+  if (lat >= 56 && lat < 64 && lon >= 3 && lon < 12) zone = 32 // Norway
+  if (lat >= 72) { // Svalbard
+    if (lon >= 0 && lon < 9) zone = 31
+    else if (lon >= 9 && lon < 21) zone = 33
+    else if (lon >= 21 && lon < 33) zone = 35
+    else if (lon >= 33 && lon < 42) zone = 37
+  }
+  const rad = Math.PI / 180
+  const a = 6378137
+  const f = 1 / 298.257223563
+  const e2 = f * (2 - f)
+  const ep2 = e2 / (1 - e2)
+  const k0 = 0.9996
+  const phi = lat * rad
+  const lam0 = ((zone - 1) * 6 - 180 + 3) * rad
+  const n = a / Math.sqrt(1 - e2 * Math.sin(phi) ** 2)
+  const t = Math.tan(phi) ** 2
+  const c = ep2 * Math.cos(phi) ** 2
+  const A = Math.cos(phi) * (lon * rad - lam0)
+  const m = a * ((1 - e2 / 4 - (3 * e2 ** 2) / 64 - (5 * e2 ** 3) / 256) * phi -
+    ((3 * e2) / 8 + (3 * e2 ** 2) / 32 + (45 * e2 ** 3) / 1024) * Math.sin(2 * phi) +
+    ((15 * e2 ** 2) / 256 + (45 * e2 ** 3) / 1024) * Math.sin(4 * phi) - ((35 * e2 ** 3) / 3072) * Math.sin(6 * phi))
+  const east = k0 * n * (A + ((1 - t + c) * A ** 3) / 6 + ((5 - 18 * t + t ** 2 + 72 * c - 58 * ep2) * A ** 5) / 120) + 500000
+  let north = k0 * (m + n * Math.tan(phi) * (A ** 2 / 2 + ((5 - t + 9 * c + 4 * c ** 2) * A ** 4) / 24 +
+    ((61 - 58 * t + t ** 2 + 600 * c - 330 * ep2) * A ** 6) / 720))
+  if (lat < 0) north += 10000000
+  const band = 'CDEFGHJKLMNPQRSTUVWXX'[Math.floor((lat + 80) / 8)]
+  const set = (zone - 1) % 6 // the 100 km square letters repeat every 6 zones
+  const col = ['ABCDEFGH', 'JKLMNPQR', 'STUVWXYZ'][set % 3][Math.floor(east / 100000) - 1]
+  const rows = 'ABCDEFGHJKLMNPQRSTUV'
+  const row = rows[(Math.floor(north / 100000) + (set % 2 === 1 ? 5 : 0)) % 20]
+  const e = String(Math.floor((east % 100000) / 10)).padStart(4, '0')
+  const no = String(Math.floor((north % 100000) / 10)).padStart(4, '0')
+  return `${zone}${band} ${col}${row} ${e} ${no}`
+}
+
 export const POLISH = 9 // getLanguage() code, as on the face
 
 export const STR = {
   pl: {
     search: 'SZUKAM GPS…', fix: 'POZYCJA GPS', held: 'OSTATNIA POZYCJA', none: 'BRAK GPS',
     sky: 'wyjdź na otwarte niebo', at: 'z godz.', tell: 'podaj ratownikom · 112',
-    noneHint: 'nie złapałem pozycji', again: 'SZUKAJ', refresh: 'ODŚWIEŻ'
+    noneHint: 'nie złapałem pozycji', again: 'SZUKAJ', refresh: 'ODŚWIEŻ',
+    base: 'BAZA', toBase: 'DO BAZY', position: 'POZYCJA', saveHere: 'ZAPISZ TU', newBase: 'NOWA BAZA', sure: 'NA PEWNO?',
+    noBase: 'brak zapisanej bazy', saveHint: 'zapisz, dokąd chcesz wrócić', baseFrom: 'baza z',
+    azimuth: 'azymut', here: 'jesteś przy bazie', how: 'z kompasem albo cieniem (NIEBO)'
   },
   en: {
     search: 'SEARCHING GPS…', fix: 'GPS POSITION', held: 'LAST POSITION', none: 'NO GPS',
     sky: 'go under open sky', at: 'at', tell: 'tell the rescuers · 112',
-    noneHint: 'no position found', again: 'SEARCH', refresh: 'REFRESH'
+    noneHint: 'no position found', again: 'SEARCH', refresh: 'REFRESH',
+    base: 'BASE', toBase: 'TO BASE', position: 'POSITION', saveHere: 'SAVE HERE', newBase: 'NEW BASE', sure: 'SURE?',
+    noBase: 'no base saved', saveHint: 'save the place to come back to', baseFrom: 'base from',
+    azimuth: 'bearing', here: 'you are at the base', how: 'use the compass or your shadow'
   }
 }
 
 const pad2 = (n) => String(n).padStart(2, '0')
 
-/** Everything the screen shows for a state: texts and whether the button is shown. `clock` = { hour, minute } of the fix. */
+/**
+ * Everything the position view shows for a state: texts and the buttons, by id ('refresh', 'again', 'base').
+ * `clock` = { hour, minute } of the fix.
+ */
 export function screen(s, now, lang, clock) {
   const t = STR[lang] || STR.en
   const dash = '-- . -----°'
@@ -104,15 +189,52 @@ export function screen(s, now, lang, clock) {
     lat: pos ? decimal(pos.lat, 'N', 'S') : dash,
     lon: pos ? decimal(pos.lon, 'E', 'W') : dash,
     dms: pos ? `${dms(pos.lat, 'N', 'S')}  ${dms(pos.lon, 'E', 'W')}` : '',
+    grid: pos ? mgrs(pos.lat, pos.lon) : '',
     ready: pos !== null,
-    button: null,
+    buttons: [],
     info: ''
   }
   if (s.phase === 'search') {
     const w = Math.max(0, now - s.since)
     return { ...base, info: `${t.sky} · ${Math.floor(w / 60)}:${pad2(w % 60)}` }
   }
-  if (s.phase === 'fix') return { ...base, info: t.tell }
-  if (s.phase === 'held') return { ...base, info: clock ? `${t.at} ${pad2(clock.hour)}:${pad2(clock.minute)} · 112` : t.tell, button: t.refresh }
-  return { ...base, info: t.noneHint, button: t.again }
+  if (s.phase === 'fix') return { ...base, info: t.tell, buttons: ['base'] }
+  if (s.phase === 'held') return { ...base, info: clock ? `${t.at} ${pad2(clock.hour)}:${pad2(clock.minute)} · 112` : t.tell, buttons: ['refresh', 'base'] }
+  return { ...base, info: t.noneHint, buttons: ['again'] }
+}
+
+/** Button texts by id. */
+export function buttonText(id, lang) {
+  const t = STR[lang] || STR.en
+  return { again: t.again, refresh: t.refresh, base: t.base, position: t.position, save: t.saveHere, renew: t.newBase, sure: t.sure }[id]
+}
+
+/** A base to keep: the confirmed position and when it was saved ({ day, month, hour, minute } from the watch clock). */
+export function makeBase(fix, when) {
+  return { lat: fix.lat, lon: fix.lon, day: when.day, month: when.month, hour: when.hour, minute: when.minute }
+}
+
+/** A saved base read back from storage, or null if it is missing or broken. */
+export function readBase(v) {
+  let b = v
+  if (typeof b === 'string') {
+    try { b = JSON.parse(b) } catch { return null }
+  }
+  if (!b || typeof b !== 'object' || !valid('A', b.lat, b.lon)) return null
+  return b
+}
+
+/**
+ * The base view: distance and true bearing from the confirmed position `fix` to the saved `base`, or how to save one.
+ * `armed` = NOWA BAZA was tapped once: the second tap (NA PEWNO?) overwrites the base, so one stray tap cannot lose it.
+ */
+export function baseScreen(fix, base, lang, armed) {
+  const t = STR[lang] || STR.en
+  if (!base) return { title: t.base, dist: '', az: t.noBase, info: t.saveHint, how: '', buttons: ['position', 'save'] }
+  const d = distance(fix, base)
+  const when = `${t.baseFrom} ${pad2(base.day)}.${pad2(base.month)} ${pad2(base.hour)}:${pad2(base.minute)}`
+  const buttons = ['position', armed ? 'sure' : 'renew']
+  if (d < HERE_M) return { title: t.toBase, dist: far(d), az: t.here, info: when, how: '', buttons }
+  const deg = bearing(fix, base)
+  return { title: t.toBase, dist: far(d), az: `${t.azimuth} ${deg}° (${point8(deg)})`, info: when, how: t.how, buttons }
 }

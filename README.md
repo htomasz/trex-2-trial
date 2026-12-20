@@ -42,7 +42,7 @@ Szczegóły w [instrukcji obsługi](docs/manual.md#co-jest-na-tarczy).
 | 5 | UV, po zmierzchu najniższa temperatura nocy (płatek śniegu = przymrozek) | Pogoda |
 | 6 | Wilgotność | Pogoda |
 | 7 | Do zmierzchu cywilnego, w nocy do świtu | Słońce i księżyc |
-| 8 | Faza księżyca | Strona TEREN (ciśnienie 24 h, jasno do, zawracanie, pogoda na 3 dni, przyciski: flaga, latarka z SOS, diagnostyka, pinezka z pozycją GPS) |
+| 8 | Faza księżyca | Strona TEREN (zmiana ciśnienia, przewyższenie, jasno do, zawracanie, pogoda na 3 dni, przyciski: flaga, latarka z SOS, diagnostyka, pinezka z pozycją GPS) |
 | 9 | Godziny | Alarm |
 | 10 | Minuty | Odliczanie (timer) |
 | 11 | Najbliższy alarm (godzina nad minutami) | |
@@ -73,15 +73,18 @@ Szczegóły w [instrukcji obsługi](docs/manual.md#co-jest-na-tarczy).
   czyli do chwili, gdy bez latarki robi się naprawdę ciemno (słońce 6° pod horyzontem, zwykle 35–60 min po zachodzie).
   Po zmierzchu pojawia się ikona wschodzącego słońca i czas do **świtu cywilnego**, np. `14h02`.
   Tarcza liczy to sama z godzin wschodu i zachodu z danych pogodowych zegarka (wymaga połączenia z telefonem co jakiś czas).
-- **Strona TEREN.** Dotknij fazy księżyca: wykres ciśnienia z 24 godzin (słupek co godzinę), „jasno do 16:14”,
-  **„zawracaj o 13:47”** po dotknięciu flagi na starcie (żeby wrócić przed zmierzchem), pogoda na 3 dni, SpO2.
-  Okrągłe przyciski: start wyprawy, latarka (z **SOS** alfabetem Morse'a), diagnostyka i pinezka.
+- **Strona TEREN.** Dotknij fazy księżyca: zmiana ciśnienia słowami („spada 3.4 hPa / 24 h”), przewyższenie dnia,
+  „jasno do 16:14”, **„zawracaj o 13:47”** po dotknięciu flagi na starcie (żeby wrócić przed zmierzchem), pogoda na 3 dni
+  i ostrzeżenie, gdy prognoza jest stara (telefon dawno się nie łączył). Okrągłe przyciski: start wyprawy, latarka
+  (bursztynowa przyciemniona albo biała, z **SOS** alfabetem Morse'a), diagnostyka i pinezka.
 - **Pozycja GPS** (dodatek Trail Pozycja, instalowany osobno): pinezka na stronie TEREN pokazuje współrzędne dużymi
-  cyframi, dopiero po potwierdzonym sygnale GPS, do podania ratownikom. GPS działa tylko, gdy aplikacja jest otwarta;
-  niczego nie wysyła. [Więcej](docs/manual.md#pozycja-gps-trail-pozycja).
-  <img src="docs/images/position.png" width="480" alt="Trail Pozycja: szukam GPS, pozycja GPS, ostatnia pozycja">
+  cyframi i w siatce **MGRS** (`34U DA 2393 4600`), dopiero po potwierdzonym sygnale GPS, do podania ratownikom.
+  **BAZA**: zapisz miejsce (auto, obóz), a potem zobacz odległość i azymut powrotu (`2.2 km`, `azymut 226° (SW)`).
+  GPS działa tylko, gdy aplikacja jest otwarta; niczego nie wysyła. [Więcej](docs/manual.md#pozycja-gps-trail-pozycja).
+  <img src="docs/images/position.png" width="480" alt="Trail Pozycja: szukam GPS, pozycja GPS z siatką MGRS, ostatnia pozycja">
+  <img src="docs/images/position-base.png" width="320" alt="Trail Pozycja: brak zapisanej bazy, droga do bazy: 2.2 km, azymut 226° (SW)">
 - **Strona NIEBO.** Kierunek słońca na tarczy kierunków i w stopniach, miejsce zachodu, kierunek cienia, południe słoneczne
-  (słońce na S), oświetlenie księżyca i czy noc będzie ciemna, wysokość słońca (w pięściach), a nocą Gwiazda Polarna, przewyższenie dnia.
+  (słońce na S), oświetlenie księżyca i czy noc będzie ciemna, wysokość słońca (w pięściach), a nocą Gwiazda Polarna, o której będzie całkiem ciemno (zmierzch żeglarski).
   Otwierasz ją słońcem pod księżycem na tarczy.
 - **Bateria w dniach.** `~9 dni` to **szacunek** z tempa rozładowania w ostatniej dobie (co najmniej 6 godzin danych).
   Po naładowaniu liczenie zaczyna się od nowa, a do tego czasu widać same procenty. Poniżej 2 dni szacunek się chowa.
@@ -94,7 +97,7 @@ Dotknij fazy księżyca (z lewej strony godziny). Opis wierszy: [instrukcja, Str
 
 | Kolor | Monochrom | Noc |
 | :-: | :-: | :-: |
-| <img src="docs/images/terrain.png" width="260" alt="Strona TEREN w kolorze: wykres ciśnienia z 24 h, jasno do, zawracaj o, pogoda na 3 dni, SpO2, okrągłe przyciski"> | <img src="docs/images/terrain-mono.png" width="260" alt="Strona TEREN w monochromie"> | <img src="docs/images/terrain-night.png" width="260" alt="Strona TEREN nocą, bursztynowa, jasno od świtu cywilnego"> |
+| <img src="docs/images/terrain.png" width="260" alt="Strona TEREN w kolorze: spada 3.4 hPa, przewyższenie dnia, jasno do, zawracaj o, pogoda na 3 dni, okrągłe przyciski"> | <img src="docs/images/terrain-mono.png" width="260" alt="Strona TEREN w monochromie"> | <img src="docs/images/terrain-night.png" width="260" alt="Strona TEREN nocą, bursztynowa, jasno od świtu cywilnego"> |
 
 **Flaga (zawracanie przed zmrokiem).** Na starcie dotknij flagi: strona pokaże `zawracaj o …` (połowa czasu do zmierzchu
 cywilnego), a po tej godzinie `wracaj teraz`. Drugie dotknięcie kończy wyprawę. Na tarczy głównej, w rzędzie UV,
@@ -113,7 +116,7 @@ Słońce pod księżycem na tarczy otwiera stronę NIEBO: [instrukcja, Strona NI
 
 | Kolor | Monochrom | Noc |
 | :-: | :-: | :-: |
-| <img src="docs/images/sky.png" width="260" alt="Strona NIEBO w kolorze: tarcza kierunków ze słońcem, południe, księżyc, przewyższenie"> | <img src="docs/images/sky-mono.png" width="260" alt="Strona NIEBO w monochromie"> | <img src="docs/images/sky-night.png" width="260" alt="Strona NIEBO nocą, bursztynowa"> |
+| <img src="docs/images/sky.png" width="260" alt="Strona NIEBO w kolorze: tarcza kierunków ze słońcem, południe, księżyc, całkiem ciemno o"> | <img src="docs/images/sky-mono.png" width="260" alt="Strona NIEBO w monochromie"> | <img src="docs/images/sky-night.png" width="260" alt="Strona NIEBO nocą, bursztynowa"> |
 
 ### Język napisów
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render docs/images/position*.png: the Trail Pozycja mini app (apps/pozycja) in its three states.
+"""Render docs/images/position*.png: the Trail Pozycja mini app (apps/pozycja): three position states and the base view.
 
 The texts come from the app's own logic (apps/pozycja/page/gps.js, run in node); the layout below mirrors
 apps/pozycja/page/index.js (rows, sizes, colours). The watch draws text in its system font; Coda is used here.
@@ -16,21 +16,27 @@ ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs" / "images"
 FONT = ROOT / "tools" / "fonts" / "Coda-Regular.ttf"
 S = 454
-WHITE, GREY, DIM, GREEN = "#ffffff", "#9a9a9a", "#4a4a4a", "#78c85a"
+WHITE, SAND, GREY, DIM, GREEN = "#ffffff", "#e9dcc0", "#9a9a9a", "#4a4a4a", "#78c85a"
 # y, h, size of each row in page/index.js
-ROWS = {"title": (70, 40, 30), "lat": (122, 62, 48), "lon": (184, 62, 48), "dms": (250, 32, 24), "info": (286, 32, 22)}
+ROWS = {"title": (64, 40, 30), "lat": (104, 58, 48), "lon": (160, 58, 48), "dms": (220, 30, 22), "grid": (250, 36, 28),
+        "info": (284, 30, 22)}
+BASE_ROWS = {"title": (64, 40, 30), "dist": (98, 80, 64), "az": (178, 46, 36), "info": (226, 30, 22), "how": (256, 30, 22)}
 
 JS = """
-import { start, step, screen } from './apps/pozycja/page/gps.js'
+import { start, step, screen, baseScreen, buttonText, makeBase } from './apps/pozycja/page/gps.js'
 const KRK = [50.06142, 19.93721]
+const CAR = makeBase({ lat: 50.0478, lon: 19.9152 }, { day: 20, month: 12, hour: 9, minute: 12 })
+const named = (v, lang) => ({ ...v, buttons: v.buttons.map((id) => buttonText(id, lang)) })
 const out = {}
 for (const lang of ['pl', 'en']) {
   let s = start(1000)
-  const search = screen(s, 1042, lang, null)
+  const search = named(screen(s, 1042, lang, null), lang)
   for (let i = 1; i <= 3; i++) s = step(s, 1042 + i, 'A', ...KRK)
-  const fix = screen(s, 1045, lang, { hour: 16, minute: 5 })
-  const held = screen({ ...s, phase: 'held' }, 1200, lang, { hour: 16, minute: 5 })
-  out[lang] = { search, fix, held }
+  const fix = named(screen(s, 1045, lang, { hour: 16, minute: 5 }), lang)
+  const held = named(screen({ ...s, phase: 'held' }, 1200, lang, { hour: 16, minute: 5 }), lang)
+  const none = { ...named(baseScreen(s.fix, null, lang, false), lang), base: true }
+  const base = { ...named(baseScreen(s.fix, CAR, lang, false), lang), base: true }
+  out[lang] = { search, fix, held, none, base }
 }
 console.log(JSON.stringify(out))
 """
@@ -44,14 +50,22 @@ def states() -> dict:
 def draw(v: dict) -> Image.Image:
     im = Image.new("RGB", (S, S), "#000000")
     d = ImageDraw.Draw(im)
-    colour = {"title": GREEN if v["ready"] else GREY, "lat": WHITE if v["ready"] else DIM,
-              "lon": WHITE if v["ready"] else DIM, "dms": GREY, "info": GREY}
-    for key, (y, h, size) in ROWS.items():
+    if v.get("base"):
+        rows = BASE_ROWS
+        colour = {"title": GREEN, "dist": WHITE, "az": SAND, "info": GREY, "how": GREY}
+    else:
+        rows = ROWS
+        colour = {"title": GREEN if v["ready"] else GREY, "lat": WHITE if v["ready"] else DIM,
+                  "lon": WHITE if v["ready"] else DIM, "dms": GREY, "grid": SAND, "info": GREY}
+    for key, (y, h, size) in rows.items():
         if v[key]:
             d.text((S / 2, y + h / 2), v[key], font=ImageFont.truetype(str(FONT), size), fill=colour[key], anchor="mm")
-    if v["button"]:
-        d.rounded_rectangle([107, 334, 347, 406], radius=36, fill=GREEN)
-        d.text((S / 2, 370), v["button"], font=ImageFont.truetype(str(FONT), 34), fill="#000000", anchor="mm")
+    # one centred button (x 107, w 240) or two (x 62 and 232, w 160), y 320, h 64, as in page/index.js
+    places = [(107, 240)] if len(v["buttons"]) == 1 else [(62, 160), (232, 160)]
+    size = 30 if len(v["buttons"]) == 1 else 26
+    for (x, w), label in zip(places, v["buttons"]):
+        d.rounded_rectangle([x, 320, x + w, 384], radius=32, fill=GREEN)
+        d.text((x + w / 2, 352), label, font=ImageFont.truetype(str(FONT), size), fill="#000000", anchor="mm")
     mask = Image.new("L", (S, S), 0)
     ImageDraw.Draw(mask).ellipse([0, 0, S - 1, S - 1], fill=255)
     out = Image.new("RGB", (S, S), "#000000")
@@ -66,7 +80,11 @@ def main() -> None:
         for i, key in enumerate(("search", "fix", "held")):
             row.paste(draw(data[lang][key]), (i * (S + 20), 0))
         row.save(DOCS / f"{suffix}position.png")
-    print("docs/images/position.png, en-position.png")
+        row = Image.new("RGB", (S * 2 + 20, S), "#000000")
+        for i, key in enumerate(("none", "base")):
+            row.paste(draw(data[lang][key]), (i * (S + 20), 0))
+        row.save(DOCS / f"{suffix}position-base.png")
+    print("docs/images/position.png, en-position.png, position-base.png, en-position-base.png")
 
 
 if __name__ == "__main__":

@@ -3,7 +3,10 @@ import { test, describe } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { NEED, SEARCH_S, KEEP_S, valid, degrees, metres, start, step, decimal, dms, screen, STR } from '../apps/pozycja/page/gps.js'
+import {
+  NEED, SEARCH_S, KEEP_S, HERE_M, valid, degrees, metres, start, step, decimal, dms, screen, STR,
+  mgrs, distance, bearing, point8, far, baseScreen, buttonText, makeBase, readBase
+} from '../apps/pozycja/page/gps.js'
 
 const root = join(import.meta.dirname, '..')
 const read = (p) => readFileSync(join(root, p), 'utf8')
@@ -97,7 +100,8 @@ describe('screen', () => {
     assert.equal(v.title, 'SZUKAM GPS…')
     assert.equal(v.ready, false)
     assert.equal(v.lat, '-- . -----°')
-    assert.equal(v.button, null)
+    assert.deepEqual(v.buttons, [])
+    assert.equal(v.grid, '')
     assert.equal(v.info, 'wyjdź na otwarte niebo · 0:42')
   })
   test('fix, held and none', () => {
@@ -107,22 +111,76 @@ describe('screen', () => {
     assert.equal(v.lat, 'N 50.06142°')
     assert.equal(v.lon, 'E 19.93721°')
     assert.equal(v.dms, '50°03\'41.1"N  19°56\'14.0"E')
+    assert.equal(v.grid, '34U DA 2393 4600', 'MGRS, 10 m')
     assert.equal(v.info, 'podaj ratownikom · 112')
+    assert.deepEqual(v.buttons, ['base'])
     const h = screen({ ...f, phase: 'held' }, 1100, 'pl', { hour: 16, minute: 5 })
     assert.equal(h.title, 'OSTATNIA POZYCJA')
     assert.equal(h.info, 'z godz. 16:05 · 112')
-    assert.equal(h.button, 'ODŚWIEŻ')
+    assert.deepEqual(h.buttons.map((b) => buttonText(b, 'pl')), ['ODŚWIEŻ', 'BAZA'])
     const n = screen({ ...start(0), phase: 'none' }, 200, 'en', null)
-    assert.deepEqual([n.title, n.info, n.button, n.ready], ['NO GPS', 'no position found', 'SEARCH', false])
+    assert.deepEqual([n.title, n.info, buttonText(n.buttons[0], 'en'), n.ready], ['NO GPS', 'no position found', 'SEARCH', false])
   })
   test('the same texts in Polish and English, short enough for the screen', () => {
     assert.deepEqual(Object.keys(STR.pl).sort(), Object.keys(STR.en).sort())
     const f = run([['A', -33.85678, -151.21529], ['A', -33.85678, -151.21529], ['A', -33.85678, -151.21529]])
     const v = screen(f, 0, 'pl', null)
     // the watch's system font: at most ~0.57 em per character; rows are 414 px wide
-    for (const [line, size] of [[v.lat, 48], [v.lon, 48], [v.dms, 24], [`${STR.pl.sky} · 2:59`, 22], [STR.en.search, 30]]) {
+    for (const [line, size] of [[v.lat, 48], [v.lon, 48], [v.dms, 22], [v.grid, 28], [`${STR.pl.sky} · 2:59`, 22], [STR.en.search, 30]]) {
       assert.ok(line.length * size * 0.57 <= 414, `${line} fits`)
     }
+    // base view rows (414 px) and the buttons: 30 px in 240 alone, 26 px in 160 side by side
+    for (const lang of ['pl', 'en']) {
+      const t = STR[lang]
+      for (const [line, size] of [['124 km', 64], [`${t.azimuth} 359° (NW)`, 36], [t.noBase, 36], [t.here, 36],
+        [t.saveHint, 22], [t.how, 22], [`${t.baseFrom} 20.12 09:12`, 22]]) {
+        assert.ok(line.length * size * 0.57 <= 414, `${line} fits`)
+      }
+      for (const id of ['again']) assert.ok(buttonText(id, lang).length * 30 * 0.57 <= 220, id)
+      for (const id of ['refresh', 'base', 'position', 'save', 'renew', 'sure']) {
+        assert.ok(buttonText(id, lang).length * 26 * 0.57 <= 150, `${lang} ${buttonText(id, lang)} fits`)
+      }
+    }
+  })
+})
+
+describe('MGRS grid reference', () => {
+  test('known places (checked against the mgrs library, WGS84)', () => {
+    assert.equal(mgrs(...KRK), '34U DA 2393 4600', 'Kraków')
+    assert.equal(mgrs(49.2325, 19.9817), '34U DV 2586 5380', 'Kasprowy Wierch')
+    assert.equal(mgrs(-33.9, 18.4), '34H BH 5958 4588', 'southern hemisphere')
+    assert.equal(mgrs(60, 5), '32V KM 7697 5815', 'Norway: zone 32')
+    assert.equal(mgrs(78, 15), '33X WG 0000 5836', 'Svalbard: zone 33')
+    assert.equal(mgrs(85, 10), '', 'beyond 84° N: no MGRS')
+    assert.equal(mgrs(null, 10), '')
+  })
+})
+
+describe('base: the way back to a saved place', () => {
+  const here = { lat: KRK[0], lon: KRK[1] }
+  const car = makeBase({ lat: 50.0478, lon: 19.9152 }, { day: 20, month: 12, hour: 9, minute: 12 })
+  test('distance and true bearing', () => {
+    assert.ok(Math.abs(distance(here, car) - 2182) < 5, `${distance(here, car)}`)
+    assert.equal(bearing(here, car), 226)
+    assert.equal(bearing(car, here), 46, 'back the other way')
+    assert.equal(bearing({ lat: 50, lon: 20 }, { lat: 51, lon: 20 }), 0)
+    assert.deepEqual([0, 44, 46, 226, 350].map(point8), ['N', 'NE', 'NE', 'SW', 'N'])
+    assert.deepEqual([24, 850, 2182, 15430, 123456].map(far), ['20 m', '850 m', '2.2 km', '15.4 km', '123 km'])
+  })
+  test('the base view: saved, near, none, and a second tap to overwrite', () => {
+    const v = baseScreen(here, car, 'pl', false)
+    assert.deepEqual(v, { title: 'DO BAZY', dist: '2.2 km', az: 'azymut 226° (SW)', info: 'baza z 20.12 09:12',
+      how: 'z kompasem albo cieniem (NIEBO)', buttons: ['position', 'renew'] })
+    assert.deepEqual(baseScreen(here, car, 'pl', true).buttons, ['position', 'sure'], 'NOWA BAZA asks NA PEWNO? first')
+    const near = baseScreen(here, makeBase({ lat: here.lat + 0.0001, lon: here.lon }, car), 'pl', false)
+    assert.equal(near.az, 'jesteś przy bazie', `closer than ${HERE_M} m: no direction`)
+    const none = baseScreen(here, null, 'en', false)
+    assert.deepEqual([none.title, none.az, none.buttons], ['BASE', 'no base saved', ['position', 'save']])
+  })
+  test('a saved base is read back; broken data is ignored', () => {
+    assert.deepEqual(readBase(JSON.stringify(car)), car)
+    assert.deepEqual(readBase(car), car)
+    for (const bad of ['', 'nonsense', '{"lat":0,"lon":0}', null, undefined, '{"lat":95,"lon":10}']) assert.equal(readBase(bad), null, String(bad))
   })
 })
 
@@ -146,7 +204,8 @@ describe('mini app files', () => {
       '@zos/ui:createWidget, widget, align, prop, text_style',
       '@zos/sensor:Geolocation, Time',
       '@zos/settings:getLanguage',
-      '@zos/display:setPageBrightTime'
+      '@zos/display:setPageBrightTime',
+      '@zos/storage:localStorage'
     ])
     assert.match(src, /onDestroy\(\) \{\s*stopGps\(\)/, 'leaving the app turns GPS off')
     assert.ok(!/fetch|messaging|@zos\/ble/.test(src), 'nothing is sent anywhere')

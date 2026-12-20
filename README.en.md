@@ -42,7 +42,7 @@ Details in the [user manual](docs/manual.en.md#what-is-on-the-face).
 | 5 | UV, after dusk tonight's low (snowflake = frost) | Weather |
 | 6 | Humidity | Weather |
 | 7 | Until civil dusk, at night until civil dawn | Sun and moon |
-| 8 | Moon phase | TEREN page (24 h pressure, light until, turnaround, 3-day forecast, buttons: flag, flashlight with SOS, diagnostics, a pin with the GPS position) |
+| 8 | Moon phase | TEREN page (pressure change, climb, light until, turnaround, 3-day forecast, buttons: flag, flashlight with SOS, diagnostics, a pin with the GPS position) |
 | 9 | Hours | Alarm |
 | 10 | Minutes | Countdown timer |
 | 11 | Next alarm (hour above minutes) | |
@@ -73,15 +73,18 @@ The labels on the watch are in Polish (`dni` = days); everything else is numbers
   when it really gets dark without a torch (sun 6° below the horizon, usually 35–60 min after sunset).
   After dusk a rising-sun icon shows the time until **civil dawn**, e.g. `14h02`.
   The face calculates this itself from the sunrise and sunset in the watch's weather data (sync with the phone now and then).
-- **TEREN page** (Polish for terrain). Tap the moon phase: a 24-hour pressure chart (one bar per hour), “jasno do 16:14”
-  (light until), **“zawracaj o 13:47”** (turn back by, to be back before dusk) after a tap on the start flag, a 3-day
-  forecast, SpO2. Round buttons: trip start, a flashlight (with Morse **SOS**), diagnostics and a pin.
+- **TEREN page** (Polish for terrain). Tap the moon phase: the pressure change in words (“spada 3.4 hPa / 24 h”,
+  falls), the climb of the day, “jasno do 16:14” (light until), **“zawracaj o 13:47”** (turn back by, to be back before
+  dusk) after a tap on the start flag, a 3-day forecast and a warning when the forecast is old (no phone sync for a
+  day). Round buttons: trip start, a flashlight (dim amber or white, with Morse **SOS**), diagnostics and a pin.
 - **GPS position** (the Trail Pozycja add-on, installed separately): the pin on the TEREN page shows your coordinates in
-  big digits, only after a confirmed GPS fix, to read out to rescuers. GPS runs only while the app is open; it sends
-  nothing. [More](docs/manual.en.md#gps-position-trail-pozycja).
-  <img src="docs/images/en-position.png" width="480" alt="Trail Pozycja: searching GPS, GPS position, last position">
+  big digits and as an **MGRS** grid reference (`34U DA 2393 4600`), only after a confirmed GPS fix, to read out to
+  rescuers. **BASE**: save a place (car, camp), later see the distance and bearing back (`2.2 km`, `bearing 226° (SW)`).
+  GPS runs only while the app is open; it sends nothing. [More](docs/manual.en.md#gps-position-trail-pozycja).
+  <img src="docs/images/en-position.png" width="480" alt="Trail Pozycja: searching GPS, GPS position with the MGRS grid, last position">
+  <img src="docs/images/en-position-base.png" width="320" alt="Trail Pozycja: no base saved, the way to the base: 2.2 km, bearing 226° (SW)">
 - **NIEBO page** (sky). Sun direction on a dial and in degrees, where it sets, shadow direction, solar noon (sun due south), how much of
-  the moon is lit and whether the night will be dark, the sun's height (in fists), Polaris at night, climb and descent of the day.
+  the moon is lit and whether the night will be dark, the sun's height (in fists), Polaris at night, when it gets fully dark (nautical dusk).
   Open it with the sun under the moon on the face.
 - **Battery in days.** `~9 dni` is an **estimate** from the discharge rate over the last day (at least 6 hours of data).
   It restarts after charging; until then only the percentage is shown. Below 2 days the estimate hides.
@@ -94,7 +97,7 @@ Tap the moon phase (left of the hours). What each line means: [manual, TEREN pag
 
 | Colour | Mono | Night |
 | :-: | :-: | :-: |
-| <img src="docs/images/terrain.png" width="260" alt="TEREN page in colour: 24-hour pressure chart, light until, turn back by, 3-day forecast, SpO2, round buttons"> | <img src="docs/images/terrain-mono.png" width="260" alt="TEREN page in mono"> | <img src="docs/images/terrain-night.png" width="260" alt="TEREN page at night, amber, light from civil dawn"> |
+| <img src="docs/images/terrain.png" width="260" alt="TEREN page in colour: pressure falls 3.4 hPa, climb of the day, light until, turn back by, 3-day forecast, round buttons"> | <img src="docs/images/terrain-mono.png" width="260" alt="TEREN page in mono"> | <img src="docs/images/terrain-night.png" width="260" alt="TEREN page at night, amber, light from civil dawn"> |
 
 **Flag (turn back before dark).** Tap the flag at the start: the page shows `zawracaj o …` (turn back by, halfway to
 civil dusk), and after that time `wracaj teraz` (go back now). A second tap ends the trip. On the main face, in the
@@ -113,7 +116,7 @@ The sun under the moon on the face opens the NIEBO page: [manual, NIEBO page](do
 
 | Colour | Mono | Night |
 | :-: | :-: | :-: |
-| <img src="docs/images/sky.png" width="260" alt="NIEBO page in colour: direction dial with the sun, solar noon, moon, climb"> | <img src="docs/images/sky-mono.png" width="260" alt="NIEBO page in mono"> | <img src="docs/images/sky-night.png" width="260" alt="NIEBO page at night, amber"> |
+| <img src="docs/images/sky.png" width="260" alt="NIEBO page in colour: direction dial with the sun, solar noon, moon, full dark at"> | <img src="docs/images/sky-mono.png" width="260" alt="NIEBO page in mono"> | <img src="docs/images/sky-night.png" width="260" alt="NIEBO page at night, amber"> |
 
 ### Language
 

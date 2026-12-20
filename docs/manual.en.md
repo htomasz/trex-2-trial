@@ -55,7 +55,7 @@ Installing and updating: [step-by-step installation guide](install.en.md).
 | 17 | Compass | Compass icon at the right end of the steps pill. Tap it to open the watch's Compass app. |
 | 18 | Sun on an arc | Under the moon, mirrored to it. An arc over a horizon line with the sun dot: low on the left in the morning, at the top at noon, low on the right before sunset (how much of the day has gone). After sunset a star (Polaris). Without weather data only the arc. A tap opens the [NIEBO page](#niebo-page). |
 
-The **N, E, S, W** letters on the rim are decorative. The face does not measure direction itself:
+The **N, E, S, W** letters on the rim are decorative (dimmer since 1.12.0: N light, the rest grey, so nobody takes them for a compass). The face does not measure direction itself:
 running the magnetometer all the time drains the battery. When you need a compass, tap the compass icon in the
 steps pill: the watch's Compass app opens.
 
@@ -265,27 +265,28 @@ With large digits a full date does not fit between the sunrise and sunset times.
 
 | Colour | Night |
 | :-: | :-: |
-| <img src="images/terrain.png" width="280" alt="TEREN page: 24-hour pressure chart, light until, turn back by, 3-day forecast, SpO2, three round buttons"> | <img src="images/terrain-night.png" width="280" alt="TEREN page at night, amber"> |
+| <img src="images/terrain.png" width="280" alt="TEREN page: pressure falls 3.4 hPa / 24 h, climb of the day, light until, turn back by, 3-day forecast, round buttons"> | <img src="images/terrain-night.png" width="280" alt="TEREN page at night, amber"> |
 
 **Tap the moon phase** (left of the hours). A tap anywhere outside the buttons closes the page; it also closes when
 the screen turns off. TEREN is Polish for terrain; the page is in Polish like the face labels.
 
 | Line | Meaning |
 | --- | --- |
-| `zmiana -3.4 hPa / 24 h` (change) | How much the pressure changed since the oldest reading on the chart. At first `zbieram odczyty` (collecting readings). Only the change, because on a T-Rex 2 the face calculates pressure from the altitude (see below), and the value itself depends on the altitude calibration. |
-| chart | One bar per hour, from 24 h ago (left) to now (right, highlighted). Bar height = pressure; the scale is at least 4 hPa, so small wobbles do not look like a storm. A missing bar = nobody looked at the watch in that hour (the face records pressure only while the screen is on). |
+| `spada 3.4 hPa / 24 h` (falls) | How much the pressure changed since the oldest saved reading (at most 24 h ago), in words: `spada` / `falls`, `rośnie` / `rises` or `stałe` / `steady` (under 1 hPa). At first `zbieram odczyty` (collecting readings). Only the change, because on a T-Rex 2 the face calculates pressure from the altitude (see below), and the value itself depends on the altitude calibration. A fast fall (3 hPa in 3 h or more) is the classic sign of a coming storm. No chart since 1.12.0: it had gaps (the face records pressure only while the screen is on), and the Barometer app has the full one. |
+| `w górę 412 m, w dół 380 m` (up, down) | Today's climb and descent from the barometric altitude (counted while the screen is on, steps of 5 m or more). Weather also moves the barometric altitude (about 8 m per hPa), so it is an estimate. On the NIEBO page until 1.11.0. |
+| `dziś najwyżej 1245 m` (today highest) | Today's highest altitude as the watch gives it (negative = uncalibrated altitude, see Troubleshooting). |
 | `jasno do 16:14` (light until) | Civil dusk; at night `jasno od 07:02` (light from, civil dawn). |
 | `zmierzch za 2h57` (dusk in) | How much light is left. After a tap on the flag instead: |
 | `zawracaj o 13:47` (turn back by) | When to turn back to be back before civil dusk: half the time from the start to dusk is the way out, the other half the way back. Below: the start time and the time left. After it: `wracaj teraz` (go back now). It assumes the way back takes as long as the way out; turn back earlier after a climb. |
 | `sb nd pn`, `1°/-4°` | Forecast for today and the next 2 days: high / low (Polish day names). |
-| SpO2 | The watch's latest blood oxygen reading, as the system shows it. `--` = no measurement, or the firmware does not give it to watch faces. Stress is gone since 1.10.0: on the T-Rex 2 it was always empty. |
+| `prognoza bez zmian od 30 h` (forecast unchanged for) | A warning: the forecast has not changed for a day, so the phone has not synced with the watch for a long time and the forecast days may be old. With the phone connected the forecast changes at least once a day. The watch gives no sync time, so the face counts from the moment it first saw this forecast on the TEREN page (approximate, rather too short than too long). No line while the forecast is fresh. SpO2 is gone since 1.12.0: on the T-Rex 2 it mostly showed `--`, and below ~2500 m it gives no decision to make. |
 
 Buttons (icons only, no text, so nothing can scroll):
 
 | Icon | What it does |
 | --- | --- |
 | flag (left) | Empty flag in a thin ring = no trip. Full bright disc with a black flag = trip on. **Start a trip**: saves the start time and shows `zawracaj o …`. After dusk it shows `po zmierzchu` (after dusk: the turnaround is for daytime). A second tap ends the trip. A start from an earlier day is dropped. Step by step: [Flag](#flag-turn-back-before-dark). |
-| flashlight (right) | A white screen at full brightness for 2 minutes (a watch face cannot open the system flashlight, so it draws its own). The **SOS** button flashes the screen `··· — — — ···` in Morse timing until you tap. A tap turns it off and restores your brightness; it also goes off with the screen. Picture: [flashlight.png](images/flashlight.png). |
+| flashlight (right) | A screen light for 2 minutes (a watch face cannot open the system flashlight, so it draws its own). By day white at full brightness; the **NOC** (night) button at the top turns it **dim amber at 20%**, **BIAŁA** (white) back to white. After civil dusk it starts amber: a white flash blinds you in the dark for minutes, amber is enough for a map and a pack. The **SOS** button (always white, full brightness) flashes the screen `··· — — — ···` in Morse timing until you tap. A tap turns it off and restores your brightness; it also goes off with the screen. Picture: [flashlight.png](images/flashlight.png). |
 | “i” (bottom left) | Opens [diagnostics](#diagnostics). |
 | pin (bottom right) | Opens the **Trail Pozycja** add-on: your GPS position in big digits. The add-on is installed separately, see [GPS position](#gps-position-trail-pozycja). |
 
@@ -325,7 +326,7 @@ or in winter, turn back earlier.
 
 | Colour | Night |
 | :-: | :-: |
-| <img src="images/sky.png" width="280" alt="NIEBO page: direction dial with the sun, solar noon, moon, climb of the day"> | <img src="images/sky-night.png" width="280" alt="NIEBO page at night, amber"> |
+| <img src="images/sky.png" width="280" alt="NIEBO page: direction dial with the sun, solar noon, moon, full dark at"> | <img src="images/sky-night.png" width="280" alt="NIEBO page at night, amber"> |
 
 NIEBO is Polish for sky. Open it by tapping the sun under the moon on the face (18). Everything is calculated on the watch from the
 approximate position (from sunrise and sunset, see 7), without GPS.
@@ -339,17 +340,18 @@ approximate position (from sunrise and sunset, see 7), without GPS.
 | `38% · ciemno do 02:10` | How much of the moon is lit and what the night will be like (civil dusk to civil dawn): `noc ciemna` (dark night: no moon, or under 25% lit), `noc jasna` (bright: up all night), `ciemno do …` (dark until it rises), `ciemno od …` (dark after it sets). |
 | `12° nad horyzontem · 1 pięść` | By day (English watch: `12° above horizon · 1 fist`): how high the sun is. A fist at arm's length covers about 10° of sky, so it is easy to check and to judge the time left to sunset (in a Polish winter the sun sinks about a fist an hour, or slower). Sun and moon rise and set times are in the Sun and moon app (tap the countdown on the face). |
 | `Gwiazda Polarna 53° nad N` | At night (`Polaris 53° above N`): how high above the north to look for Polaris (the angle = your latitude). A star under the N on the dial. Polaris stands almost exactly north, so it gives north without a compass. Empty in the southern hemisphere. |
-| `w górę 412 m, w dół 380 m` | Today's climb and descent from the barometric altitude (counted while the screen is on, steps of 5 m or more). Weather also moves the barometric altitude (about 8 m per hPa), so it is an estimate. |
-| `dziś najwyżej 1245 m` | Highest altitude today, as the watch gives it (negative = altitude not calibrated, see Troubleshooting). |
+| `całkiem ciemno o 16:52` | By day (`full dark at 16:52`): when nautical dusk ends (the sun 12° below the horizon). After civil dusk (no. 7) you can still tell shapes and the horizon; after this time it is fully dark, only stars. At night `szarówka od 06:21` (`first light 06:21`): the first grey light. In summer in the north (from about 54° N in June) the sun does not get that low: `dziś bez pełnej ciemności` (no full dark tonight). The climb of the day is on the TEREN page since 1.12.0. |
 
 The page has no buttons: a tap anywhere closes it (back to the face). It also closes when the screen turns off.
 
 ## GPS position (Trail Pozycja)
 
-<p align="center"><img src="images/en-position.png" width="660" alt="Trail Pozycja: searching GPS with dashes instead of digits, a confirmed GPS position in big digits, the last position with its time and a REFRESH button"></p>
+<p align="center"><img src="images/en-position.png" width="660" alt="Trail Pozycja: searching GPS with dashes instead of digits, a confirmed GPS position in big digits with the MGRS grid, the last position with its time and REFRESH and BASE buttons"></p>
 
 On the TEREN page tap the **pin** (bottom right). A small app, **Trail Pozycja** (Trail Position), shows where you are:
-latitude and longitude in big digits, and below the same in degrees, minutes and seconds. You can read it out to
+latitude and longitude in big digits, below the same in degrees, minutes and seconds, and as an **MGRS** grid reference
+(`34U DA 2393 4600`, 10 m). MGRS is the military grid, on the same UTM grid as topographic maps; mountain rescue uses it
+too. You can read it out to
 rescuers on the phone (**112**).
 
 Step by step:
@@ -362,6 +364,26 @@ Step by step:
 3. **LAST POSITION** – one minute after the fix (or when the watch loses the signal) GPS turns off to save battery. The
    last confirmed position stays with its time (`at 16:05`). **REFRESH** searches again.
 4. **NO GPS** – after 3 minutes without a signal the app stops searching. **SEARCH** tries again.
+
+### Base: the way back
+
+<p align="center"><img src="images/en-position-base.png" width="440" alt="Trail Pozycja: no base saved with POSITION and SAVE HERE buttons; to the base: 2.2 km, bearing 226° (SW), base from 20.12 09:12"></p>
+
+The **BASE** button appears once the position is confirmed.
+
+1. **At the start** (car park, camp): wait for `GPS POSITION`, tap **BASE**, then **SAVE HERE**. The watch keeps the
+   place, also after the app is closed.
+2. **On the way back**: open Trail Pozycja, wait for the position and tap **BASE**. You see `TO BASE`, the straight-line
+   distance (`2.2 km`), the **bearing** (`226° (SW)`, degrees from true north) and when the base was saved. Set the
+   direction with the compass (the compass icon on the face) or with your shadow from the NIEBO page. A magnetic compass
+   points a few degrees off true north (in Poland about 5–7° east); over several kilometres that is hundreds of metres,
+   so add it with a needle compass.
+3. Closer than 30 m: `you are at the base` (GPS cannot give a direction that close).
+4. **NEW BASE** saves the current place instead, but only after a second tap (**SURE?**), so a stray tap cannot lose
+   the base. **POSITION** goes back to the coordinates.
+
+It is the straight-line direction, not a route: go round obstacles and check the distance on the way. It needs no
+workout and no continuous GPS, so it saves battery (one fix each time you open it).
 
 Good to know:
 
@@ -420,7 +442,7 @@ The names are in one place: `src/watchface/index.js`, object `APPS`.
 - **Battery days** appear at least 6 hours after the last charge, once the battery has dropped by 2% or more.
 - **Time to dusk and sunrise** needs recent weather data (sync the watch with the phone).
 
-The pressure digits on the face come from the system. The arrow, the storm warning and the TEREN chart are calculated
+The pressure digits on the face come from the system. The arrow, the storm warning and the TEREN pressure change are calculated
 by the face. A T-Rex 2 gives watch faces no air pressure, only the barometric altitude, so since 1.8.3 the face turns the
 altitude back into pressure (diagnostics then say "(z wys.)"). Changes are real, but the value can differ by a few hPa
 from the face digits, depending on the altitude calibration. After an altitude change (a recalibration, also by GPS, a lift, a car, a climb: a step of more than 1.5 hPa, faster

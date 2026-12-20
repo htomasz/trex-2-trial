@@ -6,10 +6,11 @@
 - Faza księżyca, duży dzień tygodnia i data (PN 05/12/26)
 - Kroki, tętno, w trakcie wyprawy stoper z czasem od startu przy dacie, wysokość (z „?”, gdy nieskalibrowana), skrót do kompasu; bateria w procentach i w dniach
 - Najbliższy alarm
-- Strona TEREN (dotknij księżyca): wykres ciśnienia z 24 h, „jasno do”, pogoda na 3 dni, SpO2
+- Strona TEREN (dotknij księżyca): zmiana ciśnienia słowami, przewyższenie dnia, „jasno do”, pogoda na 3 dni, ostrzeżenie o starej prognozie
 - Flaga wyprawy: „zawracaj o …”, żeby wrócić przed zmrokiem; potem duże WRACAJ TERAZ na tarczy i wibracja, aż przytrzymasz palec na tarczy
-- Strona NIEBO: kierunek słońca i zachodu, kierunek cienia, południe słoneczne, księżyc i czy noc będzie ciemna, przewyższenie dnia
-- Latarka (biały ekran) z SOS alfabetem Morse'a
+- Strona NIEBO: kierunek słońca i zachodu, kierunek cienia, południe słoneczne, księżyc i czy noc będzie ciemna, o której całkiem ciemno
+- Latarka: bursztynowa przyciemniona (nocą) albo biała, z SOS alfabetem Morse'a
+- Dodatek Trail Pozycja: pozycja GPS dużymi cyframi i w siatce MGRS, BAZA z odległością i azymutem powrotu
 - Tryb nocny w bursztynie (bez niebieskiego światła) od zmierzchu cywilnego; od 22:00 do świtu sama godzina i data, jedno dotknięcie pokazuje całą tarczę
 - 14 stref dotyku otwiera odpowiednie aplikacje; duże pola, wygodne w rękawicach
 - Napisy po polsku albo po angielsku, automatycznie według języka zegarka

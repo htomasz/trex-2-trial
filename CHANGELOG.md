@@ -6,6 +6,37 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.12.0] - 2026-12-20
+
+Survival review: what does not help in the field goes, what helps comes in.
+
+### Added
+- **Trail Pozycja: BAZA** (the way back). Save a place (car, camp) with **ZAPISZ TU**; later the **BAZA** button shows
+  the distance and the true bearing to it (`2.2 km`, `azymut 226° (SW)`, when it was saved). It uses the same one-shot
+  confirmed fix (no workout, GPS off after a minute). Closer than 30 m: `jesteś przy bazie`. **NOWA BAZA** overwrites
+  only after a second tap (**NA PEWNO?**), so one stray tap cannot lose the base. Kept in the app's own storage.
+- **Trail Pozycja: MGRS** grid reference under the coordinates (`34U DA 2393 4600`, 10 m): the military grid, the same
+  UTM grid as Polish topographic maps and mountain rescue. Previews `position.png`, `position-base.png` (+ `en-`).
+- **Dim amber flashlight**: the **NOC** button turns the light amber at 20 % brightness (keeps night vision, for a map);
+  **BIAŁA** goes back to white 100 %. After civil dusk the flashlight starts amber. SOS always flashes white at 100 %.
+- TEREN: **old forecast warning** (`prognoza bez zmian od 30 h`) when the forecast has not changed for 24 h, i.e. the
+  phone has not synced. The watch gives no sync time, so the face notes when the forecast last changed (approximate).
+- NIEBO: **full darkness** from nautical twilight (sun 12° down): `całkiem ciemno o 16:52` by day, `szarówka od 06:21`
+  at night, `dziś bez pełnej ciemności` where the sun never gets that low.
+
+### Changed
+- TEREN: the pressure change in words (`spada 3.4 hPa / 24 h`, `rośnie …`, `stałe, …` under 1 hPa) instead of the
+  24 h chart, which had gaps (readings only while the screen is on) and duplicated the Barometer app.
+- The climb of the day (`w górę 412 m, w dół 380 m`, `dziś najwyżej 1245 m`) moved from NIEBO to TEREN, next to the
+  pressure it comes from.
+- Bezel letters dimmer (N sand, E S W grey): decoration, not a compass.
+
+### Removed
+- TEREN: SpO2 (mostly `--` on the T-Rex 2, and no decision to make from it below ~2500 m) and the 24 h chart.
+
+### Fixed
+- Flashlight hints were always Polish; now in the watch's language.
+
 ## [1.11.0] - 2026-12-20
 
 ### Added

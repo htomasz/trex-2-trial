@@ -5,8 +5,8 @@
     "appName": "Trail Pozycja",
     "appType": "app",
     "version": {
-      "code": 11100,
-      "name": "1.11.0"
+      "code": 11200,
+      "name": "1.12.0"
     },
     "icon": "icon.png",
     "vender": "htomasz",

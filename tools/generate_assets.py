@@ -421,7 +421,8 @@ def background_full() -> str:
         sw = 2.6 if i == 0 else (2.4 if maj else 1.8)
         o.append(f'<line x1="{a[0]:.1f}" y1="{a[1]:.1f}" x2="{b[0]:.1f}" y2="{b[1]:.1f}" stroke="{col}" '
                  f'stroke-opacity="{op}" stroke-width="{sw}" stroke-linecap="round"/>')
-    for lab, ang, sz, col in (("N", 0, 16, ACC), ("E", 90, 16, SAND), ("S", 180, 16, SAND), ("W", 270, 16, SAND)):
+    # 1.12.0: the letters are dimmer (N sand, E S W grey), so nobody takes them for a compass: the face cannot read one
+    for lab, ang, sz, col in (("N", 0, 16, SAND), ("E", 90, 16, GREY), ("S", 180, 16, GREY), ("W", 270, 16, GREY)):
         x, y = P(ang, 194 if len(lab) == 1 else 192)
         o.append(txt(f"{x:.1f}", f"{y+sz*0.36:.1f}", lab, sz, col))
     # top pill: pressure | weather
@@ -663,6 +664,13 @@ def face_assets(night_screen: bool) -> None:
         sd.rounded_rectangle([SS, SS, 119 * SS, 47 * SS], radius=23 * SS, outline=(58, 58, 58, 255), width=2 * SS)
         sd.text((60 * SS, 24 * SS), "SOS", font=font(26), fill=(58, 58, 58, 255), anchor="mm")
         sos.resize((120, 48), Image.LANCZOS).save(OUT / "b_sos.png")
+        # 1.12.0: switch between the white light and the dim amber one (keeps night vision), in both languages
+        for name, label in (("b_dim", "NOC"), ("b_dim_en", "NIGHT"), ("b_white", "BIAŁA"), ("b_white_en", "WHITE")):
+            pill = Image.new("RGBA", (120 * SS, 48 * SS), (0, 0, 0, 0))
+            pd = ImageDraw.Draw(pill)
+            pd.rounded_rectangle([SS, SS, 119 * SS, 47 * SS], radius=23 * SS, outline=(58, 58, 58, 255), width=2 * SS)
+            pd.text((60 * SS, 24 * SS), label, font=font(24), fill=(58, 58, 58, 255), anchor="mm")
+            pill.resize((120, 48), Image.LANCZOS).save(OUT / f"{name}.png")
 
     # pressure: gauge icon until there is enough history, then a trend arrow
     save_svg("baro.png", 30, 30, ic_baro(15, 15, 1.15, SAND))
