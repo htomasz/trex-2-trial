@@ -15,6 +15,7 @@
 [![Node.js 22](https://img.shields.io/badge/Node.js-22-339933?logo=nodedotjs&logoColor=white)](.nvmrc)
 [![Dependabot](https://img.shields.io/badge/Dependabot-enabled-025E8C?logo=dependabot)](.github/dependabot.yml)
 [![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-fe5196?logo=conventionalcommits&logoColor=white)](https://www.conventionalcommits.org/)
+[![Postaw kawę](https://img.shields.io/badge/Postaw_kaw%C4%99-cuplink.to-FFDD00?style=flat-square&logo=buymeacoffee&logoColor=white)](https://cuplink.to/htomasz)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
 **Polski** · [English](README.en.md) · **[Jak zainstalować](docs/install.md)** · [Instrukcja obsługi](docs/manual.md) · [Strona projektu](https://htomasz.github.io/trex-2-trial/)
