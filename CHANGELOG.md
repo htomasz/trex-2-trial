@@ -6,6 +6,15 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Documentation
+- The project site (htomasz.github.io/trex-2-trial) has a new look, the same as htomasz.github.io: dark, big readable
+  text, a round watch picture at the top, cards with what the face shows, the TEREN, NIEBO, flag and flashlight
+  screens, Trail Pozycja with the base, the real photo at night and the installation in 4 steps with buttons for
+  Windows, macOS and Linux. Own layout and style (`docs/_layouts/`, `docs/assets/css/trail.css`) instead of the old
+  `jekyll-theme-minimal`; the manual and install pages use it too, with a PL/EN switch. New English start page
+  `docs/en.md`. No JavaScript, no cookies, no tracking (strict Content-Security-Policy).
+- The site shows the current version from `docs/_config.yml`; a test checks that it matches `package.json`.
+
 ## [1.13.0] - 2026-12-20
 
 Everything on the screen explains itself (the user's rule): short plain words, a "!" pill for a warning, no advice.

@@ -1,6 +1,7 @@
 ---
 title: Installation step by step
 lang: en
+other: /install.html
 ---
 
 # Installing Trail step by step

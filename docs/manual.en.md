@@ -1,6 +1,7 @@
 ---
 title: User manual
 lang: en
+other: /manual.html
 ---
 
 # Trail · user manual

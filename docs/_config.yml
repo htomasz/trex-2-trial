@@ -1,11 +1,23 @@
 # GitHub Pages (Jekyll) configuration for the project site.
+# Own layout (docs/_layouts/default.html) and style (docs/assets/css/trail.css), in the look of htomasz.github.io:
+# dark, big readable text, no JavaScript, no cookies, no tracking.
 title: Trail
 description: Outdoor watch face for the Amazfit T-Rex 2 (Zepp OS)
+# The version shown on the site. Must match package.json (a test checks it).
+version: 1.13.0
+released: 2026-12-20
 lang: pl
-theme: jekyll-theme-minimal
+repo: https://github.com/htomasz/trex-2-trial
 plugins:
   - jekyll-relative-links
 relative_links:
   enabled: true
   collections: false
 baseurl: /trex-2-trial
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: default
+exclude:
+  - images/photos/README.md

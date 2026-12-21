@@ -1,0 +1,54 @@
+{%- assign en = false -%}
+{%- if page.lang == 'en' -%}{%- assign en = true -%}{%- endif -%}
+<!DOCTYPE html>
+<html lang="{{ page.lang | default: site.lang }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>{% if page.landing %}{{ page.title }}{% else %}{{ page.title }} · Trail{% endif %}</title>
+<meta name="description" content="{% if en %}{{ site.description }}{% else %}Outdoorowa tarcza dla Amazfit T-Rex 2 (Zepp OS), w kolorze i monochromie{% endif %}">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="{{ '/favicon.svg' | relative_url }}" type="image/svg+xml">
+<link rel="stylesheet" href="{{ '/assets/css/trail.css' | relative_url }}">
+</head>
+<body>
+<a class="skip" href="#tresc">{% if en %}Skip to content{% else %}Przejdź do treści{% endif %}</a>
+<header class="top">
+  <div class="top-in">
+    <a class="logo" href="{{ '/' | relative_url }}{% if en %}en.html{% endif %}"><img src="{{ '/favicon.svg' | relative_url }}" width="28" height="28" alt="">Trail</a>
+    <nav class="menu" aria-label="{% if en %}Menu{% else %}Menu{% endif %}">
+      {%- if en %}
+      <a href="{{ '/manual.en.html' | relative_url }}">Manual</a>
+      <a href="{{ '/install.en.html' | relative_url }}">Install</a>
+      <a href="{{ '/technical.html' | relative_url }}">Technical</a>
+      {%- else %}
+      <a href="{{ '/manual.html' | relative_url }}">Instrukcja</a>
+      <a href="{{ '/install.html' | relative_url }}">Instalacja</a>
+      {%- endif %}
+      <a href="{{ site.repo }}" rel="noopener noreferrer">GitHub</a>
+      {%- if page.other %}
+      <a class="lang" href="{{ page.other | relative_url }}" hreflang="{% if en %}pl{% else %}en{% endif %}">{% if en %}PL{% else %}EN{% endif %}</a>
+      {%- endif %}
+      <a class="btn btn-primary" href="{{ site.repo }}/releases/latest" rel="noopener noreferrer">{% if en %}Download{% else %}Pobierz{% endif %}</a>
+    </nav>
+  </div>
+</header>
+
+<main id="tresc" class="wrap{% unless page.landing %} doc{% endunless %}">
+{{ content }}
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <p><strong>Trail {{ site.version }}</strong> · MIT ·
+      <a href="{{ site.repo }}" rel="noopener noreferrer">{% if en %}source code{% else %}kod źródłowy{% endif %}</a> ·
+      <a href="{{ site.repo }}/blob/main/CHANGELOG.md" rel="noopener noreferrer">{% if en %}what's new{% else %}co nowego{% endif %}</a> ·
+      <a href="{{ site.repo }}/issues/new/choose" rel="noopener noreferrer">{% if en %}report a bug{% else %}zgłoś błąd{% endif %}</a> ·
+      <a href="https://htomasz.github.io/">{% if en %}other projects{% else %}inne projekty{% endif %}</a></p>
+    <p>{% if en %}Static site: no JavaScript, no cookies, no tracking. Hosted on GitHub Pages. Unofficial project, not affiliated with Amazfit or Zepp.{% else %}Strona statyczna: bez JavaScriptu, bez ciasteczek, bez śledzenia. Hostowana na GitHub Pages. Nieoficjalny projekt, niezwiązany z firmami Amazfit i Zepp.{% endif %}</p>
+  </div>
+</footer>
+</body>
+</html>

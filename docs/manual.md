@@ -1,6 +1,7 @@
 ---
 title: Instrukcja obsługi
 lang: pl
+other: /manual.en.html
 ---
 
 # Trail · instrukcja obsługi

@@ -1235,3 +1235,9 @@ test('1.10.0: weekday + date instead of sunrise and sunset, the countdown opens 
   sim.tapAll()
   assert.equal(sim.launched.filter((a) => a === 'TideScreen').length, 1, 'one Sun zone: the countdown')
 })
+
+test('the project site shows the same version as package.json', () => {
+  const config = readFileSync(join(root, 'docs', '_config.yml'), 'utf8')
+  const { version } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
+  assert.equal(config.match(/^version: (\S+)$/m)?.[1], version)
+})
