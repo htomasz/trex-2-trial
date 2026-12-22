@@ -14,6 +14,7 @@ Thanks for helping! Issues and pull requests are welcome in Polish or English.
 | `tools/sim/simulate.mjs` | Small Zepp OS simulator used by tests and previews |
 | `tools/pack_store.py` | Builds store upload packages (`npm run pack:store`) |
 | `tools/pin-node.mjs` | Pins the Node.js version and SHA-256 sums used by the installers |
+| `tools/verify-signatures.mjs` | Checks that npm signed every package in the `zeus-cli` lockfile (used by CI) |
 | `faces/<variant>/` | Ready-to-install Zepp OS projects (generated, committed) |
 | `install/` | Installers for non-technical users |
 | `test/` | `node:test` suite |

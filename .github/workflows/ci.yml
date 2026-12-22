@@ -29,9 +29,7 @@ jobs:
       - name: Packages are signed by the npm registry
         run: npm audit signatures
       - name: So are the packages of Zepp's build tool
-        run: |
-          npm ci --prefix install/zeus --ignore-scripts
-          npm audit signatures --prefix install/zeus
+        run: node tools/verify-signatures.mjs install/zeus/package-lock.json
       - run: npm run lint
       - run: npm test
       - name: Faces are in sync with src/

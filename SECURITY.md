@@ -29,7 +29,7 @@ The installers never use `sudo`/administrator rights, `eval`, or pipe downloads 
   the built files against `SHA256SUMS.txt`, signs them and uploads them. Releases use no shared cache.
 - npm packages never run install scripts here (`.npmrc`: `ignore-scripts=true`); every package in
   `package-lock.json` and `install/zeus/package-lock.json` comes from registry.npmjs.org with a sha512 checksum, and CI checks the registry signatures
-  (`npm audit signatures`).
+  (`npm audit signatures`, and `tools/verify-signatures.mjs` for the packages of `zeus-cli`).
 - Python packages are pinned with sha256 checksums (`pip install --require-hashes`).
 - `zeus-cli` depends on old packages with known vulnerabilities; `overrides` in `install/zeus/package.json` replace them
   with fixed versions.

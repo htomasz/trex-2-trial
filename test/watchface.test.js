@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { pressureDay, simulate } from '../tools/sim/simulate.mjs'
+import { problem } from '../tools/verify-signatures.mjs'
 
 const root = join(import.meta.dirname, '..')
 const VARIANTS = ['color', 'mono']
@@ -262,6 +263,20 @@ test('Python packages are pinned with checksums, and CI requires them', () => {
   for (const p of packages) assert.match(p, /^\S+==[\d.]+[\s\S]*--hash=sha256:[0-9a-f]{64}/, p.split('\n')[0])
   const ci = readFileSync(join(root, '.github', 'workflows', 'ci.yml'), 'utf8')
   for (const [line] of ci.matchAll(/pip install.*/g)) assert.match(line, /--require-hashes/, line)
+})
+
+test('npm signatures: a right one passes, a changed package, a missing or an unknown signature does not', () => {
+  const id = 'semver@5.7.3'
+  const sum = 'sha512-kM18BPOqTi0+TB68703/GJRpAML5Me+IDQsR1J26YB3EFKKNEyHIVZuWDX7+WKQB3tHwDwgk24BfhdpWUbytvQ=='
+  const sig = {
+    keyid: 'SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U',
+    sig: 'MEQCIApbItvWa9q6iLGpb13D5ZciHrGT9gogU1rqtkDttI72AiASUFrzyP4yxqF6c9d3bvk61+1GqMmWyVs57iFvapqP4A=='
+  }
+  assert.equal(problem(id, sum, [sig]), null)
+  assert.match(problem(id, sum.replace('kM18', 'kM19'), [sig]), /WRONG/)
+  assert.match(problem('semver@5.7.4', sum, [sig]), /WRONG/)
+  assert.equal(problem(id, sum), 'not signed')
+  assert.equal(problem(id, sum, [{ ...sig, keyid: 'other' }]), 'signed with an unknown key')
 })
 
 test('GitHub Actions are pinned to commit SHAs', () => {

@@ -14,6 +14,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
   are replaced with fixed versions: 0 reports now. The built `.zab` files have the same contents as before.
 - Releases include their signed build provenance as a file (`*.intoto.jsonl`), covering every `.zip` and `.zab`
   (Scorecard: Signed-Releases).
+- CI checks npm's signature of every `zeus-cli` package with `tools/verify-signatures.mjs`; `npm audit signatures`
+  stopped there with `EMISSINGSIGNATUREKEY` on a correctly signed package.
 - Python packages for the images are pinned with sha256 checksums (`--require-hashes`).
 
 ### Added
