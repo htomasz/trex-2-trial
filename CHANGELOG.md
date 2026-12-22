@@ -6,6 +6,23 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Security
+- Zepp's build tool (`zeus-cli`) and all the packages it needs are now pinned with sha512 checksums in
+  `install/zeus/package-lock.json`. CI, releases and the installers use only `npm ci` from that file, and no package
+  runs its own install script (Scorecard: Pinned-Dependencies).
+- Old packages inside `zeus-cli` with known vulnerabilities (tar, lodash, sharp and others, 31 reports in `npm audit`)
+  are replaced with fixed versions: 0 reports now. The built `.zab` files have the same contents as before.
+- Python packages for the images are pinned with sha256 checksums (`--require-hashes`).
+
+### Added
+- Property-based tests with random input (`test/fuzz.test.js`, fast-check) for the face and Trail Pozycja
+  (Scorecard: Fuzzing).
+
+### Changed
+- Installers: a new `zeus-cli` lockfile in a newer Trail is picked up automatically (before, the first installed version
+  stayed). A system Node.js is used from version 22.12 (was 22.0); with an older one the installer downloads its own, as
+  before.
+
 ### Documentation
 - The project site (htomasz.github.io/trex-2-trial) has a new look, the same as htomasz.github.io: dark, big readable
   text, a round watch picture at the top, cards with what the face shows, the TEREN, NIEBO, flag and flashlight

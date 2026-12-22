@@ -13,7 +13,9 @@ The installers download, into a private folder in your user profile (no administ
 - **Node.js** from `nodejs.org`: a pinned version, checked against a SHA-256 sum stored in the installer
   before it is unpacked. A corrupted or tampered file is rejected and nothing is installed.
   Downloads use HTTPS only (TLS 1.2 or newer).
-- **`@zeppos/zeus-cli`**, Zepp's official tool, at a pinned version from npm (npm checks package integrity).
+- **`@zeppos/zeus-cli`**, Zepp's official tool, at a pinned version from npm. It and every package it needs are listed in
+  `install/zeus/package-lock.json` with a sha512 checksum; anything else is rejected (`npm ci`). No package runs its own
+  install script.
 
 The installers never use `sudo`/administrator rights, `eval`, or pipe downloads into a shell (checked by tests).
 
@@ -26,8 +28,13 @@ The installers never use `sudo`/administrator rights, `eval`, or pipe downloads 
   job, the only one that can sign and create a release, runs no packages and no code from the repository: it checks
   the built files against `SHA256SUMS.txt`, signs them and uploads them. Releases use no shared cache.
 - npm packages never run install scripts here (`.npmrc`: `ignore-scripts=true`); every package in
-  `package-lock.json` comes from registry.npmjs.org with a sha512 checksum, and CI checks the registry signatures
+  `package-lock.json` and `install/zeus/package-lock.json` comes from registry.npmjs.org with a sha512 checksum, and CI checks the registry signatures
   (`npm audit signatures`).
+- Python packages are pinned with sha256 checksums (`pip install --require-hashes`).
+- `zeus-cli` depends on old packages with known vulnerabilities; `overrides` in `install/zeus/package.json` replace them
+  with fixed versions.
+- Property-based tests (`test/fuzz.test.js`, fast-check) try hundreds of random inputs on the logic of the face and of
+  Trail Pozycja.
 - CodeQL scans JavaScript, Python and the workflows; OpenSSF Scorecard rates the setup.
 - Pull requests get a dependency review that blocks new dependencies with high-severity advisories.
 - Dependabot proposes monthly updates for npm, pip and GitHub Actions, only for versions that have been public
@@ -38,8 +45,7 @@ The installers never use `sudo`/administrator rights, `eval`, or pipe downloads 
 
 ## Known limits
 
-- `zeus-cli` is pinned, but the packages it depends on are not (it is installed without a lockfile, and it needs
-  its install scripts). It comes from Zepp, through npm, which checks package integrity.
+- `zeus-cli` is Zepp's own program: the checksums prove that it is the version we tested, not that it has no bugs.
 - `tools/pin-node.mjs` trusts `SHASUMS256.txt` from nodejs.org over HTTPS. To check it more strongly, verify the
   file's GPG signature against the [Node.js release keys](https://github.com/nodejs/node#release-keys) before
   committing new sums.

@@ -7,9 +7,6 @@ on:
 permissions:
   contents: read
 
-env:
-  ZEUS_CLI_VERSION: 1.10.3
-
 jobs:
   # 1) Build with a read-only token. npm and zeus-cli (and everything they install) run only here,
   #    so a bad package cannot create releases or sign attestations.
@@ -43,11 +40,12 @@ jobs:
       - name: Build .zab packages (best effort)
         continue-on-error: true
         run: |
-          npm install -g @zeppos/zeus-cli@${ZEUS_CLI_VERSION}
+          npm ci --prefix install/zeus --ignore-scripts
+          zeus="$PWD/install/zeus/node_modules/.bin/zeus"
           for v in color mono; do
-            (cd "faces/$v" && zeus build && cp dist/*.zab "../../dist/trail-$v.zab")
+            (cd "faces/$v" && "$zeus" build && cp dist/*.zab "../../dist/trail-$v.zab")
           done
-          (cd apps/pozycja && zeus build && cp dist/*.zab ../../dist/trail-pozycja.zab)
+          (cd apps/pozycja && "$zeus" build && cp dist/*.zab ../../dist/trail-pozycja.zab)
 
       - name: Store kit for watch-face sites (upload files, previews, texts)
         run: |

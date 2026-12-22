@@ -9,10 +9,6 @@ on:
 permissions:
   contents: read
 
-env:
-  # keep in sync with install/install.sh and install/install.ps1
-  ZEUS_CLI_VERSION: 1.10.3
-
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
@@ -32,6 +28,10 @@ jobs:
       - run: npm ci
       - name: Packages are signed by the npm registry
         run: npm audit signatures
+      - name: So are the packages of Zepp's build tool
+        run: |
+          npm ci --prefix install/zeus --ignore-scripts
+          npm audit signatures --prefix install/zeus
       - run: npm run lint
       - run: npm test
       - name: Faces are in sync with src/
@@ -58,7 +58,7 @@ jobs:
           cache: pip
           cache-dependency-path: tools/requirements.txt
       - run: npm ci
-      - run: python -m pip install -r tools/requirements.txt
+      - run: python -m pip install --require-hashes -r tools/requirements.txt
       - name: Install the Coda font for SVG text
         run: mkdir -p ~/.fonts && cp tools/fonts/*.ttf ~/.fonts/ && fc-cache -f
       - run: npm run build:faces
@@ -142,10 +142,11 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
-      - run: npm install -g @zeppos/zeus-cli@${{ env.ZEUS_CLI_VERSION }}
+      # every package from install/zeus/package-lock.json, checked against its sha512 sum
+      - run: npm ci --prefix install/zeus --ignore-scripts
       - name: zeus build
         working-directory: ${{ matrix.dir }}
-        run: zeus build
+        run: '"$GITHUB_WORKSPACE/install/zeus/node_modules/.bin/zeus" build'
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: trail-${{ strategy.job-index }}-zab

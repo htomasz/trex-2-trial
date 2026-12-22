@@ -14,8 +14,8 @@ set -euo pipefail
 
 TOOLS_DIR="${TRAIL_TOOLS_DIR:-$HOME/.trail-watchface}"
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-NODE_MIN_MAJOR=22
-ZEUS_CLI_VERSION=1.10.3 # keep in sync with install.ps1 and .github/workflows
+NODE_MIN_MAJOR=22 # with NODE_MIN_MINOR: zeus-cli loads ES modules with require(), which needs 22.12 (sync with install.ps1)
+NODE_MIN_MINOR=12
 # Node.js is pinned and checked against these SHA-256 sums (from nodejs.org/dist/<version>/SHASUMS256.txt).
 # Update with: node tools/pin-node.mjs <version>  (keep in sync with install.ps1)
 NODE_VERSION=v22.23.5
@@ -52,9 +52,10 @@ detect_platform() {
 node_ok() {
   local bin="$1"
   [ -x "$bin" ] || return 1
-  local major
+  local major minor
   major="$("$bin" -p 'process.versions.node.split(".")[0]' 2>/dev/null || echo 0)"
-  [ "$major" -ge "$NODE_MIN_MAJOR" ]
+  minor="$("$bin" -p 'process.versions.node.split(".")[1]' 2>/dev/null || echo 0)"
+  [ "$major" -gt "$NODE_MIN_MAJOR" ] || { [ "$major" -eq "$NODE_MIN_MAJOR" ] && [ "$minor" -ge "$NODE_MIN_MINOR" ]; }
 }
 
 sha256_of() {
@@ -85,6 +86,22 @@ install_node() {
   info "Node.js ${NODE_VERSION} gotowy (suma kontrolna zgodna)."
 }
 
+# zeus-cli with every package it needs, exactly as in install/zeus/package-lock.json: "npm ci" checks the sha512 sum of
+# each one and stops on any difference. Installed again only when the lockfile changes (a new Trail version).
+install_zeus() {
+  local dir="$TOOLS_DIR/zeus" src="$REPO_DIR/install/zeus" sum
+  [ -f "$src/package.json" ] && [ -f "$src/package-lock.json" ] || fail "brak folderu install/zeus/. Rozpakuj całe archiwum."
+  sum="$(sha256_of "$src/package-lock.json")"
+  if [ -x "$dir/node_modules/.bin/zeus" ] && [ "$(cat "$dir/installed.sha256" 2>/dev/null)" = "$sum" ]; then return 0; fi
+  bold "Instaluję narzędzie Zepp (zeus-cli)…"
+  mkdir -p "$dir"
+  rm -f "$dir/installed.sha256"
+  cp "$src/package.json" "$src/package-lock.json" "$dir/"
+  npm ci --prefix "$dir" --ignore-scripts --no-audit --no-fund --loglevel=error >/dev/null ||
+    fail "nie udało się zainstalować zeus-cli. Sprawdź internet i spróbuj ponownie."
+  echo "$sum" > "$dir/installed.sha256"
+}
+
 main() {
   need curl
   need tar
@@ -108,15 +125,12 @@ main() {
   PATH="$(dirname "$node_bin"):$PATH"
   export PATH
 
-  if [ ! -x "$TOOLS_DIR/zeus/node_modules/.bin/zeus" ]; then
-    bold "Instaluję narzędzie Zepp (zeus-cli)…"
-    npm install --prefix "$TOOLS_DIR/zeus" --no-audit --no-fund --loglevel=error "@zeppos/zeus-cli@$ZEUS_CLI_VERSION" >/dev/null ||
-      fail "nie udało się zainstalować zeus-cli."
-  fi
+  install_zeus
   local zeus="$TOOLS_DIR/zeus/node_modules/.bin/zeus"
 
   if [ -n "${TRAIL_DRY_RUN:-}" ]; then  # used by CI: check the setup, skip the watch part
     info "node $(node -v), zeus-cli $(node -p "require('$TOOLS_DIR/zeus/node_modules/@zeppos/zeus-cli/package.json').version")"
+    "$zeus" --version >/dev/null || fail "zeus-cli nie działa."
     [ -f "$REPO_DIR/faces/color/app.json" ] && [ -f "$REPO_DIR/faces/mono/app.json" ] || fail "brak folderu faces/"
     [ -f "$REPO_DIR/apps/pozycja/app.json" ] || fail "brak folderu apps/pozycja/"
     bold "Test instalatora OK"

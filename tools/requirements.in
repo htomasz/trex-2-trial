@@ -1,0 +1,4 @@
+# Direct packages. After a change: uv pip compile tools/requirements.in --universal --python-version 3.12 --generate-hashes -o tools/requirements.txt
+# (exact versions so the generated images are reproducible; Dependabot keeps both files current)
+cairosvg==2.9.1
+Pillow==13.0.0

@@ -45,19 +45,25 @@ Commits follow [Conventional Commits](https://www.conventionalcommits.org/) (`fe
 - `main` is protected: changes go through pull requests with green CI (lint, tests, assets, installers, CodeQL).
 - GitHub Actions are pinned to full commit SHAs (with the version in a comment); Dependabot updates them monthly.
 - Workflows get the least permissions they need (`contents: read` by default).
-- Tool versions are pinned in one place each: Node in `.nvmrc`, Python packages in `tools/requirements.txt`,
-  `@zeppos/zeus-cli` in `install/install.sh`, `install/install.ps1` and the workflows (a test checks they match).
+- Tool versions are pinned in one place each: Node in `.nvmrc`, Python packages in `tools/requirements.in`
+  (with checksums in `tools/requirements.txt`; the command to regenerate it is in the first line),
+  `@zeppos/zeus-cli` in `install/zeus/package.json`. The installers and the workflows install it with `npm ci`, only from
+  `install/zeus/package-lock.json`. The `overrides` there replace old packages with known vulnerabilities by fixed ones;
+  after a change run `npm install --ignore-scripts` in a copy of that folder, then check that `npm ci --ignore-scripts`,
+  `npm audit` and `zeus build` still pass there.
 - The Node.js the installers download is pinned with SHA-256 sums. To move to a new version run
   `node tools/pin-node.mjs vX.Y.Z`, review the diff and commit.
 
 ## Tests
 
-`npm test` runs two suites with `node:test`:
+`npm test` runs these suites with `node:test`:
 
 | File | What it covers |
 | --- | --- |
 | `test/logic.test.js` | Unit tests of the face logic: night hours, pressure trend thresholds, battery-days estimate, time to dusk and sunrise (midnight, polar day/night, missing data), sensor readers, saved history, worst-case widths of every value, installer safety |
 | `test/watchface.test.js` | The whole face in the simulator: modes, tap zones (size, no overlap, docs tables match), night images without blue, bolder amber text, storm arrow shape and vibration, seconds ring and version mark timing, battery (flash writes, redundant updates), alarm split, generated files in sync, pinned actions and tools, documentation links |
+| `test/position.test.js` | Trail Pozycja: when a GPS position counts as confirmed, coordinate formats, MGRS, the base, dusk |
+| `test/fuzz.test.js` | Property-based tests ([fast-check](https://fast-check.dev/)): hundreds of random inputs per rule, looking for crashes and impossible results |
 
 Tests that need Python with Pillow skip themselves when it is missing; CI runs them in the assets job.
 

@@ -18,6 +18,17 @@ updates:
         dependency-type: development
         exclude-patterns: ['eslint', '@eslint/*', 'globals']
 
+  # Zepp's build tool, as installed by the installers and CI
+  - package-ecosystem: npm
+    directory: /install/zeus
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      zeus:
+        patterns: ['*']
+
   - package-ecosystem: github-actions
     directory: /
     schedule:

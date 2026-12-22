@@ -35,7 +35,7 @@ faces/* + tools/sim ────────► tools/preview.py ─────
 | --- | --- |
 | Watch | Amazfit T-Rex 2, 454×454 round AMOLED, platform `trex2` |
 | API | Zepp OS 1.x global API: `hmUI`, `hmSensor`, `hmApp`, `hmFS`, `timer` |
-| Tooling | `@zeppos/zeus-cli` 1.10.3 (pinned in installers and CI) |
+| Tooling | `@zeppos/zeus-cli` 1.10.3 (with all its packages in `install/zeus/package-lock.json`) |
 
 ## Screen modes
 
@@ -224,12 +224,14 @@ so the screenshots in the docs are made from the shipped images.
   code), images, night colours without blue, bolder amber text, storm arrow shape and vibration, seconds ring and
   version mark timing, battery (no flash write without new data, no redundant visibility updates on a wake), alarm
   split, generated files in sync with `src/`, pinned tools and actions, documentation links.
+- `test/fuzz.test.js`: property-based tests (fast-check) with random input for the pure functions of the face and of
+  Trail Pozycja.
 
 ## Supply chain
 
 GitHub Actions are pinned to commit SHAs, workflows have least privilege, pull requests get a dependency review,
 releases ship `SHA256SUMS.txt` and a build provenance attestation, and the installers verify the pinned Node.js
-download with SHA-256 before unpacking it. See [SECURITY.md](https://github.com/htomasz/trex-2-trial/blob/main/SECURITY.md).
+download with SHA-256 before unpacking it. All npm and Python packages are installed only with matching checksums. See [SECURITY.md](https://github.com/htomasz/trex-2-trial/blob/main/SECURITY.md).
 
 ## Trail Pozycja (apps/pozycja)
 

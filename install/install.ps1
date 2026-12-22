@@ -15,8 +15,8 @@ $ProgressPreference = 'SilentlyContinue'
 
 $ToolsDir = if ($env:TRAIL_TOOLS_DIR) { $env:TRAIL_TOOLS_DIR } else { Join-Path $env:LOCALAPPDATA 'trail-watchface' }
 $RepoDir = Split-Path -Parent $PSScriptRoot
-$NodeMinMajor = 22
-$ZeusCliVersion = '1.10.3' # keep in sync with install.sh and .github/workflows
+# zeus-cli loads ES modules with require(), which needs 22.12 (keep in sync with install.sh)
+$NodeMinVersion = [version]'22.12'
 # Node.js is pinned and checked against these SHA-256 sums (from nodejs.org/dist/<version>/SHASUMS256.txt).
 # Update with: node tools/pin-node.mjs <version>  (keep in sync with install.sh)
 $NodeVersion = 'v22.23.5'
@@ -36,8 +36,7 @@ function Fail([string]$text) {
 function Test-Node([string]$exe) {
   if (-not $exe -or -not (Test-Path $exe)) { return $false }
   try {
-    $major = [int](& $exe -p "process.versions.node.split('.')[0]")
-    return $major -ge $NodeMinMajor
+    return [version](& $exe -p 'process.versions.node') -ge $NodeMinVersion
   } catch { return $false }
 }
 
@@ -83,17 +82,32 @@ if (-not $env:TRAIL_FORCE_NODE_DOWNLOAD -and (Test-Node $systemNode) -and (Test-
 }
 $env:Path = "$nodeDir;$env:Path"
 
-$zeus = Join-Path $ToolsDir 'zeus\node_modules\.bin\zeus.cmd'
-if (-not (Test-Path $zeus)) {
+# zeus-cli with every package it needs, exactly as in install\zeus\package-lock.json: "npm ci" checks the sha512 sum of
+# each one and stops on any difference. Installed again only when the lockfile changes (a new Trail version).
+$zeusDir = Join-Path $ToolsDir 'zeus'
+$zeusSrc = Join-Path $PSScriptRoot 'zeus'
+$zeus = Join-Path $zeusDir 'node_modules\.bin\zeus.cmd'
+$zeusLock = Join-Path $zeusSrc 'package-lock.json'
+if (-not (Test-Path $zeusLock)) { Fail 'brak folderu install\zeus\. Rozpakuj całe archiwum.' }
+$zeusSum = (Get-FileHash $zeusLock -Algorithm SHA256).Hash
+$zeusMark = Join-Path $zeusDir 'installed.sha256'
+$zeusReady = (Test-Path $zeus) -and (Test-Path $zeusMark) -and ((Get-Content $zeusMark -TotalCount 1) -eq $zeusSum)
+if (-not $zeusReady) {
   Title 'Instaluję narzędzie Zepp (zeus-cli)…'
-  & (Join-Path $nodeDir 'npm.cmd') install --prefix (Join-Path $ToolsDir 'zeus') --no-audit --no-fund --loglevel=error "@zeppos/zeus-cli@$ZeusCliVersion" | Out-Null
-  if (-not (Test-Path $zeus)) { Fail 'nie udało się zainstalować zeus-cli.' }
+  New-Item -ItemType Directory -Force -Path $zeusDir | Out-Null
+  if (Test-Path $zeusMark) { Remove-Item $zeusMark }
+  Copy-Item (Join-Path $zeusSrc 'package.json'), $zeusLock -Destination $zeusDir -Force
+  & (Join-Path $nodeDir 'npm.cmd') ci --prefix $zeusDir --ignore-scripts --no-audit --no-fund --loglevel=error | Out-Null
+  if ($LASTEXITCODE -ne 0 -or -not (Test-Path $zeus)) { Fail 'nie udało się zainstalować zeus-cli. Sprawdź internet i spróbuj ponownie.' }
+  Set-Content $zeusMark $zeusSum
 }
 
 if ($env:TRAIL_DRY_RUN) {
   # used by CI: check the setup, skip the watch part
   $zeusPkg = Get-Content (Join-Path $ToolsDir 'zeus\node_modules\@zeppos\zeus-cli\package.json') -Raw | ConvertFrom-Json
   Say "node $(& (Join-Path $nodeDir 'node.exe') -v), zeus-cli $($zeusPkg.version)"
+  & $zeus --version | Out-Null
+  if ($LASTEXITCODE -ne 0) { Fail 'zeus-cli nie działa.' }
   foreach ($v in 'color', 'mono') {
     if (-not (Test-Path (Join-Path $RepoDir "faces\$v\app.json"))) { Fail 'brak folderu faces\' }
   }

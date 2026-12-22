@@ -1,0 +1,24 @@
+{
+  "name": "trail-zeus",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Zepp build tool (zeus-cli) with every package pinned by the lockfile next to it",
+  "dependencies": {
+    "@zeppos/zeus-cli": "1.10.3"
+  },
+  "overrides": {
+    "@tootallnate/once": "^2.0.1",
+    "@types/node": "^22.19.13",
+    "flatted": "^3.4.2",
+    "got": "^12.6.1",
+    "lodash": "^4.18.1",
+    "pacote": "^21.5.1",
+    "sharp": "^0.35.6",
+    "tar": "^8.1.8",
+    "tmp": "^0.2.7",
+    "yeoman-environment": "^6.0.1",
+    "@yeoman/transform": "^3.0.0",
+    "minimatch@>=7": "^11.0.8",
+    "glob@>=13": "^14.0.6"
+  }
+}

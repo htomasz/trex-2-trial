@@ -242,11 +242,26 @@ test('variants have different app ids', () => {
   assert.equal(new Set(ids).size, VARIANTS.length)
 })
 
-test('zeus-cli version is the same in installers and workflows', () => {
+test('zeus-cli: one pinned version, installed only from its lockfile (installers and workflows)', () => {
+  const read = (f) => readFileSync(join(root, f), 'utf8')
+  const version = JSON.parse(read('install/zeus/package.json')).dependencies['@zeppos/zeus-cli']
+  assert.match(version, /^\d+\.\d+\.\d+$/, 'an exact version')
+  assert.equal(JSON.parse(read('install/zeus/package-lock.json')).packages['node_modules/@zeppos/zeus-cli'].version, version)
+  assert.ok(read('docs/technical.md').includes(`\`@zeppos/zeus-cli\` ${version}`), 'docs/technical.md names this version')
   const files = ['install/install.sh', 'install/install.ps1', '.github/workflows/ci.yml', '.github/workflows/release.yml']
-  const versions = files.map((f) => readFileSync(join(root, f), 'utf8').match(/(?:ZEUS_CLI_VERSION|ZeusCliVersion)\s*[=:]\s*'?([\d.]+)/)?.[1])
-  assert.ok(versions.every(Boolean), `version not found in one of ${files.join(', ')}`)
-  assert.equal(new Set(versions).size, 1, `versions differ: ${versions.join(', ')}`)
+  for (const f of files) {
+    assert.match(read(f), /\bci --prefix [^\n]*--ignore-scripts/, `${f}: npm ci, no install scripts`)
+    assert.doesNotMatch(read(f), /\b(npm|npm\.cmd'\)) (install|i|update)\b/, `${f}: "npm install" ignores the checksums`)
+  }
+})
+
+test('Python packages are pinned with checksums, and CI requires them', () => {
+  const reqs = readFileSync(join(root, 'tools', 'requirements.txt'), 'utf8').replace(/^\s*#.*$/gm, '')
+  const packages = reqs.split(/^(?=\S)/m).filter((p) => p.trim())
+  assert.ok(packages.length >= 2)
+  for (const p of packages) assert.match(p, /^\S+==[\d.]+[\s\S]*--hash=sha256:[0-9a-f]{64}/, p.split('\n')[0])
+  const ci = readFileSync(join(root, '.github', 'workflows', 'ci.yml'), 'utf8')
+  for (const [line] of ci.matchAll(/pip install.*/g)) assert.match(line, /--require-hashes/, line)
 })
 
 test('GitHub Actions are pinned to commit SHAs', () => {
@@ -280,11 +295,13 @@ test('workflows: least privilege, no untrusted triggers, signing kept apart from
 })
 
 test('dependencies: lockfile from the npm registry only, no install scripts, Dependabot cooldown', () => {
-  const lock = JSON.parse(readFileSync(join(root, 'package-lock.json'), 'utf8'))
-  for (const [name, p] of Object.entries(lock.packages)) {
-    if (!name) continue
-    assert.match(p.resolved ?? '', /^https:\/\/registry\.npmjs\.org\//, `${name}: not from registry.npmjs.org`)
-    assert.match(p.integrity ?? '', /^sha512-/, `${name}: no sha512 integrity`)
+  for (const file of ['package-lock.json', 'install/zeus/package-lock.json']) {
+    const lock = JSON.parse(readFileSync(join(root, file), 'utf8'))
+    for (const [name, p] of Object.entries(lock.packages)) {
+      if (!name) continue
+      assert.match(p.resolved ?? '', /^https:\/\/registry\.npmjs\.org\//, `${file}, ${name}: not from registry.npmjs.org`)
+      assert.match(p.integrity ?? '', /^sha512-/, `${file}, ${name}: no sha512 integrity`)
+    }
   }
   assert.match(readFileSync(join(root, '.npmrc'), 'utf8'), /^ignore-scripts=true$/m)
   const dependabot = readFileSync(join(root, '.github', 'dependabot.yml'), 'utf8')
