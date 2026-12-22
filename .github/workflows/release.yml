@@ -95,15 +95,16 @@ jobs:
         run: (cd dist && cat SHA256SUMS.txt && sha256sum -c SHA256SUMS.txt)
 
       - name: Build provenance (verify with `gh attestation verify <file> -R htomasz/trex-2-trial`)
+        id: provenance
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
-          subject-path: dist/*.zip
+          subject-checksums: dist/SHA256SUMS.txt # every .zip and .zab in the release
 
-      - name: Build provenance for .zab packages
-        if: hashFiles('dist/*.zab') != ''
-        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
-        with:
-          subject-path: dist/*.zab
+      # the same signed file as a download, so a release can be checked without the GitHub API too
+      - name: Add the provenance to the release files
+        env:
+          BUNDLE: ${{ steps.provenance.outputs.bundle-path }}
+        run: cp "$BUNDLE" "dist/Trail-T-Rex2-${GITHUB_REF_NAME#v}.intoto.jsonl"
 
       - name: Create GitHub release
         env:
@@ -111,5 +112,5 @@ jobs:
           GH_REPO: ${{ github.repository }} # the code is not cloned in this job
         run: |
           shopt -s nullglob
-          gh release create "$GITHUB_REF_NAME" dist/*.zip dist/*.zab dist/SHA256SUMS.txt \
+          gh release create "$GITHUB_REF_NAME" dist/*.zip dist/*.zab dist/*.intoto.jsonl dist/SHA256SUMS.txt \
             --title "Trail $GITHUB_REF_NAME" --notes-file dist/notes.md

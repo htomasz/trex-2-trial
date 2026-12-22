@@ -12,6 +12,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
   runs its own install script (Scorecard: Pinned-Dependencies).
 - Old packages inside `zeus-cli` with known vulnerabilities (tar, lodash, sharp and others, 31 reports in `npm audit`)
   are replaced with fixed versions: 0 reports now. The built `.zab` files have the same contents as before.
+- Releases include their signed build provenance as a file (`*.intoto.jsonl`), covering every `.zip` and `.zab`
+  (Scorecard: Signed-Releases).
 - Python packages for the images are pinned with sha256 checksums (`--require-hashes`).
 
 ### Added

@@ -292,6 +292,7 @@ test('workflows: least privilege, no untrusted triggers, signing kept apart from
   assert.doesNotMatch(build, /write/, 'the build job has a read-only token')
   assert.doesNotMatch(publish, /npm|pip |checkout|cache:/, 'the publish job (which can sign and release) runs no packages')
   assert.doesNotMatch(release, /cache: npm/, 'no shared cache in a release')
+  assert.match(publish, /gh release create [^\n]*dist\/\*\.intoto\.jsonl/, 'the signed provenance is a release file')
 })
 
 test('dependencies: lockfile from the npm registry only, no install scripts, Dependabot cooldown', () => {
