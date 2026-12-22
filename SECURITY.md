@@ -59,7 +59,7 @@ You should get an answer within 7 days.
 ## Verifying a release
 
 Every release lists SHA-256 checksums (`SHA256SUMS.txt`) and has a signed build provenance
-attestation made by GitHub Actions (also a release file, `*.intoto.jsonl`, in releases after 1.13.0). To check that a download was built from this repository:
+attestation made by GitHub Actions (also a release file, `*.intoto.jsonl`, since 1.14.0). To check that a download was built from this repository:
 
 ```bash
 gh attestation verify Trail-T-Rex2-X.Y.Z.zip -R htomasz/trex-2-trial

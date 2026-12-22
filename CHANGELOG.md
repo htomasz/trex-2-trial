@@ -6,6 +6,10 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.14.0] - 2026-12-22
+
+A safer way to build and install; the face and Trail Pozycja work exactly as in 1.13.0 (only the version mark changes).
+
 ### Security
 - Zepp's build tool (`zeus-cli`) and all the packages it needs are now pinned with sha512 checksums in
   `install/zeus/package-lock.json`. CI, releases and the installers use only `npm ci` from that file, and no package
@@ -17,6 +21,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - CI checks npm's signature of every `zeus-cli` package with `tools/verify-signatures.mjs`; `npm audit signatures`
   stopped there with `EMISSINGSIGNATUREKEY` on a correctly signed package.
 - Python packages for the images are pinned with sha256 checksums (`--require-hashes`).
+- Updated GitHub Actions and ESLint (Dependabot).
 
 ### Added
 - Property-based tests with random input (`test/fuzz.test.js`, fast-check) for the face and Trail Pozycja
@@ -695,7 +700,8 @@ Survival review: what does not help in the field goes, what helps comes in.
 - One-click installers for Windows, macOS and Linux.
 - Asset generator, simulator-based tests, preview renderer and CI.
 
-[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.13.0...HEAD
+[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.14.0...HEAD
+[1.14.0]: https://github.com/htomasz/trex-2-trial/compare/v1.13.0...v1.14.0
 [1.13.0]: https://github.com/htomasz/trex-2-trial/compare/v1.12.5...v1.13.0
 [1.11.0]: https://github.com/htomasz/trex-2-trial/compare/v1.10.2...v1.11.0
 [1.10.2]: https://github.com/htomasz/trex-2-trial/compare/v1.10.1...v1.10.2
