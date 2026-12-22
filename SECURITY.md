@@ -45,6 +45,8 @@ The installers never use `sudo`/administrator rights, `eval`, or pipe downloads 
 
 ## Known limits
 
+- Known vulnerabilities that have no fixed version yet and cannot be reached from this repository are listed, with the
+  reason and an end date, in `tools/osv-scanner.toml`.
 - `zeus-cli` is Zepp's own program: the checksums prove that it is the version we tested, not that it has no bugs.
 - `tools/pin-node.mjs` trusts `SHASUMS256.txt` from nodejs.org over HTTPS. To check it more strongly, verify the
   file's GPG signature against the [Node.js release keys](https://github.com/nodejs/node#release-keys) before

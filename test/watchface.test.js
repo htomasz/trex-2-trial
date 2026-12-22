@@ -265,6 +265,20 @@ test('Python packages are pinned with checksums, and CI requires them', () => {
   for (const [line] of ci.matchAll(/pip install.*/g)) assert.match(line, /--require-hashes/, line)
 })
 
+test('ignored vulnerabilities: with a reason and an end date, and really not used here', () => {
+  const entries = readFileSync(join(root, 'tools', 'osv-scanner.toml'), 'utf8').split('[[IgnoredVulns]]').slice(1)
+  for (const e of entries) {
+    assert.match(e, /^id = "\S+"$/m)
+    assert.match(e, /^ignoreUntil = \d{4}-\d\d-\d\dT/m, 'an end date')
+    assert.match(e, /^reason = ".{20,}"$/m, 'a reason')
+  }
+  if (entries.some((e) => e.includes('GHSA-rr9w-vmjp-9cg9'))) {
+    for (const f of readdirSync(join(root, 'tools')).filter((n) => n.endsWith('.py'))) {
+      assert.doesNotMatch(readFileSync(join(root, 'tools', f), 'utf8'), /ImageMath/, `${f}: the vulnerable part of Pillow`)
+    }
+  }
+})
+
 test('npm signatures: a right one passes, a changed package, a missing or an unknown signature does not', () => {
   const id = 'semver@5.7.3'
   const sum = 'sha512-kM18BPOqTi0+TB68703/GJRpAML5Me+IDQsR1J26YB3EFKKNEyHIVZuWDX7+WKQB3tHwDwgk24BfhdpWUbytvQ=='

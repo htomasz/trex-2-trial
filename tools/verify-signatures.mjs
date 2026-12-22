@@ -47,7 +47,7 @@ if (import.meta.main ?? process.argv[1]?.endsWith('verify-signatures.mjs')) {
     for (let entry; (entry = queue.pop());) {
       const [id, integrity] = entry.split(' ')
       const at = id.lastIndexOf('@')
-      const { dist } = await getJson(`https://registry.npmjs.org/${id.slice(0, at).replace('/', '%2f')}/${id.slice(at + 1)}`)
+      const { dist } = await getJson(`https://registry.npmjs.org/${encodeURIComponent(id.slice(0, at))}/${encodeURIComponent(id.slice(at + 1))}`)
       const wrong = problem(id, integrity, dist.signatures)
       if (wrong) bad.push(`${id}: ${wrong}`)
     }

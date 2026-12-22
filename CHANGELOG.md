@@ -6,6 +6,11 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Security
+- `tools/verify-signatures.mjs` encodes the whole package name in the address, not only the first `/` (CodeQL).
+- Pillow (draws the images, not on the watch) has a new reported vulnerability without a fixed version. It is in
+  `ImageMath`, which we do not use, so it is listed with the reason and an end date in `tools/osv-scanner.toml`.
+
 ## [1.14.0] - 2026-12-22
 
 A safer way to build and install; the face and Trail Pozycja work exactly as in 1.13.0 (only the version mark changes).
