@@ -134,7 +134,7 @@ Watch faces get no position, so `index.js` (section *Sky*) works it out from the
 - **Warnings** (1.13.0): `terrainWarning(forecast, local, civil)` from the daily forecast only (the API 1.0 face reads
   temperature and humidity only as system `TEXT_IMG` pictures, not as numbers): rain/sleet types (Zepp weather index
   1, 5, 7, 10, 12, 15, 18–21, 24, 27, or snow 2, 6, 8, 9, 16 with a high ≥ 0°) and a high ≤ `WET_MAX_C` (10) = wet;
-  `nightLow()` ≤ 0 = frost; a high ≥ `HEAT_C` (30) before dusk = heat. One `FILL_RECT` pill (radius 14) + text in the
+  `nightLow()` ≤ 0 = frost; a high ≥ `HEAT_C` (30) before dusk = heat. One `FILL_RECT` pill (radius 16) + text in the
   old-forecast row; without either, a `TEXT_IMG` with the `HUMIDITY` data type.
 - **Nautical twilight** (1.12.0): `nauticalTimes()` = `civilTimes(…, 12)`; `darkLine()` gives the NIEBO line.
 - **Weekday + date** (1.10.0, in place of the sunrise and sunset times): `IMG` `wd_N.png` (N = `weekdayIndex(time.week)`,
@@ -143,8 +143,8 @@ Watch faces get no position, so `index.js` (section *Sky*) works it out from the
   of tomorrow's forecast day (today's after midnight), `nl_moon.png`, or `nl_frost.png` at 0° or below. The forecast
   is read at most once an hour (`forecastNow()`).
 - **Trip time** (1.10.1): with `history.start` set, the weekday + date row is swapped for a second copy moved left
-  (`trip_weekday_x`, `trip_split_x`, ending at `L.trip.right` = 420) followed by `trip_watch.png` (stopwatch) and the
-  time since the start in the 30 px `tr_*` digits. Visibility changes only when the trip starts or ends (`f.tripOn`).
+  (`trip_weekday_x`, `trip_split_x`, ending at `L.trip.right` = 424) followed by `trip_watch.png` (stopwatch) and the
+  time since the start in the 33 px `tr_*` digits. Visibility changes only when the trip starts or ends (`f.tripOn`).
 - **Altitude check** (1.10.0): altitude below `ALT_CHECK_M` (−30 m) shows `alt_q.png` (circled `?`) over the mountain icon.
 - **Moving** (1.10.0): if the saved pressure changed more than `MOVE_HPA` (1.5) against the reading nearest to
   `MOVE_MINUTES` (30) ago (at least 10 min old), the trend is not shown and `baro.png` stands in for the arrow.

@@ -52,14 +52,14 @@ function zone() {
 }
 const STYLE = text_style.ELLIPSIS !== undefined ? text_style.ELLIPSIS : text_style.NONE // cut, never scroll
 
-function text(y, h, size, color) {
+function text(y, h, size, color, x = 20) {
   return createWidget(widget.TEXT, {
-    x: 20, y, w: 414, h, text: '', text_size: size, color,
+    x, y, w: 454 - 2 * x, h, text: '', text_size: size, color,
     align_h: align.CENTER_H, align_v: align.CENTER_V, text_style: STYLE
   })
 }
 
-/** Two buttons side by side use 26 px, so "USUŃ BAZĘ" fits 160 px also in the watch's wider system font. */
+/** Two buttons side by side use 28 px, so "USUŃ BAZĘ" fits 170 px also in the watch's wider system font. */
 function button(x, w, size) {
   return createWidget(widget.BUTTON, {
     x, y: 320, w, h: 64, radius: 32, text: '', text_size: size, color: 0x000000,
@@ -235,11 +235,12 @@ function draw() {
   const v = screen(state, seconds(), lang, fixClock)
   const onBase = view === 'base' && v.ready
   ;[ui.lat, ui.lon, ui.dms, ui.grid, ui.info].forEach((w) => show(w, !onBase))
-  ;[ui.dist, ui.az, ui.when, ui.why].forEach((w) => show(w, onBase))
+  show(ui.title, !onBase)
+  ;[ui.baseTitle, ui.dist, ui.az, ui.when, ui.why].forEach((w) => show(w, onBase))
   ui.battery.setProperty(prop.TEXT, batteryLine(batteryPct(), lang))
   if (onBase) {
     const b = baseScreen(state.fix, base, lang, armed, saveFailed, clock.getTime(), zone())
-    ui.title.setProperty(prop.MORE, { text: b.title, color: GREEN })
+    ui.baseTitle.setProperty(prop.TEXT, b.title)
     ui.dist.setProperty(prop.TEXT, b.dist)
     ui.az.setProperty(prop.TEXT, b.az)
     ui.when.setProperty(prop.TEXT, b.info)
@@ -251,8 +252,8 @@ function draw() {
     show(ui.pillText, pill)
     if (b.status === 'ok') ui.light.setProperty(prop.TEXT, b.light)
     if (pill) {
-      const w = Math.min(400, Math.ceil(b.light.length * 0.57 * 22) + 36)
-      ui.pill.setProperty(prop.MORE, { x: Math.round(227 - w / 2), y: 220, w, h: 36, radius: 18, color: ACC })
+      const w = Math.min(440, Math.ceil(b.light.length * 0.57 * 25) + 36)
+      ui.pill.setProperty(prop.MORE, { x: Math.round(227 - w / 2), y: 215, w, h: 38, radius: 19, color: ACC })
       ui.pillText.setProperty(prop.TEXT, b.light)
     }
     setButtons(b.buttons)
@@ -348,17 +349,19 @@ function buildPage() {
       dms: text(210, 30, 22, GREY),
       grid: text(240, 46, 36, SAND), // 1.12.5: MGRS bigger (28 -> 36 px)
       info: text(286, 30, 22, GREY),
-      dist: text(98, 80, 64, WHITE),
-      az: text(178, 46, 36, SAND),
+      // 1.15.0: the base view 3 px bigger, a bit higher; its own title, so the position view does not move
+      baseTitle: text(51, 42, 33, GREEN),
+      dist: text(84, 82, 67, WHITE),
+      az: text(165, 48, 39, SAND, 7),
       // 1.13.0: before dark? A green line or a "!" pill (FILL_RECT under its text), then why, then the base's date
-      light: text(220, 36, 28, GREEN),
-      pill: createWidget(widget.FILL_RECT, { x: 27, y: 220, w: 400, h: 36, radius: 18, color: ACC }),
-      pillText: text(220, 36, 22, 0x000000),
-      why: text(258, 28, 22, SAND),
-      when: text(290, 26, 20, GREY),
-      battery: text(389, 30, 22, ORANGE), // under the buttons: "! bateria 18%" below 20 %, else empty
+      light: text(212, 40, 31, GREEN),
+      pill: createWidget(widget.FILL_RECT, { x: 7, y: 215, w: 440, h: 38, radius: 19, color: ACC }),
+      pillText: text(215, 38, 25, 0x000000, 7),
+      why: text(255, 30, 25, SAND, 7),
+      when: text(287, 28, 23, GREY),
+      battery: text(388, 32, 25, ORANGE), // under the buttons: "! bateria 18%" below 20 %, else empty
       one: button(107, 240, 30),
-      left: button(62, 160, 26),
-      right: button(232, 160, 26)
+      left: button(52, 170, 28),
+      right: button(232, 170, 28)
     }
 }

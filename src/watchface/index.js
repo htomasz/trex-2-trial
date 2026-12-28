@@ -528,7 +528,7 @@ let LANG = 'pl'
 const langOf = (code) => (code === POLISH ? 'pl' : 'en')
 const STR = {
   pl: {
-    noReading: 'brak odczytu (diag.)',
+    noReading: 'brak odczytu',
     collecting: 'zbieram odczyty',
     change: (d, h) => `zmiana ${d} hPa / ${h} h`,
     falling: (d) => `spada ${d} hPa`,
@@ -539,8 +539,8 @@ const STR = {
     warnFrost: (t) => `! w nocy mróz ${t}`,
     warnHeat: '! upał',
     humidity: 'wilgotność',
-    lightNone: 'Jasno: brak danych',
-    needSun: 'potrzebne godziny słońca z pogody',
+    lightNone: 'światło: brak',
+    needSun: 'brak godzin słońca z pogody',
     lightFrom: (t) => `jasno od ${t}`,
     lightUntil: (t) => `jasno do ${t}`,
     dawnIn: (t) => `świt za ${t}`,
@@ -569,7 +569,7 @@ const STR = {
     sunUp: (d, n) => `wysokość ${d} · ${n < 1 ? '< 1 pięść' : n === 1 ? '1 pięść' : `${n} pięści`}`,
     polaris: (d) => `Gwiazda Polarna ${d} nad N`,
     climb: (u, d) => `w górę ${u}, w dół ${d} m`,
-    climbNone: 'przewyższenie: brak danych',
+    climbNone: 'przewyższenie: brak',
     max: (m) => `dziś najwyżej ${m} m`,
     fullDark: (t) => `całkiem ciemno o ${t}`,
     firstLight: (t) => `szarówka od ${t}`,
@@ -595,8 +595,8 @@ const STR = {
     sosOff: 'SOS · dotknij, aby przerwać'
   },
   en: {
-    noReading: 'no reading (diag.)',
-    collecting: 'collecting readings',
+    noReading: 'no reading',
+    collecting: 'collecting data',
     change: (d, h) => `change ${d} hPa / ${h} h`,
     falling: (d) => `falls ${d} hPa`,
     rising: (d) => `rises ${d} hPa`,
@@ -606,14 +606,14 @@ const STR = {
     warnFrost: (t) => `! frost tonight ${t}`,
     warnHeat: '! heat',
     humidity: 'humidity',
-    lightNone: 'Light: no data',
-    needSun: 'needs sun times from weather',
-    lightFrom: (t) => `light from ${t}`,
-    lightUntil: (t) => `light till ${t}`,
+    lightNone: 'no light data',
+    needSun: 'no sun times from weather',
+    lightFrom: (t) => `dawn at ${t}`,
+    lightUntil: (t) => `dusk at ${t}`,
     dawnIn: (t) => `dawn in ${t}`,
     duskIn: (t) => `dusk in ${t}`,
     civilDawn: 'civil dawn',
-    tapFlag: 'tap the flag at the start',
+    tapFlag: 'tap flag at the start',
     turnAt: (t) => `turn back ${t}`,
     left: (s, t) => `start ${s} · ${t} left`,
     goBack: 'go back now',
@@ -992,13 +992,13 @@ function buildFace(p) {
     type: hmUI.data_type.BATTERY,
     show_level: NORMAL
   }))
-  add(numberWidget(p, L.battery.text_x, L.battery, 'b', hmUI.data_type.BATTERY, { unit: 'b_pct.png', w: 100 }))
+  add(numberWidget(p, L.battery.text_x, L.battery, 'b', hmUI.data_type.BATTERY, { unit: 'b_pct.png', w: 112 }))
   const batteryTilde = img(L.battery.days_x, topOf(L.battery, 'bd'), 'bd_tilde.png')
-  const batteryDays = textWidget(L.battery.days_x + IMG.bd.tilde_w, L.battery, 'bd', 110, { dot: langImg('bd_unit.png') })
+  const batteryDays = textWidget(L.battery.days_x + IMG.bd.tilde_w, L.battery, 'bd', 126, { dot: langImg('bd_unit.png') })
 
   // --- pressure (gauge icon until there are 3 hours of readings, then the trend arrow) | weather
   const trendIcon = img(L.trend.center[0] - 15, L.trend.center[1] - 15, 'baro.png')
-  add(numberWidget(p, L.pressure.x, L.pressure, 'p', dataType('ALTIMETER'), { w: 90 })) // no "hPa" since 1.13.0
+  add(numberWidget(p, L.pressure.x, L.pressure, 'p', dataType('ALTIMETER'), { w: 98 })) // no "hPa" since 1.13.0
   const wi = L.weather_icon
   add(hmUI.createWidget(hmUI.widget.IMG_LEVEL, {
     x: wi.center[0] - wi.w / 2,
@@ -1009,7 +1009,7 @@ function buildFace(p) {
     show_level: NORMAL
   }))
   add(numberWidget(p, L.temp.x, L.temp, 't', hmUI.data_type.WEATHER_CURRENT, {
-    unit: 't_unit.png', negative: 't_minus.png', invalid: 't_invalid.png', w: 84
+    unit: 't_unit.png', negative: 't_minus.png', invalid: 't_invalid.png', w: 96
   }))
   // trip on and past the turnaround: "WRACAJ TERAZ" covers the pressure / weather pill (hidden otherwise)
   const back = img(79, 76, langImg('back.png'))
@@ -1017,17 +1017,17 @@ function buildFace(p) {
   // --- UV, time to dusk or (at night) to sunrise ("2h15" is the text "2.15" with the "." drawn as "h"), each under
   // its half of the pill. Since 1.13.0 no humidity here: it is on the TEREN page
   const uvLabel = img(L.uv.label_x, L.uv.baseline - IMG.uv_label.ascent, 'uv_label.png')
-  const uv = add(numberWidget(p, L.uv.x, L.uv, 's', dataType('UVI'), { invalid: 's_invalid.png', w: 50 }))
+  const uv = add(numberWidget(p, L.uv.x, L.uv, 's', dataType('UVI'), { invalid: 's_invalid.png', w: 56 }))
   // after civil dusk: "noc -6°" instead of UV (moon icon, or a snowflake at 0° or less); "-" is its own picture
   const nl = L.night_low[LANG === 'pl' ? 'pl' : 'en']
   const nightLow = {
     icon: img(nl.icon_x, L.uv.baseline - 27, 'nl_moon.png'),
     word: img(nl.word_x, topOf(L.uv, 't'), langImg('nl_word.png')),
     minus: img(nl.minus_x, topOf(L.uv, 't'), 't_minus.png'),
-    text: textWidget(nl.x, L.uv, 't', 64, { dot: 't_unit.png' })
+    text: textWidget(nl.x, L.uv, 't', 72, { dot: 't_unit.png' })
   }
   const duskIcon = img(L.dusk.icon[0] - 11, L.dusk.icon[1] - 11, 'dusk.png')
-  const duskText = textWidget(L.dusk.x, L.dusk, 'k', 105, { dot: 'k_h.png' })
+  const duskText = textWidget(L.dusk.x, L.dusk, 'k', 122, { dot: 'k_h.png' })
 
   // --- moon phase (left), alarm indicator + next alarm (right) ---------------------
   const moonType = dataType('MOON')
@@ -1081,10 +1081,10 @@ function buildFace(p) {
   tripRow.text = textWidget(tr.x, { baseline: d.baseline }, 'tr', tr.right - tr.x + 4, { dot: 'tr_h.png' })
 
   // --- steps, heart rate | altitude --------------------------------------
-  add(numberWidget(p, L.steps.x, L.steps, 'st', hmUI.data_type.STEP, { w: 120 }))
-  const heart = add(numberWidget(p, L.heart.x, L.heart, 'hb', dataType('HEART'), { invalid: 'hb_invalid.png', w: 88 }))
+  add(numberWidget(p, L.steps.x, L.steps, 'st', hmUI.data_type.STEP, { w: 124 }))
+  const heart = add(numberWidget(p, L.heart.x, L.heart, 'hb', dataType('HEART'), { invalid: 'hb_invalid.png', w: 90 }))
   add(numberWidget(p, L.altitude.x, L.altitude, 'd', dataType('ALTITUDE'), {
-    negative: 'd_minus.png', invalid: 'd_invalid.png', w: 92
+    negative: 'd_minus.png', invalid: 'd_invalid.png', w: 96
   }))
   // trip on (TEREN flag): a flag over the heart icon and the time since the start ("2h15") instead of the heart rate
   // altitude below ALT_CHECK_M: a circled "?" over the mountain icon (calibrate the altitude in the Barometer app)
@@ -1514,22 +1514,22 @@ WatchFace({
         p,
         all,
         // since 1.12.0: the pressure change in words and the climb of the day instead of the 24 h chart
-        // 1.12.2: every text 3 px bigger (temperatures 2), checked against the round edge with a wide font
-        title: text(77, 20, 300, 27),
-        pressure: text(47, 54, 360, 34),
-        climb: text(37, 96, 380, 27),
-        max: text(77, 128, 300, 25),
-        light: text(80, 162, 294, 37), // between the round buttons (they end at x 76 and start at x 378)
-        turn: text(32, 218, 390, 35), // just below the buttons: the whole width
-        sub: text(32, 258, 390, 25),
-        dayLabels: [0, 1, 2].map((i) => text(35 + i * 128, 286, 128, 25)),
-        dayTemps: [0, 1, 2].map((i) => text(35 + i * 128, 313, 128, 32)),
+        // 1.15.0: texts 3 px bigger again (climb 1; the 3-day temperatures stay: "-12°/-18°" fills its column)
+        title: text(77, 15, 300, 30),
+        pressure: text(47, 49, 360, 37),
+        climb: text(27, 93, 400, 28),
+        max: text(57, 125, 340, 28),
+        light: text(72, 158, 310, 40), // between the round buttons (they end at x 76 and start at x 378)
+        turn: text(12, 208, 430, 38), // just below the buttons: the whole width
+        sub: text(9, 248, 436, 28),
+        dayLabels: [0, 1, 2].map((i) => text(31 + i * 128, 278, 136, 28)),
+        dayTemps: [0, 1, 2].map((i) => text(35 + i * 128, 308, 128, 32)),
         // SpO2 gone since 1.12.0 (mostly "--", and no decision below ~2500 m): here a warning when the forecast is old
-        stale: text(32, 350, 390, 25),
+        stale: text(32, 346, 390, 28),
         // 1.13.0, the same place: a warning pill (one at a time), else the old-forecast line, else the humidity
-        warnPill: add(hmUI.createWidget(hmUI.widget.FILL_RECT, { x: 77, y: 352, w: 300, h: 28, radius: 14, color: 0xe8ff6a, show_level: NORMAL })),
-        warn: text(32, 348, 390, 22),
-        humLabel: text(32, 350, 192, 25, hmUI.align.RIGHT),
+        warnPill: add(hmUI.createWidget(hmUI.widget.FILL_RECT, { x: 77, y: 351, w: 300, h: 32, radius: 16, color: 0xe8ff6a, show_level: NORMAL })),
+        warn: text(32, 348, 390, 25),
+        humLabel: text(22, 346, 202, 28, hmUI.align.RIGHT),
         hum: (() => {
           const w = numberWidget(p, 234, { baseline: 377 }, 's', dataType('HUMIDITY'), { unit: 's_pct.png', invalid: 's_invalid.png', w: 115 })
           return w ? add(w) : null
@@ -1628,8 +1628,8 @@ WatchFace({
       set(terrain.warn, warning ? warning.text : '', 0x000000)
       set(terrain.humLabel, tx().humidity, c.mid)
       if (warning) {
-        const w = Math.min(390, textWidth(warning.text, 22) + 36)
-        terrain.warnPill.setProperty(hmUI.prop.MORE, { x: Math.round(227 - w / 2), y: 352, w, h: 28, radius: 14, color: c.hi })
+        const w = Math.min(390, textWidth(warning.text, 25) + 36)
+        terrain.warnPill.setProperty(hmUI.prop.MORE, { x: Math.round(227 - w / 2), y: 351, w, h: 32, radius: 16, color: c.hi })
       }
       terrain.all.forEach((w) => show(w, true))
       show(started === null ? terrain.startOn : terrain.start, false) // the flag shows whether a trip is on
@@ -1673,22 +1673,22 @@ WatchFace({
       const t = {
         p,
         all,
-        // 1.12.2: texts 2-4 px bigger; the sun height moved up next to the shadow, where the screen is widest
+        // 1.15.0: texts up to 3 px bigger (moon 1, full darkness 2; the title already reaches the round edge)
         title: text(77, 10, 300, 29),
         dial: image(DIAL.x, DIAL.y, 'n_dial.png'),
         // legend under the dial: the sun symbol + its azimuth, the ring + the sunset (sunrise) azimuth
-        sunKey: image(30, 183, 'n_sun.png'),
-        sunLine: text(58, 174, 186, 30, hmUI.align.LEFT),
-        pointKey: image(244, 187, 'n_set.png'),
-        pointLine: text(264, 174, 170, 30, hmUI.align.LEFT),
-        shadow: text(27, 209, 400, 28),
-        height: text(17, 242, 420, 27),
-        noon: text(22, 275, 410, 28),
+        sunKey: image(9, 183, 'n_sun.png'),
+        sunLine: text(36, 172, 205, 33, hmUI.align.LEFT),
+        pointKey: image(243, 187, 'n_set.png'),
+        pointLine: text(262, 172, 185, 33, hmUI.align.LEFT),
+        shadow: text(17, 207, 420, 31),
+        height: text(7, 241, 440, 30),
+        noon: text(22, 274, 410, 31),
         moonIcon: image(34, 318, 't_moon.png'),
-        moon: text(62, 310, 372, 30, hmUI.align.LEFT),
+        moon: text(62, 308, 372, 31, hmUI.align.LEFT),
         star: image(DIAL.x + DIAL.r - 9, DIAL.y + 30, 'n_star.png'),
         // since 1.12.0 full darkness (nautical twilight) here; the climb of the day moved to TEREN
-        full: text(27, 346, 400, 27)
+        full: text(27, 343, 400, 29)
       }
       t.dots = []
       return t // no buttons: a tap anywhere closes the page
@@ -1744,10 +1744,10 @@ WatchFace({
       set(sky.noon, texts.noonLine, c.mid)
       set(sky.moon, texts.moonLine, c.v)
       // 1.13.0: the moon icon right before its text, the pair centred (the width estimated for the system font)
-      const moonW = Math.min(372, textWidth(texts.moonLine, 30) * 0.95)
+      const moonW = Math.min(372, textWidth(texts.moonLine, 31) * 0.95)
       const moonX = Math.round(227 - (MOON_ICON_W + 8 + moonW) / 2)
       sky.moonIcon.setProperty(hmUI.prop.MORE, { x: Math.max(20, moonX), y: 318, src: sky.p + 't_moon.png' })
-      sky.moon.setProperty(hmUI.prop.MORE, { x: Math.max(20, moonX) + MOON_ICON_W + 8, y: 310, w: 400 - Math.max(0, moonX), h: 42, text: texts.moonLine, color: c.v })
+      sky.moon.setProperty(hmUI.prop.MORE, { x: Math.max(20, moonX) + MOON_ICON_W + 8, y: 308, w: 400 - Math.max(0, moonX), h: 43, text: texts.moonLine, color: c.v })
       set(sky.height, texts.height, c.v)
       set(sky.full, texts.fullDark, c.v)
       // the two dots are created where they belong on every opening (simpler and surer than moving images)

@@ -6,6 +6,24 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.15.0] - 2026-12-28
+
+Bigger text on the face, TEREN, NIEBO and the BAZA view, easier to read at any age.
+
+### Changed
+- Main face: every value except the time is 3 px bigger: pressure, temperature, UV, countdown, steps, heart rate and
+  altitude 35 px, date 38, battery 30, next alarm 25, trip time 33, also the `UV` label, `noc` and the version mark.
+  The time, the icons and `N` stay as they were. `noc -12°` and a long countdown (`14h51`) are kept apart.
+- TEREN: texts 3 px bigger, the climb line 1 px; the 3-day temperatures stay, `-12°/-18°` already fills its column.
+- NIEBO: texts 3 px bigger, the full-darkness line 2 px, the moon line 1 px; the title already reaches the round edge.
+- Trail Pozycja, BAZA: texts 3 px bigger, the two buttons 2 px and a bit wider. The position view does not change,
+  except its two buttons and the low-battery line.
+- Shorter texts where the bigger ones would not fit: `dojście ~45 min` instead of `dojście ok. 45 min`, `światło: brak`,
+  `brak odczytu`; in English `dusk at 16:14` / `dawn at 07:14` instead of `light till` / `light from`.
+
+### Fixed
+- The pictures of the diagnostics screen in the docs showed the main face since 1.11.0; they show the screen again.
+
 ### Security
 - `tools/verify-signatures.mjs` encodes the whole package name in the address, not only the first `/` (CodeQL).
 - Pillow (draws the images, not on the watch) has a new reported vulnerability without a fixed version. It is in
@@ -705,7 +723,8 @@ Survival review: what does not help in the field goes, what helps comes in.
 - One-click installers for Windows, macOS and Linux.
 - Asset generator, simulator-based tests, preview renderer and CI.
 
-[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.14.0...HEAD
+[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.15.0...HEAD
+[1.15.0]: https://github.com/htomasz/trex-2-trial/compare/v1.14.0...v1.15.0
 [1.14.0]: https://github.com/htomasz/trex-2-trial/compare/v1.13.0...v1.14.0
 [1.13.0]: https://github.com/htomasz/trex-2-trial/compare/v1.12.5...v1.13.0
 [1.11.0]: https://github.com/htomasz/trex-2-trial/compare/v1.10.2...v1.11.0

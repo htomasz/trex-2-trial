@@ -21,9 +21,9 @@ WHITE, SAND, GREY, DIM, GREEN, ACC, ORANGE = "#ffffff", "#e9dcc0", "#9a9a9a", "#
 # y, h, size of each row in page/index.js
 ROWS = {"title": (64, 40, 30), "lat": (102, 58, 48), "lon": (154, 58, 48), "dms": (210, 30, 22), "grid": (240, 46, 36),
         "info": (286, 30, 22)}
-BASE_ROWS = {"title": (64, 40, 30), "dist": (98, 80, 64), "az": (178, 46, 36), "why": (258, 28, 22), "info": (290, 26, 20)}
-LIGHT = (220, 36)  # the green line (28 px) or the "!" pill (FILL_RECT, 22 px black text)
-BATTERY = (389, 30, 22)
+BASE_ROWS = {"title": (51, 42, 33), "dist": (84, 82, 67), "az": (165, 48, 39), "why": (255, 30, 25), "info": (287, 28, 23)}
+LIGHT, PILL = (212, 40), (215, 38)  # the green line (31 px) or the "!" pill (FILL_RECT, 25 px black text)
+BATTERY = (388, 32, 25)
 
 JS = """
 import { start, step, screen, baseScreen, buttonText, makeBase, batteryLine } from './apps/pozycja/page/gps.js'
@@ -61,13 +61,13 @@ def draw(v: dict) -> Image.Image:
     if v.get("base"):
         rows = BASE_ROWS
         colour = {"title": GREEN, "dist": WHITE, "az": SAND, "info": GREY, "why": SAND}
-        y, h = LIGHT
+        y, h = LIGHT if v["status"] == "ok" else PILL
         if v["status"] == "ok":
-            d.text((S / 2, y + h / 2), v["light"], font=ImageFont.truetype(str(FONT), 28), fill=GREEN, anchor="mm")
+            d.text((S / 2, y + h / 2), v["light"], font=ImageFont.truetype(str(FONT), 31), fill=GREEN, anchor="mm")
         elif v["status"] in ("late", "dark"):
-            w = min(400, int(len(v["light"]) * 0.57 * 22) + 36)
-            d.rounded_rectangle([S / 2 - w / 2, y, S / 2 + w / 2, y + h], radius=18, fill=ACC)
-            d.text((S / 2, y + h / 2), v["light"], font=ImageFont.truetype(str(FONT), 22), fill="#000000", anchor="mm")
+            w = min(440, int(len(v["light"]) * 0.57 * 25) + 36)
+            d.rounded_rectangle([S / 2 - w / 2, y, S / 2 + w / 2, y + h], radius=19, fill=ACC)
+            d.text((S / 2, y + h / 2), v["light"], font=ImageFont.truetype(str(FONT), 25), fill="#000000", anchor="mm")
     else:
         rows = ROWS
         colour = {"title": GREEN if v["ready"] else GREY, "lat": WHITE if v["ready"] else DIM,
@@ -75,9 +75,9 @@ def draw(v: dict) -> Image.Image:
     for key, (y, h, size) in rows.items():
         if v.get(key):
             d.text((S / 2, y + h / 2), v[key], font=ImageFont.truetype(str(FONT), size), fill=colour[key], anchor="mm")
-    # one centred button (x 107, w 240) or two (x 62 and 232, w 160), y 320, h 64, as in page/index.js
-    places = [(107, 240)] if len(v["buttons"]) == 1 else [(62, 160), (232, 160)]
-    size = 30 if len(v["buttons"]) == 1 else 26
+    # one centred button (x 107, w 240) or two (x 52 and 232, w 170), y 320, h 64, as in page/index.js
+    places = [(107, 240)] if len(v["buttons"]) == 1 else [(52, 170), (232, 170)]
+    size = 30 if len(v["buttons"]) == 1 else 28
     for (x, w), label in zip(places, v["buttons"]):
         d.rounded_rectangle([x, 320, x + w, 384], radius=32, fill=GREEN)
         d.text((x + w / 2, 352), label, font=ImageFont.truetype(str(FONT), size), fill="#000000", anchor="mm")

@@ -50,7 +50,7 @@ Instalacja i aktualizacja: [instrukcja instalacji krok po kroku](install.md).
 | 12 | Kroki | Kroki dzisiaj. |
 | 13 | Tętno | Ostatni pomiar tętna (uderzeń na minutę). Bez napisu „bpm”, ikona serca mówi, co to jest. |
 | 14 | Wysokość | Wysokość n.p.m. w metrach (bez litery „m”, ikona góry mówi, co to jest), tak jak liczy ją zegarek z ciśnienia. Bez kalibracji może być zła, nawet ujemna: zobacz [Rozwiązywanie problemów](#rozwiązywanie-problemów). Poniżej -30 m na ikonie góry pojawia się **`?` w kółku**: wysokość nie jest skalibrowana. |
-| 15 | Wersja | Mały numer wersji na dole na środku, np. `v1.14.0`. Widać go 10 s po wybudzeniu, potem znika. |
+| 15 | Wersja | Mały numer wersji na dole na środku, np. `v1.15.0`. Widać go 10 s po wybudzeniu, potem znika. |
 | 16 | Kompas | Ikona kompasu na prawym końcu pigułki kroków. Dotknięcie otwiera systemową aplikację Kompas. |
 | 17 | Słońce na łuku | Pod księżycem, symetrycznie do niego. Łuk nad linią horyzontu, a na nim kropka słońca: rano nisko z lewej, w południe na szczycie, przed zachodem nisko z prawej (ile dnia minęło). Po zachodzie gwiazdka (Gwiazda Polarna). Bez danych pogodowych sam łuk. Dotknięcie otwiera [stronę NIEBO](#strona-niebo). |
 
@@ -372,7 +372,7 @@ Jak to działa, krok po kroku:
 
 ### Baza: droga powrotu
 
-<p align="center"><img src="images/position-base.png" width="880" alt="Trail Pozycja, baza: brak zapisanej bazy z przyciskami POZYCJA i ZAPISZ TU; 2.2 km, azymut 226° (SW), zdążysz przed zmrokiem, dojście ok. 45 min, ciemno o 16:18; 10.8 km, ! NIE ZDĄŻYSZ PRZED ZMROKIEM, dojście ok. 3,5 h; ! JUŻ CIEMNO"></p>
+<p align="center"><img src="images/position-base.png" width="880" alt="Trail Pozycja, baza: brak zapisanej bazy z przyciskami POZYCJA i ZAPISZ TU; 2.2 km, azymut 226° (SW), zdążysz przed zmrokiem, dojście ~45 min, ciemno o 16:18; 10.8 km, ! NIE ZDĄŻYSZ PRZED ZMROKIEM, dojście ~3,5 h; ! JUŻ CIEMNO"></p>
 
 Przycisk **BAZA** pojawia się, gdy pozycja jest potwierdzona.
 
@@ -384,7 +384,7 @@ Przycisk **BAZA** pojawia się, gdy pozycja jest potwierdzona.
    magnetyczny pokazuje północ około 5–7° na wschód od geograficznej; na kilku kilometrach to kilkaset metrów różnicy,
    więc przy kompasie igłowym dodaj tę różnicę.
 3. **Czy zdążysz przed zmrokiem.** Pod azymutem jedno zdanie, a pod nim dlaczego:
-   - `zdążysz przed zmrokiem` (zielone), pod spodem `dojście ok. 45 min, ciemno o 16:18`;
+   - `zdążysz przed zmrokiem` (zielone), pod spodem `dojście ~45 min, ciemno o 16:18`;
    - `! NIE ZDĄŻYSZ PRZED ZMROKIEM` (żółta pigułka): dojście trwa dłużej niż światło;
    - `! JUŻ CIEMNO`: po zmierzchu cywilnym, a przed świtem.
 

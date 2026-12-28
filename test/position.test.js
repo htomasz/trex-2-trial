@@ -137,18 +137,18 @@ describe('screen', () => {
     for (const [line, size] of [[v.lat, 48], [v.lon, 48], [v.dms, 22], [v.grid, 36], [`${STR.pl.sky} · 2:59`, 22], [STR.en.search, 30]]) {
       assert.ok(line.length * size * 0.57 <= 414, `${line} fits`)
     }
-    // base view rows (414 px) and the buttons: 30 px in 240 alone, 26 px in 160 side by side
+    // base view rows (414 px) and the buttons: 30 px in 240 alone, 28 px in 170 side by side (1.15.0: 3 px bigger)
     for (const lang of ['pl', 'en']) {
       const t = STR[lang]
-      for (const [line, size] of [['124 km', 64], [`${t.azimuth} 359° (NW)`, 36], [t.noBase, 36], [t.here, 36],
-        [t.saveHint, 22], [t.notSaved, 22], [`${t.baseFrom} 20.12 09:12`, 20], [t.inTime, 28],
-        [`${t.walk('3,5 h')}, ${t.darkAt('16:18')}`, 22], [t.battery(18), 22]]) {
-        assert.ok(line.length * size * 0.57 <= 414, `${line} fits`)
+      for (const [line, size, width = 414] of [['124 km', 67], [`${t.azimuth} 359° (NW)`, 39], [t.noBase, 39, 440], [t.here, 39, 440],
+        [t.saveHint, 23], [t.notSaved, 23], [`${t.baseFrom} 20.12 09:12`, 23], [t.inTime, 31],
+        [`${t.walk('3,5 h')}, ${t.darkAt('16:18')}`, 25, 440], [t.battery(18), 25]]) {
+        assert.ok(line.length * size * 0.57 <= width, `${line} fits`)
       }
-      for (const pill of [t.late, t.dark]) assert.ok(pill.length * 22 * 0.57 + 36 <= 400, `${pill} fits its pill`)
+      for (const pill of [t.late, t.dark]) assert.ok(pill.length * 25 * 0.57 + 36 <= 440, `${pill} fits its pill`)
       for (const id of ['again']) assert.ok(buttonText(id, lang).length * 30 * 0.57 <= 220, id)
       for (const id of ['refresh', 'base', 'position', 'save', 'delete', 'sure']) {
-        assert.ok(buttonText(id, lang).length * 26 * 0.57 <= 150, `${lang} ${buttonText(id, lang)} fits`)
+        assert.ok(buttonText(id, lang).length * 28 * 0.57 <= 160, `${lang} ${buttonText(id, lang)} fits`)
       }
     }
   })
@@ -191,15 +191,15 @@ describe('base: the way back to a saved place', () => {
   test('back before dark? (1.13.0): plain words, a "!" pill when not', () => {
     const at = (h, m) => Date.UTC(2026, 11, 20, h - 1, m) // 20 Dec 2026, Poland (UTC+1)
     const ok = baseScreen(here, car, 'pl', false, false, at(13, 0), 60)
-    assert.deepEqual([ok.status, ok.light, ok.why], ['ok', 'zdążysz przed zmrokiem', 'dojście ok. 45 min, ciemno o 16:18'])
+    assert.deepEqual([ok.status, ok.light, ok.why], ['ok', 'zdążysz przed zmrokiem', 'dojście ~45 min, ciemno o 16:18'])
     const hut = makeBase({ lat: 50.1310, lon: 19.8320 }, car)
     const late = baseScreen(here, hut, 'pl', false, false, at(14, 30), 60)
-    assert.deepEqual([late.status, late.light, late.why], ['late', '! NIE ZDĄŻYSZ PRZED ZMROKIEM', 'dojście ok. 3,5 h, ciemno o 16:18'])
+    assert.deepEqual([late.status, late.light, late.why], ['late', '! NIE ZDĄŻYSZ PRZED ZMROKIEM', 'dojście ~3,5 h, ciemno o 16:18'])
     const dark = baseScreen(here, car, 'pl', false, false, at(17, 30), 60)
-    assert.deepEqual([dark.status, dark.light, dark.why], ['dark', '! JUŻ CIEMNO', 'dojście ok. 45 min'])
+    assert.deepEqual([dark.status, dark.light, dark.why], ['dark', '! JUŻ CIEMNO', 'dojście ~45 min'])
     assert.equal(baseScreen(here, car, 'pl', false, false, at(5, 0), 60).status, 'dark', 'before civil dawn it is dark too')
     const en = baseScreen(here, car, 'en', false, false, at(13, 0), 60)
-    assert.deepEqual([en.light, en.why], ['back before dark', 'walk about 45 min, dark at 16:18'])
+    assert.deepEqual([en.light, en.why], ['back before dark', 'walk ~45 min, dark at 16:18'])
     assert.equal(baseScreen(here, car, 'pl', false, false, null).status, '', 'no clock: no guess')
   })
   test('civil twilight from the GPS position (checked against the astral library)', () => {

@@ -167,7 +167,7 @@ export const STR = {
     azimuth: 'azymut', here: 'jesteś przy bazie',
     notSaved: 'nie zapisano, tylko do wyjścia',
     inTime: 'zdążysz przed zmrokiem', late: '! NIE ZDĄŻYSZ PRZED ZMROKIEM', dark: '! JUŻ CIEMNO',
-    walk: (t) => `dojście ok. ${t}`, darkAt: (t) => `ciemno o ${t}`, battery: (p) => `! bateria ${p}%`, dec: ','
+    walk: (t) => `dojście ~${t}`, darkAt: (t) => `ciemno o ${t}`, battery: (p) => `! bateria ${p}%`, dec: ','
   },
   en: {
     search: 'SEARCHING GPS…', fix: 'GPS POSITION', held: 'LAST POSITION', none: 'NO GPS',
@@ -178,7 +178,7 @@ export const STR = {
     azimuth: 'bearing', here: 'you are at the base',
     notSaved: 'not saved: only until you leave',
     inTime: 'back before dark', late: '! DARK BEFORE YOU ARRIVE', dark: '! ALREADY DARK',
-    walk: (t) => `walk about ${t}`, darkAt: (t) => `dark at ${t}`, battery: (p) => `! battery ${p}%`, dec: '.'
+    walk: (t) => `walk ~${t}`, darkAt: (t) => `dark at ${t}`, battery: (p) => `! battery ${p}%`, dec: '.'
   }
 }
 

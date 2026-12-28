@@ -68,37 +68,37 @@ L = {
     "time": {"baseline": 262, "hours_right": 213, "minutes_left": 242, "size": 102, "stroke": 1.6},
     # battery: icon, percent and estimated days left (x positions computed in place_rows(), room for "100%" and "~25 dni";
     # baseline 70 keeps the row clear of the rim ticks and 8 px above the pressure pill)
-    # v1.7.5: every value except HH:MM is 32 px (easy to read at any age), except the battery row (27 px: the
-    # widest that stays inside the rim ticks) and the next alarm (22 px: a two-digit hour would reach the E)
-    "battery": {"baseline": 70, "size": 27, "gap": 12},
+    # v88 (1.15.0): every value except HH:MM is 35 px (32 before), except the battery row (30 px: the
+    # widest that stays inside the rim ticks) and the next alarm (25 px)
+    "battery": {"baseline": 72, "size": 30, "gap": 8},
     # top pill 81..373 split at x 227: since 1.13.0 (v82) arrow + pressure (no "hPa") centred in the left half,
     # weather icon + temperature centred in the right half
-    "pressure": {"x": 129, "baseline": 114, "size": 32},
-    "weather_icon": {"center": [267, 102], "w": 48, "h": 44},
-    "temp": {"x": 299, "baseline": 114, "size": 32},
+    "pressure": {"x": 128, "baseline": 115, "size": 35},
+    "weather_icon": {"center": [260, 102], "w": 48, "h": 44},
+    "temp": {"x": 288, "baseline": 115, "size": 35},
     # UV + time to dusk row, right under the pill's two halves (x positions computed in place_rows()); since 1.13.0
     # no humidity on the face (it is on the TEREN page). In the evening "noc -6°" takes the UV place.
-    "uv": {"baseline": 165, "size": 32, "label_size": 17, "left": 154},
-    "dusk": {"baseline": 165, "size": 32, "right": 300},
-    "night_low": {"word_size": 26, "gap": 4},
-    "trend": {"center": [113, 102]},
+    "uv": {"baseline": 166, "size": 35, "label_size": 20, "left": 154},
+    "dusk": {"baseline": 166, "size": 35, "right": 304},
+    "night_low": {"word_size": 29, "gap": 4},
+    "trend": {"center": [111, 102]},
     "alarm_icon": {"center": [396, 190.5]},
     # next alarm in two lines: hour above, minutes below (bold)
-    "alarm_time": {"center_x": 396, "hour_baseline": 236, "minute_baseline": 261, "size": 22, "stroke": 0.5},
+    "alarm_time": {"center_x": 396, "hour_baseline": 237, "minute_baseline": 263, "size": 25, "stroke": 0.5},
     "moon": {"center": [60, 197], "r": 14, "size": 32},  # v62 B: 28 px, a bit lower, on the hours' height
-    # v1.10.0 (v64 B): weekday + date "PN 05/12/26" at 35 px (user: 40 a bit too big), centred; sunrise / sunset times are gone (the countdown in
+    # v1.10.0 (v64 B): weekday + date "PN 05/12/26" at 38 px (35 before 1.15.0), centred; sunrise / sunset times are gone (the countdown in
     # the UV row and the Sun app give them). weekday_w is the widest weekday picture, computed in place_rows().
-    "date": {"baseline": 298, "size": 35, "h_space": 1, "gap": 12},
-    # v67 (1.10.1): during a trip the date row moves left and a stopwatch + time since the start ("1h57", 30 px) follows
-    "trip": {"size": 30, "gap": 10, "icon_w": 26, "weekday_gap": 8, "right": 420},
+    "date": {"baseline": 301, "size": 38, "h_space": 1, "gap": 12},
+    # v67 (1.10.1): during a trip the date row moves left and a stopwatch + time since the start ("1h57", 33 px) follows
+    "trip": {"size": 33, "gap": 6, "icon_w": 26, "weekday_gap": 6, "right": 424},
     # v65: the sun on its day arc under the moon, mirrored about y 227 (moon at y 197 -> icon centre y 257); 48 x 30
     "sky_icon": {"x": 36, "y": 242, "w": 48, "h": 30, "r": 18, "steps": 12},
-    "steps": {"x": 162, "baseline": 348, "size": 32},
-    "heart": {"x": 136, "baseline": 399, "size": 32},
-    "altitude": {"x": 254, "baseline": 399, "size": 32},
+    "steps": {"x": 161, "baseline": 349, "size": 35},
+    "heart": {"x": 136, "baseline": 400, "size": 35},
+    "altitude": {"x": 254, "baseline": 400, "size": 35},
     "night_moon": {"center": [227, 350]},
     # version "v1.13.0" centred at the bottom, shown for a few seconds after a wake (src/watchface: VERSION_SHOW_S)
-    "version": {"baseline": 431, "size": 14},
+    "version": {"baseline": 432, "size": 17},
     "seconds": {"outer": 224, "minor": 9, "major": 14, "grow": 1.25, "box": 26},
 }
 
@@ -206,7 +206,7 @@ def place_rows() -> None:
     """Fill in x positions that depend on font metrics (sample values as shown on the watch)."""
     bt = L["battery"]
     a = 27 + 5 + glyphs_w("100%", bt["size"]) + bt["gap"] + glyphs_w("~25", bt["size"]) + text_w(" dni", bt["size"])
-    x0 = 227 - a / 2
+    x0 = 227 - a / 2 - 3  # the icon sits lower than the digits, so there is more room on the left
     bt["icon"] = [rnd(x0), rnd(bt["baseline"] - cap_height(bt["size"]) / 2 - 6.5)]
     bt["text_x"] = rnd(x0 + 32)
     bt["days_x"] = rnd(x0 + 32 + glyphs_w("100%", bt["size"]) + bt["gap"])
@@ -223,10 +223,10 @@ def place_rows() -> None:
     # evening: [moon or snowflake 30] [word "noc" / "night"] [-] [6] [°], centred under the pressure half for "-6°"
     for lang, word in (("pl", "noc"), ("en", "night")):
         ww = int(math.ceil(text_w(word, n["word_size"])))
-        total = 30 + n["gap"] + ww + n["gap"] + 14 + glyphs_w("6", L["temp"]["size"]) + 14
-        x = u["left"] - total / 2
+        total = 30 + n["gap"] + ww + n["gap"] + 15 + glyphs_w("6", L["temp"]["size"]) + 14
+        x = u["left"] - 8 - total / 2  # a bit left: "-12°" stays clear of "14h51"
         n[lang] = {"icon_x": rnd(x), "word_x": rnd(x + 30 + n["gap"]), "word_w": ww,
-                   "minus_x": rnd(x + 30 + 2 * n["gap"] + ww), "x": rnd(x + 30 + 2 * n["gap"] + ww + 14)}
+                   "minus_x": rnd(x + 30 + 2 * n["gap"] + ww), "x": rnd(x + 30 + 2 * n["gap"] + ww + 15)}
     # one row: "PN 05/12/26" (weekday picture, then the date; the "." of the date is drawn as a slash)
     d = L["date"]
     d["weekday_w"] = max(int(math.ceil(text_w(w, d["size"]))) for w in WEEKDAYS["pl"] + WEEKDAYS["en"])
@@ -529,7 +529,7 @@ def face_assets(night_screen: bool) -> None:
     m_d = digit_set("d", L["altitude"]["size"], SAND, extra={"minus": "-"})
     glyph_image("--", L["altitude"]["size"], SAND, m_d["cell_h"], m_d["ascent"]).save(OUT / "d_invalid.png")
     # steps and heart rate: their own digit sets; heart rate and altitude show no unit (the heart and mountain
-    # icons say what they are), so 32 px fits in the bottom pill
+    # icons say what they are), so 35 px fits in the bottom pill
     digit_set("st", L["steps"]["size"], SAND)
     m_h = digit_set("hb", L["heart"]["size"], SAND)
     glyph_image("--", L["heart"]["size"], SAND, m_h["cell_h"], m_h["ascent"]).save(OUT / "hb_invalid.png")

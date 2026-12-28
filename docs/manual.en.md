@@ -51,7 +51,7 @@ Installing and updating: [step-by-step installation guide](install.en.md).
 | 12 | Steps | Steps today. |
 | 13 | Heart rate | Last heart-rate reading (beats per minute). No "bpm" label: the heart icon says what it is. |
 | 14 | Altitude | Altitude in metres (no "m" label: the mountain icon says what it is), as the watch calculates it from air pressure. Without calibration it can be wrong, even below zero: see [Troubleshooting](#troubleshooting). Below -30 m a **circled `?`** appears on the mountain icon: the altitude is not calibrated. |
-| 15 | Version | A small version mark at the bottom centre, e.g. `v1.14.0`. Shows for 10 s after a wake, then hides. |
+| 15 | Version | A small version mark at the bottom centre, e.g. `v1.15.0`. Shows for 10 s after a wake, then hides. |
 | 16 | Compass | Compass icon at the right end of the steps pill. Tap it to open the watch's Compass app. |
 | 17 | Sun on an arc | Under the moon, mirrored to it. An arc over a horizon line with the sun dot: low on the left in the morning, at the top at noon, low on the right before sunset (how much of the day has gone). After sunset a star (Polaris). Without weather data only the arc. A tap opens the [NIEBO page](#niebo-page). |
 
@@ -380,7 +380,7 @@ Step by step:
 
 ### Base: the way back
 
-<p align="center"><img src="images/en-position-base.png" width="880" alt="Trail Pozycja, base: no base saved with POSITION and SAVE HERE buttons; 2.2 km, bearing 226° (SW), back before dark, walk about 45 min, dark at 16:18; 10.8 km, ! DARK BEFORE YOU ARRIVE, walk about 3.5 h; ! ALREADY DARK"></p>
+<p align="center"><img src="images/en-position-base.png" width="880" alt="Trail Pozycja, base: no base saved with POSITION and SAVE HERE buttons; 2.2 km, bearing 226° (SW), back before dark, walk ~45 min, dark at 16:18; 10.8 km, ! DARK BEFORE YOU ARRIVE, walk ~3.5 h; ! ALREADY DARK"></p>
 
 The **BASE** button appears once the position is confirmed.
 
@@ -392,7 +392,7 @@ The **BASE** button appears once the position is confirmed.
    points a few degrees off true north (in Poland about 5–7° east); over several kilometres that is hundreds of metres,
    so add it with a needle compass.
 3. **Back before dark?** Under the bearing one sentence, and below it why:
-   - `back before dark` (green), below it `walk about 45 min, dark at 16:18`;
+   - `back before dark` (green), below it `walk ~45 min, dark at 16:18`;
    - `! DARK BEFORE YOU ARRIVE` (yellow pill): the walk takes longer than the light lasts;
    - `! ALREADY DARK`: after civil dusk and before dawn.
 

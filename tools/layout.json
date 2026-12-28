@@ -21,80 +21,80 @@
    "tab_w": 66
   },
   "p": {
-   "cell_h": 28,
-   "ascent": 26,
-   "tab_w": 20
+   "cell_h": 29,
+   "ascent": 27,
+   "tab_w": 22
   },
   "t": {
-   "cell_h": 28,
-   "ascent": 26,
-   "tab_w": 20
+   "cell_h": 29,
+   "ascent": 27,
+   "tab_w": 22
   },
   "s": {
-   "cell_h": 28,
-   "ascent": 26,
-   "tab_w": 20
+   "cell_h": 29,
+   "ascent": 27,
+   "tab_w": 22
   },
   "uv_label": {
-   "ascent": 14
+   "ascent": 17
   },
   "d": {
-   "cell_h": 28,
-   "ascent": 26,
-   "tab_w": 20
+   "cell_h": 29,
+   "ascent": 27,
+   "tab_w": 22
   },
   "st": {
-   "cell_h": 28,
-   "ascent": 26,
-   "tab_w": 20
+   "cell_h": 29,
+   "ascent": 27,
+   "tab_w": 22
   },
   "hb": {
-   "cell_h": 28,
-   "ascent": 26,
-   "tab_w": 20
+   "cell_h": 29,
+   "ascent": 27,
+   "tab_w": 22
   },
   "b": {
-   "cell_h": 24,
-   "ascent": 22,
-   "tab_w": 17
-  },
-  "bd": {
-   "cell_h": 24,
-   "ascent": 22,
-   "tab_w": 17,
-   "tilde_w": 14
-  },
-  "a": {
-   "cell_h": 21,
-   "ascent": 18,
-   "tab_w": 15
-  },
-  "alarm_gap": 480,
-  "dt": {
-   "cell_h": 29,
-   "ascent": 27,
-   "tab_w": 22
-  },
-  "dtn": {
-   "cell_h": 29,
-   "ascent": 27,
-   "tab_w": 22
-  },
-  "k": {
-   "cell_h": 28,
-   "ascent": 26,
-   "tab_w": 20,
-   "h_w": 19
-  },
-  "tr": {
    "cell_h": 26,
    "ascent": 24,
    "tab_w": 19
   },
+  "bd": {
+   "cell_h": 26,
+   "ascent": 24,
+   "tab_w": 19,
+   "tilde_w": 15
+  },
+  "a": {
+   "cell_h": 23,
+   "ascent": 20,
+   "tab_w": 17
+  },
+  "alarm_gap": 480,
+  "dt": {
+   "cell_h": 32,
+   "ascent": 30,
+   "tab_w": 24
+  },
+  "dtn": {
+   "cell_h": 32,
+   "ascent": 30,
+   "tab_w": 24
+  },
+  "k": {
+   "cell_h": 29,
+   "ascent": 27,
+   "tab_w": 22,
+   "h_w": 21
+  },
+  "tr": {
+   "cell_h": 28,
+   "ascent": 26,
+   "tab_w": 21
+  },
   "version": {
-   "text": "v1.14.0",
-   "ascent": 13,
-   "x": 208
+   "text": "v1.15.0",
+   "ascent": 14,
+   "x": 204
   }
  },
  "seconds": [
@@ -348,73 +348,73 @@
    "stroke": 1.6
   },
   "battery": {
-   "baseline": 70,
-   "size": 27,
-   "gap": 12,
+   "baseline": 72,
+   "size": 30,
+   "gap": 8,
    "icon": [
-    119,
-    54
+    109,
+    55
    ],
-   "text_x": 151,
-   "days_x": 244
+   "text_x": 141,
+   "days_x": 239
   },
   "pressure": {
-   "x": 129,
-   "baseline": 114,
-   "size": 32
+   "x": 128,
+   "baseline": 115,
+   "size": 35
   },
   "weather_icon": {
    "center": [
-    267,
+    260,
     102
    ],
    "w": 48,
    "h": 44
   },
   "temp": {
-   "x": 299,
-   "baseline": 114,
-   "size": 32
+   "x": 288,
+   "baseline": 115,
+   "size": 35
   },
   "uv": {
-   "baseline": 165,
-   "size": 32,
-   "label_size": 17,
+   "baseline": 166,
+   "size": 35,
+   "label_size": 20,
    "left": 154,
-   "label_x": 130,
+   "label_x": 128,
    "x": 158
   },
   "dusk": {
-   "baseline": 165,
-   "size": 32,
-   "right": 300,
+   "baseline": 166,
+   "size": 35,
+   "right": 304,
    "icon": [
     258,
-    153
+    154
    ],
    "x": 270
   },
   "night_low": {
-   "word_size": 26,
+   "word_size": 29,
    "gap": 4,
    "pl": {
-    "icon_x": 89,
-    "word_x": 123,
-    "word_w": 44,
-    "minus_x": 171,
-    "x": 185
+    "icon_x": 77,
+    "word_x": 111,
+    "word_w": 49,
+    "minus_x": 164,
+    "x": 179
    },
    "en": {
-    "icon_x": 81,
-    "word_x": 115,
-    "word_w": 61,
-    "minus_x": 180,
-    "x": 194
+    "icon_x": 68,
+    "word_x": 102,
+    "word_w": 68,
+    "minus_x": 174,
+    "x": 189
    }
   },
   "trend": {
    "center": [
-    113,
+    111,
     102
    ]
   },
@@ -426,12 +426,12 @@
   },
   "alarm_time": {
    "center_x": 396,
-   "hour_baseline": 236,
-   "minute_baseline": 261,
-   "size": 22,
+   "hour_baseline": 237,
+   "minute_baseline": 263,
+   "size": 25,
    "stroke": 0.5,
-   "left_x": 382,
-   "right_x": 411
+   "left_x": 380,
+   "right_x": 413
   },
   "moon": {
    "center": [
@@ -442,24 +442,24 @@
    "size": 32
   },
   "date": {
-   "baseline": 298,
-   "size": 35,
+   "baseline": 301,
+   "size": 38,
    "h_space": 1,
    "gap": 12,
-   "weekday_w": 53,
-   "weekday_x": 114,
-   "split_x": 295,
-   "trip_weekday_x": 85,
-   "trip_split_x": 262
+   "weekday_w": 58,
+   "weekday_x": 105,
+   "split_x": 301,
+   "trip_weekday_x": 68,
+   "trip_split_x": 258
   },
   "trip": {
-   "size": 30,
-   "gap": 10,
+   "size": 33,
+   "gap": 6,
    "icon_w": 26,
-   "weekday_gap": 8,
-   "right": 420,
-   "icon_x": 317,
-   "x": 345
+   "weekday_gap": 6,
+   "right": 424,
+   "icon_x": 313,
+   "x": 341
   },
   "sky_icon": {
    "x": 36,
@@ -470,19 +470,19 @@
    "steps": 12
   },
   "steps": {
-   "x": 162,
-   "baseline": 348,
-   "size": 32
+   "x": 161,
+   "baseline": 349,
+   "size": 35
   },
   "heart": {
    "x": 136,
-   "baseline": 399,
-   "size": 32
+   "baseline": 400,
+   "size": 35
   },
   "altitude": {
    "x": 254,
-   "baseline": 399,
-   "size": 32
+   "baseline": 400,
+   "size": 35
   },
   "night_moon": {
    "center": [
@@ -491,8 +491,8 @@
    ]
   },
   "version": {
-   "baseline": 431,
-   "size": 14
+   "baseline": 432,
+   "size": 17
   },
   "seconds": {
    "outer": 224,

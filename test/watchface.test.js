@@ -606,7 +606,7 @@ for (const variant of VARIANTS) {
     assert.equal(bars.length, 0, 'no 24 h chart since 1.12.0')
     // 1.13.0: one warning pill (tonight -4° in the sample forecast); the humidity shows only without a warning
     assert.ok(lines.includes('! w nocy mróz -4°'), 'frost tonight')
-    const warnPill = sim.widgets.find((w) => w.type === 'W.FILL_RECT' && w.visible && w.opts.radius === 14)
+    const warnPill = sim.widgets.find((w) => w.type === 'W.FILL_RECT' && w.visible && w.opts.radius === 16)
     assert.ok(warnPill && Math.abs(warnPill.opts.x + warnPill.opts.w / 2 - 227) <= 1, 'the pill is centred')
     assert.ok(!lines.includes('wilgotność'), 'humidity hidden while a warning shows')
     assert.deepEqual(sim.launched, [], 'opens no app')
@@ -734,15 +734,15 @@ test('install guides: name the real installer files and the same Zepp steps as t
   assert.match(release, /cp docs\/install\.md docs\/install\.en\.md/, 'the release package ships the install guides')
 })
 
-test('v1.7.5: every value except the time is 32 px (battery 27, alarm 22) and stays in its place', () => {
+test('1.15.0: every value except the time is 35 px (battery 30, alarm 25, date 38) and stays in its place', () => {
   const sim = simulate('color', 'day')
   const L = JSON.parse(readFileSync(join(root, 'tools', 'layout.json'), 'utf8'))
   const size = L.layout
   const one = ['pressure', 'temp', 'uv', 'dusk', 'steps', 'heart', 'altitude'] // no humidity on the face since 1.13.0
-  for (const k of one) assert.equal(size[k].size, 32, `${k} is not 32 px`)
-  assert.equal(size.date.size, 35, 'since 1.10.0 the weekday + date row is 35 px (no sunrise / sunset times)')
-  assert.equal(size.battery.size, 27)
-  assert.equal(size.alarm_time.size, 22)
+  for (const k of one) assert.equal(size[k].size, 35, `${k} is not 35 px`)
+  assert.equal(size.date.size, 38, 'weekday + date')
+  assert.equal(size.battery.size, 30)
+  assert.equal(size.alarm_time.size, 25)
   const byType = (t) => sim.widgets.find((w) => w.type === 'W.TEXT_IMG' && String(w.opts.type) === t)
   const pressure = byType('D.ALTIMETER')
   const heart = byType('D.HEART')
@@ -767,8 +767,10 @@ test('v1.7.5: every value except the time is 32 px (battery 27, alarm 22) and st
   const bt = size.battery
   const top = bt.baseline - img.b.ascent + 2 // top of the digits (the cell has 2 px of padding above)
   const half = Math.sqrt(210 ** 2 - (227 - top) ** 2)
-  assert.ok(bt.icon[0] >= 227 - half, 'battery icon reaches the rim ticks')
-  const daysEnd = bt.days_x + img.bd.tilde_w + 2 * img.bd.tab_w + 44 // bd_unit.png (" dni") is 44 px wide
+  const iconHalf = Math.sqrt(210 ** 2 - (227 - bt.icon[1]) ** 2) // the icon is lower than the digits' top
+  assert.ok(bt.icon[0] >= 227 - iconHalf, 'battery icon reaches the rim ticks')
+  const daysEnd = bt.days_x + img.bd.tilde_w + 2 * img.bd.tab_w +
+    readFileSync(join(root, 'faces', 'color', 'assets', 'trex2', 'bd_unit.png')).readUInt32BE(16) // " dni"
   assert.ok(daysEnd <= 227 + half, '"~25 dni" reaches the rim ticks')
   assert.ok(bt.baseline <= 72, 'battery row runs into the pressure pill')
 })
@@ -841,12 +843,12 @@ test('TEREN: pressure in words, climb, and a warning when the forecast has not c
   assert.equal(t(1014, [1012, ...Array(4).fill(null), 1014]).title, 'ciśnienie 5 h', 'fewer hours of readings')
   assert.equal(t(1014, bars(1012, 1014)).pressure, 'rośnie 2.0 hPa')
   assert.equal(t(1012.4, bars(1012, 1012.4)).pressure, 'stałe 0.4 hPa', 'under 1 hPa = steady')
-  assert.equal(t(null, []).pressure, 'brak odczytu (diag.)')
+  assert.equal(t(null, []).pressure, 'brak odczytu')
   assert.equal(t(null, []).title, 'ciśnienie')
   const climb = { day: 'a', up: 412, down: 380, max: 1245 }
   assert.equal(t(null, [], { climb }).climbLine, 'w górę 412, w dół 380 m')
   assert.equal(t(null, [], { climb }).maxLine, 'dziś najwyżej 1245 m')
-  assert.equal(t(null, []).climbLine, 'przewyższenie: brak danych')
+  assert.equal(t(null, []).climbLine, 'przewyższenie: brak')
   assert.equal(t(null, [], { staleHours: 23 }).stale, '', 'a day without a change can be normal')
   assert.equal(t(null, [], { staleHours: 30 }).stale, 'stara prognoza (30 h)')
   assert.equal(t(null, [], { staleHours: 75 }).stale, 'stara prognoza (3 dni)')
@@ -859,13 +861,16 @@ test('TEREN: pressure in words, climb, and a warning when the forecast has not c
   assert.ok(!a.changed && a.hours === 30)
   assert.ok(c.forecastAge(a.w, c.forecastSig([{ high: 1, low: -5 }], null), 5000).changed)
   assert.equal(c.forecastAge(a.w, c.forecastSig(null, null), 5000).hours, null, 'no forecast: no warning')
-  // the longest lines fit in the watch's system font (~0.57 em per character), at the 1.12.2 sizes:
-  // value 34 px in 360, climb 27 in 380, warning 25 in 390
+  // the longest lines fit in the watch's system font (~0.57 em per character), at the 1.15.0 sizes:
+  // value 37 px in 360, climb 28 in 400, highest 28 in 340, no-data lines, old forecast 28 in 390
   for (const lang of ['pl', 'en']) {
     const s = c.langTexts(lang)
-    for (const line of [s.steady('0.9'), s.rising('10.4'), s.falling('10.4')]) assert.ok(line.length * 34 * 0.57 <= 360, line)
-    assert.ok(s.climb(1250, 980).length * 27 * 0.57 <= 380, s.climb(1250, 980))
-    assert.ok(s.stale('47 h').length * 25 * 0.57 <= 390, s.stale('47 h'))
+    for (const line of [s.steady('0.9'), s.rising('10.4'), s.falling('10.4')]) assert.ok(line.length * 37 * 0.57 <= 360, line)
+    for (const line of [s.noReading, s.collecting]) assert.ok(line.length * 37 * 0.57 <= 360, line)
+    assert.ok(s.max(2499).length * 28 * 0.57 <= 340, s.max(2499))
+    assert.ok(s.lightNone.length * 40 * 0.57 <= 310 && s.needSun.length * 28 * 0.57 <= 436, s.needSun)
+    assert.ok(s.climb(1250, 980).length * 28 * 0.57 <= 400, s.climb(1250, 980))
+    assert.ok(s.stale('47 h').length * 28 * 0.57 <= 390, s.stale('47 h'))
   }
 })
 
@@ -1023,7 +1028,7 @@ test('NIEBO: sun direction, solar noon, moon light and darkness; climb of the da
   assert.equal(low(3), 'wysokość 3° · < 1 pięść')
   assert.equal(low(31), 'wysokość 31° · 3 pięści')
   // the longest lines fit the 24 px row (400 px wide since 1.10.2) in the watch's wider system font (~0.57 em per character)
-  for (const line of [low(45), 'height 45° · < 1 fist', 'Gwiazda Polarna 71° nad N']) assert.ok(line.length * 27 * 0.57 <= 420, line)
+  for (const line of [low(45), 'height 45° · < 1 fist', 'Gwiazda Polarna 71° nad N']) assert.ok(line.length * 30 * 0.57 <= 440, line)
 })
 
 test('flashlight SOS: flashes · · · — — — · · · with Morse timing, a tap stops it and restores brightness', () => {
@@ -1138,7 +1143,7 @@ test('language: Polish watch -> Polish texts, any other language -> English text
   tap(en, 20, 200)
   assert.ok(texts(pl).includes('wracaj teraz') && texts(pl).includes('ciśnienie'))
   assert.ok(texts(en).includes('go back now') && texts(en).includes('pressure'), texts(en).join(' | '))
-  assert.ok(texts(en).includes('light till 16:14'))
+  assert.ok(texts(en).includes('dusk at 16:14'))
   assert.ok(!texts(en).some((t) => /[ąćęłńóśźż]/i.test(t)), 'no Polish letters in English')
   tap(en, 227, 100) // closes TEREN
   tap(en, 40, 250) // NIEBO: the sun under the moon
@@ -1215,7 +1220,9 @@ test('1.10.1: trip on -> the date moves left and a stopwatch + time since the st
   assert.ok(L.date.trip_weekday_x < L.date.weekday_x)
   assert.equal(vis.filter((w) => w.opts.dot_image === 'dt_slash.png').length, 2, 'one date')
   assert.ok(L.trip.right <= 424, `"9h59" ends at ${L.trip.right}, inside the rim ticks`)
-  assert.ok(L.date.trip_weekday_x >= L.sky_icon.x + L.sky_icon.w, 'the row starts right of the sun icon under the moon')
+  // since 1.15.0 the bigger row starts under the sun icon (its last drawn line is 25 px below its top), not right of it
+  const cap = JSON.parse(readFileSync(join(root, 'tools', 'layout.json'), 'utf8')).images.dt.ascent
+  assert.ok(L.date.baseline - cap >= L.sky_icon.y + 25, 'the row stays below the sun icon')
   // after a wake in the same mode the moved row stays (no needless redraws, but nothing comes back by mistake)
   const delegate = sim.widgets.find((w) => w.type === 'W.WIDGET_DELEGATE').opts
   delegate.pause_call()
@@ -1287,4 +1294,13 @@ test('the project site shows the same version as package.json', () => {
   const config = readFileSync(join(root, 'docs', '_config.yml'), 'utf8')
   const { version } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
   assert.equal(config.match(/^version: (\S+)$/m)?.[1], version)
+})
+
+test('1.15.0: "noc -12°" and "14h51" do not touch in a frosty winter night', () => {
+  const { layout, images } = JSON.parse(readFileSync(join(root, 'tools', 'layout.json'), 'utf8'))
+  const width = (f) => readFileSync(join(root, 'faces', 'color', 'assets', 'trex2', 'night', f)).readUInt32BE(16)
+  const icon = layout.dusk.icon[0] - 11
+  assert.ok(layout.night_low.pl.x + 2 * images.t.tab_w + width('t_unit.png') <= icon + 3, '"-12°" reaches the sun icon')
+  const end = layout.dusk.x + 4 * images.k.tab_w + width('k_h.png')
+  assert.ok((end - 227) ** 2 + (layout.dusk.baseline - images.k.ascent - 227) ** 2 < 210 ** 2, '"14h51" reaches the rim ticks')
 })
