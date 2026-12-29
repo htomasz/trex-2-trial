@@ -1245,7 +1245,7 @@ WatchFace({
     const d = L.date
     const nightDateText = (x, align, w) => add(night, hmUI.createWidget(hmUI.widget.TEXT_IMG, {
       x,
-      y: topOf(d, 'dtn'),
+      y: topOf(L.night_date, 'dtn'),
       w,
       h: IMG.dtn.cell_h + 4,
       font_array: digits('dtn'),
@@ -1256,7 +1256,7 @@ WatchFace({
       show_level: NORMAL
     }))
     const nightDate = [nightDateText(d.split_x - 160, hmUI.align.RIGHT, 160), nightDateText(d.split_x, hmUI.align.LEFT, 120)]
-    const nightWeekday = add(night, hmUI.createWidget(hmUI.widget.IMG, { x: d.weekday_x, y: topOf(d, 'dtn'), src: 'wdn_0.png', show_level: NORMAL }))
+    const nightWeekday = add(night, hmUI.createWidget(hmUI.widget.IMG, { x: d.weekday_x, y: topOf(L.night_date, 'dtn'), src: 'wdn_0.png', show_level: NORMAL }))
 
     // since 1.18.0: the battery above the clock, a picture of a battery and the percentage in large digits
     const nb = L.night_battery

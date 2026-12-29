@@ -53,7 +53,7 @@ Installing and updating: [step-by-step installation guide](install.en.md).
 | 12 | Steps | Steps today, in thousands: `8.3K` is 8300 steps, `0.1K` is 100, `1K` is 1000. Below 100 the exact number. Always rounded down, so it never shows more than you walked. The app behind the tap has the full number. |
 | 13 | Heart rate | Last heart-rate reading (beats per minute). No "bpm" label: the heart icon says what it is. |
 | 14 | Altitude | Altitude in metres (no "m" label: the mountain icon says what it is), as the watch calculates it from air pressure. Without calibration it can be wrong, even below zero: see [Troubleshooting](#troubleshooting). Below -30 m a **circled `?`** appears on the mountain icon: the altitude is not calibrated. |
-| 15 | Version | A small version mark at the bottom centre, e.g. `v1.18.0`. Shows for 10 s after a wake, then hides. |
+| 15 | Version | A small version mark at the bottom centre, e.g. `v1.18.1`. Shows for 10 s after a wake, then hides. |
 | 16 | Compass | Compass icon in the middle of the steps pill. Tap it to open the watch's Compass app. |
 | 17 | Sun on an arc | Under the moon, mirrored to it. An arc over a horizon line with the sun dot: low on the left in the morning, at the top at noon, low on the right before sunset (how much of the day has gone). After sunset a star (Polaris). Without weather data only the arc. A tap opens the [NIEBO page](#niebo-page). |
 | 18 | House | At the right end of the steps pill. Opens the [BASE page](#base-page): the way back to your camp or car and a countdown to be back before dark. |

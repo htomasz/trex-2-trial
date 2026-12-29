@@ -52,7 +52,7 @@ Instalacja i aktualizacja: [instrukcja instalacji krok po kroku](install.md).
 | 12 | Kroki | Kroki dzisiaj, w tysiącach: `8.3K` to 8300 kroków, `0.1K` to 100, `1K` to 1000. Poniżej 100 kroków dokładna liczba. Zawsze zaokrąglone w dół, więc nigdy nie pokazuje więcej, niż przeszedłeś. Pełną liczbę pokazuje aplikacja po dotknięciu. |
 | 13 | Tętno | Ostatni pomiar tętna (uderzeń na minutę). Bez napisu „bpm”, ikona serca mówi, co to jest. |
 | 14 | Wysokość | Wysokość n.p.m. w metrach (bez litery „m”, ikona góry mówi, co to jest), tak jak liczy ją zegarek z ciśnienia. Bez kalibracji może być zła, nawet ujemna: zobacz [Rozwiązywanie problemów](#rozwiązywanie-problemów). Poniżej -30 m na ikonie góry pojawia się **`?` w kółku**: wysokość nie jest skalibrowana. |
-| 15 | Wersja | Mały numer wersji na dole na środku, np. `v1.18.0`. Widać go 10 s po wybudzeniu, potem znika. |
+| 15 | Wersja | Mały numer wersji na dole na środku, np. `v1.18.1`. Widać go 10 s po wybudzeniu, potem znika. |
 | 16 | Kompas | Ikona kompasu na środku pigułki kroków. Dotknięcie otwiera systemową aplikację Kompas. |
 | 17 | Słońce na łuku | Pod księżycem, symetrycznie do niego. Łuk nad linią horyzontu, a na nim kropka słońca: rano nisko z lewej, w południe na szczycie, przed zachodem nisko z prawej (ile dnia minęło). Po zachodzie gwiazdka (Gwiazda Polarna). Bez danych pogodowych sam łuk. Dotknięcie otwiera [stronę NIEBO](#strona-niebo). |
 | 18 | Domek | Na prawym końcu pigułki kroków. Otwiera [stronę BAZA](#strona-baza): droga powrotna do obozu lub auta i odliczanie, żeby wrócić przed zmrokiem. |

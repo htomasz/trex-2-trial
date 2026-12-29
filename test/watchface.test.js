@@ -1517,6 +1517,14 @@ test('clock-only night screen: the battery percentage with its picture above the
     const [icon, pct] = shown().map((w) => w.opts)
     const clock = sim.widgets.find((w) => w.visible && w.type === 'W.IMG_TIME').opts
     assert.ok(pct.y + pct.h <= clock.hour_startY, 'above the time')
+    const png = (f) => readFileSync(join(root, 'faces', variant, 'assets', 'trex2', f)).readUInt32BE(20)
+    const layout = JSON.parse(readFileSync(join(root, 'tools', 'layout.json'), 'utf8')) // capitals: baseline - ascent .. baseline
+    const top = (b, set) => b.baseline - layout.images[set].ascent
+    const [battery, time, date] = [layout.layout.night_battery, layout.layout.time, layout.layout.night_date]
+    assert.ok(Math.abs((top(time, 'nh') - battery.baseline) - (top(date, 'dtn') - time.baseline)) <= 6, 'the time is in the middle')
+    for (const w of sim.widgets.filter((v) => v.visible && /^(wdn_|dtn_slash)/.test(v.opts.src || v.opts.dot_image || ''))) {
+      assert.ok(w.opts.y >= time.baseline && w.opts.y + png(w.opts.src || 'dtn_0.png') < 370, 'the date is between the time and DO BAZY')
+    }
     assert.ok(icon.x + 41 <= pct.x && pct.font_array[0] === 'dtn_0.png', 'the digits of the date')
     for (const f of [...icon.image_array, pct.unit_en]) assert.ok(existsSync(join(root, 'faces', variant, 'assets', 'trex2', f)), f)
     sim.widgets.filter((w) => w.type === 'W.BUTTON' && w.visible && w.opts.w === 454).at(-1).opts.click_func()

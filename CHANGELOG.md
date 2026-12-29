@@ -6,6 +6,12 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.18.1] - 2026-12-30
+
+### Changed
+- Night screen: the date is lower, as far from the time as the battery above it. The small moon under the date is gone: it was
+  only a decoration (the real moon phase is on the full face).
+
 ## [1.18.0] - 2026-12-30
 
 A visible way back from every screen. Install both the face and Trail Pozycja again (installer: 1 or 2, then 3).
@@ -788,7 +794,8 @@ Survival review: what does not help in the field goes, what helps comes in.
 - One-click installers for Windows, macOS and Linux.
 - Asset generator, simulator-based tests, preview renderer and CI.
 
-[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.18.0...HEAD
+[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.18.1...HEAD
+[1.18.1]: https://github.com/htomasz/trex-2-trial/compare/v1.18.0...v1.18.1
 [1.18.0]: https://github.com/htomasz/trex-2-trial/compare/v1.17.1...v1.18.0
 [1.17.1]: https://github.com/htomasz/trex-2-trial/compare/v1.17.0...v1.17.1
 [1.17.0]: https://github.com/htomasz/trex-2-trial/compare/v1.16.0...v1.17.0

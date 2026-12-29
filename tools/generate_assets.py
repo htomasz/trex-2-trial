@@ -73,6 +73,7 @@ L = {
     # widest that stays inside the rim ticks) and the next alarm (25 px)
     # clock-only night screen: battery icon + percentage above the time, digits as large as the date (set "dtn")
     "night_battery": {"baseline": 150, "icon_w": 41, "icon_h": 20, "gap": 10},
+    "night_date": {"baseline": 327},  # as far below the time as the battery is above it
     "battery": {"baseline": 72, "size": 30, "gap": 8},
     # top pill 81..373 split at x 227: since 1.13.0 (v82) arrow + pressure (no "hPa") centred in the left half,
     # weather icon + temperature centred in the right half
@@ -100,7 +101,6 @@ L = {
     "steps": {"center_x": 153, "baseline": 349, "size": 35, "icon_w": 24, "icon_y": 314, "gap": 4},
     "heart": {"x": 136, "baseline": 400, "size": 35},
     "altitude": {"x": 254, "baseline": 400, "size": 35},
-    "night_moon": {"center": [227, 350]},
     # version "v1.13.0" centred at the bottom, shown for a few seconds after a wake (src/watchface: VERSION_SHOW_S)
     "version": {"baseline": 432, "size": 17},
     "seconds": {"outer": 224, "minor": 9, "major": 14, "grow": 1.25, "box": 26},
@@ -472,8 +472,6 @@ def background_full() -> str:
 def background_night() -> str:
     o = [f'<rect width="{W}" height="{W}" fill="#000"/>',
          f'<circle cx="227" cy="210" r="4.5" fill="{NIGHT_DOT}"/><circle cx="227" cy="244" r="4.5" fill="{NIGHT_DOT}"/>']
-    x, y = L["night_moon"]["center"]
-    o.append(ic_moon_crescent(x, y, 0.8, NIGHT_DOT))
     return "".join(o)
 
 

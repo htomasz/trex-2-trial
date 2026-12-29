@@ -94,9 +94,9 @@
    "tab_w": 21
   },
   "version": {
-   "text": "v1.18.0",
+   "text": "v1.18.1",
    "ascent": 14,
-   "x": 204
+   "x": 206
   }
  },
  "seconds": [
@@ -360,6 +360,9 @@
    ],
    "text_x": 208
   },
+  "night_date": {
+   "baseline": 327
+  },
   "battery": {
    "baseline": 72,
    "size": 30,
@@ -499,12 +502,6 @@
    "x": 254,
    "baseline": 400,
    "size": 35
-  },
-  "night_moon": {
-   "center": [
-    227,
-    350
-   ]
   },
   "version": {
    "baseline": 432,
