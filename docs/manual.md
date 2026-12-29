@@ -22,6 +22,7 @@ Instalacja i aktualizacja: [instrukcja instalacji krok po kroku](install.md).
 - [Bateria: jak tarcza oszczędza prąd](#bateria-jak-tarcza-oszczędza-prąd)
 - [Ustawienia](#ustawienia)
 - [Najczęstsze pytania](#najczęstsze-pytania)
+- [Strona BAZA: powrót przed zmrokiem](#strona-baza)
 - [Strona TEREN](#strona-teren)
 - [Strona NIEBO](#strona-niebo)
 - [Pozycja GPS (Trail Pozycja)](#pozycja-gps-trail-pozycja)
@@ -41,18 +42,19 @@ Instalacja i aktualizacja: [instrukcja instalacji krok po kroku](install.md).
 | 3 | Ciśnienie | Ciśnienie w hPa (bez napisu „hPa” od 1.13.0) i **strzałka trendu** z ostatnich 3 godzin. |
 | 4 | Pogoda | Ikona pogody i temperatura. |
 | 5 | UV / noc | W dzień indeks UV (0–11+). Po zmierzchu cywilnym zamiast UV: **ikona księżyca, słowo `noc` i najniższa temperatura tej nocy** (`noc -4°`, żeby nie pomylić jej z temperaturą teraz), a gdy spadnie do 0° lub niżej, **płatek śniegu** (przymrozek: woda zamarznie, ubierz się cieplej). Bierze najniższą temperaturę z prognozy dobowej (po zmierzchu z jutrzejszej), więc to przybliżenie. |
-| 6 | Do zmierzchu / do świtu | W dzień czas do zmierzchu cywilnego (`2h57`, słońce pod horyzontem), w nocy czas do świtu cywilnego (`14h02` z ikoną wschodzącego słońca). W trakcie wyprawy (flaga na stronie TEREN): flaga i czas do zawrócenia. |
+| 6 | Do zmierzchu / do świtu | W dzień czas do zmierzchu cywilnego (`2h57`, słońce pod horyzontem), w nocy czas do świtu cywilnego (`14h02` z ikoną wschodzącego słońca). Po dotknięciu **WYCHODZĘ** na [stronie BAZA](#strona-baza): flaga i czas do zawrócenia. |
 | 7 | Faza księżyca | Aktualna faza księżyca z zegarka (30 obrazków, zmienia się sama co dzień). Dotknięcie otwiera [stronę TEREN](#strona-teren). [Jak wygląda](#faza-księżyca). |
 | 8 | Godziny | Duże, pogrubione cyfry. |
 | 9 | Minuty | Duże, pogrubione cyfry. |
 | 10 | Alarm | Ikona budzika, gdy alarm jest włączony, a pod nią godzina najbliższego alarmu (godzina nad minutami). |
 | 11 | Dzień tygodnia i data | Np. `PN 05/12/26` (`PN WT SR CZ PI SO NE`; na zegarku po angielsku `MO`…`SU`). Od 1.10.0 w miejscu godzin wschodu i zachodu słońca: odliczanie (nr 6) mówi, ile zostało światła, a godziny wschodu i zachodu pokazuje aplikacja Słońce i księżyc (dotknij odliczania). W trakcie wyprawy data przesuwa się w lewo, a za nią jest stoper i czas od startu (`⏱1h57`). |
-| 12 | Kroki | Kroki dzisiaj. |
+| 12 | Kroki | Kroki dzisiaj, w tysiącach: `8.3K` to 8300 kroków, `0.1K` to 100, `1K` to 1000. Poniżej 100 kroków dokładna liczba. Zawsze zaokrąglone w dół, więc nigdy nie pokazuje więcej, niż przeszedłeś. Pełną liczbę pokazuje aplikacja po dotknięciu. |
 | 13 | Tętno | Ostatni pomiar tętna (uderzeń na minutę). Bez napisu „bpm”, ikona serca mówi, co to jest. |
 | 14 | Wysokość | Wysokość n.p.m. w metrach (bez litery „m”, ikona góry mówi, co to jest), tak jak liczy ją zegarek z ciśnienia. Bez kalibracji może być zła, nawet ujemna: zobacz [Rozwiązywanie problemów](#rozwiązywanie-problemów). Poniżej -30 m na ikonie góry pojawia się **`?` w kółku**: wysokość nie jest skalibrowana. |
-| 15 | Wersja | Mały numer wersji na dole na środku, np. `v1.15.0`. Widać go 10 s po wybudzeniu, potem znika. |
-| 16 | Kompas | Ikona kompasu na prawym końcu pigułki kroków. Dotknięcie otwiera systemową aplikację Kompas. |
+| 15 | Wersja | Mały numer wersji na dole na środku, np. `v1.16.0`. Widać go 10 s po wybudzeniu, potem znika. |
+| 16 | Kompas | Ikona kompasu na środku pigułki kroków. Dotknięcie otwiera systemową aplikację Kompas. |
 | 17 | Słońce na łuku | Pod księżycem, symetrycznie do niego. Łuk nad linią horyzontu, a na nim kropka słońca: rano nisko z lewej, w południe na szczycie, przed zachodem nisko z prawej (ile dnia minęło). Po zachodzie gwiazdka (Gwiazda Polarna). Bez danych pogodowych sam łuk. Dotknięcie otwiera [stronę NIEBO](#strona-niebo). |
+| 18 | Domek | Na prawym końcu pigułki kroków. Otwiera [stronę BAZA](#strona-baza): droga powrotna do obozu lub auta i odliczanie, żeby wrócić przed zmrokiem. |
 
 Na brzegu jest tylko litera **N**: oznacza górę tarczy. Od 1.13.0 nie ma liter E, S, W, bo wyglądały jak kompas, a tarcza nie wie, gdzie jest północ.
 Tarcza sama nie mierzy kierunku, bo ciągły pomiar magnetometrem zjada baterię. Gdy potrzebujesz kompasu,
@@ -80,17 +82,18 @@ sierpem (albo bez niego): to poprawne, nie błąd. Ile księżyca świeci w proc
 | godziny | Alarm | 132 × 84 |
 | minuty | Odliczanie (timer) | 152 × 84 |
 | cały wiersz z dniem tygodnia i datą | Kalendarz | 342 × 48 |
-| kroki (pigułka bez ikony kompasu) | Aktywność dzisiaj | 226 × 54 |
-| ikona kompasu (prawy koniec pigułki kroków) | Kompas | 104 × 54 |
+| kroki (lewa część pigułki) | Aktywność dzisiaj | 160 × 54 |
+| ikona kompasu (środek pigułki) | Kompas | 75 × 54 |
+| domek (prawy koniec pigułki) | Strona BAZA: powrót do obozu lub auta | 95 × 54 |
 | tętno | Tętno | 141 × 62 |
 | wysokość | Barometr / wysokościomierz | 141 × 62 |
-| fazę księżyca | Strona TEREN, a z niej start wyprawy, NIEBO, latarka i diagnostyka (dotknij poza przyciskami, by zamknąć) | 72 × 44 |
+| fazę księżyca | Strona TEREN, a z niej pozycja GPS, latarka i diagnostyka (dotknij poza przyciskami, by zamknąć) | 72 × 44 |
 | słońce na łuku pod księżycem | Strona NIEBO (dotknij, by zamknąć) | 72 × 68 |
 
 Tarcza ma 454 × 454 px. Strefy się nie nakładają, a między sąsiednimi wierszami są najwyżej 2 px przerwy, więc dotyk
 między wierszami prawie zawsze coś otwiera. Testy pilnują przy każdej zmianie, że strefy się nie nakładają i że ta tabela zgadza się z kodem.
 
-Strefy na dole (kroki, kompas, tętno, wysokość) są duże i sięgają prawie do brzegu tarczy,
+Strefy na dole (kroki, kompas, domek, tętno, wysokość) są duże i sięgają prawie do brzegu tarczy,
 żeby łatwo było w nie trafić w rękawicach. Cienkie wiersze tekstu też mają wysokie strefy (co najmniej 48 px):
 UV (pod lewą połową pigułki) to jedna strefa, czas do zmierzchu (pod prawą połową, otwiera Słońce, z godzinami wschodu i zachodu) druga, a cały wiersz z dniem tygodnia i datą trzecia. Ikona alarmu tylko informuje, nie reaguje na dotyk.
 
@@ -104,9 +107,10 @@ Od wersji 1.10.0 noc liczy się od słońca, a nie od zegara. Tarcza jest wtedy 
 
 - **Od zmierzchu cywilnego do 22:00**: cała tarcza w bursztynie, ze wszystkimi danymi i strefami dotyku.
   Wieczorem w obozie widzisz wszystko, a oczy przyzwyczajają się do ciemności.
-- **Od 22:00 do świtu cywilnego**: po wybudzeniu widać tylko godzinę i datę.
-  **Jedno dotknięcie** ekranu pokazuje całą tarczę w tym samym kolorze. Strefy dotyku działają normalnie.
-  Gdy ekran zgaśnie, przy następnym wybudzeniu znowu jest sam czas i data.
+- **Od 22:00 do świtu cywilnego**: po wybudzeniu widać tylko godzinę, datę i przycisk **DO BAZY**.
+  Przycisk od razu pokazuje, w którą stronę iść do bazy ([jak ją zapisać](#strona-baza)).
+  **Jedno dotknięcie** ekranu nad przyciskiem pokazuje całą tarczę w tym samym kolorze. Strefy dotyku działają normalnie.
+  Gdy ekran zgaśnie, przy następnym wybudzeniu znowu jest sam czas, data i przycisk.
 - Wszystkie mniejsze napisy w bursztynie są lekko pogrubione, żeby wyglądały tak jasno jak godzina.
 - O świcie cywilnym wracają normalne kolory.
 - Gdy zegarek nie ma danych pogodowych (brak godzin wschodu i zachodu), działa stary tryb: bursztyn od 22:00 do 6:00.
@@ -258,15 +262,103 @@ Nie bez zmian: układ jest dopasowany do okrągłego ekranu 454×454 T-Rex 2.
 **Dlaczego data jest w formacie 05/12/26?**
 Przy dużych cyfrach pełna data nie mieści się między godzinami wschodu i zachodu słońca.
 
+## Strona BAZA
+
+Baza to miejsce, do którego chcesz wrócić: obóz, namiot, auto na parkingu, schronisko. Zapisujesz ją **raz**, a potem
+zegarek w każdej chwili powie, w którą stronę do niej iść.
+
+**Dotknij domku** na prawym końcu pigułki kroków. Zobaczysz trzy duże przyciski:
+
+| Przed wyjściem | W drodze | Noc |
+| :-: | :-: | :-: |
+| <img src="images/base.png" width="240" alt="Strona BAZA: ciemno za 2h57, przyciski DO BAZY, WYCHODZĘ, ZAPISZ BAZĘ TU"> | <img src="images/base-trip.png" width="240" alt="Strona BAZA w drodze: wracaj za 0h30, przyciski DO BAZY, JUŻ W BAZIE, ZAPISZ BAZĘ TU"> | <img src="images/base-night.png" width="240" alt="Strona BAZA nocą, bursztynowa: świt za"> |
+
+| Przycisk | Kiedy go dotknąć | Co się stanie |
+| --- | --- | --- |
+| **ZAPISZ BAZĘ TU** | raz, spokojnie, gdy stoisz w obozie albo przy aucie | zegarek łapie GPS i zapamiętuje to miejsce na stałe, także na kolejne dni |
+| **WYCHODZĘ** | gdy ruszasz w teren | zaczyna się odliczanie: tarcza powie, kiedy zawrócić, żeby wrócić przed zmrokiem. Działa od razu, nie czeka na GPS |
+| **DO BAZY** | gdy chcesz wracać albo nie wiesz, gdzie jest obóz | zegarek łapie GPS i pokazuje kierunek, odległość i czas |
+| **JUŻ W BAZIE** | gdy wrócisz (zastępuje WYCHODZĘ) | odliczanie się kończy, zapisana baza zostaje |
+
+**Przykład.** W piątek rozbijasz namiot: domek, **ZAPISZ BAZĘ TU**. W sobotę idziesz na grzyby: domek, **WYCHODZĘ**.
+Tarcza odlicza i w porę powie WRACAJ TERAZ. Zgubiłeś kierunek? Domek, **DO BAZY**. W obozie: domek, **JUŻ W BAZIE**.
+W niedzielę baza dalej jest zapisana.
+
+Przyciski **DO BAZY** i **ZAPISZ BAZĘ TU** potrzebują dodatku **Trail Pozycja** (tarcza sama nie może czytać GPS-u).
+Jeśli po dotknięciu nic się nie otwiera albo widać `brak Trail Pozycja`, zainstaluj go:
+[instalacja, wybierz 3](install.md#4-wybierz-wersję-i-zaloguj-się). **WYCHODZĘ** działa bez dodatku.
+
+Dotknięcie poza przyciskami zamyka stronę. Zamyka się też sama, gdy ekran zgaśnie.
+
+### Zapisz bazę
+
+<p align="center"><img src="images/position-save.png" width="880" alt="Zapis bazy: szukam GPS, zostań tu chwilę; BAZA ZAPISANA; MASZ JUŻ BAZĘ, zastąpić ją, przyciski ZASTĄP i ZOSTAW; BRAK GPS, baza nie zapisana"></p>
+
+1. Stań na otwartym terenie w miejscu, do którego chcesz wracać. Domek, **ZAPISZ BAZĘ TU**.
+2. Poczekaj, aż `szukam GPS` zmieni się w `BAZA ZAPISANA`. Zegarek zapisuje tylko potwierdzoną pozycję.
+3. Baza jest jedna i zostaje, dopóki nie zapiszesz nowej. Gdy stara jest w innym miejscu, zegarek najpierw zapyta:
+   **ZASTĄP** albo **ZOSTAW**. Przypadkowe dotknięcie jej nie skasuje.
+4. `BRAK GPS`: przez 3 minuty nie było sygnału i nic się nie zapisało (stara baza zostaje). Wyjdź spod drzew
+   i dotknij ekranu, żeby spróbować jeszcze raz.
+
+### Wychodzę: żeby wrócić przed zmrokiem
+
+Po dotknięciu **WYCHODZĘ** zegarek dzieli czas do zmierzchu na pół: połowa na drogę tam, połowa na powrót.
+
+- Na stronie BAZA widać `wracaj za 1h28`. Przed wyjściem było tam `ciemno za 2h57` (w nocy `świt za …`).
+- Gdy czas minie, napis zmienia się na `wracaj teraz`.
+- Po zmierzchu widać `liczę tylko za dnia`: w nocy nie ma do czego odliczać.
+
+**Na tarczy głównej** widać to bez otwierania strony:
+
+| Przed zawróceniem | Po czasie zawracania |
+| :-: | :-: |
+| <img src="images/trip.png" width="220" alt="Flaga i 0h30 w rzędzie UV"> | <img src="images/trip-back.png" width="220" alt="WRACAJ TERAZ zamiast ciśnienia i pogody"> |
+| w rzędzie UV flaga i czas do zawrócenia (`0h30`) zamiast czasu do zmierzchu, a data przesuwa się w lewo i za nią stoi **stoper i czas od wyjścia** (`⏱2h15`) | pigułka ciśnienia i pogody zmienia się na pełne, jasne **WRACAJ TERAZ**; w rzędzie UV znów czas do zmierzchu (ile światła zostało na powrót) |
+
+Gdy tarcza pierwszy raz pokaże WRACAJ TERAZ, zegarek **zaczyna wibrować i wibruje, dopóki go nie uciszysz**
+(tylko raz na wyprawę, tak jak budzik). **Jak wyłączyć wibrację: przytrzymaj palec na tarczy.** Potem wróć do Trail.
+Tarcza zegarka nie działa w tle, więc wibracja przychodzi przy pierwszym spojrzeniu na zegarek po czasie zawracania,
+a nie dokładnie o tej godzinie.
+
+Odliczanie zakłada, że powrót trwa tyle co droga tam. Po zejściu w dół, z ciężkim plecakiem albo zimą zawróć wcześniej.
+Zapomniałeś dotknąć **JUŻ W BAZIE**? O północy odliczanie kończy się samo.
+
+### Do bazy: w którą stronę iść
+
+<p align="center"><img src="images/position-base.png" width="880" alt="DO BAZY: 226°, południowy zachód, 2.2 km, wracaj za 0h30; WRACAJ TERAZ, 1h10 do zmierzchu; 4.2 km, ! NIE ZDĄŻYSZ; w nocy na bursztynowo, 7h50 do świtu"></p>
+
+Domek, **DO BAZY**. W nocy jeszcze szybciej: przycisk **DO BAZY** jest od razu pod godziną i datą.
+
+| Co widać | Co znaczy |
+| --- | --- |
+| `226°` | **Azymut**: kierunek do bazy w stopniach. 0° to północ, 90° wschód, 180° południe, 270° zachód. |
+| `południowy zachód` | To samo słowami. |
+| `2.2 km, zmierzono 14:15` | Odległość w linii prostej i godzina pomiaru. Po kilku minutach marszu **dotknij ekranu**, żeby zmierzyć od nowa. |
+| `wracaj za` | Ile zostało do zawrócenia (gdy dotknąłeś WYCHODZĘ). |
+| `WRACAJ TERAZ` | Pora zawracać; pod spodem, ile zostało do zmierzchu. |
+| `! NIE ZDĄŻYSZ` | Droga do bazy zajmie dłużej, niż zostało światła. Pokazuje się też bez dotknięcia WYCHODZĘ. Przygotuj latarkę. |
+| `do świtu` | Po zmierzchu: ile zostało do rana (do północy, gdy dotknąłeś WYCHODZĘ). |
+| `jesteś przy bazie` | Jesteś bliżej niż 30 m: tak blisko GPS nie umie wskazać kierunku. |
+
+**Jak iść w tym kierunku.** Dotknij ikony kompasu na tarczy i obracaj się, aż kompas pokaże tę samą liczbę. Idź przed
+siebie, omijaj przeszkody i co kilka minut mierz od nowa. Bez kompasu: strona [NIEBO](#strona-niebo) pokazuje kierunek
+cienia. To linia prosta, a nie trasa: zegarek nie zna rzek, urwisk ani ścieżek.
+
+Szczegóły: stopnie są od północy geograficznej. W Polsce kompas magnetyczny pokazuje północ około 5–7° na wschód od niej;
+na kilku kilometrach to kilkaset metrów różnicy, więc przy kompasie igłowym odejmij tę różnicę od azymutu. Czas dojścia do
+ostrzeżenia to odległość razy 1,3 (ścieżki kręcą) w tempie 4 km/h; pod górę będzie dłużej. Zmierzch (cywilny: słońce 6°
+pod horyzontem) zegarek liczy z Twojej pozycji.
+
 ## Strona TEREN
 
 | Kolor | Noc |
 | :-: | :-: |
-| <img src="images/terrain.png" width="280" alt="Strona TEREN: ciśnienie 24 h, spada 3.4 hPa, przewyższenie dnia, jasno do, zawracaj o, pogoda na 3 dni, okrągłe przyciski"> | <img src="images/terrain-night.png" width="280" alt="Strona TEREN nocą, bursztynowa"> |
+| <img src="images/terrain.png" width="280" alt="Strona TEREN: ciśnienie 24 h, spada 3.4 hPa, przewyższenie dnia, jasno do, zmierzch za, pogoda na 3 dni, okrągłe przyciski"> | <img src="images/terrain-night.png" width="280" alt="Strona TEREN nocą, bursztynowa"> |
 
 **Dotknij fazy księżyca** (z lewej strony godziny). Dotknięcie w dowolnym miejscu poza przyciskami zamyka stronę;
 zamyka się też sama, gdy ekran zgaśnie. Póki strona jest otwarta, ekran nie gaśnie (najwyżej przez minutę, żeby
-oszczędzać baterię); po powrocie do tarczy wraca zwykły czas wygaszania z ustawień zegarka. Tak samo strona NIEBO.
+oszczędzać baterię); po powrocie do tarczy wraca zwykły czas wygaszania z ustawień zegarka. Tak samo strony NIEBO i BAZA.
 
 | Wiersz | Co znaczy |
 | --- | --- |
@@ -274,8 +366,7 @@ oszczędzać baterię); po powrocie do tarczy wraca zwykły czas wygaszania z us
 | `w górę 412, w dół 380 m` | Przewyższenie dnia z wysokości barometrycznej (liczone przy włączonym ekranie, zmiany od 5 m). Zmiana pogody też zmienia wysokość barometryczną (około 8 m na 1 hPa), więc to szacunek. Gdy siedzisz w miejscu, zostaje 0 m. Do 1.11.0 było na stronie NIEBO. |
 | `dziś najwyżej 1245 m` | Najwyższa wysokość dzisiaj, tak jak podaje ją zegarek (ujemna = wysokość nieskalibrowana, patrz Rozwiązywanie problemów). |
 | `jasno do 16:14` | Godzina zmierzchu cywilnego; w nocy `jasno od 07:02` (świt cywilny). |
-| `zmierzch za 2h57` | Ile światła zostało. Po dotknięciu flagi zamiast tego: |
-| `zawracaj o 13:47` | Kiedy zawrócić, żeby wrócić przed zmierzchem cywilnym: połowa czasu od startu do zmierzchu to droga tam, druga połowa to powrót. Pod spodem godzina startu i ile zostało. Po tej godzinie: `wracaj teraz`. Zakłada, że powrót trwa tyle co droga tam; przy podejściu pod górę zawróć wcześniej. |
+| `zmierzch za 2h57` | Ile światła zostało; w nocy `świt za …`. Kiedy zawrócić, podpowiada [strona BAZA](#strona-baza). |
 | `sb nd pn`, `1°/-4°` | Prognoza na dziś i 2 kolejne dni: najwyższa / najniższa temperatura. |
 | `! zimno i mokro` | Ostrzeżenie (żółta pigułka z `!`): w prognozie na dziś deszcz, deszcz ze śniegiem albo mokry śnieg, a najwyżej 10°. To najczęstsza droga do wychłodzenia. Tarcza nie umie odczytać obecnej temperatury ani wilgotności jako liczb (to tylko systemowe obrazki), dlatego bierze prognozę dobową. |
 | `! w nocy mróz -6°` | Najniższa temperatura tej nocy z prognozy wynosi 0° lub mniej (przed zmierzchem dzisiejsza, po zmierzchu jutrzejsza). |
@@ -290,42 +381,11 @@ Przyciski (same ikony, bez napisów, żeby nic się nie przewijało):
 
 | Ikona | Co robi |
 | --- | --- |
-| flaga (z lewej) | Pusta flaga w cienkim kółku = wyprawa wyłączona. Pełne jasne koło z czarną flagą = wyprawa trwa. **Start wyprawy**: zapisuje godzinę wyjścia i pokazuje `zawracaj o …`. Po zmierzchu pokazuje `po zmierzchu` (zawracanie liczy się tylko w dzień). Drugie dotknięcie kończy wyprawę. Start z poprzedniego dnia sam znika. Krok po kroku: [Flaga](#flaga-zawracanie-przed-zmrokiem). |
+| pinezka (z lewej) | Otwiera dodatek **Trail Pozycja**: Twoja pozycja GPS dużymi cyframi. Dodatek trzeba zainstalować osobno, patrz [Pozycja GPS](#pozycja-gps-trail-pozycja). |
 | latarka (z prawej) | Ekran-latarka przez 2 minuty (tarcza nie może otworzyć systemowej latarki, więc rysuje własną). W dzień biały na pełnej jasności; przycisk **NOC** u góry zmienia go na **bursztynowy, przyciemniony do 20%**, a **BIAŁA** z powrotem na biały. Po zmierzchu cywilnym latarka startuje od razu w bursztynie: biały błysk oślepia w ciemności na kilka minut, a bursztyn wystarcza do mapy i plecaka. Przycisk **SOS** (zawsze biały, pełna jasność) miga ekranem `··· — — — ···` w rytmie alfabetu Morse'a, aż dotkniesz ekranu. Dotknięcie gasi latarkę i przywraca Twoją jasność; gaśnie też razem z ekranem. Obrazek: [flashlight.png](images/flashlight.png). |
-| „i” (na dole, z lewej) | Otwiera [diagnostykę](#diagnostyka). |
-| pinezka (na dole, z prawej) | Otwiera dodatek **Trail Pozycja**: Twoja pozycja GPS dużymi cyframi. Dodatek trzeba zainstalować osobno, patrz [Pozycja GPS](#pozycja-gps-trail-pozycja). |
+| „i” (na dole) | Otwiera [diagnostykę](#diagnostyka). |
 
 W nocy (od zmierzchu cywilnego) strona jest bursztynowa jak cała tarcza.
-
-### Flaga: zawracanie przed zmrokiem
-
-| Wyprawa wyłączona | Wyprawa trwa |
-| :-: | :-: |
-| <img src="images/flag-off.png" width="64" alt="Pusta flaga w cienkim kółku: wyprawa wyłączona"> | <img src="images/flag-on.png" width="64" alt="Pełne jasne koło z czarną flagą: wyprawa trwa"> |
-| pusta flaga w cienkim kółku | pełne jasne koło z czarną flagą |
-
-1. **Na starcie** (parking, początek szlaku) dotknij fazy księżyca, a potem flagi. Flaga zmienia się w pełne koło,
-   a zegarek zapamiętuje godzinę startu (także gdy ekran zgaśnie albo wyjdziesz ze strony).
-2. Na stronie TEREN pojawia się `zawracaj o 14:45`, a pod spodem `start 13:17 · zostało 1h28`
-   (ile zostało do zawrócenia). Godzina zawracania to połowa czasu od startu do zmierzchu cywilnego.
-3. **Po tej godzinie** napis zmienia się na `wracaj teraz`, a pod spodem widać `zmierzch za …`.
-4. **Start po zmierzchu** (albo gdy zmierzch minie): widać `po zmierzchu` i `liczę tylko za dnia`.
-   Zawracanie liczy się tylko do zmierzchu, w nocy nie ma do czego liczyć.
-5. **Koniec**: dotknij flagi drugi raz. Flaga znów jest pusta, a strona pokazuje `zmierzch za …`
-   i `na starcie dotknij flagi`. Jeśli zapomnisz, start z poprzedniego dnia znika sam.
-
-**Na tarczy głównej** (gdy flaga jest włączona):
-
-| Przed zawróceniem | Po czasie zawracania |
-| :-: | :-: |
-| <img src="images/trip.png" width="220" alt="Flaga i 0h30 w rzędzie UV"> | <img src="images/trip-back.png" width="220" alt="WRACAJ TERAZ zamiast ciśnienia i pogody"> |
-| w rzędzie UV flaga i czas do zawrócenia (`0h30`) zamiast czasu do zmierzchu, a data przesuwa się w lewo i za nią stoi **stoper i czas od startu** (`⏱2h15`; flaga zostaje tylko przy zawracaniu) | pigułka ciśnienia i pogody zmienia się na pełne, jasne **WRACAJ TERAZ**; w rzędzie UV znów czas do zmierzchu (ile światła zostało na powrót) |
-
-Gdy tarcza pierwszy raz pokaże WRACAJ TERAZ, zegarek **zaczyna wibrować i wibruje, dopóki go nie uciszysz**
-(tylko raz na wyprawę, tak jak budzik). **Jak wyłączyć wibrację: przytrzymaj palec na tarczy.** Potem wróć do Trail.
-Tarcza zegarka nie działa w tle, więc wibracja przychodzi przy pierwszym spojrzeniu na zegarek po czasie zawracania,
-a nie dokładnie o tej godzinie. Bez flagi tarcza wygląda jak zawsze. Obliczenie zakłada, że powrót trwa tyle co droga tam;
-po podejściu pod górę, z ciężkim plecakiem albo zimą zawróć wcześniej.
 
 ## Strona NIEBO
 
@@ -351,9 +411,9 @@ Strona nie ma przycisków: dotknięcie w dowolnym miejscu ją zamyka (wracasz do
 
 ## Pozycja GPS (Trail Pozycja)
 
-<p align="center"><img src="images/position.png" width="660" alt="Trail Pozycja: szukam GPS z kreskami zamiast cyfr, potwierdzona pozycja GPS dużymi cyframi z siatką MGRS, ostatnia pozycja z godziną i przyciskami ODŚWIEŻ i BAZA"></p>
+<p align="center"><img src="images/position.png" width="660" alt="Trail Pozycja: szukam GPS z kreskami zamiast cyfr, potwierdzona pozycja GPS dużymi cyframi z siatką MGRS, ostatnia pozycja z godziną i napisem: dotknij, odśwież"></p>
 
-Na stronie TEREN dotknij **pinezki** (na dole, z prawej). Otworzy się mała aplikacja **Trail Pozycja**, która pokazuje,
+Na stronie TEREN dotknij **pinezki** (z lewej). Otworzy się mała aplikacja **Trail Pozycja**, która pokazuje,
 gdzie jesteś: szerokość i długość geograficzną dużymi cyframi, a pod spodem to samo w stopniach, minutach i sekundach
 oraz w siatce **MGRS** (`34U DA 2393 4600`, dokładność 10 m). MGRS to siatka wojskowa, oparta na tej samej siatce UTM co
 polskie mapy topograficzne; podają ją też ratownicy górscy.
@@ -361,54 +421,31 @@ Możesz ją przeczytać ratownikom przez telefon (**112**, w górach także GOPR
 
 Jak to działa, krok po kroku:
 
-1. **SZUKAM GPS…** – zamiast cyfr są kreski. Wyjdź na otwarte niebo (z dala od ścian, gęstego lasu, wąwozu). Obok widać,
+1. **SZUKAM GPS…** – zamiast cyfr są kreski. Wyjdź na otwarte niebo (z dala od ścian, gęstego lasu, wąwozu). Na dole widać,
    jak długo już szuka. Ekran sam nie gaśnie.
 2. **POZYCJA GPS** (zielony napis, białe cyfry) – pozycja jest **potwierdzona**: zegarek podał 3 ważne odczyty pod rząd,
    nie dalej niż 50 m od siebie. Dopiero wtedy pokazują się cyfry. Jeden zły odczyt liczy wszystko od nowa, więc na
    ekranie nigdy nie ma zgadywanej pozycji.
 3. **OSTATNIA POZYCJA** – 15 sekund po potwierdzeniu (poniżej 20% baterii od razu, albo gdy zegarek zgubi sygnał)
-   GPS się wyłącza, żeby oszczędzać baterię; ekran świeci jeszcze 30 s. Na ekranie zostaje ostatnia potwierdzona pozycja z godziną (`z godz. 16:05`). **ODŚWIEŻ** szuka od nowa.
-4. **BRAK GPS** – po 3 minutach bez sygnału aplikacja przestaje szukać. **SZUKAJ** próbuje jeszcze raz.
+   GPS się wyłącza, żeby oszczędzać baterię; ekran świeci jeszcze 30 s. Na ekranie zostaje ostatnia potwierdzona pozycja z godziną (`z godz. 16:05`). **Dotknij ekranu**, żeby zmierzyć od nowa.
+4. **BRAK GPS** – po 3 minutach bez sygnału aplikacja przestaje szukać. Dotknij ekranu, żeby spróbować jeszcze raz.
 
-### Baza: droga powrotu
-
-<p align="center"><img src="images/position-base.png" width="880" alt="Trail Pozycja, baza: brak zapisanej bazy z przyciskami POZYCJA i ZAPISZ TU; 2.2 km, azymut 226° (SW), zdążysz przed zmrokiem, dojście ~45 min, ciemno o 16:18; 10.8 km, ! NIE ZDĄŻYSZ PRZED ZMROKIEM, dojście ~3,5 h; ! JUŻ CIEMNO"></p>
-
-Przycisk **BAZA** pojawia się, gdy pozycja jest potwierdzona.
-
-1. **Na starcie** (parking, obóz): poczekaj na `POZYCJA GPS`, dotknij **BAZA**, potem **ZAPISZ TU**. Zegarek pamięta
-   to miejsce, także po wyłączeniu aplikacji.
-2. **W drodze powrotnej**: otwórz Trail Pozycja, poczekaj na pozycję i dotknij **BAZA**. Widzisz `DO BAZY`,
-   odległość w linii prostej (`2.2 km`) i **azymut** (`226° (SW)`), w stopniach od północy geograficznej, oraz kiedy
-   bazę zapisano. Kierunek ustaw kompasem (ikona kompasu na tarczy) albo cieniem ze strony NIEBO. W Polsce kompas
-   magnetyczny pokazuje północ około 5–7° na wschód od geograficznej; na kilku kilometrach to kilkaset metrów różnicy,
-   więc przy kompasie igłowym dodaj tę różnicę.
-3. **Czy zdążysz przed zmrokiem.** Pod azymutem jedno zdanie, a pod nim dlaczego:
-   - `zdążysz przed zmrokiem` (zielone), pod spodem `dojście ~45 min, ciemno o 16:18`;
-   - `! NIE ZDĄŻYSZ PRZED ZMROKIEM` (żółta pigułka): dojście trwa dłużej niż światło;
-   - `! JUŻ CIEMNO`: po zmierzchu cywilnym, a przed świtem.
-
-   Dojście to odległość w linii prostej razy 1,3 (ścieżki kręcą), w tempie 4 km/h; pod górę i w trudnym terenie
-   będzie dłużej. Zmrok (cywilny: słońce 6° pod horyzontem) zegarek liczy z Twojej pozycji GPS.
-4. Bliżej niż 30 m: `jesteś przy bazie` (bliżej GPS nie umie pokazać kierunku).
-5. Baza jest zawsze jedna. **USUŃ BAZĘ** kasuje ją, ale dopiero po drugim dotknięciu (**NA PEWNO?**), żeby
-   przypadkowe dotknięcie jej nie skasowało. Potem **ZAPISZ TU** zapisuje nową. **POZYCJA** wraca do współrzędnych.
-
-To kierunek w linii prostej, nie trasa: omijaj przeszkody i sprawdzaj odległość po drodze. Baza nie wymaga treningu ani
-stałego GPS, dlatego oszczędza baterię (jeden pomiar przy każdym otwarciu).
+Pinezka pokazuje tylko, **gdzie jesteś**. Wszystko o powrocie do obozu jest pod domkiem: [strona BAZA](#strona-baza).
 
 Co warto wiedzieć:
 
 - Aplikacja **niczego nie wysyła**: nie potrzebuje telefonu ani zasięgu. Zegarek nie umie sam wysłać SMS-a
   (Zepp OS nie daje do tego dostępu), dlatego pozycję podajesz głosem albo przepisujesz do SMS-a w telefonie.
 - GPS działa tylko wtedy, gdy aplikacja jest otwarta, najwyżej około 3,5 minuty.
-  Poniżej 20% baterii pod przyciskami jest `! bateria 18%`, a GPS wyłącza się zaraz po złapaniu pozycji. Wyjście z aplikacji zawsze go wyłącza.
+  Poniżej 20% baterii u góry jest `! bateria 18%`, a GPS wyłącza się zaraz po złapaniu pozycji. Wyjście z aplikacji zawsze go wyłącza.
   Tarcza sama nigdy nie włącza GPS.
 - Zegarek nie podaje dokładności w metrach, więc aplikacja jej nie pokazuje. Pod gołym niebem GPS zwykle myli się
   o kilka metrów.
 - Trail Pozycja to osobna aplikacja (tarcza nie może sama czytać GPS-u), więc instaluje się ją osobno: uruchom
-  instalator drugi raz i wybierz **3**, patrz [instalacja](install.md#4-wybierz-wersję-i-zaloguj-się). Bez niej pinezka
-  nic nie robi. Aplikację znajdziesz też na liście aplikacji zegarka.
+  instalator drugi raz i wybierz **3**, patrz [instalacja](install.md#4-wybierz-wersję-i-zaloguj-się). Bez niej pinezka,
+  DO BAZY i ZAPISZ BAZĘ TU nic nie robią. **Po aktualizacji tarczy zaktualizuj też dodatek.**
+- Aplikację znajdziesz też na liście aplikacji zegarka. Otwarta stamtąd pokazuje pozycję i mały przycisk **BAZA**
+  (droga do bazy, a tam ZAPISZ TU), żeby baza była dostępna także bez tarczy.
 - Napisy są po polsku, gdy zegarek jest ustawiony na polski; w każdym innym języku po angielsku
   ([wygląd po angielsku](images/en-position.png)).
 

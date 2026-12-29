@@ -29,33 +29,57 @@ other: /
     <article class="card"><h3>Weather and storms</h3><p>Icon, temperature and pressure with a trend arrow. A <strong>down arrow with two heads</strong> is a fast pressure drop: a storm may be coming.</p></article>
     <article class="card"><h3>Until dark</h3><p>How long until it gets dark without a torch, e.g. <code>2h57</code>. At night: how long until dawn.</p></article>
     <article class="card"><h3>Battery in days</h3><p>Percent and an estimate of the days left, e.g. <code>87% ~9 days</code>. Below 20 % the face saves power by itself.</p></article>
-    <article class="card"><h3>Activity</h3><p>Steps, heart rate and altitude. The compass icon opens the watch compass.</p></article>
+    <article class="card"><h3>Activity</h3><p>Steps, heart rate and altitude. Steps are kept short: <code>8.3K</code> is 8300 steps. The compass icon opens the watch compass.</p></article>
     <article class="card"><h3>Night mode</h3><p>From dusk the whole face glows warm amber, with no blue light. It does not dazzle and stays easy to read.</p></article>
   </div>
 </section>
 
+<section class="section" aria-labelledby="base">
+  <h2 id="base">New: the house, your way back to base</h2>
+  <p class="intro">Your base is the place you want to get back to: a camp, a tent or the car. Save it once and the watch shows which way and how far it is. Tap the <strong>house</strong> at the bottom of the face.</p>
+  <ol class="steps">
+    <li><strong>At the camp: SAVE BASE HERE</strong>Stand under open sky and wait a moment for GPS. You do this once. The watch remembers the place tomorrow and the day after too.</li>
+    <li><strong>Setting off: I'M LEAVING</strong>A countdown starts. The watch works out when to turn back so you are home before dark. It does not wait for GPS.</li>
+    <li><strong>Time to return: GO BACK NOW</strong>These big words appear on the face, and when you look at it the watch starts to vibrate.</li>
+    <li><strong>Which way? TO BASE</strong>You see the direction, the distance and how much light is left. At the camp tap BACK AT BASE.</li>
+  </ol>
+  <div class="screens">
+    <figure><img src="images/en-base.png" width="454" height="454" alt="BASE page: dark in 2h57, buttons TO BASE, I&#39;M LEAVING, SAVE BASE HERE" loading="lazy"><figcaption>Tap the house<span>three big buttons, nothing to set up</span></figcaption></figure>
+    <figure><img src="images/trip.png" width="454" height="454" alt="The face during a trip: a flag and 0h30 to the turnaround" loading="lazy"><figcaption>On the way<span>a flag and the time: turn back in half an hour</span></figcaption></figure>
+    <figure><img src="images/en-trip-back.png" width="454" height="454" alt="The face with a big GO BACK NOW" loading="lazy"><figcaption>GO BACK NOW<span>half of the light is gone, the other half is for the way back</span></figcaption></figure>
+    <figure><img src="images/color-night.png" width="454" height="454" alt="Night screen: time, date and the DO BAZY (to base) button" loading="lazy"><figcaption>At night<span>the button to the base right under the time (here in Polish)</span></figcaption></figure>
+  </div>
+  <h3>How to read the TO BASE screen</h3>
+  <figure class="wide"><img src="images/en-position-base.png" width="1876" height="454" alt="TO BASE: 226°, south-west, 2.2 km, go back in 0h30; GO BACK NOW, 1h10 to dusk; TOO LATE; at night 7h50 to dawn" loading="lazy"><figcaption>From the left: on the way, time to go back, too late to be back before dark, night</figcaption></figure>
+  <div class="grid gap">
+    <article class="card"><h3>226° is the direction</h3><p>Tap the compass icon on the face and turn until the compass shows the same number. The base is straight ahead. Below it the same in words: <strong>south-west</strong>.</p></article>
+    <article class="card"><h3>2.2 km is the distance</h3><p>In a straight line, from where it was measured. After a few minutes of walking tap the screen to measure again. Go round rivers and cliffs: the watch knows no paths.</p></article>
+    <article class="card"><h3>The time at the bottom</h3><p>How long until you turn back, until dusk or until dawn. <strong>! TOO LATE</strong> means it gets dark before you arrive. Get your torch ready.</p></article>
+  </div>
+  <p class="after">The direction and saving the base need the free <strong>Trail Pozycja</strong> add-on from the same package: run the installer a second time and choose <strong>3</strong>. The countdown works without it. <a href="manual.en.html#base-page">Full description with an example</a></p>
+</section>
+
 <section class="section" aria-labelledby="field">
   <h2 id="field">For the outdoors</h2>
-  <p class="intro">Tap the moon or the sun left of the hour to open extra pages. On a watch set to any language other than Polish, all words are in English.</p>
+  <p class="intro">Tap the moon or the sun left of the hour to open extra pages. A second tap closes them. On a watch set to any language other than Polish, all words are in English.</p>
   <div class="screens">
     <figure><img src="images/en-terrain.png" width="454" height="454" alt="TEREN page in English" loading="lazy"><figcaption>TEREN page<span>pressure in words, light until, 3-day forecast, short warnings</span></figcaption></figure>
     <figure><img src="images/en-sky.png" width="454" height="454" alt="NIEBO page in English" loading="lazy"><figcaption>NIEBO page<span>where the sun and shadow are, the moon, Polaris at night</span></figcaption></figure>
-    <figure><img src="images/en-trip-back.png" width="454" height="454" alt="Face showing GO BACK NOW" loading="lazy"><figcaption>Flag and GO BACK NOW<span>tap the flag at the start, the face tells you when to turn back before dark</span></figcaption></figure>
     <figure><img src="images/flashlight.png" width="454" height="454" alt="Flashlight: white screen" loading="lazy"><figcaption>Flashlight with SOS<span>dim amber or white, with an SOS signal</span></figcaption></figure>
   </div>
 </section>
 
 <section class="section" aria-labelledby="position">
-  <h2 id="position">GPS position and the way back to base</h2>
-  <p class="intro">The <strong>Trail Pozycja</strong> add-on (installed separately) shows your coordinates in big digits and as an MGRS grid reference. Save a place (car, camp) to see the distance, the bearing back and whether you <strong>make it before dark</strong>. It sends nothing.</p>
-  <figure class="wide"><img src="images/en-position-base.png" alt="Trail Pozycja, base: distance, bearing and whether you make it before dark" loading="lazy"><figcaption>Base: distance, bearing and whether you make it before dark</figcaption></figure>
+  <h2 id="position">Where am I? GPS position in big digits</h2>
+  <p class="intro">On the TEREN page tap the <strong>pin</strong>. You see your coordinates, big enough to read out to someone on the phone, for example to rescuers. The watch shows them only once it is sure of the position. It sends nothing.</p>
+  <figure class="wide"><img src="images/en-position.png" width="1402" height="454" alt="Trail Pozycja: searching GPS, GPS position in big digits, last position with its time" loading="lazy"><figcaption>Searching for a signal, position confirmed, last position with the time it was measured</figcaption></figure>
 </section>
 
 <section class="section" aria-labelledby="night">
   <h2 id="night">The real watch at night</h2>
   <div class="split">
     <div>
-      <p class="intro">From civil dusk the whole face is amber. From 22:00 until dawn a wake shows only the time and date, one tap shows the rest.</p>
+      <p class="intro">From civil dusk the whole face is amber. From 22:00 until dawn a wake shows only the time, the date and a TO BASE button, one tap above it shows the rest.</p>
       <p>The face never says anything by colour alone, so it also works for colour-blind people and in monochrome.</p>
       <p><a href="manual.en.html#night-mode">More about night mode</a></p>
     </div>
@@ -70,7 +94,8 @@ other: /
     <li><strong>Developer mode</strong>In the Zepp app tap the icon 7 times (once only).</li>
     <li><strong>Download</strong>The <code>Trail-T-Rex2-…zip</code> file from the latest release. Unzip it.</li>
     <li><strong>Run the installer</strong>Double-click the file for your system.</li>
-    <li><strong>Scan the QR code</strong>With your phone, in developer mode. Done.</li>
+    <li><strong>Scan the QR code</strong>With your phone, in developer mode. The face is ready.</li>
+    <li><strong>Add Trail Pozycja</strong>Run the installer again and choose 3. It makes the way back to base work.</li>
   </ol>
   <div class="os">
     <a class="btn btn-primary btn-big" href="install.en.html">Step-by-step guide</a>

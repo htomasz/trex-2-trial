@@ -21,7 +21,7 @@ export const SCENES = {
 /** Sample sensor readings: pressure falling fast, ~9 days of battery, sunset 15:32. */
 export const SENSORS = {
   pressure: 1009.4, pressure3hAgo: 1013.0, battery: 87, battery24hAgo: 97, altitude: 412.3, sunset: { hour: 15, minute: 32 },
-  spo2: 97, stress: 32, tomorrow: { high: 2, low: -6, index: 4 }
+  spo2: 97, stress: 32, steps: 8342, tomorrow: { high: 2, low: -6, index: 4 }
 }
 
 /** 25 hourly pressure readings (24 h ago .. now) (for the TEREN chart in previews): slowly falling, then faster. */
@@ -33,6 +33,7 @@ export function simulate(variant = 'color', scene = 'day', { dataTypes, sensors 
   const widgets = []
   const handles = new Map() // widget handle -> recorded widget (for deleteWidget)
   const launched = []
+  const params = [] // the `param` of every startApp call
   const timers = []
   const vibrations = []
   let face = null
@@ -96,6 +97,7 @@ export function simulate(variant = 'color', scene = 'day', { dataTypes, sensors 
     VIBRATE: { scene: 0, start() { vibrations.push(this.scene) }, stop() {} },
     SPO2: { current: sensors.spo2 },
     STRESS: { current: sensors.stress },
+    STEP: sensors.steps === undefined ? undefined : { current: sensors.steps },
     WEATHER: {
       getForecastWeather: () => ({
         tideData: { count: 1, data: [{ sunrise: { hour: 7, minute: 44 }, sunset: sensors.sunset }] },
@@ -106,14 +108,19 @@ export function simulate(variant = 'color', scene = 'day', { dataTypes, sensors 
   const context = {
     hmUI,
     hmSensor: {
-      id: { TIME: 'TIME', BATTERY: 'BATTERY', BARO: 'BARO', WEATHER: 'WEATHER', VIBRATE: 'VIBRATE', SPO2: 'SPO2', STRESS: 'STRESS' },
+      id: { TIME: 'TIME', BATTERY: 'BATTERY', BARO: 'BARO', WEATHER: 'WEATHER', VIBRATE: 'VIBRATE', SPO2: 'SPO2', STRESS: 'STRESS', STEP: 'STEP' },
       createSensor: (id) => sensorObjects[id]
     },
     hmFS: {
       SysProGetChars: (k) => store.get(k),
       SysProSetChars: (k, v) => { calls.storageWrites++; store.set(k, v); return 0 }
     },
-    hmApp: { startApp: (o) => launched.push(o.appid === 1 ? o.url : `${o.appid}/${o.url}`) },
+    hmApp: {
+      startApp: (o) => {
+        launched.push(o.appid === 1 ? o.url : `${o.appid}/${o.url}`)
+        params.push(o.param)
+      }
+    },
     hmSetting: {
       getLanguage: () => language, // Zepp OS code: 9 = Polish, 2 = English (US)
       getBrightness: () => screen.brightness,
@@ -142,6 +149,7 @@ export function simulate(variant = 'color', scene = 'day', { dataTypes, sensors 
     widgets,
     vibrations,
     launched,
+    params,
     store,
     /** display settings the face changed (flashlight): brightness, auto brightness, keep-on seconds */
     screen,
@@ -167,13 +175,13 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const language = process.env.TRAIL_LANG === 'en' ? 2 : 9
   const t = SCENES[scene]
   const nowMin = Math.floor(Date.UTC(t.year, t.month - 1, t.day, t.hour, t.minute) / 60000)
-  const page = ['terrain', 'diagnostics', 'torch', 'sky', 'sos'].includes(action)
+  const page = ['terrain', 'diagnostics', 'torch', 'sky', 'sos', 'base', 'base-trip'].includes(action)
   const sim = page
     ? simulate(variant, scene, {
       history: {
         p: pressureDay(nowMin),
         b: [[nowMin - 1440, SENSORS.battery24hAgo]],
-        start: nowMin - 117, // a trip started at 11:20 (the day scene is 13:17)
+        ...(action === 'base-trip' ? { start: nowMin - 117 } : {}), // a trip started at 11:20 (the day scene is 13:17)
         c: { day: `${t.year}-${t.month}-${t.day}`, up: 412, down: 380, max: 1245, ref: 410 }
       },
       language
@@ -195,8 +203,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     sim.widgets.find((w) => w.type === 'W.BUTTON' && w.visible && w.opts.w === 454).opts.click_func()
   } else if (page) {
     if (sim.widgets.some((w) => w.type === 'W.BUTTON' && w.visible && w.opts.w === 454)) tap(227, 227) // night: wake the full face
-    if (action !== 'sky') tap(20, 200) // the moon phase zone opens the TEREN page
-    if (action === 'diagnostics') tap(186, 414) // its diagnostics button (i)
+    if (action.startsWith('base')) tap(340, 336) // the house opens the BAZA page
+    else if (action !== 'sky') tap(20, 200) // the moon phase zone opens the TEREN page
+    if (action === 'diagnostics') tap(227, 414) // its diagnostics button (i)
     if (action === 'torch' || action === 'sos') tap(406, 196) // its flashlight button
     if (action === 'sos') { tap(227, 376); sim.timers.at(-1).cb() } // SOS: first flash
     if (action === 'sky') tap(40, 250) // the sun under the moon opens NIEBO

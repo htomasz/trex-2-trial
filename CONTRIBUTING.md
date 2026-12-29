@@ -63,7 +63,7 @@ Commits follow [Conventional Commits](https://www.conventionalcommits.org/) (`fe
 | --- | --- |
 | `test/logic.test.js` | Unit tests of the face logic: night hours, pressure trend thresholds, battery-days estimate, time to dusk and sunrise (midnight, polar day/night, missing data), sensor readers, saved history, worst-case widths of every value, installer safety |
 | `test/watchface.test.js` | The whole face in the simulator: modes, tap zones (size, no overlap, docs tables match), night images without blue, bolder amber text, storm arrow shape and vibration, seconds ring and version mark timing, battery (flash writes, redundant updates), alarm split, generated files in sync, pinned actions and tools, documentation links |
-| `test/position.test.js` | Trail Pozycja: when a GPS position counts as confirmed, coordinate formats, MGRS, the base, dusk |
+| `test/position.test.js` | Trail Pozycja, run in `tools/sim/position.mjs`: when a GPS position counts as confirmed, coordinate formats, MGRS, saving and replacing the base, the way back, dusk, texts that fit |
 | `test/fuzz.test.js` | Property-based tests ([fast-check](https://fast-check.dev/)): hundreds of random inputs per rule, looking for crashes and impossible results |
 
 Tests that need Python with Pillow skip themselves when it is missing; CI runs them in the assets job.

@@ -96,10 +96,9 @@ export function bearing(a, b) {
   return ((Math.round(Math.atan2(y, x) / rad) % 360) + 360) % 360
 }
 
-const POINTS8 = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW']
-/** "N", "NE", ... for a bearing. */
+/** The nearest of the eight directions for a bearing: 0 = N, 1 = NE, ... 7 = NW. */
 export function point8(deg) {
-  return POINTS8[Math.round(deg / 45) % 8]
+  return Math.round(deg / 45) % 8
 }
 
 /** "850 m", "2.2 km", "124 km". */
@@ -155,69 +154,6 @@ export function mgrs(lat, lon) {
   return `${zone}${band} ${col}${row} ${e} ${no}`
 }
 
-export const POLISH = 9 // getLanguage() code, as on the face
-
-export const STR = {
-  pl: {
-    search: 'SZUKAM GPS…', fix: 'POZYCJA GPS', held: 'OSTATNIA POZYCJA', none: 'BRAK GPS',
-    sky: 'wyjdź na otwarte niebo', at: 'z godz.',
-    noneHint: 'nie złapałem pozycji', again: 'SZUKAJ', refresh: 'ODŚWIEŻ',
-    base: 'BAZA', toBase: 'DO BAZY', position: 'POZYCJA', saveHere: 'ZAPISZ TU', deleteBase: 'USUŃ BAZĘ', sure: 'NA PEWNO?',
-    noBase: 'brak zapisanej bazy', saveHint: 'zapisz, dokąd chcesz wrócić', baseFrom: 'baza z',
-    azimuth: 'azymut', here: 'jesteś przy bazie',
-    notSaved: 'nie zapisano, tylko do wyjścia',
-    inTime: 'zdążysz przed zmrokiem', late: '! NIE ZDĄŻYSZ PRZED ZMROKIEM', dark: '! JUŻ CIEMNO',
-    walk: (t) => `dojście ~${t}`, darkAt: (t) => `ciemno o ${t}`, battery: (p) => `! bateria ${p}%`, dec: ','
-  },
-  en: {
-    search: 'SEARCHING GPS…', fix: 'GPS POSITION', held: 'LAST POSITION', none: 'NO GPS',
-    sky: 'go under open sky', at: 'at',
-    noneHint: 'no position found', again: 'SEARCH', refresh: 'REFRESH',
-    base: 'BASE', toBase: 'TO BASE', position: 'POSITION', saveHere: 'SAVE HERE', deleteBase: 'DELETE', sure: 'SURE?',
-    noBase: 'no base saved', saveHint: 'save the place to come back to', baseFrom: 'base from',
-    azimuth: 'bearing', here: 'you are at the base',
-    notSaved: 'not saved: only until you leave',
-    inTime: 'back before dark', late: '! DARK BEFORE YOU ARRIVE', dark: '! ALREADY DARK',
-    walk: (t) => `walk ~${t}`, darkAt: (t) => `dark at ${t}`, battery: (p) => `! battery ${p}%`, dec: '.'
-  }
-}
-
-const pad2 = (n) => String(n).padStart(2, '0')
-
-/**
- * Everything the position view shows for a state: texts and the buttons, by id ('refresh', 'again', 'base').
- * `clock` = { hour, minute } of the fix.
- */
-export function screen(s, now, lang, clock) {
-  const t = STR[lang] || STR.en
-  const dash = '-- . -----°'
-  const pos = s.fix
-  const base = {
-    title: t[s.phase],
-    lat: pos ? decimal(pos.lat, 'N', 'S') : dash,
-    lon: pos ? decimal(pos.lon, 'E', 'W') : dash,
-    dms: pos ? `${dms(pos.lat, 'N', 'S')}  ${dms(pos.lon, 'E', 'W')}` : '',
-    grid: pos ? mgrs(pos.lat, pos.lon) : '',
-    ready: pos !== null,
-    buttons: [],
-    info: ''
-  }
-  if (s.phase === 'search') {
-    const w = Math.max(0, now - s.since)
-    return { ...base, info: `${t.sky} · ${Math.floor(w / 60)}:${pad2(w % 60)}` }
-  }
-  // 1.13.0: no "podaj ratownikom" (the user: no advice on the screen); a held position still tells its time
-  if (s.phase === 'fix') return { ...base, buttons: ['base'] }
-  if (s.phase === 'held') return { ...base, info: clock ? `${t.at} ${pad2(clock.hour)}:${pad2(clock.minute)}` : '', buttons: ['refresh', 'base'] }
-  return { ...base, info: t.noneHint, buttons: ['again'] }
-}
-
-/** Button texts by id. */
-export function buttonText(id, lang) {
-  const t = STR[lang] || STR.en
-  return { again: t.again, refresh: t.refresh, base: t.base, position: t.position, save: t.saveHere, delete: t.deleteBase, sure: t.sure }[id]
-}
-
 /** A base to keep: the confirmed position and when it was saved ({ day, month, hour, minute } from the watch clock). */
 export function makeBase(fix, when) {
   return { lat: fix.lat, lon: fix.lon, day: when.day, month: when.month, hour: when.hour, minute: when.minute }
@@ -231,12 +167,6 @@ export function readBase(v) {
   }
   if (!b || typeof b !== 'object' || !valid('A', b.lat, b.lon)) return null
   return b
-}
-
-/** "! bateria 18%" below LOW_BATTERY %, else '' (0 or unknown = no reading). */
-export function batteryLine(pct, lang) {
-  const t = STR[lang] || STR.en
-  return typeof pct === 'number' && pct > 0 && pct < LOW_BATTERY ? t.battery(Math.round(pct)) : ''
 }
 
 /** Time zone in minutes east of UTC, from the watch's local clock and its UTC time (ms), as on the face. */
@@ -277,47 +207,14 @@ export function walkMinutes(m) {
   return (m * WINDING) / ((WALK_KMH * 1000) / 60)
 }
 
-/** "45 min", "1 h", "1,5 h" (half hours above an hour; at least 5 min). */
-export function walkText(min, lang) {
-  const t = STR[lang] || STR.en
-  if (min < 55) return `${Math.max(5, Math.round(min / 5) * 5)} min`
-  const h = Math.round(min / 30) / 2
-  return `${String(h).replace('.', t.dec)} h`
-}
-
 /**
- * Will the walk back end before dark? `now` UTC ms, `tz` minutes east of UTC. Returns { status, why }: status
- * 'ok' (green line "zdążysz przed zmrokiem"), 'late' or 'dark' (a "!" pill), '' when there is no dusk today
- * (polar day: only the walking time).
+ * Will the walk back end before dark? `now` UTC ms, `tz` minutes east of UTC. Returns { status, dusk }: status 'ok',
+ * 'late' (you arrive after civil dusk) or 'dark'; '' when there is no dusk today (polar day). `dusk` in UTC ms.
  */
-export function lightCheck(fix, base, now, tz, lang) {
-  const t = STR[lang] || STR.en
-  const walk = walkMinutes(distance(fix, base))
-  const walkLine = t.walk(walkText(walk, lang))
+export function lightCheck(fix, base, now, tz) {
   const tw = civilTwilight(fix.lat, fix.lon, now, tz)
-  if (tw.always === 'light') return { status: '', why: walkLine }
-  if (tw.always === 'dark' || now < tw.dawn || now >= tw.dusk) return { status: 'dark', why: walkLine }
-  const at = new Date(tw.dusk + tz * 60000)
-  const why = `${walkLine}, ${t.darkAt(`${pad2(at.getUTCHours())}:${pad2(at.getUTCMinutes())}`)}`
-  return { status: now + walk * 60000 <= tw.dusk ? 'ok' : 'late', why }
-}
-
-/**
- * The base view: distance and true bearing from the confirmed position `fix` to the saved `base`, or how to save one.
- * One base only (the user's wish): save it, check the way back, or delete it and save a new one. `armed` = USUŃ BAZĘ
- * was tapped once: the second tap (NA PEWNO?) deletes it, so one stray tap cannot lose it.
- * `notSaved` = the watch did not keep it: shown instead of the save time, so nobody walks off trusting it.
- */
-export function baseScreen(fix, base, lang, armed, notSaved = false, now = null, tz = 0) {
-  const t = STR[lang] || STR.en
-  if (!base) return { title: t.base, dist: '', az: t.noBase, info: t.saveHint, status: '', light: '', why: '', buttons: ['position', 'save'] }
-  const d = distance(fix, base)
-  const when = notSaved ? t.notSaved : `${t.baseFrom} ${pad2(base.day)}.${pad2(base.month)} ${pad2(base.hour)}:${pad2(base.minute)}`
-  const buttons = ['position', armed ? 'sure' : 'delete']
-  if (d < HERE_M) return { title: t.toBase, dist: far(d), az: t.here, info: when, status: '', light: '', why: '', buttons }
-  const deg = bearing(fix, base)
-  // 1.13.0: will you be back before dark? One plain line (green) or a "!" pill, and below it why
-  const check = typeof now === 'number' ? lightCheck(fix, base, now, tz, lang) : { status: '', why: '' }
-  const light = { ok: t.inTime, late: t.late, dark: t.dark }[check.status] || ''
-  return { title: t.toBase, dist: far(d), az: `${t.azimuth} ${deg}° (${point8(deg)})`, info: when, status: check.status, light, why: check.why, buttons }
+  if (tw.always === 'light') return { status: '', dusk: null }
+  if (tw.always === 'dark' || now < tw.dawn || now >= tw.dusk) return { status: 'dark', dusk: null }
+  const walk = walkMinutes(distance(fix, base)) * 60000
+  return { status: now + walk <= tw.dusk ? 'ok' : 'late', dusk: tw.dusk }
 }

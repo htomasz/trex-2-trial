@@ -101,8 +101,9 @@ The installer needs `curl` and `tar`. Almost every Linux has them; if not, insta
    - **Colour:** coloured icons and arrows (e.g. an orange storm arrow, a red heart).
    - **Monochrome:** everything in warm white, calmer.
    Both have the same features and the same amber night mode. You can install the other one later.
-   - **Trail Pozycja** (add-on, optional): a small app with your GPS position in big digits, opened with the pin on
-     the TEREN page ([what it does](manual.en.md#gps-position-trail-pozycja)). Install the face first (1 or 2), then
+   - **Trail Pozycja** (add-on, **recommended**): it makes the house on the face work, the direction and distance to
+     your base ([what it does](manual.en.md#base-page)), and the GPS position behind the pin. A watch face cannot
+     read GPS itself. Install the face first (1 or 2), then
      **run the installer again**, choose **3** and scan the second QR code (steps 4 and 5).
 2. It shows a short list of reminders ("Zanim zeskanujesz kod QR"). Press **Enter**.
 3. The first time a **browser** opens with the Zepp sign-in page. Sign in with the **same account** as in the Zepp
@@ -120,7 +121,7 @@ The installer needs `curl` and `tar`. Almost every Linux has them; if not, insta
 
 - The **Trail** face appears on the watch. If the watch still shows the old face, press and hold the face and pick
   Trail from the list.
-- For 10 seconds after a wake the version number, e.g. `v1.6.8`, shows next to the **S** at the bottom.
+- For 10 seconds after a wake the version number, e.g. `v1.16.0`, shows at the bottom centre.
 - You can close the installer window now.
 
 The first hours: the pressure trend arrow appears after about 3 hours and the battery estimate in days after about
@@ -133,7 +134,8 @@ The first hours: the pressure trend arrow appears after about 3 hours and the ba
 1. Download the new package from the **[latest release](https://github.com/htomasz/trex-2-trial/releases/latest)**
    and unzip it (step 2).
 2. Run the installer from the new folder (step 3), choose the version and scan the new QR code (steps 4 and 5).
-   If you have the Trail Pozycja add-on, update it the same way (choose **3**).
+   Then run the installer again and update the Trail Pozycja add-on the same way (choose **3**).
+   Since 1.16.0 the face and the add-on work together, so they should have the same number. Your saved base should stay.
 3. Check the version number at the bottom centre.
 
 You do not need to remove the old version: the new one replaces it. Developer mode stays on, and the sign-in is

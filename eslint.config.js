@@ -28,7 +28,7 @@ export default [
     languageOptions: {
       ecmaVersion: 2020,
       sourceType: 'module',
-      globals: { App: 'readonly', Page: 'readonly', console: 'readonly', setInterval: 'readonly', clearInterval: 'readonly' }
+      globals: { App: 'readonly', Page: 'readonly', getApp: 'readonly', console: 'readonly', setInterval: 'readonly', clearInterval: 'readonly' }
     }
   },
   {

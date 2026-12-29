@@ -6,6 +6,36 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.16.0] - 2026-12-29
+
+One place for the way back: the house on the face. Install both the face and Trail Pozycja again (installer: 1 or 2, then 3).
+
+### Added
+- **House** at the right end of the steps pill: opens the new **BAZA** page (BASE) with three big buttons.
+  - `ZAPISZ BAZĘ TU` saves your camp or car once; it stays for the next days until you save a new one. If a base already
+    exists somewhere else, it asks `ZASTĄP` / `ZOSTAW` first.
+  - `WYCHODZĘ` starts the countdown to be back before dark (the former flag), at once and without GPS; `JUŻ W BAZIE` ends it.
+  - `DO BAZY` shows the bearing in big digits, the direction in words, the distance with the time it was measured, and the
+    time until you turn back, until dusk or until dawn. `! NIE ZDĄŻYSZ` when the walk takes longer than the light lasts.
+- Night screen (22:00 to dawn): a `DO BAZY` button under the date, one tap to the direction.
+- The project site and the manuals explain the base step by step, with an example.
+
+### Changed
+- Steps are shown in thousands, rounded down: `0.1K`, `1K`, `8.3K`; below 100 the exact number.
+- The compass icon moved to the middle of the steps pill. There are 15 tap zones now.
+- Trail Pozycja, position: coordinates 60 px (were 48), MGRS 43 px (was 36), degrees and minutes 28 px (were 22). A tap
+  anywhere measures again. Everything about the base moved to the house.
+- Trail Pozycja opened by the face at night is amber too.
+- TEREN: the position pin took the flag's place, diagnostics is centred at the bottom, the small line under the dusk time is
+  gone.
+
+### Removed
+- The flag on TEREN and its line `zawracaj o …`: the countdown is on the main face and on the BAZA page.
+- `USUŃ BAZĘ`: saving a new base replaces the old one.
+
+### Fixed
+- The manuals said to add the magnetic difference to the bearing with a needle compass; an eastern one is subtracted.
+
 ## [1.15.0] - 2026-12-28
 
 Bigger text on the face, TEREN, NIEBO and the BAZA view, easier to read at any age.

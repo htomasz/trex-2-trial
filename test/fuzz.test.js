@@ -8,6 +8,7 @@ import { simulate } from '../tools/sim/simulate.mjs'
 import {
   NEED, valid, degrees, start, step, dms, mgrs, distance, bearing, point8, readBase
 } from '../apps/pozycja/page/gps.js'
+import { readParam } from '../apps/pozycja/page/screens.js'
 
 const f = simulate('color', 'day').context
 const check = (...args) => fc.assert(fc.property(...args), { numRuns: 500 })
@@ -53,7 +54,7 @@ describe('Trail Pozycja, random input', () => {
       assert.ok(Math.abs(m - distance(b, a)) < 0.01, 'the same both ways')
       const deg = bearing(a, b)
       assert.ok(Number.isInteger(deg) && deg >= 0 && deg <= 359, String(deg))
-      assert.match(point8(deg), /^(N|NE|E|SE|S|SW|W|NW)$/)
+      assert.ok(Number.isInteger(point8(deg)) && point8(deg) >= 0 && point8(deg) <= 7)
     })
   })
   test(`a position is shown only after ${NEED} good readings in a row, whatever the GPS sends`, () => {
@@ -74,6 +75,22 @@ describe('Trail Pozycja, random input', () => {
 })
 
 describe('watch face, random input', () => {
+  test('steps in thousands: never more than walked, at most 4 characters, one K from 100 steps', () => {
+    check(fc.integer({ min: 0, max: 199999 }), (n) => {
+      const { text, k } = f.stepsText(n)
+      const shown = k ? Math.round(Number(text) * 1000) : Number(text)
+      assert.ok(shown <= n && n - shown < (n >= 100000 ? 1000 : k ? 100 : 1), `${n} -> ${text}`)
+      assert.ok(text.length <= 4 && k === n >= 100, `${n} -> ${text}`)
+    })
+    check(fc.anything().filter((v) => !(v > 1e6)), (junk) => assert.match(f.stepsText(junk).text, /^\d+(\.\d)?$/))
+  })
+  test('the words for Trail Pozycja are always understood by it', () => {
+    check(fc.constantFrom('pos', 'base', 'save'), fc.boolean(), clock, clock, clock, fc.option(fc.integer({ min: 0, max: 1439 })), (view, night, sunrise, sunset, t, start) => {
+      const local = t.hour * 60 + t.minute
+      const p = readParam(f.positionParam(view, night, { now: 29000000 + local, local, civil: { sunrise, sunset }, start }))
+      assert.ok(p !== null && p.view === view && p.night === night)
+    })
+  })
   test('saved readings stay inside their time window', () => {
     check(readings(num(300, 1100)), fc.integer({ min: 10000, max: 12000 }), fc.integer({ min: 10, max: 3000 }), (list, now, keep) => {
       f.addReading(list, now, 1000, keep)

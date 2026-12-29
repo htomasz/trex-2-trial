@@ -13,6 +13,7 @@ Writes:
   docs/images/terrain*.png                the TEREN page (tap on the moon phase): colour, mono, night
   docs/images/sky*.png                   the NIEBO page (the sun under the moon): colour, mono, night
   docs/images/flashlight.png             the flashlight (TEREN page -> latarka): white screen
+  docs/images/base*.png                  the BAZA page (the house right of the compass)
   docs/images/overview.png                everything side by side
 """
 from __future__ import annotations
@@ -36,9 +37,9 @@ SAMPLE = {  # data type -> sample value (string as the watch would format it)
 LEVEL = {"D.BATTERY": 4, "D.WEATHER_CURRENT": 0, "D.MOON": 10}
 TIME = {"day": (13, 17), "night": (23, 12)}
 ZONE_COLORS = ["#ff3b30", "#0a84ff", "#64d2ff", "#ffd60a", "#30d158", "#ffd60a", "#ffb340", "#64d2ff",
-               "#bf5af2", "#ff375f", "#ff9f0a", "#ff6961", "#5ac8fa", "#e8ff6a"]
+               "#bf5af2", "#ff375f", "#ff9f0a", "#ff6961", "#5ac8fa", "#e8ff6a", "#0a84ff"]
 ZONE_LABELS = ["ALARM", "TIMER", "BAROMETR", "POGODA", "BATERIA", "POGODA", "SŁOŃCE", "KALENDARZ", "AKTYWNOŚĆ",
-               "KOMPAS", "TĘTNO", "BAROMETR", "TEREN", "NIEBO"]  # in the order of ZONES in src/watchface/index.js
+               "KOMPAS", "TĘTNO", "BAROMETR", "TEREN", "NIEBO", "BAZA"]  # in the order of ZONES in src/watchface/index.js
 
 
 def simulate(variant: str, scene: str, action: str = "", lang: str = "pl") -> list[dict]:
@@ -153,11 +154,12 @@ ANATOMY = [
     (9, (300, 180)),  # minutes
     (10, (430, 200)),  # alarm on + next alarm
     (11, (80, 286)),  # weekday + date (since 1.10.0: no sunrise / sunset times)
-    (12, (118, 336)),  # steps
+    (12, (72, 336)),  # steps
     (13, (100, 372)),  # heart rate
     (14, (354, 372)),  # altitude
     (15, (270, 428)),  # version mark (shown 10 s after a wake)
-    (16, (358, 336)),  # compass shortcut
+    (16, (259, 306)),  # compass shortcut
+    (18, (382, 336)),  # house: the BAZA page
     (17, (24, 280)),  # sun on its day arc under the moon (opens NIEBO)
 ]
 
@@ -192,7 +194,7 @@ def main() -> None:
     render("mono", "day", action="terrain").save(DOCS / "terrain-mono.png")
     render("color", "night", action="terrain").save(DOCS / "terrain-night.png")
     render("color", "day", action="torch").save(DOCS / "flashlight.png")
-    # main face during a trip (TEREN flag): flag + time to the turnaround, then "WRACAJ TERAZ"
+    # main face during a trip (WYCHODZĘ): flag + time to the turnaround, then "WRACAJ TERAZ"
     render("color", "day", action="trip").save(DOCS / "trip.png")
     render("color", "day", action="back").save(DOCS / "trip-back.png")
     render("mono", "day", action="back").save(DOCS / "trip-back-mono.png")
@@ -209,12 +211,11 @@ def main() -> None:
         moon = Image.open(ROOT / "faces" / "mono" / "assets" / "trex2" / f"moon_{k}.png").convert("RGBA").resize((64, 64), Image.LANCZOS)
         strip.paste(moon, (i * 72 + 4, 4), moon)
     strip.save(DOCS / "moon-phases.png")
-    # the start flag's two states (mono, as most watches run it), twice the real size, for the manuals
-    for name, src in (("flag-off.png", "b_start.png"), ("flag-on.png", "b_start_on.png")):
-        icon = Image.open(ROOT / "faces" / "mono" / "assets" / "trex2" / src).convert("RGBA")
-        tile = Image.new("RGBA", (128, 128), (0, 0, 0, 255))
-        tile.alpha_composite(icon.resize((112, 112), Image.LANCZOS), (8, 8))
-        tile.convert("RGB").save(DOCS / name)
+    # the BAZA page (the house on the face): before leaving, during a trip, in mono, amber and English
+    for name, variant, scene, action, lang in (("base", "color", "day", "base", "pl"), ("base-trip", "color", "day", "base-trip", "pl"),
+                                               ("base-mono", "mono", "day", "base-trip", "pl"), ("base-night", "color", "night", "base", "pl"),
+                                               ("en-base", "mono", "day", "base", "en")):
+        render(variant, scene, action=action, lang=lang).save(DOCS / f"{name}.png")
     render("color", "day", action="sky").save(DOCS / "sky.png")
     render("mono", "day", action="sky").save(DOCS / "sky-mono.png")
     render("color", "night", action="sky").save(DOCS / "sky-night.png")

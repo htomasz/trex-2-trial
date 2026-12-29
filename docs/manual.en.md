@@ -23,6 +23,7 @@ Installing and updating: [step-by-step installation guide](install.en.md).
 - [Battery: how the face saves power](#battery-how-the-face-saves-power)
 - [Settings](#settings)
 - [FAQ](#faq)
+- [BASE page: back before dark](#base-page)
 - [TEREN page](#teren-page)
 - [NIEBO page](#niebo-page)
 - [GPS position (Trail Pozycja)](#gps-position-trail-pozycja)
@@ -42,18 +43,19 @@ Installing and updating: [step-by-step installation guide](install.en.md).
 | 3 | Pressure | Air pressure in hPa (no "hPa" label since 1.13.0) and a **trend arrow** for the last 3 hours. |
 | 4 | Weather | Weather icon and temperature. |
 | 5 | UV / night | By day the UV index (0–11+). After civil dusk, instead of UV: **a moon icon, the word `night` and tonight's lowest temperature** (`night -4°`, so it is not taken for the temperature now), or a **snowflake** when it falls to 0° or below (frost: water will freeze, dress warmer). Taken from the daily forecast (after dusk from tomorrow's), so it is an approximation. |
-| 6 | Until dusk / dawn | By day the time until civil dusk (`2h57`, sun below the horizon), at night the time until civil dawn (`14h02` with a rising-sun icon). During a trip (flag on the TEREN page): a flag and the time until you turn back. |
+| 6 | Until dusk / dawn | By day the time until civil dusk (`2h57`, sun below the horizon), at night the time until civil dawn (`14h02` with a rising-sun icon). After a tap on **I'M LEAVING** on the [BASE page](#base-page): a flag and the time until you turn back. |
 | 7 | Moon phase | The current moon phase from the watch (30 pictures, changes by itself every day). A tap opens the [TEREN page](#teren-page). [What it looks like](#moon-phase). |
 | 8 | Hours | Large bold digits. |
 | 9 | Minutes | Large bold digits. |
 | 10 | Alarm | Alarm-clock icon when an alarm is on, and the next alarm below it (hour above minutes). |
 | 11 | Weekday and date | E.g. `MO 05/12/26` (`PN` … `NE` on a Polish watch). Since 1.10.0 in place of the sunrise and sunset times: the countdown (7) tells how much light is left, and the Sun and moon app (tap the countdown) has the sunrise and sunset times. During a trip the date moves left, followed by a stopwatch and the time since the start (`⏱1h57`). |
-| 12 | Steps | Steps today. |
+| 12 | Steps | Steps today, in thousands: `8.3K` is 8300 steps, `0.1K` is 100, `1K` is 1000. Below 100 the exact number. Always rounded down, so it never shows more than you walked. The app behind the tap has the full number. |
 | 13 | Heart rate | Last heart-rate reading (beats per minute). No "bpm" label: the heart icon says what it is. |
 | 14 | Altitude | Altitude in metres (no "m" label: the mountain icon says what it is), as the watch calculates it from air pressure. Without calibration it can be wrong, even below zero: see [Troubleshooting](#troubleshooting). Below -30 m a **circled `?`** appears on the mountain icon: the altitude is not calibrated. |
-| 15 | Version | A small version mark at the bottom centre, e.g. `v1.15.0`. Shows for 10 s after a wake, then hides. |
-| 16 | Compass | Compass icon at the right end of the steps pill. Tap it to open the watch's Compass app. |
+| 15 | Version | A small version mark at the bottom centre, e.g. `v1.16.0`. Shows for 10 s after a wake, then hides. |
+| 16 | Compass | Compass icon in the middle of the steps pill. Tap it to open the watch's Compass app. |
 | 17 | Sun on an arc | Under the moon, mirrored to it. An arc over a horizon line with the sun dot: low on the left in the morning, at the top at noon, low on the right before sunset (how much of the day has gone). After sunset a star (Polaris). Without weather data only the arc. A tap opens the [NIEBO page](#niebo-page). |
+| 18 | House | At the right end of the steps pill. Opens the [BASE page](#base-page): the way back to your camp or car and a countdown to be back before dark. |
 
 Only the letter **N** is on the rim: it marks the top of the face. Since 1.13.0 there is no E, S, W: they looked like a compass, but the face does not know where north is. The face does not measure direction itself:
 running the magnetometer all the time drains the battery. When you need a compass, tap the compass icon in the
@@ -82,17 +84,18 @@ with a very thin crescent (or none): that is correct, not a bug. How much of the
 | hours | Alarm | 132 × 84 |
 | minutes | Countdown timer | 152 × 84 |
 | the whole weekday and date row | Calendar | 342 × 48 |
-| steps (the pill without the compass icon) | Today's activity | 226 × 54 |
-| compass icon (right end of the steps pill) | Compass | 104 × 54 |
+| steps (left part of the pill) | Today's activity | 160 × 54 |
+| compass icon (middle of the pill) | Compass | 75 × 54 |
+| house (right end of the pill) | BASE page: the way back to your camp or car | 95 × 54 |
 | heart rate | Heart rate | 141 × 62 |
 | altitude | Barometer / altimeter | 141 × 62 |
-| moon phase | TEREN page, with the trip start, NIEBO, the flashlight and diagnostics (tap outside the buttons to close) | 72 × 44 |
+| moon phase | TEREN page, with the GPS position, the flashlight and diagnostics (tap outside the buttons to close) | 72 × 44 |
 | sun on its arc under the moon | NIEBO page (tap to close) | 72 × 68 |
 
 The screen is 454 × 454 px. Zones never overlap and neighbouring rows are at most 2 px apart, so a tap between rows
 almost always opens something. Tests check on every change that zones do not overlap and that this table matches the code.
 
-The bottom zones (steps, compass, heart rate, altitude) are large and reach almost to the rim, so they are easy
+The bottom zones (steps, compass, house, heart rate, altitude) are large and reach almost to the rim, so they are easy
 to hit with gloves. The thin text rows have tall zones too (at least 48 px): UV (under the left half of the pill) is one zone, the
 sun countdown (under the right half; opens Sun, with the sunrise and sunset times) another, and the whole weekday and date row a third. The alarm icon is an indicator only.
 
@@ -106,9 +109,10 @@ Since 1.10.0 the night follows the sun, not the clock. The face is then **amber*
 
 - **From civil dusk to 22:00**: the full face in amber, with all data and tap zones.
   In the evening at camp you see everything while your eyes adapt to the dark.
-- **From 22:00 to civil dawn**: a wake shows only the time and date.
-  **One tap** shows the full face in the same colour. Tap zones work as usual.
-  When the screen goes off, the next wake shows the time and date only again.
+- **From 22:00 to civil dawn**: a wake shows only the time, the date and a **TO BASE** button (`DO BAZY`).
+  The button shows at once which way your base is ([how to save it](#base-page)).
+  **One tap** above the button shows the full face in the same colour. Tap zones work as usual.
+  When the screen goes off, the next wake shows the time, the date and the button again.
 - All smaller amber text is slightly bolder, so it looks as bright as the time.
 - At civil dawn the normal colours come back.
 - Without weather data (no sunrise and sunset times) the old hours apply: amber from 22:00 to 6:00.
@@ -185,14 +189,14 @@ hours. After charging it starts again. Below 2 days the estimate is hidden: look
 ## Language
 
 When the watch is set to **Polish**, the face shows Polish texts. With **any other language** it shows English:
-`GO BACK NOW` instead of `WRACAJ TERAZ`, `~9 days` instead of `~9 dni`, and the TEREN, NIEBO, diagnostics and flashlight
-screens in English (`turn back 13:47`, `light till 16:14`, `go back now`, `after dusk`, …). The face checks the language when
+`GO BACK NOW` instead of `WRACAJ TERAZ`, `~9 days` instead of `~9 dni`, and the BASE, TEREN, NIEBO, diagnostics and flashlight
+screens in English (`dusk at 16:14`, `go back now`, `cold and wet`, …). The face checks the language when
 it starts; after changing it on the watch, go back to the face or select it again. This manual quotes the Polish texts
 (with the English meaning in brackets); on an English watch you see the English ones.
 
-| Face | TEREN | NIEBO | Diagnostics |
-| :-: | :-: | :-: | :-: |
-| <img src="images/en-trip-back.png" width="180" alt="The face in English"> | <img src="images/en-terrain.png" width="180" alt="TEREN in English"> | <img src="images/en-sky.png" width="180" alt="NIEBO in English"> | <img src="images/en-diagnostics.png" width="180" alt="Diagnostics in English"> |
+| Face | BASE | TEREN | NIEBO | Diagnostics |
+| :-: | :-: | :-: | :-: | :-: |
+| <img src="images/en-trip-back.png" width="180" alt="The face in English"> | <img src="images/en-base.png" width="180" alt="BASE in English"> | <img src="images/en-terrain.png" width="180" alt="TEREN in English"> | <img src="images/en-sky.png" width="180" alt="NIEBO in English"> | <img src="images/en-diagnostics.png" width="180" alt="Diagnostics in English"> |
 
 ## Colour or monochrome
 
@@ -264,16 +268,108 @@ Not without changes: the layout is made for the round 454×454 screen of the T-R
 **Why is the date 05/12/26?**
 With large digits a full date does not fit between the sunrise and sunset times.
 
+## BASE page
+
+Your base is the place you want to get back to: a camp, a tent, the car, a hut. You save it **once**, and from then on the
+watch can tell you which way it is at any moment.
+
+**Tap the house** at the right end of the steps pill. You see three big buttons (Polish names in brackets):
+
+| On an English watch | Before you leave | On the way | Night |
+| :-: | :-: | :-: | :-: |
+| <img src="images/en-base.png" width="200" alt="BASE page: dark in 2h57, buttons TO BASE, I'M LEAVING, SAVE BASE HERE"> | <img src="images/base.png" width="200" alt="BASE page in Polish: DO BAZY, WYCHODZĘ, ZAPISZ BAZĘ TU"> | <img src="images/base-trip.png" width="200" alt="BASE page during a trip: wracaj za 0h30, JUŻ W BAZIE"> | <img src="images/base-night.png" width="200" alt="BASE page at night, amber"> |
+
+| Button | When to tap it | What happens |
+| --- | --- | --- |
+| **SAVE BASE HERE** (`ZAPISZ BAZĘ TU`) | once, calmly, while you stand at your camp or car | the watch gets a GPS fix and remembers this place for good, also for the next days |
+| **I'M LEAVING** (`WYCHODZĘ`) | when you set off | a countdown starts: the face tells you when to turn back to be home before dark. Works at once, no GPS needed |
+| **TO BASE** (`DO BAZY`) | when you want to go back or do not know where the camp is | the watch gets a GPS fix and shows the direction, the distance and the time |
+| **BACK AT BASE** (`JUŻ W BAZIE`) | when you are back (it replaces I'M LEAVING) | the countdown ends, the saved base stays |
+
+**Example.** On Friday you pitch the tent: house, **SAVE BASE HERE**. On Saturday you go for a walk: house, **I'M LEAVING**.
+The face counts down and says GO BACK NOW in time. Lost your way? House, **TO BASE**. At the camp: house, **BACK AT BASE**.
+On Sunday the base is still saved.
+
+**TO BASE** and **SAVE BASE HERE** need the **Trail Pozycja** add-on (a watch face cannot read GPS itself). If a tap opens
+nothing, or you see `no Trail Position`, install it: [installation, choose 3](install.en.md#4-choose-a-version-and-sign-in).
+**I'M LEAVING** works without it.
+
+A tap outside the buttons closes the page. It also closes when the screen goes off.
+
+### Save the base
+
+<p align="center"><img src="images/en-position-save.png" width="880" alt="Saving the base: searching GPS, stay here a moment; BASE SAVED; YOU HAVE A BASE, replace it, buttons REPLACE and KEEP OLD; NO GPS, base not saved"></p>
+
+(In Polish: [position-save.png](images/position-save.png).)
+
+1. Stand under open sky at the place you want to come back to. House, **SAVE BASE HERE**.
+2. Wait until `searching GPS` turns into `BASE SAVED`. The watch saves only a confirmed position.
+3. There is one base, and it stays until you save a new one. If the old one is somewhere else, the watch asks first:
+   **REPLACE** or **KEEP OLD**. A stray tap cannot lose it.
+4. `NO GPS`: no signal for 3 minutes, nothing was saved (an old base stays). Move out from under the trees and tap the
+   screen to try again.
+
+### I'm leaving: be back before dark
+
+After a tap on **I'M LEAVING** the watch splits the time to dusk in half: one half for the way out, one for the way back.
+
+- The BASE page shows `go back in 1h28`. Before you left it said `dark in 2h57` (at night `dawn in …`).
+- When the time is up, it says `go back now`.
+- After dusk it says `only before dusk`: at night there is nothing to count down to.
+
+**On the main face** you see it without opening the page:
+
+| Before the turnaround | After the turnaround |
+| :-: | :-: |
+| <img src="images/trip.png" width="220" alt="A flag and 0h30 in the UV row"> | <img src="images/trip-back.png" width="220" alt="WRACAJ TERAZ instead of pressure and weather"> |
+| a flag and the time left until you turn back (`0h30`) in the UV row instead of the time to dusk, and the date moves left, followed by **a stopwatch and the time since you left** (`⏱2h15`) | the pressure and weather pill becomes a full, bright **GO BACK NOW** (`WRACAJ TERAZ`); the UV row shows the time to dusk again (light left for the way back) |
+
+When the face first shows GO BACK NOW, the watch **starts vibrating and keeps going until you silence it** (once per
+trip, like an alarm). **To stop the vibration: press and hold the face.** Then go back to Trail. A watch face does
+not run in the background, so the vibration comes the first time you look at the watch after the turnaround, not at
+that exact minute.
+
+The countdown assumes the way back takes as long as the way out. After a descent, with a heavy pack or in winter, turn
+back earlier. Forgot to tap **BACK AT BASE**? The countdown ends by itself at midnight.
+
+### To base: which way to go
+
+<p align="center"><img src="images/en-position-base.png" width="880" alt="TO BASE: 226°, south-west, 2.2 km, go back in 0h30; GO BACK NOW, 1h10 to dusk; 4.2 km, ! TOO LATE; at night in amber, 7h50 to dawn"></p>
+
+(In Polish: [position-base.png](images/position-base.png).)
+
+House, **TO BASE**. At night it is even quicker: the button is right under the time and date.
+
+| On the screen | Meaning |
+| --- | --- |
+| `226°` | **Bearing**: the direction to the base in degrees. 0° is north, 90° east, 180° south, 270° west. |
+| `south-west` | The same in words. |
+| `2.2 km, measured 14:15` | The straight-line distance and when it was measured. After a few minutes of walking **tap the screen** to measure again. |
+| `go back in` | Time left until you should turn back (if you tapped I'M LEAVING). |
+| `GO BACK NOW` | Time to turn back; below it the time left to dusk. |
+| `! TOO LATE` | The walk to the base takes longer than the light lasts. Shown also without I'M LEAVING. Get your torch ready. |
+| `to dawn` | After dusk: the time left until morning (until midnight, if you tapped I'M LEAVING). |
+| `at the base` | You are closer than 30 m: GPS cannot give a direction that close. |
+
+**How to follow it.** Tap the compass icon on the face and turn until the compass shows the same number. Walk straight
+ahead, go round obstacles and measure again every few minutes. Without a compass, the [NIEBO page](#niebo-page) shows the
+direction of your shadow. It is a straight line, not a route: the watch knows no rivers, cliffs or paths.
+
+Details: degrees are from true north. A magnetic compass points a few degrees off it (in Poland about 5–7° east); over
+several kilometres that is hundreds of metres, so with a needle compass subtract an eastern difference from the bearing.
+The walking time for the warning is the distance times 1.3 (paths wind) at 4 km/h; uphill it takes longer. Dusk (civil: the
+sun 6° below the horizon) is calculated from your position.
+
 ## TEREN page
 
 | Colour | Night |
 | :-: | :-: |
-| <img src="images/terrain.png" width="280" alt="TEREN page: pressure falls 3.4 hPa / 24 h, climb of the day, light until, turn back by, 3-day forecast, round buttons"> | <img src="images/terrain-night.png" width="280" alt="TEREN page at night, amber"> |
+| <img src="images/terrain.png" width="280" alt="TEREN page: pressure falls 3.4 hPa / 24 h, climb of the day, light until, dusk in, 3-day forecast, round buttons"> | <img src="images/terrain-night.png" width="280" alt="TEREN page at night, amber"> |
 
 **Tap the moon phase** (left of the hours). A tap anywhere outside the buttons closes the page; it also closes when
 the screen turns off. TEREN is Polish for terrain; the page is in Polish like the face labels.
 While the page is open the screen stays on (at most a minute, to save battery); back on the face the watch's own
-screen timeout applies again. The NIEBO page works the same.
+screen timeout applies again. The NIEBO and BASE pages work the same.
 
 | Line | Meaning |
 | --- | --- |
@@ -281,8 +377,7 @@ screen timeout applies again. The NIEBO page works the same.
 | `w górę 412, w dół 380 m` (up, down) | Today's climb and descent from the barometric altitude (counted while the screen is on, steps of 5 m or more). Weather also moves the barometric altitude (about 8 m per hPa), so it is an estimate. On the NIEBO page until 1.11.0. |
 | `dziś najwyżej 1245 m` (today highest) | Today's highest altitude as the watch gives it (negative = uncalibrated altitude, see Troubleshooting). |
 | `jasno do 16:14` (light until) | Civil dusk; at night `jasno od 07:02` (light from, civil dawn). |
-| `zmierzch za 2h57` (dusk in) | How much light is left. After a tap on the flag instead: |
-| `zawracaj o 13:47` (turn back by) | When to turn back to be back before civil dusk: half the time from the start to dusk is the way out, the other half the way back. Below: the start time and the time left. After it: `wracaj teraz` (go back now). It assumes the way back takes as long as the way out; turn back earlier after a climb. |
+| `zmierzch za 2h57` (dusk in) | How much light is left; at night `świt za …` (dawn in). When to turn back is on the [BASE page](#base-page). |
 | `sb nd pn`, `1°/-4°` | Forecast for today and the next 2 days: high / low (Polish day names). |
 | `! zimno i mokro` (cold and wet) | A warning (yellow `!` pill): rain, sleet or wet snow in today's forecast and a high of 10° or less. The usual way to get chilled. The face cannot read the current temperature or humidity as numbers (they are only system pictures), so it uses the daily forecast. |
 | `! w nocy mróz -6°` (frost tonight) | Tonight's forecast low is 0° or less (before dusk today's, after dusk tomorrow's). |
@@ -297,42 +392,11 @@ Buttons (icons only, no text, so nothing can scroll):
 
 | Icon | What it does |
 | --- | --- |
-| flag (left) | Empty flag in a thin ring = no trip. Full bright disc with a black flag = trip on. **Start a trip**: saves the start time and shows `zawracaj o …`. After dusk it shows `po zmierzchu` (after dusk: the turnaround is for daytime). A second tap ends the trip. A start from an earlier day is dropped. Step by step: [Flag](#flag-turn-back-before-dark). |
+| pin (left) | Opens the **Trail Pozycja** add-on: your GPS position in big digits. The add-on is installed separately, see [GPS position](#gps-position-trail-pozycja). |
 | flashlight (right) | A screen light for 2 minutes (a watch face cannot open the system flashlight, so it draws its own). By day white at full brightness; the **NOC** (night) button at the top turns it **dim amber at 20%**, **BIAŁA** (white) back to white. After civil dusk it starts amber: a white flash blinds you in the dark for minutes, amber is enough for a map and a pack. The **SOS** button (always white, full brightness) flashes the screen `··· — — — ···` in Morse timing until you tap. A tap turns it off and restores your brightness; it also goes off with the screen. Picture: [flashlight.png](images/flashlight.png). |
-| “i” (bottom left) | Opens [diagnostics](#diagnostics). |
-| pin (bottom right) | Opens the **Trail Pozycja** add-on: your GPS position in big digits. The add-on is installed separately, see [GPS position](#gps-position-trail-pozycja). |
+| “i” (bottom) | Opens [diagnostics](#diagnostics). |
 
 At night (from civil dusk) the page is amber like the whole face.
-
-### Flag: turn back before dark
-
-| No trip | Trip on |
-| :-: | :-: |
-| <img src="images/flag-off.png" width="64" alt="Empty flag in a thin ring: no trip"> | <img src="images/flag-on.png" width="64" alt="Full bright disc with a black flag: trip on"> |
-| empty flag in a thin ring | full bright disc with a black flag |
-
-1. **At the start** (car park, trailhead) tap the moon phase, then the flag. The flag turns into a full disc and the
-   watch remembers the start time (also when the screen goes off or you leave the page).
-2. The TEREN page shows `zawracaj o 14:45` (turn back by 14:45) and below `start 13:17 · zostało 1h28`
-   (time left until you turn back). The turnaround is halfway between the start and civil dusk.
-3. **After that time** it says `wracaj teraz` (go back now), and below `zmierzch za …` (dusk in).
-4. **Started after dusk** (or once dusk has passed): `po zmierzchu` (after dusk) and `liczę tylko za dnia`
-   (the turnaround is counted in daylight). There is nothing to count towards at night.
-5. **End**: tap the flag again. The flag is empty again and the page shows `zmierzch za …` and
-   `na starcie dotknij flagi` (tap the flag at the start). If you forget, a start from an earlier day is dropped.
-
-**On the main face** (while the flag is on):
-
-| Before the turnaround | After the turnaround |
-| :-: | :-: |
-| <img src="images/trip.png" width="220" alt="A flag and 0h30 in the UV row"> | <img src="images/trip-back.png" width="220" alt="WRACAJ TERAZ instead of pressure and weather"> |
-| a flag and the time left until you turn back (`0h30`) in the UV row instead of the time to dusk, and the date moves left, followed by **a stopwatch and the time since the start** (`⏱2h15`; the flag is only for the turnaround) | the pressure and weather pill becomes a full, bright **WRACAJ TERAZ** (go back now); the UV row shows the time to dusk again (light left for the way back) |
-
-When the face first shows WRACAJ TERAZ, the watch **starts vibrating and keeps going until you silence it** (once per
-trip, like an alarm). **To stop the vibration: press and hold the face.** Then go back to Trail. A watch face does
-not run in the background, so the vibration comes the first time you look at the watch after the turnaround, not at
-that exact minute. Without the flag the face looks as always. It assumes the way back takes as long as the way out; after a climb, with a heavy pack
-or in winter, turn back earlier.
 
 ## NIEBO page
 
@@ -358,9 +422,9 @@ The page has no buttons: a tap anywhere closes it (back to the face). It also cl
 
 ## GPS position (Trail Pozycja)
 
-<p align="center"><img src="images/en-position.png" width="660" alt="Trail Pozycja: searching GPS with dashes instead of digits, a confirmed GPS position in big digits with the MGRS grid, the last position with its time and REFRESH and BASE buttons"></p>
+<p align="center"><img src="images/en-position.png" width="660" alt="Trail Pozycja: searching GPS with dashes instead of digits, a confirmed GPS position in big digits with the MGRS grid, the last position with its time and the words tap: refresh"></p>
 
-On the TEREN page tap the **pin** (bottom right). A small app, **Trail Pozycja** (Trail Position), shows where you are:
+On the TEREN page tap the **pin** (left). A small app, **Trail Pozycja** (Trail Position), shows where you are:
 latitude and longitude in big digits, below the same in degrees, minutes and seconds, and as an **MGRS** grid reference
 (`34U DA 2393 4600`, 10 m). MGRS is the military grid, on the same UTM grid as topographic maps; mountain rescue uses it
 too. You can read it out to
@@ -375,48 +439,25 @@ Step by step:
    never shows a guessed position.
 3. **LAST POSITION** – 15 seconds after the fix (right away below 20 % battery, or when the watch loses the signal) GPS
    turns off to save battery; the screen stays on 30 s more. The
-   last confirmed position stays with its time (`at 16:05`). **REFRESH** searches again.
-4. **NO GPS** – after 3 minutes without a signal the app stops searching. **SEARCH** tries again.
+   last confirmed position stays with its time (`at 16:05`). **Tap the screen** to measure again.
+4. **NO GPS** – after 3 minutes without a signal the app stops searching. Tap the screen to try again.
 
-### Base: the way back
-
-<p align="center"><img src="images/en-position-base.png" width="880" alt="Trail Pozycja, base: no base saved with POSITION and SAVE HERE buttons; 2.2 km, bearing 226° (SW), back before dark, walk ~45 min, dark at 16:18; 10.8 km, ! DARK BEFORE YOU ARRIVE, walk ~3.5 h; ! ALREADY DARK"></p>
-
-The **BASE** button appears once the position is confirmed.
-
-1. **At the start** (car park, camp): wait for `GPS POSITION`, tap **BASE**, then **SAVE HERE**. The watch keeps the
-   place, also after the app is closed.
-2. **On the way back**: open Trail Pozycja, wait for the position and tap **BASE**. You see `TO BASE`, the straight-line
-   distance (`2.2 km`), the **bearing** (`226° (SW)`, degrees from true north) and when the base was saved. Set the
-   direction with the compass (the compass icon on the face) or with your shadow from the NIEBO page. A magnetic compass
-   points a few degrees off true north (in Poland about 5–7° east); over several kilometres that is hundreds of metres,
-   so add it with a needle compass.
-3. **Back before dark?** Under the bearing one sentence, and below it why:
-   - `back before dark` (green), below it `walk ~45 min, dark at 16:18`;
-   - `! DARK BEFORE YOU ARRIVE` (yellow pill): the walk takes longer than the light lasts;
-   - `! ALREADY DARK`: after civil dusk and before dawn.
-
-   The walk is the straight-line distance times 1.3 (paths wind) at 4 km/h; uphill and in rough ground it takes
-   longer. Dusk (civil: the sun 6° below the horizon) is calculated from your GPS position.
-4. Closer than 30 m: `you are at the base` (GPS cannot give a direction that close).
-5. There is always one base. **DELETE** removes it, but only after a second tap (**SURE?**), so a stray tap cannot
-   lose it. Then **SAVE HERE** saves a new one. **POSITION** goes back to the coordinates.
-
-It is the straight-line direction, not a route: go round obstacles and check the distance on the way. It needs no
-workout and no continuous GPS, so it saves battery (one fix each time you open it).
+The pin only shows **where you are**. Everything about the way back is behind the house: [BASE page](#base-page).
 
 Good to know:
 
 - The app **sends nothing**: it needs no phone and no signal. The watch cannot send a text message by itself (Zepp OS
   gives no access to it), so you read the position out or type it into a message on your phone.
-- GPS runs only while the app is open, at most about 3.5 minutes. Below 20 % battery `! battery 18%` shows under the
-  buttons and GPS turns off right after the fix. Leaving the app always turns it off. The face itself
+- GPS runs only while the app is open, at most about 3.5 minutes. Below 20 % battery `! battery 18%` shows at the
+  top and GPS turns off right after the fix. Leaving the app always turns it off. The face itself
   never turns GPS on.
 - The watch does not report accuracy in metres, so the app does not show it. Under open sky GPS is usually a few
   metres off.
 - Trail Pozycja is a separate app (a watch face cannot read GPS), so it is installed separately: run the installer a
-  second time and choose **3**, see [installation](install.en.md). Without it the pin does nothing. The app is also in
-  the watch's app list.
+  second time and choose **3**, see [installation](install.en.md). Without it the pin, TO BASE
+  and SAVE BASE HERE do nothing. **After updating the face, update the add-on too.**
+- The app is also in the watch's app list. Opened from there it shows the position and a small **BASE** button (the way
+  back, and there SAVE HERE), so the base can be reached without the face too.
 - Texts are in Polish when the watch is set to Polish; in every other language in English.
 
 ## Diagnostics

@@ -99,8 +99,9 @@ Instalator potrzebuje programów `curl` i `tar`. Prawie każdy Linux je ma; jeś
    - **Kolor:** kolorowe ikony i strzałki (np. pomarańczowa strzałka burzy, czerwone serce).
    - **Monochrom:** wszystko w ciepłej bieli, spokojniejsze.
    Obie mają te same funkcje i ten sam bursztynowy tryb nocny. Zawsze możesz zainstalować drugą później.
-   - **Trail Pozycja** (dodatek, nieobowiązkowy): mała aplikacja z Twoją pozycją GPS dużymi cyframi, otwierana
-     pinezką na stronie TEREN ([co robi](manual.md#pozycja-gps-trail-pozycja)). Najpierw zainstaluj tarczę (1 albo 2),
+   - **Trail Pozycja** (dodatek, **polecany**): dzięki niemu działa domek na tarczy, czyli kierunek i odległość
+     do bazy ([co robi](manual.md#strona-baza)), oraz pozycja GPS pod pinezką. Tarcza sama nie może czytać GPS-u.
+     Najpierw zainstaluj tarczę (1 albo 2),
      a potem **uruchom instalator jeszcze raz**, wybierz **3** i zeskanuj drugi kod QR (kroki 4 i 5).
 2. Instalator pokaże krótką listę przypomnień. Naciśnij **Enter**.
 3. Za pierwszym razem otworzy się **przeglądarka** ze stroną logowania Zepp. Zaloguj się **tym samym kontem**
@@ -118,7 +119,7 @@ Instalator potrzebuje programów `curl` i `tar`. Prawie każdy Linux je ma; jeś
 
 - Tarcza **Trail** pojawi się na zegarku. Jeśli zegarek dalej pokazuje starą tarczę, przytrzymaj palec na tarczy
   i wybierz Trail z listy.
-- Przez 10 sekund po wybudzeniu przy literze **S** na dole widać numer wersji, np. `v1.6.8`.
+- Przez 10 sekund po wybudzeniu na dole na środku widać numer wersji, np. `v1.16.0`.
 - Okno instalatora możesz teraz zamknąć.
 
 Pierwsze godziny: strzałka trendu ciśnienia pojawia się po około 3 godzinach, a szacunek baterii w dniach po
@@ -131,7 +132,8 @@ około 6 godzinach noszenia. Dlaczego, wyjaśnia [instrukcja obsługi](manual.md
 1. Pobierz nową paczkę ze strony **[najnowszego wydania](https://github.com/htomasz/trex-2-trial/releases/latest)**
    i rozpakuj ją (krok 2).
 2. Uruchom instalator z nowego folderu (krok 3), wybierz wersję i zeskanuj nowy kod QR (kroki 4 i 5).
-   Jeśli masz dodatek Trail Pozycja, zaktualizuj go tak samo (wybierz **3**).
+   Potem uruchom instalator jeszcze raz i tak samo zaktualizuj dodatek Trail Pozycja (wybierz **3**).
+   Od wersji 1.16.0 tarcza i dodatek współpracują, więc powinny mieć ten sam numer. Zapisana baza powinna zostać.
 3. Sprawdź numer wersji na dole na środku.
 
 Starej wersji nie trzeba usuwać: nowa ją zastępuje. Tryb dewelopera zostaje włączony, a logowanie zwykle też jest zapamiętane.

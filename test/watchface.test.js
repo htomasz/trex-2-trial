@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { pressureDay, simulate } from '../tools/sim/simulate.mjs'
+import { pressureDay, SENSORS, simulate } from '../tools/sim/simulate.mjs'
 import { problem } from '../tools/verify-signatures.mjs'
 
 const root = join(import.meta.dirname, '..')
@@ -62,7 +62,8 @@ for (const variant of VARIANTS) {
     assert.deepEqual(dateTexts, ['05.12.', '26'], 'date DD/MM/YY ("." is drawn as a slash)')
     for (const w of visible.filter((w) => w.type === 'W.TEXT_IMG' && 'text' in w.opts)) assert.equal(w.opts.dot_image, 'dtn_slash.png', 'night date')
     assert.ok(visible.some((w) => w.opts.src === 'wdn_5.png'), 'weekday SO (Saturday, week 6) before the date')
-    assert.equal(types.filter((t) => t === 'W.BUTTON').length, 1, 'only the reveal button')
+    assert.equal(types.filter((t) => t === 'W.BUTTON').length, 2, 'the reveal button and DO BAZY')
+    assert.ok(visible.some((w) => w.opts.src === 'n_base.png'))
     assert.equal(sim.timers.filter((t) => !t.stopped).length, 0, 'no seconds timer at night')
 
     sim.widgets.find((w) => w.type === 'W.BUTTON' && w.visible).opts.click_func()
@@ -71,7 +72,7 @@ for (const variant of VARIANTS) {
     assert.ok(!shown.some((w) => w.opts.src === 'bg.png' || w.opts.src === 'bg_night.png'))
     const images = imagesOf(shown).values().filter((n) => n !== 'empty.png')
     for (const name of images) assert.ok(name.startsWith('night/'), `not a night image: ${name}`)
-    assert.equal(shown.filter((w) => w.type === 'W.BUTTON').length, 14)
+    assert.equal(shown.filter((w) => w.type === 'W.BUTTON').length, 15)
     assert.equal(sim.timers.filter((t) => !t.stopped).length, 1)
   })
 
@@ -405,8 +406,8 @@ for v in ('color', 'mono'):
 for (const variant of VARIANTS) {
   test(`${variant}: tap zones are large and do not overlap`, () => {
     const sim = simulate(variant, 'day')
-    const zones = sim.widgets.filter((w) => w.type === 'W.BUTTON' && w.opts.w < 454).map((w) => w.opts)
-    assert.equal(zones.length, 14)
+    const zones = sim.widgets.filter((w) => w.type === 'W.BUTTON' && w.visible && w.opts.w < 454).map((w) => w.opts)
+    assert.equal(zones.length, 15)
     const inside = (x, y) => (x - 227) ** 2 + (y - 227) ** 2 <= 227 ** 2
     for (const z of zones) {
       assert.ok(z.h >= 44, `zone at ${z.x},${z.y} is only ${z.h} px tall`)
@@ -431,7 +432,7 @@ for (const variant of VARIANTS) {
 
 test('docs: the tap-zone tables list the real size of every zone', () => {
   const sim = simulate('color', 'day')
-  const sizes = sim.widgets.filter((w) => w.type === 'W.BUTTON' && w.opts.w < 454).map((w) => `${w.opts.w} × ${w.opts.h}`)
+  const sizes = sim.widgets.filter((w) => w.type === 'W.BUTTON' && w.visible && w.opts.w < 454).map((w) => `${w.opts.w} × ${w.opts.h}`)
   for (const doc of ['README.md', 'README.en.md', 'docs/manual.md', 'docs/manual.en.md']) {
     const text = readFileSync(join(root, doc), 'utf8')
     const listed = [...text.matchAll(/\| (\d+ × \d+) \|$/gm)].map((m) => m[1])
@@ -528,7 +529,7 @@ for (const variant of VARIANTS) {
     // its tap zones are created after (on top of) its images and open the apps
     const lastImage = sim.widgets.findLastIndex((w) => (w.opts.src ?? '').startsWith('night/'))
     const buttons = sim.widgets.map((w, i) => [w, i]).filter(([w]) => w.type === 'W.BUTTON' && w.visible)
-    assert.equal(buttons.length, 14)
+    assert.equal(buttons.length, 15)
     for (const [, i] of buttons) assert.ok(i > lastImage, 'tap zone above the amber images')
     assert.ok(sim.widgets.some((w) => w.visible && /^night\/dt_\d\.png$/.test((w.opts.font_array ?? [])[0] ?? '') && w.opts.text),
       'date filled in on the new face')
@@ -593,11 +594,11 @@ for (const variant of VARIANTS) {
     assert.ok(lines[2].startsWith('w górę ') && lines[3].startsWith('dziś najwyżej '), 'the climb of the day moved here from NIEBO')
     assert.ok(lines.includes('jasno do 16:14'), 'civil dusk = sunset 15:32 + 42 min')
     assert.ok(lines.includes('zmierzch za 2h57'), 'no trip started: time to civil dusk')
-    assert.ok(lines.includes('na starcie dotknij flagi'))
+    assert.ok(!lines.some((t) => /flag|zawracaj/.test(t)), 'no flag since 1.16.0: the countdown is on the BAZA page')
     assert.deepEqual(lines.filter((t) => ['sb', 'nd', 'pn'].includes(t)), ['sb', 'nd', 'pn'], 'today is Saturday: 3 days')
     assert.ok(lines.includes('1°/-4°') && lines.includes('2°/-6°') && lines.includes('4°/-1°'), 'high/low for 3 days')
     const icons = sim.widgets.filter((w) => w.type === 'W.BUTTON' && w.visible && w.opts.w === 56)
-    assert.deepEqual(icons.map((w) => w.opts.normal_src.replace('night/', '')), ['b_start.png', 'b_torch.png', 'b_diag.png', 'b_pos.png'])
+    assert.deepEqual(icons.map((w) => w.opts.normal_src.replace('night/', '')), ['b_pos.png', 'b_torch.png', 'b_diag.png'])
     assert.ok(icons.every((w) => w.opts.text === ''), 'icon buttons have no text, so nothing can scroll')
     assert.ok(!lines.some((t) => /SpO2|stres/.test(t)), 'no SpO2 (since 1.12.0) and no stress (since 1.10.0)')
     const system = sim.widgets.filter((w) => w.type === 'W.TEXT_IMG' && w.visible && ['D.SPO2', 'D.STRESS'].includes(w.opts.type))
@@ -635,12 +636,12 @@ for (const variant of VARIANTS) {
     assert.deepEqual({ ...sim.screen }, { brightness: 40, auto: true, keepOn: 0 })
     assert.equal(texts().length, 0)
     at(20, 200).opts.click_func()
-    at(268, 414).opts.click_func() // the pin: opens the Trail Pozycja mini app and closes TEREN
+    at(48, 196).opts.click_func() // the pin: opens the Trail Pozycja mini app and closes TEREN
     assert.deepEqual(sim.launched, ['1085519/page/index'], 'the position app, by its app id')
     assert.equal(texts().length, 0, 'TEREN closed')
     sim.launched.length = 0
     at(20, 200).opts.click_func()
-    at(186, 414).opts.click_func()
+    at(227, 414).opts.click_func()
     const diag = texts()
     assert.equal(diag[0], 'DIAGNOSTYKA')
     assert.ok(diag.includes('czujnik 1009.4 · wys. 412 m'), diag.join(' | '))
@@ -746,8 +747,6 @@ test('1.15.0: every value except the time is 35 px (battery 30, alarm 25, date 3
   const byType = (t) => sim.widgets.find((w) => w.type === 'W.TEXT_IMG' && String(w.opts.type) === t)
   const pressure = byType('D.ALTIMETER')
   const heart = byType('D.HEART')
-  const steps = byType('D.STEP')
-  assert.equal(steps.opts.font_array[0], 'st_0.png')
   assert.equal(heart.opts.font_array[0], 'hb_0.png')
   // the longest values fit their widget and stay left of the pill divider (x = 227)
   const img = L.images
@@ -758,7 +757,6 @@ test('1.15.0: every value except the time is 35 px (battery 30, alarm 25, date 3
   assert.ok(!pressure.opts.unit_en, 'no "hPa" since 1.13.0 (the only tiny label)')
   assert.ok(w('hb', 3, 0) <= heart.opts.w, '"188" does not fit')
   assert.ok(!heart.opts.unit_en, 'heart rate has no unit (the heart icon says it)')
-  assert.ok(w('st', 5, 0) <= steps.opts.w, '"28888" steps do not fit')
   const altitude = byType('D.ALTITUDE')
   assert.ok(w('d', 4, 0) <= altitude.opts.w, '"2499" does not fit')
   assert.ok(!altitude.opts.unit_en, 'altitude has no unit (the mountain icon says it)')
@@ -777,9 +775,9 @@ test('1.15.0: every value except the time is 35 px (battery 30, alarm 25, date 3
 
 test('v1.7.6: compass shortcut in the steps pill, battery percent as bright as the rest in mono', () => {
   const sim = simulate('mono', 'day')
-  const zones = sim.widgets.filter((w) => w.type === 'W.BUTTON' && w.opts.w < 454).map((w) => w.opts)
-  const compass = zones.find((z) => z.x === 288 && z.y === 310)
-  assert.ok(compass, 'compass zone at the right end of the steps pill')
+  const zones = sim.widgets.filter((w) => w.type === 'W.BUTTON' && w.visible && w.opts.w < 454).map((w) => w.opts)
+  const compass = zones.find((z) => z.x === 222 && z.y === 310)
+  assert.ok(compass, 'compass zone in the middle of the steps pill')
   compass.click_func()
   assert.deepEqual(sim.launched.slice(-1), ['CompassScreen'])
   const gen = readFileSync(join(root, 'tools', 'generate_assets.py'), 'utf8')
@@ -801,26 +799,22 @@ test('TEREN previews are generated and shown on GitHub: README (PL/EN) and the m
   }
 })
 
-test('the start flag is explained step by step: both icons, start, turnaround, go back, after dusk, end', () => {
-  for (const name of ['flag-off.png', 'flag-on.png']) {
+test('BAZA is explained: pictures and every word of the page in the README and both manuals, no flag left', () => {
+  for (const name of ['base.png', 'base-trip.png', 'position-base.png', 'position-save.png', 'color-night.png']) {
     assert.ok(existsSync(join(root, 'docs', 'images', name)), `missing docs/images/${name}`)
     for (const doc of ['README.md', 'README.en.md', 'docs/manual.md', 'docs/manual.en.md']) {
       assert.ok(readFileSync(join(root, doc), 'utf8').includes(`images/${name}`), `${name} is not shown in ${doc}`)
     }
   }
-  // every text the flag can put on TEREN is in both manuals, so nothing on the watch is a surprise
   const { context: c } = simulate('color', 'day')
-  const civil = { sunrise: { hour: 7, minute: 0 }, sunset: { hour: 16, minute: 0 } }
-  const shown = [c.terrainTexts({ hpa: null, bars: [], now: 700, civil, start: null }),
-    c.terrainTexts({ hpa: null, bars: [], now: 700, civil, start: 600 }),
-    c.terrainTexts({ hpa: null, bars: [], now: 800, civil, start: 600 }),
-    c.terrainTexts({ hpa: null, bars: [], now: 1000, civil, start: 1000 })]
-  const words = new Set()
-  for (const t of shown) for (const line of [t.turn, t.sub]) for (const part of line.split(' · ')) words.add(part.replace(/[0-9:h]+$/, '').replace(/ [0-9:]+$/, '').trim())
-  for (const manual of ['manual.md', 'manual.en.md']) {
+  for (const [manual, lang, words] of [['manual.md', 'pl', ['DO BAZY', 'WYCHODZĘ', 'JUŻ W BAZIE', 'ZAPISZ BAZĘ TU', 'ZASTĄP', 'ZOSTAW', '! NIE ZDĄŻYSZ', 'WRACAJ TERAZ']],
+    ['manual.en.md', 'en', ['TO BASE', "I'M LEAVING", 'BACK AT BASE', 'SAVE BASE HERE', 'REPLACE', 'KEEP OLD', '! TOO LATE', 'GO BACK NOW']]]) {
     const text = readFileSync(join(root, 'docs', manual), 'utf8')
-    for (const w of words) assert.ok(text.includes(w), `${manual} does not explain "${w}"`)
-    assert.ok(text.includes('flag-off.png') && text.includes('flag-on.png'), manual)
+    const s = c.langTexts(lang)
+    for (const w of [...words, s.goBack, s.dayOnly, s.baseError, s.darkIn('').trim(), s.backIn('').trim(), s.dawnIn('').trim()]) assert.ok(text.includes(w), `${manual} does not explain "${w}"`)
+  }
+  for (const doc of ['README.md', 'README.en.md', 'docs/manual.md', 'docs/manual.en.md', 'docs/index.md', 'docs/en.md', 'store/description.pl.md', 'store/description.en.md']) {
+    assert.ok(!/flag-o|dotknij flagi|tap the flag|start flag|flaga startu/i.test(readFileSync(join(root, doc), 'utf8')), `${doc} still describes the start flag`)
   }
 })
 
@@ -941,7 +935,7 @@ test('TEREN, diagnostics and flashlight texts never scroll (cut with "…" inste
   const tap = (x, y) => sim.widgets.filter((w) => w.type === 'W.BUTTON' && w.visible &&
     w.opts.x <= x && x < w.opts.x + w.opts.w && w.opts.y <= y && y < w.opts.y + w.opts.h).at(-1).opts.click_func()
   tap(20, 200)
-  tap(186, 414) // diag.
+  tap(227, 414) // diag.
   tap(227, 227)
   tap(20, 200)
   tap(406, 196) // latarka
@@ -953,41 +947,123 @@ test('TEREN, diagnostics and flashlight texts never scroll (cut with "…" inste
   assert.ok(moon.opts.text.length * moon.opts.text_size * 0.57 <= moon.opts.w, `${moon.opts.text} fits in ${moon.opts.w} px`)
 })
 
-test('TEREN: start button, turnaround halfway to civil dusk, "wracaj teraz" after it, "po zmierzchu" at night, second tap ends the trip', () => {
+test('BAZA: the house opens it; WYCHODZĘ starts the countdown, JUŻ W BAZIE ends it, the other two open Trail Pozycja', () => {
   const sim = simulate('color', 'day')
   const tap = (x, y) => sim.widgets.filter((w) => w.type === 'W.BUTTON' && w.visible &&
     w.opts.x <= x && x < w.opts.x + w.opts.w && w.opts.y <= y && y < w.opts.y + w.opts.h).at(-1).opts.click_func()
   const texts = () => sim.widgets.filter((w) => w.type === 'W.TEXT' && w.visible).map((w) => w.opts.text)
-  tap(20, 200) // TEREN
-  tap(48, 196) // start (flag) at 13:17; civil dusk 16:14
-  assert.ok(texts().includes('zawracaj o 14:45'), texts().join(' | '))
-  assert.ok(texts().includes('start 13:17 · zostało 1h28'))
+  const buttons = () => sim.widgets.filter((w) => w.type === 'W.BUTTON' && w.visible && w.opts.w === 300).map((w) => w.opts.normal_src)
+  tap(340, 336) // the house at 13:17; civil dusk 16:14
+  assert.deepEqual(texts(), ['BAZA', 'ciemno za 2h57'])
+  assert.deepEqual(buttons(), ['b_go.png', 'b_out.png', 'b_save.png'])
+  assert.deepEqual(sim.launched, [], 'the page is the face itself')
+  assert.equal(sim.screen.keepOn, 60)
+  tap(227, 254) // WYCHODZĘ
+  assert.deepEqual(texts(), ['BAZA', 'wracaj za 1h28'])
+  assert.deepEqual(buttons(), ['b_go.png', 'b_in.png', 'b_save.png'])
   assert.equal(JSON.parse(sim.store.get('trail.history')).start, Math.floor(Date.UTC(2026, 11, 5, 13, 17) / 60000), 'saved')
-  const flag = () => sim.widgets.filter((w) => w.type === 'W.BUTTON' && w.visible && w.opts.x === 20 && w.opts.y === 168)
-    .map((w) => w.opts.normal_src)
-  assert.deepEqual(flag(), ['b_start_on.png'], 'trip on: the full disc, not the empty flag')
-  tap(48, 196) // a second tap ends it
-  assert.ok(texts().includes('zmierzch za 2h57'))
-  assert.deepEqual(flag(), ['b_start.png'], 'trip ended: the empty flag again')
-  tap(200, 100) // close; reopening keeps the state
-  tap(20, 200)
-  assert.deepEqual(flag(), ['b_start.png'])
-  tap(48, 196)
-  tap(200, 100)
-  tap(20, 200)
-  assert.deepEqual(flag(), ['b_start_on.png'], 'reopened during a trip: still the full disc')
+  assert.deepEqual(sim.launched, [], 'no app and no GPS needed')
+  tap(227, 172) // DO BAZY
+  assert.deepEqual(sim.launched, ['1085519/page/base'])
+  const min = (h, m) => Date.UTC(2026, 11, 5, h, m) / 60000
+  assert.deepEqual(JSON.parse(sim.params[0]), { v: 'base', t: min(14, 45), s: min(16, 14), d: min(24 + 7, 2) }, 'turnaround, dusk and dawn for the app')
+  assert.ok(texts().includes('Trail Pozycja…'), 'if the app is not installed, this stays on the screen')
+  tap(227, 336) // ZAPISZ BAZĘ TU
+  assert.deepEqual(sim.launched.slice(1), ['1085519/page/save'])
+  tap(227, 60) // outside the buttons: closes
+  assert.equal(texts().length, 0)
+  assert.equal(sim.screen.keepOn, 0)
+  tap(340, 336)
+  assert.ok(texts().includes('wracaj za 1h28'), 'reopened: the countdown still runs')
+  tap(227, 254) // JUŻ W BAZIE
+  assert.deepEqual(texts(), ['BAZA', 'ciemno za 2h57'])
+  assert.equal(JSON.parse(sim.store.get('trail.history')).start, 0)
+  tap(227, 172)
+  assert.deepEqual(JSON.parse(sim.params.at(-1)), { v: 'base' }, 'no trip: no times')
+  const delegate = sim.widgets.find((w) => w.type === 'W.WIDGET_DELEGATE').opts
+  delegate.pause_call()
+  delegate.resume_call()
+  assert.equal(texts().length, 0, 'the next wake (also coming back from the app) shows the face')
+  // the app cannot be opened: it says so instead of doing nothing
+  sim.context.hmApp.startApp = () => { throw new Error('no such app') }
+  tap(340, 336)
+  tap(227, 172)
+  assert.ok(texts().includes('brak Trail Pozycja'))
+})
+
+test('BAZA at night: the clock-only screen opens the way back at once, all pages are amber', () => {
+  const sim = simulate('color', 'night')
+  const tap = (x, y) => sim.widgets.filter((w) => w.type === 'W.BUTTON' && w.visible &&
+    w.opts.x <= x && x < w.opts.x + w.opts.w && w.opts.y <= y && y < w.opts.y + w.opts.h).at(-1).opts.click_func()
+  tap(227, 400)
+  assert.deepEqual(sim.launched, ['1085519/page/base'])
+  assert.deepEqual(JSON.parse(sim.params[0]), { v: 'base', n: 1 }, 'in the night colours')
+  assert.ok(!sim.widgets.some((w) => w.visible && w.opts.src === 'night/bg.png'), 'the full face stays off')
+  tap(227, 200) // above the button: the full amber face
+  assert.ok(!sim.widgets.some((w) => w.visible && w.opts.src === 'n_base.png'))
+  const from = sim.widgets.length
+  tap(340, 336)
+  const page = sim.widgets.slice(from).filter((w) => w.visible)
+  assert.ok(page.some((w) => w.opts.text === 'świt za 7h51'), 'after dusk: the time to dawn')
+  for (const w of page) {
+    if ('color' in w.opts) assert.equal(w.opts.color & 0xff, 0)
+    if (w.opts.w === 300 && w.type === 'W.BUTTON') assert.ok(w.opts.normal_src.startsWith('night/'), w.opts.normal_src)
+  }
+})
+
+test('BAZA: turnaround halfway to civil dusk; words for every time of the day', () => {
   const { context: c } = simulate('color', 'day')
+  const civil = { sunrise: { hour: 7, minute: 0 }, sunset: { hour: 16, minute: 0 } }
   assert.equal(c.turnaround(600, 960), 780, '10:00 -> dusk 16:00: turn at 13:00')
   assert.equal(c.turnaround(970, 960), null, 'started after dusk')
-  const late = c.terrainTexts({ hpa: null, bars: [], now: 800, civil: { sunrise: { hour: 7, minute: 0 }, sunset: { hour: 16, minute: 0 } }, start: 600 })
-  assert.equal(late.turn, 'wracaj teraz')
-  assert.equal(late.sub, 'start 10:00 · zmierzch za 2h40')
-  const civil = { sunrise: { hour: 7, minute: 0 }, sunset: { hour: 16, minute: 0 } }
-  const dark = c.terrainTexts({ hpa: null, bars: [], now: 1077, civil, start: 1077 })
-  assert.equal(dark.turn, 'po zmierzchu', 'the flag after dusk still shows that it was tapped')
-  assert.equal(dark.sub, 'start 17:57 · liczę tylko za dnia')
-  const early = c.terrainTexts({ hpa: null, bars: [], now: 300, civil, start: 300 })
-  assert.equal(early.turn, 'zawracaj o 10:30', 'a start before dawn: halfway to dusk')
+  const line = (now, start, sun = civil) => c.baseLine({ now, civil: sun, start })
+  assert.deepEqual({ ...line(700, 600) }, { text: 'wracaj za 1h20', accent: true })
+  assert.deepEqual({ ...line(800, 600) }, { text: 'wracaj teraz', accent: true })
+  assert.deepEqual({ ...line(1077, 1077) }, { text: 'liczę tylko za dnia', accent: false }, 'WYCHODZĘ after dusk says why it does not count')
+  assert.equal(line(300, null).text, 'świt za 2h00')
+  assert.equal(line(1077, null).text, 'świt za 13h03')
+  assert.equal(line(700, null, null).text, 'światło: brak')
+  const long = { sunrise: { hour: 10, minute: 0 }, sunset: { hour: 22, minute: 59 } }
+  for (const lang of ['pl', 'en']) {
+    const s = c.langTexts(lang)
+    for (const t of [s.darkIn('16h59'), s.backIn('16h59'), s.dawnIn('16h59'), s.goBack, s.dayOnly, s.lightNone, s.baseOpening, s.baseError]) {
+      assert.ok(t.length * 32 * 0.57 <= 380, `${t} fits`)
+    }
+  }
+  assert.equal(line(601, null, long).text, 'ciemno za 12h58')
+})
+
+test('steps: thousands with a K, one centred group left of the divider; the system number if the sensor is silent', () => {
+  const L = JSON.parse(readFileSync(join(root, 'tools', 'layout.json'), 'utf8'))
+  const { context: c } = simulate('color', 'day')
+  const shown = (n) => { const t = c.stepsText(n); return t.text + (t.k ? 'K' : '') }
+  assert.deepEqual([0, 64, 99, 100, 199, 1000, 1099, 8342, 8999, 12000, 12345, 123456].map(shown),
+    ['0', '64', '99', '0.1K', '0.1K', '1K', '1K', '8.3K', '8.9K', '12K', '12.3K', '123K'])
+  const day = (steps) => simulate('color', 'day', { sensors: { ...SENSORS, steps } })
+  for (const steps of [0, 64, 100, 1000, 8342, 28888, 123456]) {
+    const vis = day(steps).widgets.filter((w) => w.visible)
+    const icon = vis.find((w) => w.opts.src === 'steps.png').opts
+    const k = vis.find((w) => w.opts.src === 'st_k.png')
+    const text = vis.find((w) => w.opts.dot_image === 'st_dot.png').opts
+    assert.equal(text.text + (k ? 'K' : ''), shown(steps))
+    const digits = text.text.replace('.', '').length * L.images.st.tab_w + (text.text.includes('.') ? L.images.st.dot_w : 0)
+    assert.ok(digits <= text.w)
+    const from = text.x + (text.w - digits) / 2
+    const end = k ? k.opts.x + L.images.st.k_w : from + digits
+    assert.ok(icon.x + L.layout.steps.icon_w <= from, `${steps}: the feet do not touch the digits`)
+    if (k) assert.ok(Math.abs(k.opts.x - from - digits) <= 1, `${steps}: the K follows the digits`)
+    assert.ok(icon.x >= 88 && end <= 222, `${steps}: ${icon.x}..${end} stays in its part of the pill`)
+  }
+  for (const steps of [undefined, null, NaN]) {
+    const sim = day(steps)
+    assert.ok(sim.widgets.some((w) => w.visible && w.opts.type === 'D.STEP'), 'the system draws the full number')
+    assert.ok(!sim.widgets.some((w) => w.opts.src === 'st_k.png'))
+  }
+  assert.ok(!day(8342).widgets.some((w) => w.opts.type === 'D.STEP'), 'never two step counters')
+})
+
+test('NIEBO: Polaris at night, only on the northern hemisphere', () => {
+  const { context: c } = simulate('color', 'day')
   const night = c.skyTexts({ sun: { az: 260, alt: -12 }, riseSet: { rise: 128, set: 232 }, afterSunset: true, noon: 698, lat: 52, moonFrac: 0.05, dark: { kind: 'dark' }, full: '' })
   assert.equal(night.pointLine, 'wsch. 128°')
   assert.equal(night.height, 'Gwiazda Polarna 52° nad N', 'at night: how high above the north Polaris is (= latitude)')
@@ -1103,8 +1179,8 @@ test('trip on the main face: flag + time to the turnaround, then "WRACAJ TERAZ" 
 
   const tap = (sim, x, y) => sim.widgets.filter((w) => w.type === 'W.BUTTON' && w.visible &&
     w.opts.x <= x && x < w.opts.x + w.opts.w && w.opts.y <= y && y < w.opts.y + w.opts.h).at(-1).opts.click_func()
-  tap(after, 20, 200) // TEREN
-  tap(after, 48, 196) // end the trip
+  tap(after, 340, 336) // the house: BAZA
+  tap(after, 227, 254) // JUŻ W BAZIE ends the trip
   assert.equal(back(after)[0].visible, false, 'trip ended: the pressure pill is back at once')
   for (const name of ['back.png', 'turn.png']) {
     for (const dir of ['', 'night/']) assert.ok(existsSync(join(root, 'faces', 'mono', 'assets', 'trex2', dir, name)), `${dir}${name}`)
@@ -1141,18 +1217,23 @@ test('language: Polish watch -> Polish texts, any other language -> English text
   const texts = (sim) => sim.widgets.filter((w) => w.type === 'W.TEXT' && w.visible).map((w) => w.opts.text)
   tap(pl, 20, 200)
   tap(en, 20, 200)
-  assert.ok(texts(pl).includes('wracaj teraz') && texts(pl).includes('ciśnienie'))
-  assert.ok(texts(en).includes('go back now') && texts(en).includes('pressure'), texts(en).join(' | '))
+  assert.ok(texts(pl).includes('ciśnienie'))
+  assert.ok(texts(en).includes('pressure'), texts(en).join(' | '))
   assert.ok(texts(en).includes('dusk at 16:14'))
   assert.ok(!texts(en).some((t) => /[ąćęłńóśźż]/i.test(t)), 'no Polish letters in English')
   tap(en, 227, 100) // closes TEREN
   tap(en, 40, 250) // NIEBO: the sun under the moon
   assert.ok(texts(en).includes('sun and moon'), texts(en).join(' | '))
   assert.ok(!texts(en).some((t) => /[ąćęłńóśźż]|wsch\.|zach\./i.test(t)), texts(en).join(' | '))
+  for (const sim of [pl, en]) { tap(sim, 227, 100); tap(sim, 340, 336) } // the house: BAZA
+  assert.ok(texts(pl).includes('wracaj teraz') && texts(en).includes('go back now') && texts(en).includes('BASE'), texts(en).join(' | '))
+  assert.deepEqual(src(en, /^n_base/), [], 'day: no night button')
+  const enButtons = en.widgets.filter((w) => w.visible && w.type === 'W.BUTTON' && w.opts.w === 300).map((w) => w.opts.normal_src)
+  assert.deepEqual(enButtons, ['b_go_en.png', 'b_in_en.png', 'b_save_en.png'])
   // every Polish text has an English one, with the same kind (text or function)
   const { context: c } = en
   for (const [k, v] of Object.entries(c.langTexts('pl'))) assert.equal(typeof c.langTexts('en')[k], typeof v, `STR.en.${k}`)
-  for (const name of ['en-trip-back.png', 'en-terrain.png', 'en-sky.png', 'en-diagnostics.png']) {
+  for (const name of ['en-trip-back.png', 'en-base.png', 'en-terrain.png', 'en-sky.png', 'en-diagnostics.png']) {
     for (const doc of ['README.md', 'README.en.md', 'docs/manual.en.md']) {
       assert.ok(readFileSync(join(root, doc), 'utf8').includes(`images/${name}`), `${name} is not shown in ${doc}`)
     }

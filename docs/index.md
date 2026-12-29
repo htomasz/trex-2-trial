@@ -29,33 +29,57 @@ other: /en.html
     <article class="card"><h3>Pogoda i burza</h3><p>Ikona, temperatura i ciśnienie ze strzałką. <strong>Strzałka z dwoma grotami</strong> w dół to szybki spadek ciśnienia: może iść burza.</p></article>
     <article class="card"><h3>Do zmroku</h3><p>Ile zostało do chwili, gdy bez latarki zrobi się ciemno, np. <code>2h57</code>. W nocy: ile do świtu.</p></article>
     <article class="card"><h3>Bateria w dniach</h3><p>Procent i szacunek, na ile dni starczy, np. <code>87% ~9 dni</code>. Poniżej 20% tarcza sama oszczędza prąd.</p></article>
-    <article class="card"><h3>Aktywność</h3><p>Kroki, tętno i wysokość nad poziomem morza. Ikona kompasu otwiera kompas zegarka.</p></article>
+    <article class="card"><h3>Aktywność</h3><p>Kroki, tętno i wysokość nad poziomem morza. Kroki są krótko: <code>8.3K</code> to 8300 kroków. Ikona kompasu otwiera kompas zegarka.</p></article>
     <article class="card"><h3>Tryb nocny</h3><p>Od zmierzchu cała tarcza świeci ciepłym bursztynem, bez niebieskiego światła. Nie oślepia i łatwo ją przeczytać.</p></article>
   </div>
 </section>
 
+<section class="section" aria-labelledby="baza">
+  <h2 id="baza">Nowość: domek, czyli powrót do bazy</h2>
+  <p class="intro">Baza to miejsce, do którego chcesz wrócić: obóz, namiot albo auto na parkingu. Zapisujesz ją raz, a zegarek pokaże, w którą stronę i jak daleko do niej iść. Dotknij <strong>domku</strong> na dole tarczy.</p>
+  <ol class="steps">
+    <li><strong>W obozie: ZAPISZ BAZĘ TU</strong>Stań pod gołym niebem i poczekaj chwilę na GPS. Robisz to raz. Zegarek pamięta to miejsce także jutro i pojutrze.</li>
+    <li><strong>Ruszasz: WYCHODZĘ</strong>Zaczyna się odliczanie. Zegarek policzy, kiedy zawrócić, żebyś wrócił przed zmrokiem. Nie czeka na GPS.</li>
+    <li><strong>Pora wracać: WRACAJ TERAZ</strong>Taki duży napis pojawi się na tarczy, a gdy na nią spojrzysz, zegarek zacznie wibrować.</li>
+    <li><strong>Którędy? DO BAZY</strong>Zobaczysz kierunek, odległość i ile zostało światła. W obozie dotknij JUŻ W BAZIE.</li>
+  </ol>
+  <div class="screens">
+    <figure><img src="images/base.png" width="454" height="454" alt="Strona BAZA: ciemno za 2h57, przyciski DO BAZY, WYCHODZĘ, ZAPISZ BAZĘ TU" loading="lazy"><figcaption>Dotknij domku<span>trzy duże przyciski, nic do ustawiania</span></figcaption></figure>
+    <figure><img src="images/trip.png" width="454" height="454" alt="Tarcza w drodze: flaga i 0h30 do zawrócenia" loading="lazy"><figcaption>W drodze<span>flaga i czas: za pół godziny zawróć</span></figcaption></figure>
+    <figure><img src="images/trip-back.png" width="454" height="454" alt="Tarcza z dużym napisem WRACAJ TERAZ" loading="lazy"><figcaption>WRACAJ TERAZ<span>połowa światła za Tobą, druga połowa na powrót</span></figcaption></figure>
+    <figure><img src="images/color-night.png" width="454" height="454" alt="Ekran nocny: godzina, data i przycisk DO BAZY" loading="lazy"><figcaption>W nocy<span>przycisk DO BAZY od razu pod godziną</span></figcaption></figure>
+  </div>
+  <h3>Jak czytać ekran DO BAZY</h3>
+  <figure class="wide"><img src="images/position-base.png" width="1876" height="454" alt="DO BAZY: 226°, południowy zachód, 2.2 km, wracaj za 0h30; WRACAJ TERAZ, 1h10 do zmierzchu; NIE ZDĄŻYSZ; w nocy 7h50 do świtu" loading="lazy"><figcaption>Od lewej: spokojnie w drodze, pora wracać, za późno na powrót przed zmrokiem, noc</figcaption></figure>
+  <div class="grid gap">
+    <article class="card"><h3>226° to kierunek</h3><p>Dotknij ikony kompasu na tarczy i obracaj się, aż kompas pokaże tę samą liczbę. Baza jest przed Tobą. Pod spodem to samo słowami: <strong>południowy zachód</strong>.</p></article>
+    <article class="card"><h3>2.2 km to odległość</h3><p>W linii prostej, od miejsca pomiaru. Po kilku minutach marszu dotknij ekranu, a zegarek zmierzy od nowa. Omijaj rzeki i urwiska: zegarek nie zna ścieżek.</p></article>
+    <article class="card"><h3>Czas na dole</h3><p>Ile zostało do zawrócenia, do zmierzchu albo do świtu. <strong>! NIE ZDĄŻYSZ</strong> znaczy: zrobi się ciemno, zanim dojdziesz. Przygotuj latarkę.</p></article>
+  </div>
+  <p class="after">Kierunek i zapis bazy potrzebują darmowego dodatku <strong>Trail Pozycja</strong> z tej samej paczki: uruchom instalator drugi raz i wybierz <strong>3</strong>. Odliczanie działa bez niego. <a href="manual.html#strona-baza">Dokładny opis z przykładem</a></p>
+</section>
+
 <section class="section" aria-labelledby="teren">
   <h2 id="teren">Na wyjazd w teren</h2>
-  <p class="intro">Dotknij księżyca albo słońca z lewej strony godziny. Otworzą się dodatkowe strony.</p>
+  <p class="intro">Dotknij księżyca albo słońca z lewej strony godziny. Otworzą się dodatkowe strony. Drugie dotknięcie je zamyka.</p>
   <div class="screens">
     <figure><img src="images/terrain.png" width="454" height="454" alt="Strona TEREN: zmiana ciśnienia, przewyższenie, jasno do, pogoda na 3 dni, przyciski" loading="lazy"><figcaption>TEREN<span>ciśnienie słowami, jasno do, pogoda na 3 dni, krótkie ostrzeżenia</span></figcaption></figure>
     <figure><img src="images/sky.png" width="454" height="454" alt="Strona NIEBO: kierunek słońca, cień, południe, księżyc" loading="lazy"><figcaption>NIEBO<span>gdzie jest słońce i cień, księżyc, nocą Gwiazda Polarna</span></figcaption></figure>
-    <figure><img src="images/trip-back.png" width="454" height="454" alt="Tarcza z napisem WRACAJ TERAZ" loading="lazy"><figcaption>Flaga i WRACAJ TERAZ<span>dotknij flagi na starcie, tarcza powie, kiedy zawrócić przed zmrokiem</span></figcaption></figure>
     <figure><img src="images/flashlight.png" width="454" height="454" alt="Latarka: biały ekran" loading="lazy"><figcaption>Latarka z SOS<span>bursztynowa przyciemniona albo biała, z sygnałem SOS</span></figcaption></figure>
   </div>
 </section>
 
 <section class="section" aria-labelledby="pozycja">
-  <h2 id="pozycja">Pozycja GPS i powrót do bazy</h2>
-  <p class="intro">Dodatek <strong>Trail Pozycja</strong> (instalowany osobno) pokazuje współrzędne dużymi cyframi i w siatce MGRS. Zapisz miejsce (auto, obóz), a zobaczysz odległość, kierunek powrotu i czy <strong>zdążysz przed zmrokiem</strong>. Niczego nie wysyła.</p>
-  <figure class="wide"><img src="images/position-base.png" width="1876" height="454" alt="Trail Pozycja, baza: brak bazy; 2.2 km, zdążysz przed zmrokiem; 10.8 km, nie zdążysz przed zmrokiem; już ciemno" loading="lazy"><figcaption>Baza: odległość, azymut i czy zdążysz przed zmrokiem</figcaption></figure>
+  <h2 id="pozycja">Gdzie jestem? Pozycja GPS dużymi cyframi</h2>
+  <p class="intro">Na stronie TEREN dotknij <strong>pinezki</strong>. Zobaczysz swoje współrzędne tak duże, żeby łatwo je przeczytać komuś przez telefon, na przykład ratownikom. Zegarek pokazuje je dopiero, gdy jest pewny pozycji. Niczego nie wysyła.</p>
+  <figure class="wide"><img src="images/position.png" width="1402" height="454" alt="Trail Pozycja: szukam GPS, pozycja GPS dużymi cyframi, ostatnia pozycja z godziną" loading="lazy"><figcaption>Szukam sygnału, pozycja potwierdzona, ostatnia pozycja z godziną pomiaru</figcaption></figure>
 </section>
 
 <section class="section" aria-labelledby="noc">
   <h2 id="noc">Prawdziwy zegarek nocą</h2>
   <div class="split">
     <div>
-      <p class="intro">Od zmierzchu cywilnego cała tarcza jest bursztynowa. Od 22:00 do świtu po wybudzeniu widać tylko godzinę i datę, a jedno dotknięcie pokazuje resztę.</p>
+      <p class="intro">Od zmierzchu cywilnego cała tarcza jest bursztynowa. Od 22:00 do świtu po wybudzeniu widać tylko godzinę, datę i przycisk DO BAZY, a jedno dotknięcie nad nim pokazuje resztę.</p>
       <p>Tarcza nigdy nie mówi czegoś samym kolorem, więc działa też dla osób z daltonizmem i w wersji monochromatycznej.</p>
       <p><a href="manual.html#tryb-nocny">Więcej o trybie nocnym</a></p>
     </div>
@@ -70,7 +94,8 @@ other: /en.html
     <li><strong>Tryb dewelopera</strong>W aplikacji Zepp stuknij 7 razy w ikonę (tylko raz).</li>
     <li><strong>Pobierz paczkę</strong>Plik <code>Trail-T-Rex2-…zip</code> z najnowszego wydania. Rozpakuj go.</li>
     <li><strong>Uruchom instalator</strong>Dwuklik w pliku dla swojego systemu.</li>
-    <li><strong>Zeskanuj kod QR</strong>Telefonem, w trybie dewelopera. Gotowe.</li>
+    <li><strong>Zeskanuj kod QR</strong>Telefonem, w trybie dewelopera. Tarcza gotowa.</li>
+    <li><strong>Dodaj Trail Pozycja</strong>Uruchom instalator jeszcze raz i wybierz 3. Dzięki temu działa powrót do bazy.</li>
   </ol>
   <div class="os">
     <a class="btn btn-primary btn-big" href="install.html">Instrukcja krok po kroku</a>
@@ -83,7 +108,7 @@ other: /en.html
 <section class="section" aria-labelledby="docs">
   <h2 id="docs">Dokumentacja</h2>
   <div class="grid grid-4">
-    <article class="card"><h3><a href="manual.html">Instrukcja obsługi</a></h3><p>Co jest na tarczy, strefy dotyku, tryb nocny, TEREN, NIEBO, pytania i problemy.</p></article>
+    <article class="card"><h3><a href="manual.html">Instrukcja obsługi</a></h3><p>Co jest na tarczy, strefy dotyku, tryb nocny, BAZA, TEREN, NIEBO, pytania i problemy.</p></article>
     <article class="card"><h3><a href="install.html">Instalacja</a></h3><p>Windows, macOS i Linux krok po kroku, aktualizacja i usuwanie.</p></article>
     <article class="card"><h3><a href="technical.html">Dla programistów</a></h3><p>Budowa tarczy, testy i co sprawdzono na prawdziwym T-Rex 2 (po angielsku).</p></article>
     <article class="card"><h3><a href="https://github.com/htomasz/trex-2-trial/issues/new/choose" rel="noopener noreferrer">Zgłoś błąd</a></h3><p>Coś nie działa albo masz pomysł? Napisz na GitHubie.</p></article>

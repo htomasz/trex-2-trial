@@ -33,22 +33,23 @@ C = W / 2
 SS = 4  # supersampling factor for text rendering
 
 # ---- palette (colour variant; the mono variant overrides it) -------------
+# BTN: the buttons of the BAZA page (filled, black text)
 # BATT: battery percent (green in colour, as bright as the other values in mono, amber at night)
 PALETTES = {
     "color": dict(ARROW="#e8ff6a", SAND="#e9dcc0", MOSS="#8fb37a", ACC="#e8ff6a", ORANGE="#ff8a3d", HEART="#ff5a5a",
                   WHITE_SOFT="#d6d6d6", SUNC="#f5c76b", RAIN="#9cc7ff", SNOW="#ffffff", DUST="#d9b98a",
-                  GREY="#8d8676", LOW="#ff6a4a", VER="#aaa08c", BOLD=0, BATT="#8fb37a"),
+                  GREY="#8d8676", LOW="#ff6a4a", VER="#aaa08c", BOLD=0, BATT="#8fb37a", BTN="#78c85a"),
     "mono": dict(ARROW="#e9dcc0", SAND="#e9dcc0", MOSS="#9b927f", ACC="#fff6e0", ORANGE="#ffffff", HEART="#e9dcc0",
                  WHITE_SOFT="#d6d6d6", SUNC="#e9dcc0", RAIN="#e9dcc0", SNOW="#e9dcc0", DUST="#e9dcc0",
-                 GREY="#8d8676", LOW="#e9dcc0", VER="#aaa08c", BOLD=0, BATT="#e9dcc0"),
+                 GREY="#8d8676", LOW="#e9dcc0", VER="#aaa08c", BOLD=0, BATT="#e9dcc0", BTN="#e9dcc0"),
     # full face during night hours: amber (no blue light), full brightness for every value so it stays readable;
     # GREY only for outlines and bezel ticks. Brighter amber for highlights. BOLD thickens all small text (px)
     # so it looks as bright as the bold time; units use the same amber as the values.
     "night": dict(ARROW="#ff9800", SAND="#ff9800", MOSS="#ff9800", ACC="#ffb000", ORANGE="#ffb000", HEART="#ff9800",
                   WHITE_SOFT="#ff9800", SUNC="#ff9800", RAIN="#ff9800", SNOW="#ff9800", DUST="#ff9800",
-                  GREY="#a86400", LOW="#ffb000", VER="#b86e00", BOLD=0.5, BATT="#ff9800"),
+                  GREY="#a86400", LOW="#ffb000", VER="#b86e00", BOLD=0.5, BATT="#ff9800", BTN="#ff9800"),
 }
-ARROW = SAND = MOSS = BATT = ACC = ORANGE = HEART = WHITE_SOFT = SUNC = RAIN = SNOW = DUST = GREY = LOW = VER = ""
+ARROW = SAND = MOSS = BATT = ACC = ORANGE = HEART = WHITE_SOFT = SUNC = RAIN = SNOW = DUST = GREY = LOW = VER = BTN = ""
 BOLD = 0.0
 
 
@@ -93,7 +94,8 @@ L = {
     "trip": {"size": 33, "gap": 6, "icon_w": 26, "weekday_gap": 6, "right": 424},
     # v65: the sun on its day arc under the moon, mirrored about y 227 (moon at y 197 -> icon centre y 257); 48 x 30
     "sky_icon": {"x": 36, "y": 242, "w": 48, "h": 30, "r": 18, "steps": 12},
-    "steps": {"x": 161, "baseline": 349, "size": 35},
+    # steps in thousands ("8.3K") since 1.16.0: icon + digits + K, centred on center_x in the left part of the pill
+    "steps": {"center_x": 153, "baseline": 349, "size": 35, "icon_w": 24, "icon_y": 314, "gap": 4},
     "heart": {"x": 136, "baseline": 400, "size": 35},
     "altitude": {"x": 254, "baseline": 400, "size": 35},
     "night_moon": {"center": [227, 350]},
@@ -281,6 +283,15 @@ def ic_compass(x, y, s):
             f'<path d="M0,9 L4,0 L-4,0 Z" fill="none" stroke="{SAND}" stroke-width="1.6" stroke-linejoin="round"/></g>')
 
 
+def ic_house(x, y, r, col):
+    """House: the BAZA page (the way back to the saved base)."""
+    p = lambda a, b: f"{x + a * r:.1f},{y + b * r:.1f}"  # noqa: E731
+    line = f'fill="none" stroke="{col}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"'
+    return (f'<path d="M{p(-1, .05)} L{p(0, -.9)} L{p(1, .05)}" {line}/>'
+            f'<path d="M{p(-.7, -.1)} L{p(-.7, .85)} L{p(.7, .85)} L{p(.7, -.1)}" {line}/>'
+            f'<path d="M{p(-.2, .3)} L{p(.2, .3)} L{p(.2, .85)} L{p(-.2, .85)} Z" fill="{col}"/>')
+
+
 def ic_heart(x, y, s):
     return (f'<path transform="translate({x},{y}) scale({s})" d="M0,6 C-9,0 -11,-6 -6,-9 C-3,-11 0,-9 0,-6 '
             f'C0,-9 3,-11 6,-9 C11,-6 9,0 0,6z" fill="none" stroke="{HEART}" stroke-width="2" stroke-linejoin="round"/>')
@@ -436,12 +447,13 @@ def background_full() -> str:
     # info row: the "UV" label is its own picture since 1.13.0 (uv_label.png), hidden when tonight's low shows
     # colon
     o.append(f'<circle cx="227" cy="210" r="4.5" fill="{ACC}"/><circle cx="227" cy="244" r="4.5" fill="{ACC}"/>')
-    # steps pill (one value, icon + number centred)
-    o.append(f'<rect x="106" y="312" width="242" height="48" rx="24" fill="none" stroke="{SAND}" stroke-opacity=".3"/>')
-    # steps on the left, compass shortcut on the right (opens the watch's Compass app)
-    o.append(ic_steps(144, 336, 0.85, ACC))
-    o.append(f'<line x1="288" y1="320" x2="288" y2="352" stroke="{SAND}" stroke-opacity=".3"/>')
-    o.append(ic_compass(318, 336, 1.15))
+    # steps | compass (the watch's Compass app) | house (the BAZA page). The steps icon is its own picture since
+    # 1.16.0 (steps.png): it moves with the length of the number
+    o.append(f'<rect x="84" y="313" width="286" height="47" rx="23.5" fill="none" stroke="{SAND}" stroke-opacity=".3"/>')
+    for x in (222, 296):
+        o.append(f'<line x1="{x}" y1="321" x2="{x}" y2="352" stroke="{SAND}" stroke-opacity=".3"/>')
+    o.append(ic_compass(259, 336.5, 1.55))
+    o.append(ic_house(333, 337, 18, ACC))
     # heart | altitude pill
     # wide enough for the worst case: "188 bpm" | "2499 m"
     o.append(f'<rect x="104" y="366" width="246" height="42" rx="21" fill="none" stroke="{SAND}" stroke-opacity=".3"/>')
@@ -530,7 +542,9 @@ def face_assets(night_screen: bool) -> None:
     glyph_image("--", L["altitude"]["size"], SAND, m_d["cell_h"], m_d["ascent"]).save(OUT / "d_invalid.png")
     # steps and heart rate: their own digit sets; heart rate and altitude show no unit (the heart and mountain
     # icons say what they are), so 35 px fits in the bottom pill
-    digit_set("st", L["steps"]["size"], SAND)
+    m_st = digit_set("st", L["steps"]["size"], SAND, extra={"dot": ".", "k": "K"})
+    m_st["dot_w"], m_st["k_w"] = Image.open(OUT / "st_dot.png").width, Image.open(OUT / "st_k.png").width
+    save_svg("steps.png", L["steps"]["icon_w"], 34, ic_steps(12, 22, 0.85, ACC))
     m_h = digit_set("hb", L["heart"]["size"], SAND)
     glyph_image("--", L["heart"]["size"], SAND, m_h["cell_h"], m_h["ascent"]).save(OUT / "hb_invalid.png")
     bs = L["battery"]["size"]
@@ -594,7 +608,7 @@ def face_assets(night_screen: bool) -> None:
     qd.ellipse([SS, SS, 25 * SS, 25 * SS], outline=SAND, width=2 * SS)
     qd.text((13 * SS, 13.5 * SS), "?", font=font(18), fill=SAND, anchor="mm")
     q.resize((26, 26), Image.LANCZOS).save(OUT / "alt_q.png")
-    # trip on (TEREN flag), before the turnaround: a flag and the time left until you turn back
+    # trip on (WYCHODZĘ), before the turnaround: a flag and the time left until you turn back
     save_svg("turn.png", 22, 22, f'<line x1="6" y1="2" x2="6" y2="21" stroke="{ARROW}" stroke-width="2.6" stroke-linecap="round"/>'
              f'<path d="M7.3,2 L19,6.8 L7.3,11.6 Z" fill="{ARROW}"/>')
     # after the turnaround the pressure / weather pill turns into a full bright "WRACAJ TERAZ" (go back now):
@@ -613,13 +627,6 @@ def face_assets(night_screen: bool) -> None:
     # round icon buttons (no text: a label in the system font would scroll), 56 x 56, the icon centred
     ring = lambda col: f'<circle cx="28" cy="28" r="26.5" fill="none" stroke="{col}" stroke-width="2"/>'
     stroke = f'fill="none" stroke="{SAND}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"'
-    # start flag, two states told apart by shape (also in mono): an empty flag in a thin ring = no trip, tap to start;
-    # a full bright disc with a black flag = trip on, tap to end it
-    flag_pole = '<line x1="22" y1="16" x2="22" y2="40" stroke="{c}" stroke-width="3" stroke-linecap="round"/>'
-    save_svg("b_start.png", 56, 56, ring(GREY) + flag_pole.format(c=SAND)
-             + f'<path d="M23.8,16.8 L36.5,21.5 L23.8,26.2 Z" fill="none" stroke="{SAND}" stroke-width="2.2" stroke-linejoin="round"/>')
-    save_svg("b_start_on.png", 56, 56, f'<circle cx="28" cy="28" r="27.5" fill="{ACC}"/>' + flag_pole.format(c="#000000")
-             + '<path d="M23.5,16 L38,21.5 L23.5,27 Z" fill="#000000"/>')
     # flashlight: three rays, a wide head and the handle; its outline spans y 11..45, centred on 28
     torch_rays = '<line x1="28" y1="16" x2="28" y2="10"/><line x1="21" y1="17" x2="17.5" y2="12"/><line x1="35" y1="17" x2="38.5" y2="12"/>'
     save_svg("b_torch.png", 56, 56, ring(GREY) + f'<g {stroke}>{torch_rays}<path d="M19,20 H37 L32.5,28.5 H23.5 Z"/>'
@@ -630,6 +637,14 @@ def face_assets(night_screen: bool) -> None:
              f'<circle cx="28" cy="24.5" r="3.2" fill="{SAND}"/>')
     save_svg("b_diag.png", 56, 56, ring(GREY) + f'<circle cx="28" cy="18" r="2.4" fill="{SAND}"/>'
              f'<line x1="28" y1="25" x2="28" y2="39" stroke="{SAND}" stroke-width="3.2" stroke-linecap="round"/>')
+    # BAZA page (the house on the face): buttons with the text in the picture (a text button would scroll)
+    for name, filled, pl, en in (("b_go", True, "DO BAZY", "TO BASE"), ("b_out", True, "WYCHODZĘ", "I'M LEAVING"),
+                                 ("b_in", True, "JUŻ W BAZIE", "BACK AT BASE"), ("b_save", False, "ZAPISZ BAZĘ TU", "SAVE BASE HERE")):
+        for suffix, label in (("", pl), ("_en", en)):
+            base_button(f"{name}{suffix}.png", 300, 68, label, 33, BTN, filled)
+    if night_screen:  # the clock-only night screen: a house and "DO BAZY", straight to the bearing
+        for suffix, label in (("", "DO BAZY"), ("_en", "TO BASE")):
+            base_button(f"n_base{suffix}.png", 200, 54, label, 31, NIGHT_DATE, False, house=True)
     # NIEBO page: a compass dial with N E S W, the sun now and where it sets
     dial = (f'<circle cx="62" cy="62" r="59" fill="none" stroke="{GREY}" stroke-width="2"/>'
             + "".join(f'<line x1="{62 + 53 * math.sin(math.radians(a)):.1f}" y1="{62 - 53 * math.cos(math.radians(a)):.1f}" '
@@ -744,6 +759,19 @@ def face_assets(night_screen: bool) -> None:
     layout_out["seconds"] = pos
 
 
+def base_button(name: str, w: int, h: int, label: str, size: int, col: str, filled: bool, house: bool = False) -> None:
+    """A pill button with its text: filled with black text, or an outline with coloured text; `house` = icon first."""
+    icon = ic_house(33, h / 2 + 1, 13, col) if house else ""
+    save_svg(name, w, h, f'<rect x="1.5" y="1.5" width="{w - 3}" height="{h - 3}" rx="{h / 2 - 1.5}" '
+             f'fill="{col if filled else "none"}" stroke="{col}" stroke-width="{2 if house else 3}"/>{icon}')
+    im = Image.open(OUT / name).convert("RGBA")
+    text = Image.new("RGBA", (w * SS, h * SS), (0, 0, 0, 0))
+    x = (w + (42 if house else 0)) / 2
+    ImageDraw.Draw(text).text((x * SS, h / 2 * SS), label, font=font(size), fill="#000000" if filled else col, anchor="mm")
+    im.alpha_composite(text.resize((w, h), Image.LANCZOS))
+    im.save(OUT / name)
+
+
 def position_app_icon() -> None:
     """Icon of the Trail Pozycja mini app (apps/pozycja): the map pin on black, 248 x 248."""
     global OUT
@@ -752,6 +780,8 @@ def position_app_icon() -> None:
     save_svg("icon.png", 248, 248, '<circle cx="124" cy="124" r="122" fill="#000000" stroke="#8fb37a" stroke-width="4"/>'
              '<path d="M124,200 C102,166 86,144 86,118 A38,38 0 0 1 162,118 C162,144 146,166 124,200 Z" fill="#8fb37a"/>'
              '<circle cx="124" cy="118" r="14" fill="#000000"/>')
+    # transparent picture of the full-screen tap (refresh)
+    Image.new("RGBA", (4, 4), (0, 0, 0, 0)).save(OUT / "empty.png")
 
 
 if __name__ == "__main__":

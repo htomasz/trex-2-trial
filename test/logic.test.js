@@ -159,7 +159,6 @@ describe('layout: worst-case values fit their fields', () => {
   // (no humidity on the face since 1.13.0: it is on the TEREN page)
   const WORST = {
     'D.BATTERY': [3], 'D.ALTIMETER': [4], 'D.WEATHER_CURRENT': [2, 'negative_image'], 'D.UVI': [2],
-    'D.STEP': [5],
     'D.HEART': [3], 'D.ALTITUDE': [4]
   }
   const width = (variant, file) => readFileSync(join(root, 'faces', variant, 'assets', 'trex2', file)).readUInt32BE(16)
@@ -177,7 +176,6 @@ describe('layout: worst-case values fit their fields', () => {
       }
       const right = (type) => { const o = fields.find((w) => w.opts.type === type).opts; return o.x + o.w }
       assert.ok(right('D.ALTIMETER') <= 227 + 1, 'pressure stays left of the divider')
-      assert.ok(right('D.STEP') <= 288, 'steps stay left of the compass divider (x = 288)')
       assert.ok(right('D.HEART') <= 227, 'heart rate stays left of the divider')
     })
   }

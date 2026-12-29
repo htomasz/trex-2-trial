@@ -35,7 +35,7 @@ const FAST_FALL_HPA = 3
  * real pressure and works with the screen off; the manual points to it. The two-headed arrow stays.
  */
 const STORM_VIBRATE = false
-/** Turnaround (TEREN flag): vibrate once per trip when the face first shows "WRACAJ TERAZ". */
+/** Turnaround (WYCHODZĘ on the BAZA page): vibrate once per trip when the face first shows "WRACAJ TERAZ". */
 const TURN_VIBRATE = true
 
 /** Seconds ring: runs for this many seconds after the screen turns on, then hides (0 = always runs). */
@@ -188,12 +188,13 @@ const ZONES = [
   [54, 128, 173, 50, APPS.weather], // UV (in the evening: tonight's low), under the pressure half of the pill
   [227, 128, 173, 50, APPS.sun], // time to dusk / dawn, under the weather half: the Sun app (since 1.10.0)
   [86, 262, 342, 48, APPS.calendar], // weekday + date: the whole row right of the sun icon
-  [62, 310, 226, 54, APPS.activity], // steps: the pill left of the compass icon (large: easy to hit with gloves)
-  [288, 310, 104, 54, APPS.compass], // compass icon at the right end of the steps pill: the watch's Compass app
+  [62, 310, 160, 54, APPS.activity], // steps: the left part of the pill
+  [222, 310, 75, 54, APPS.compass], // compass icon in the middle of the pill: the watch's Compass app
   [84, 366, 141, 62, APPS.heart], // heart rate
   [229, 366, 141, 62, APPS.pressure], // altitude
   [14, 178, 72, 44, 'terrain'], // moon phase: the TEREN page (pressure chart, daylight, turnaround, forecast, ...)
-  [14, 222, 72, 68, 'sky'] // sun on its day arc under the moon (since 1.10.0): the NIEBO page
+  [14, 222, 72, 68, 'sky'], // sun on its day arc under the moon (since 1.10.0): the NIEBO page
+  [297, 310, 95, 54, 'base'] // house at the right end of the steps pill (since 1.16.0): the BAZA page
 ]
 
 // ---------------------------------------------------------------------------
@@ -498,6 +499,64 @@ function turnaround(start, dusk) {
   return Math.floor(start + (dusk - start) / 2)
 }
 
+/**
+ * The time on the BAZA page: until WYCHODZĘ how long the light lasts, then how long until the turnaround. `start` =
+ * local minutes of today's start, or null. `accent` = the countdown runs.
+ */
+function baseLine({ now, civil, start }) {
+  const s = tx()
+  if (!civil) return { text: s.lightNone, accent: false }
+  const dawn = toMin(civil.sunrise)
+  const dusk = toMin(civil.sunset)
+  if (typeof start === 'number') {
+    const turn = turnaround(start, dusk)
+    if (turn === null) return { text: s.dayOnly, accent: false }
+    return { text: now < turn ? s.backIn(hmin(turn - now)) : s.goBack, accent: true }
+  }
+  if (now < dawn) return { text: s.dawnIn(hmin(dawn - now)), accent: false }
+  if (now < dusk) return { text: s.darkIn(hmin(dusk - now)), accent: false }
+  return { text: s.dawnIn(hmin(toMin(civil.nextSunrise || civil.sunrise) + 1440 - now)), accent: false }
+}
+
+/**
+ * What the face tells Trail Pozycja when it opens it, as JSON: `v` = the view ('pos', 'base', 'save'), `n` = amber
+ * (night colours) and, during a trip, UTC minutes of the turnaround `t`, civil dusk `s` and the next dawn `d`.
+ * The app works without any of it (an app opened from the list gets nothing).
+ */
+function positionParam(view, night, { now, local, civil, start }) {
+  const p = { v: view }
+  if (night) p.n = 1
+  if (civil && typeof start === 'number') {
+    const at = (minutes) => now - local + minutes
+    const dusk = toMin(civil.sunset)
+    const turn = turnaround(start, dusk)
+    if (turn !== null) {
+      p.t = at(turn)
+      p.s = at(dusk)
+      p.d = at(toMin(civil.nextSunrise || civil.sunrise) + 1440)
+    }
+  }
+  return JSON.stringify(p)
+}
+
+/** Steps in thousands, rounded down: 64, "0.1", "8.3", "12"; `k` = the K follows (100 steps or more). */
+function stepsText(n) {
+  if (!(n >= 100)) return { text: `${Math.max(0, Math.floor(n) || 0)}`, k: false }
+  const tenths = Math.floor(n / 100)
+  const whole = Math.floor(tenths / 10)
+  return { text: whole >= 100 || tenths % 10 === 0 ? `${whole}` : `${whole}.${tenths % 10}`, k: true }
+}
+
+/** Today's steps from the sensor, or null when it gives no number. */
+function readSteps(sensor) {
+  try {
+    const n = sensor ? sensor.current : null
+    return typeof n === 'number' && n >= 0 && isFinite(n) ? n : null
+  } catch {
+    return null
+  }
+}
+
 /** The saved reading closest to `minutes` ago (within an hour of it), or null. */
 function readingNear(list, now, minutes) {
   let best = null
@@ -545,14 +604,13 @@ const STR = {
     lightUntil: (t) => `jasno do ${t}`,
     dawnIn: (t) => `świt za ${t}`,
     duskIn: (t) => `zmierzch za ${t}`,
-    civilDawn: 'świt cywilny',
-    tapFlag: 'na starcie dotknij flagi',
-    turnAt: (t) => `zawracaj o ${t}`,
-    left: (s, t) => `start ${s} · zostało ${t}`,
+    baseTitle: 'BAZA',
+    darkIn: (t) => `ciemno za ${t}`,
+    backIn: (t) => `wracaj za ${t}`,
     goBack: 'wracaj teraz',
-    startDusk: (s, t) => `start ${s} · zmierzch za ${t}`,
-    afterDusk: 'po zmierzchu',
-    dayOnly: (s) => `start ${s} · liczę tylko za dnia`,
+    dayOnly: 'liczę tylko za dnia',
+    baseOpening: 'Trail Pozycja…',
+    baseError: 'brak Trail Pozycja',
     days3: ['dziś', 'jutro', 'pojutrze'],
     weekdays: ['pn', 'wt', 'śr', 'cz', 'pt', 'sb', 'nd'],
     terrainTitle: (h) => (h ? `ciśnienie ${h} h` : 'ciśnienie'),
@@ -612,14 +670,13 @@ const STR = {
     lightUntil: (t) => `dusk at ${t}`,
     dawnIn: (t) => `dawn in ${t}`,
     duskIn: (t) => `dusk in ${t}`,
-    civilDawn: 'civil dawn',
-    tapFlag: 'tap flag at the start',
-    turnAt: (t) => `turn back ${t}`,
-    left: (s, t) => `start ${s} · ${t} left`,
+    baseTitle: 'BASE',
+    darkIn: (t) => `dark in ${t}`,
+    backIn: (t) => `go back in ${t}`,
     goBack: 'go back now',
-    startDusk: (s, t) => `start ${s} · dusk in ${t}`,
-    afterDusk: 'after dusk',
-    dayOnly: (s) => `start ${s} · only before dusk`,
+    dayOnly: 'only before dusk',
+    baseOpening: 'Trail Position…',
+    baseError: 'no Trail Position',
     days3: ['today', 'tomorrow', 'next day'],
     weekdays: ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'],
     terrainTitle: (h) => (h ? `pressure ${h} h` : 'pressure'),
@@ -674,7 +731,7 @@ const langImg = (name) => (LANG === 'pl' ? name : name.replace('.png', '_en.png'
  * Texts of the TEREN page. `now` is the local time in minutes, `civil` comes from civilTimes(), `bars` from
  * pressureBars().
  */
-function terrainTexts({ hpa, bars, now, civil, start, forecast, week, climb, staleHours }) {
+function terrainTexts({ hpa, bars, now, civil, forecast, week, climb, staleHours }) {
   const s = tx()
   let pressure = s.noReading
   let title = s.terrainTitle(0)
@@ -692,39 +749,20 @@ function terrainTexts({ hpa, bars, now, civil, start, forecast, week, climb, sta
   }
   let light = s.lightNone
   let turn = ''
-  let turnAccent = false
-  let sub = s.needSun
+  const sub = civil ? '' : s.needSun
   if (civil) {
     const dawn = toMin(civil.sunrise)
     const dusk = toMin(civil.sunset)
-    const started = typeof start === 'number' && start <= now
     if (now < dawn) {
       light = s.lightFrom(hhmm(civil.sunrise))
       turn = s.dawnIn(hmin(dawn - now))
-      sub = s.civilDawn
     } else if (now < dusk) {
       light = s.lightUntil(hhmm(civil.sunset))
       turn = s.duskIn(hmin(dusk - now))
-      sub = s.tapFlag
     } else {
       const next = civil.nextSunrise || civil.sunrise
       light = s.lightFrom(hhmm(next))
       turn = s.dawnIn(hmin(toMin(next) + 1440 - now))
-      sub = s.civilDawn
-    }
-    if (started) { // the flag always shows something: the turnaround, or why there is none
-      turnAccent = true
-      const t = now < dusk ? turnaround(start, dusk) : null
-      if (t !== null && now < t) {
-        turn = s.turnAt(hhmm(fromMin(t)))
-        sub = s.left(hhmm(fromMin(start)), hmin(t - now))
-      } else if (t !== null) {
-        turn = s.goBack
-        sub = s.startDusk(hhmm(fromMin(start)), hmin(dusk - now))
-      } else {
-        turn = s.afterDusk
-        sub = s.dayOnly(hhmm(fromMin(start)))
-      }
     }
   }
   const deg = (v) => (typeof v === 'number' ? `${Math.round(v)}°` : '--')
@@ -738,7 +776,7 @@ function terrainTexts({ hpa, bars, now, civil, start, forecast, week, climb, sta
   // the forecast has not changed for STALE_HOURS: the phone has not synced, so the days may be old
   const stale = typeof staleHours === 'number' && staleHours >= STALE_HOURS
     ? s.stale(staleHours < 48 ? `${staleHours} h` : `${Math.floor(staleHours / 24)} ${LANG === 'pl' ? 'dni' : 'days'}`) : ''
-  return { title, pressure, light, turn, turnAccent, sub, days, climbLine, maxLine, stale }
+  return { title, pressure, light, turn, sub, days, climbLine, maxLine, stale }
 }
 
 /**
@@ -899,11 +937,17 @@ const STATIC = hmUI.text_style ? hmUI.text_style.ELLIPSIS : undefined
 /** The Trail Pozycja mini app (apps/pozycja), installed separately: GPS position in big digits. */
 const POSITION_APP_ID = 1085519
 
-function openPosition() {
+/** Its page for each view; `param` also carries the view, in case the firmware always opens the first page. */
+const POSITION_PAGES = { pos: 'page/index', base: 'page/base', save: 'page/save' }
+
+/** Returns false when the call fails (the BAZA page then says so). */
+function openPosition(view, param) {
   try {
-    hmApp.startApp({ appid: POSITION_APP_ID, url: 'page/index', native: false })
+    hmApp.startApp({ appid: POSITION_APP_ID, url: POSITION_PAGES[view], native: false, param })
+    return true
   } catch (e) {
     console.log(`[trail] cannot open Trail Pozycja: ${e}`)
+    return false
   }
 }
 
@@ -943,8 +987,10 @@ function numberWidget(p, x, block, set, type, extra = {}) {
  * Creates every widget of the full face with images from folder `p`
  * ('' = normal colours, 'night/' = all amber for night hours) and returns them,
  * plus the widgets the behaviour code updates.
+ * `ownSteps` = the step sensor gives a number, so the face shows it in thousands ("8.3K"); otherwise the system's own
+ * full number, so the steps are never missing.
  */
-function buildFace(p) {
+function buildFace(p, ownSteps) {
   const all = []
   const add = (w) => {
     if (w) all.push(w)
@@ -1074,19 +1120,23 @@ function buildFace(p) {
     ]
   })
   const calmRow = dateRow(d.weekday_x, d.split_x)
-  // trip on (TEREN flag): the same row moved left, then a stopwatch and the time since the start ("1h57")
+  // trip on (WYCHODZĘ): the same row moved left, then a stopwatch and the time since the start ("1h57")
   const tripRow = dateRow(d.trip_weekday_x, d.trip_split_x)
   const tr = L.trip
   tripRow.icon = img(tr.icon_x, d.baseline - 27, 'trip_watch.png')
   tripRow.text = textWidget(tr.x, { baseline: d.baseline }, 'tr', tr.right - tr.x + 4, { dot: 'tr_h.png' })
 
   // --- steps, heart rate | altitude --------------------------------------
-  add(numberWidget(p, L.steps.x, L.steps, 'st', hmUI.data_type.STEP, { w: 124 }))
+  const st = L.steps
+  const steps = { shown: null, icon: img(88, st.icon_y, 'steps.png'), k: null, text: null }
+  if (ownSteps) {
+    steps.k = img(st.center_x, topOf(st, 'st'), 'st_k.png')
+    steps.text = textWidget(st.center_x + (st.icon_w + st.gap - IMG.st.k_w) / 2 - 60, st, 'st', 120, { dot: 'st_dot.png', align: hmUI.align.CENTER_H })
+  } else add(numberWidget(p, 112, st, 'st', hmUI.data_type.STEP, { w: 110 }))
   const heart = add(numberWidget(p, L.heart.x, L.heart, 'hb', dataType('HEART'), { invalid: 'hb_invalid.png', w: 90 }))
   add(numberWidget(p, L.altitude.x, L.altitude, 'd', dataType('ALTITUDE'), {
     negative: 'd_minus.png', invalid: 'd_invalid.png', w: 96
   }))
-  // trip on (TEREN flag): a flag over the heart icon and the time since the start ("2h15") instead of the heart rate
   // altitude below ALT_CHECK_M: a circled "?" over the mountain icon (calibrate the altitude in the Barometer app)
   const altCheck = img(228, 373, 'alt_q.png')
 
@@ -1097,7 +1147,7 @@ function buildFace(p) {
   const v = L.version
   const version = img(IMG.version.x, v.baseline - IMG.version.ascent, 'version.png')
 
-  return { p, all, batteryTilde, batteryDays, trendIcon, duskIcon, duskText, back, uv, uvLabel, nightLow, heart, altCheck, skyIcon, skySrc: 'sky_none.png', calmRow, tripRow, secMark, version }
+  return { p, all, batteryTilde, batteryDays, trendIcon, duskIcon, duskText, back, uv, uvLabel, nightLow, heart, altCheck, skyIcon, skySrc: 'sky_none.png', calmRow, tripRow, steps, secMark, version }
 }
 
 // ---------------------------------------------------------------------------
@@ -1114,7 +1164,9 @@ WatchFace({
     // Three screens: the normal face (day), a minimal amber screen (night, after waking)
     // and the full face in amber (night, after a tap). The amber face is built only on the first
     // night tap (see amberFace()), so a normal start creates 45 widgets instead of 72.
-    const day = buildFace('')
+    const stepSensor = createSensor('STEP')
+    const ownSteps = readSteps(stepSensor) !== null
+    const day = buildFace('', ownSteps)
     let amber = null
     const faces = [day]
     const night = []
@@ -1165,7 +1217,7 @@ WatchFace({
       text: '',
       normal_src: 'empty.png',
       press_src: 'empty.png',
-      click_func: () => (url === 'terrain' ? openTerrain() : url === 'sky' ? openSky() : openApp(url)),
+      click_func: () => (url === 'terrain' ? openTerrain() : url === 'sky' ? openSky() : url === 'base' ? openBase() : openApp(url)),
       show_level: NORMAL
     }))
     zones.push(...makeZones())
@@ -1178,6 +1230,12 @@ WatchFace({
       press_src: 'empty.png',
       click_func: () => setMode('nightFull'),
       show_level: NORMAL
+    }))
+    // since 1.16.0: "DO BAZY" under the date opens the bearing to the base at once; its tap zone is larger than it
+    add(night, hmUI.createWidget(hmUI.widget.IMG, { x: 127, y: 370, src: langImg('n_base.png'), show_level: NORMAL }))
+    add(night, hmUI.createWidget(hmUI.widget.BUTTON, {
+      x: 97, y: 362, w: 260, h: 88, text: '', normal_src: 'empty.png', press_src: 'empty.png',
+      click_func: () => launchPosition('base'), show_level: NORMAL
     }))
 
     // --- behaviour ------------------------------------------------------------------
@@ -1236,6 +1294,22 @@ WatchFace({
       nightWeekday.setProperty(hmUI.prop.SRC, wd('wdn'))
     }
 
+    /** Steps "8.3K": the icon, the digits and the K as one centred group. Redrawn only when the text changes. */
+    const updateSteps = (f) => {
+      if (!ownSteps) return
+      const v = stepsText(readSteps(stepSensor))
+      const key = v.text + v.k
+      if (key === f.steps.shown) return
+      f.steps.shown = key
+      const st = L.steps
+      const w = v.text.split('').reduce((sum, ch) => sum + (ch === '.' ? IMG.st.dot_w : IMG.st.tab_w), 0)
+      const mid = st.center_x + (st.icon_w + st.gap - IMG.st.k_w) / 2 // the digits' centre, see buildFace()
+      f.steps.icon.setProperty(hmUI.prop.MORE, { x: Math.round(mid - w / 2 - st.gap - st.icon_w), y: st.icon_y, src: `${f.p}steps.png` })
+      f.steps.text.setProperty(hmUI.prop.TEXT, v.text)
+      show(f.steps.k, v.k)
+      if (v.k) f.steps.k.setProperty(hmUI.prop.MORE, { x: Math.round(mid + w / 2), y: topOf(st, 'st'), src: `${f.p}st_k.png` })
+    }
+
     /** Time to dusk or sunrise, pressure trend and battery days. Runs on wake and every minute. */
     const updateExtras = () => {
       if (mode === 'night') return
@@ -1243,6 +1317,7 @@ WatchFace({
       const now = Math.floor(time.utc / 60000)
       if (history === null) history = loadHistory()
       let changed = false
+      updateSteps(f)
 
       // time to civil dusk (real daylight left) or, at night, to civil dawn; sunset / sunrise when it cannot be calculated
       const sunTimes = weather ? readSun(weather) : null
@@ -1261,7 +1336,7 @@ WatchFace({
         f.skyIcon.setProperty(hmUI.prop.SRC, f.p + sky)
       }
 
-      // trip on (TEREN flag): flag + time to the turnaround instead of time to dusk; after it "WRACAJ TERAZ"
+      // trip on (WYCHODZĘ on the BAZA page): flag + time to the turnaround instead of time to dusk; after it "WRACAJ TERAZ"
       // over the pressure pill and one vibration per trip (only while the face is on screen: no background)
       const local = time.hour * 60 + time.minute
       const started = startToday(now, local)
@@ -1478,11 +1553,11 @@ WatchFace({
       if (diag !== null) diag.all.forEach((w) => show(w, false))
     }
 
-    // --- TEREN page: pressure change, climb, daylight and turnaround, 3-day forecast (no chart / SpO2 since 1.12.0) --
+    // --- TEREN page: pressure change, climb, daylight, 3-day forecast (no chart / SpO2 since 1.12.0) --
     // Built on the first tap of the moon phase, on top of everything. Round icon buttons (no text, which the
-    // system font would scroll): start (left), NIEBO page (right), flashlight and diagnostics (bottom).
+    // system font would scroll): position (left), flashlight (right), diagnostics (bottom).
     let terrain = null
-    let pageLit = false // TEREN or NIEBO is keeping the screen on (pageLight)
+    let pageLit = false // TEREN, NIEBO or BAZA is keeping the screen on (pageLight)
     let sky = null
     let moonCache = null // { key, lat, lon, dark }: tonight's darkness is calculated once a day
 
@@ -1519,11 +1594,11 @@ WatchFace({
         pressure: text(47, 49, 360, 37),
         climb: text(27, 93, 400, 28),
         max: text(57, 125, 340, 28),
-        light: text(72, 158, 310, 40), // between the round buttons (they end at x 76 and start at x 378)
-        turn: text(12, 208, 430, 38), // just below the buttons: the whole width
-        sub: text(9, 248, 436, 28),
-        dayLabels: [0, 1, 2].map((i) => text(31 + i * 128, 278, 136, 28)),
-        dayTemps: [0, 1, 2].map((i) => text(35 + i * 128, 308, 128, 32)),
+        light: text(72, 163, 310, 40), // between the round buttons (they end at x 76 and start at x 378)
+        turn: text(12, 217, 430, 38), // just below the buttons: the whole width
+        sub: text(9, 237, 436, 28), // only without sun times (then the line above is empty)
+        dayLabels: [0, 1, 2].map((i) => text(31 + i * 128, 274, 136, 28)),
+        dayTemps: [0, 1, 2].map((i) => text(35 + i * 128, 304, 128, 32)),
         // SpO2 gone since 1.12.0 (mostly "--", and no decision below ~2500 m): here a warning when the forecast is old
         stale: text(32, 346, 390, 28),
         // 1.13.0, the same place: a warning pill (one at a time), else the old-forecast line, else the humidity
@@ -1535,14 +1610,10 @@ WatchFace({
           return w ? add(w) : null
         })()
       }
-      t.start = button(20, 168, 'b_start.png', toggleStart)() // no trip: empty flag
-      t.startOn = button(20, 168, 'b_start_on.png', toggleStart)() // trip on: full disc
-      // since 1.10.0 NIEBO opens from the sun under the moon on the face, so the flashlight takes the sun's place
-      // opposite the flag (easy to find in the dark) and diagnostics sits alone at the bottom
+      // 1.16.0: the flag is gone (its countdown starts on the BAZA page), the position pin took its place
+      t.pos = button(20, 168, 'b_pos.png', () => { closeTerrain(); launchPosition('pos') })()
       t.flashlight = button(378, 168, 'b_torch.png', openTorch)()
-      // 1.11.0: diagnostics and the position pin share the bottom row (the pin opens the Trail Pozycja app)
-      t.diag = button(158, 386, 'b_diag.png', () => { closeTerrain(); openDiagnostics() })()
-      t.pos = button(240, 386, 'b_pos.png', () => { closeTerrain(); openPosition() })()
+      t.diag = button(199, 386, 'b_diag.png', () => { closeTerrain(); openDiagnostics() })()
       return t
     }
 
@@ -1557,10 +1628,74 @@ WatchFace({
       if (history === null) history = loadHistory()
       const now = Math.floor(time.utc / 60000)
       const local = time.hour * 60 + time.minute
-      history.start = startToday(now, local) === null ? now : 0 // a second tap ends the trip
+      history.start = startToday(now, local) === null ? now : 0 // WYCHODZĘ starts, JUŻ W BAZIE ends
       saveHistory(history)
       updateExtras() // the main face under the page: flag countdown or back to time to dusk
-      openTerrain()
+      openBase()
+    }
+
+    // --- BAZA page (since 1.16.0): the one place for the way back. The base itself (a GPS position) is kept by Trail
+    // Pozycja; the face cannot read it, so DO BAZY is always there. WYCHODZĘ needs no GPS: it only starts the countdown.
+    let basePage = null
+
+    function buildBase() {
+      const { p, all, text } = page(closeBase)
+      const button = (y, src, onTap) => {
+        const w = hmUI.createWidget(hmUI.widget.BUTTON, {
+          x: 77, y, w: 300, h: 68, text: '', normal_src: p + langImg(src), press_src: p + langImg(src), click_func: onTap, show_level: NORMAL
+        })
+        all.push(w)
+        return w
+      }
+      const t = { p, all, title: text(77, 38, 300, 36), line: text(37, 85, 380, 32) }
+      t.go = button(138, 'b_go.png', () => launchFromBase('base'))
+      t.out = button(220, 'b_out.png', toggleStart)
+      t.in = button(220, 'b_in.png', toggleStart)
+      t.save = button(302, 'b_save.png', () => launchFromBase('save'))
+      return t
+    }
+
+    function openBase() {
+      closeTerrain()
+      closeSky()
+      if (basePage !== null && basePage.p !== (mode === 'nightFull' ? 'night/' : '')) { // day <-> amber: rebuild
+        basePage.all.forEach((w) => hmUI.deleteWidget(w))
+        basePage = null
+      }
+      if (basePage === null) basePage = buildBase()
+      if (history === null) history = loadHistory()
+      const { civil, local } = sky0()
+      const start = startToday(Math.floor(time.utc / 60000), local)
+      const line = baseLine({ now: local, civil, start })
+      const c = diagColors()
+      const set = (w, value, color) => {
+        w.setProperty(hmUI.prop.TEXT, value)
+        w.setProperty(hmUI.prop.COLOR, color)
+      }
+      set(basePage.title, tx().baseTitle, c.mid)
+      set(basePage.line, line.text, line.accent ? c.hi : c.v)
+      basePage.all.forEach((w) => show(w, true))
+      show(start === null ? basePage.in : basePage.out, false)
+      pageLight(true)
+    }
+
+    function closeBase() {
+      if (basePage !== null) basePage.all.forEach((w) => show(w, false))
+      pageLight(false)
+    }
+
+    /** Opens Trail Pozycja in a view, with the trip's times and the night colours. */
+    function launchPosition(view) {
+      if (history === null) history = loadHistory()
+      const { civil, local } = sky0()
+      const now = Math.floor(time.utc / 60000)
+      return openPosition(view, positionParam(view, mode !== 'day', { now, local, civil, start: startToday(now, local) }))
+    }
+
+    function launchFromBase(view) {
+      // the page stays: if the app is not installed nothing opens, and the line says what is needed (coming back from
+      // the app is a wake, which closes it)
+      basePage.line.setProperty(hmUI.prop.TEXT, launchPosition(view) ? tx().baseOpening : tx().baseError)
     }
 
     /** Sun times, place and civil twilight for today, shared by TEREN and NIEBO. */
@@ -1575,6 +1710,7 @@ WatchFace({
 
     function openTerrain() {
       closeSky()
+      closeBase()
       if (terrain !== null && terrain.p !== (mode === 'nightFull' ? 'night/' : '')) { // day <-> amber: rebuild
         terrain.all.forEach((w) => hmUI.deleteWidget(w))
         terrain = null
@@ -1591,7 +1727,6 @@ WatchFace({
       }
       const hpa = readPressure(baro)
       const bars = pressureBars(history.p, now)
-      const started = startToday(now, local)
       const age = forecastAge(history.w, forecastSig(forecast, weather ? readSun(weather) : null), now)
       if (age.changed) {
         history.w = age.w
@@ -1603,7 +1738,6 @@ WatchFace({
         bars,
         now: local,
         civil,
-        start: started,
         forecast,
         week: time.week,
         climb: history.c && history.c.day === today ? history.c : null,
@@ -1619,7 +1753,7 @@ WatchFace({
       set(terrain.climb, texts.climbLine, c.v)
       set(terrain.max, texts.maxLine, c.mid)
       set(terrain.light, texts.light, c.v)
-      set(terrain.turn, texts.turn, texts.turnAccent ? c.hi : c.v)
+      set(terrain.turn, texts.turn, c.v)
       set(terrain.sub, texts.sub, c.mid)
       terrain.dayLabels.forEach((w, i) => set(w, texts.days[i] ? texts.days[i].label : '', c.mid))
       terrain.dayTemps.forEach((w, i) => set(w, texts.days[i] ? texts.days[i].temps : '', c.v))
@@ -1632,7 +1766,6 @@ WatchFace({
         terrain.warnPill.setProperty(hmUI.prop.MORE, { x: Math.round(227 - w / 2), y: 351, w, h: 32, radius: 16, color: c.hi })
       }
       terrain.all.forEach((w) => show(w, true))
-      show(started === null ? terrain.startOn : terrain.start, false) // the flag shows whether a trip is on
       show(terrain.warnPill, warning !== null)
       show(terrain.warn, warning !== null)
       const humidity = warning === null && !texts.stale && terrain.hum !== null
@@ -1646,7 +1779,7 @@ WatchFace({
       pageLight(false)
     }
 
-    /** Screen kept on while TEREN or NIEBO is open (at most PAGE_ON_S), the system timeout again after it closes. */
+    /** Screen kept on while TEREN, NIEBO or BAZA is open (at most PAGE_ON_S), the system timeout again after it closes. */
     function pageLight(on) {
       if (on && saving()) return // low battery: TEREN and NIEBO go dark like the face
       if (on === pageLit) return
@@ -1662,6 +1795,7 @@ WatchFace({
     function closePages() {
       closeTerrain()
       closeSky()
+      closeBase()
     }
 
     // --- NIEBO page: where the sun is and sets, solar noon, the moon and the night, full darkness ---------------
@@ -1696,6 +1830,7 @@ WatchFace({
 
     function openSky() {
       closeTerrain()
+      closeBase()
       if (sky !== null && sky.p !== (mode === 'nightFull' ? 'night/' : '')) {
         sky.all.forEach((w) => hmUI.deleteWidget(w))
         sky = null
@@ -1896,7 +2031,7 @@ WatchFace({
     /** Builds the amber face (and its tap zones) the first time it is needed. */
     function amberFace() {
       if (amber === null) {
-        amber = buildFace('night/')
+        amber = buildFace('night/', ownSteps)
         amberZones = makeZones()
         if (diag !== null) { // keep the diagnostics screen on top: build it again next time
           diag.all.forEach((w) => hmUI.deleteWidget(w))
@@ -1914,6 +2049,10 @@ WatchFace({
         if (sky !== null) { // and NIEBO
           sky.all.forEach((w) => hmUI.deleteWidget(w))
           sky = null
+        }
+        if (basePage !== null) { // and BAZA
+          basePage.all.forEach((w) => hmUI.deleteWidget(w))
+          basePage = null
         }
         faces.push(amber)
         shown = null // the new widgets start visible: set every visibility again
@@ -1934,7 +2073,7 @@ WatchFace({
         night.forEach((w) => show(w, mode === 'night'))
         zones.forEach((w) => show(w, mode === 'day'))
         amberZones.forEach((w) => show(w, mode === 'nightFull'))
-        faces.forEach((f) => { f.tripOn = undefined }) // everything was just shown: updateExtras sorts the date rows again
+        faces.forEach((f) => { f.tripOn = undefined; f.steps.shown = null }) // everything was just shown: updateExtras sorts the date rows again
         shown = mode
       }
       faces.forEach((f) => show(f.version, VERSION_SHOW_S > 0 && f === active() && mode !== 'night'))

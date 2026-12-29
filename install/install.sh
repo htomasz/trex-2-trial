@@ -141,7 +141,7 @@ main() {
   bold "Co zainstalować?"
   info "1) Tarcza Trail – kolor"
   info "2) Tarcza Trail – monochrom"
-  info "3) Trail Pozycja – dodatek: pozycja GPS dużymi cyframi (guzik z pinezką na stronie TEREN)"
+  info "3) Trail Pozycja – dodatek: droga do bazy (domek na tarczy) i pozycja GPS (pinezka)"
   info "   Dodatek instaluje się osobno, po tarczy: uruchom instalator drugi raz i wybierz 3."
   local choice dir
   read -r -p "  Wpisz 1, 2 lub 3 i naciśnij Enter [1]: " choice </dev/tty || choice=1

@@ -119,7 +119,7 @@ if ($env:TRAIL_DRY_RUN) {
 Title 'Co zainstalować?'
 Say '1) Tarcza Trail – kolor'
 Say '2) Tarcza Trail – monochrom'
-Say '3) Trail Pozycja – dodatek: pozycja GPS dużymi cyframi (guzik z pinezką na stronie TEREN)'
+Say '3) Trail Pozycja – dodatek: droga do bazy (domek na tarczy) i pozycja GPS (pinezka)'
 Say '   Dodatek instaluje się osobno, po tarczy: uruchom instalator drugi raz i wybierz 3.'
 $choice = Read-Host '  Wpisz 1, 2 lub 3 i naciśnij Enter [1]'
 $dir = switch ($choice) { '2' { 'faces\mono' } '3' { 'apps\pozycja' } default { 'faces\color' } }

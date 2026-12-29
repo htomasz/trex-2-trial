@@ -46,7 +46,9 @@
   "st": {
    "cell_h": 29,
    "ascent": 27,
-   "tab_w": 22
+   "tab_w": 22,
+   "dot_w": 9,
+   "k_w": 22
   },
   "hb": {
    "cell_h": 29,
@@ -92,9 +94,9 @@
    "tab_w": 21
   },
   "version": {
-   "text": "v1.15.0",
+   "text": "v1.16.0",
    "ascent": 14,
-   "x": 204
+   "x": 203
   }
  },
  "seconds": [
@@ -470,9 +472,12 @@
    "steps": 12
   },
   "steps": {
-   "x": 161,
+   "center_x": 153,
    "baseline": 349,
-   "size": 35
+   "size": 35,
+   "icon_w": 24,
+   "icon_y": 314,
+   "gap": 4
   },
   "heart": {
    "x": 136,
