@@ -116,6 +116,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       saving: save({ fix: null }, 12),
       saved: save({}),
       ask: save({ base: CAMP }),
+      delask: run({ page: 'delete', param: word('del', false), at: at(13, 17), base: CAMP }, 1),
+      deleted: (() => { const s = run({ page: 'delete', param: word('del', false), at: at(13, 17), base: CAMP }, 1); s.tap(227, 240); return s })(),
       nogps: save({ fix: null }, 190)
     }
     out[lang] = Object.fromEntries(Object.entries(scenes).map(([k, s]) => [k, s.widgets.map(({ type, opts }) => ({ type, opts }))]))

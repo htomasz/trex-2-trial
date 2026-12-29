@@ -52,7 +52,7 @@ Installing and updating: [step-by-step installation guide](install.en.md).
 | 12 | Steps | Steps today, in thousands: `8.3K` is 8300 steps, `0.1K` is 100, `1K` is 1000. Below 100 the exact number. Always rounded down, so it never shows more than you walked. The app behind the tap has the full number. |
 | 13 | Heart rate | Last heart-rate reading (beats per minute). No "bpm" label: the heart icon says what it is. |
 | 14 | Altitude | Altitude in metres (no "m" label: the mountain icon says what it is), as the watch calculates it from air pressure. Without calibration it can be wrong, even below zero: see [Troubleshooting](#troubleshooting). Below -30 m a **circled `?`** appears on the mountain icon: the altitude is not calibrated. |
-| 15 | Version | A small version mark at the bottom centre, e.g. `v1.16.0`. Shows for 10 s after a wake, then hides. |
+| 15 | Version | A small version mark at the bottom centre, e.g. `v1.17.0`. Shows for 10 s after a wake, then hides. |
 | 16 | Compass | Compass icon in the middle of the steps pill. Tap it to open the watch's Compass app. |
 | 17 | Sun on an arc | Under the moon, mirrored to it. An arc over a horizon line with the sun dot: low on the left in the morning, at the top at noon, low on the right before sunset (how much of the day has gone). After sunset a star (Polaris). Without weather data only the arc. A tap opens the [NIEBO page](#niebo-page). |
 | 18 | House | At the right end of the steps pill. Opens the [BASE page](#base-page): the way back to your camp or car and a countdown to be back before dark. |
@@ -273,11 +273,11 @@ With large digits a full date does not fit between the sunrise and sunset times.
 Your base is the place you want to get back to: a camp, a tent, the car, a hut. You save it **once**, and from then on the
 watch can tell you which way it is at any moment.
 
-**Tap the house** at the right end of the steps pill. You see three big buttons (Polish names in brackets):
+**Tap the house** at the right end of the steps pill. You see three big buttons and a small one (Polish names in brackets):
 
 | On an English watch | Before you leave | On the way | Night |
 | :-: | :-: | :-: | :-: |
-| <img src="images/en-base.png" width="200" alt="BASE page: dark in 2h57, buttons TO BASE, I'M LEAVING, SAVE BASE HERE"> | <img src="images/base.png" width="200" alt="BASE page in Polish: DO BAZY, WYCHODZĘ, ZAPISZ BAZĘ TU"> | <img src="images/base-trip.png" width="200" alt="BASE page during a trip: wracaj za 0h30, JUŻ W BAZIE"> | <img src="images/base-night.png" width="200" alt="BASE page at night, amber"> |
+| <img src="images/en-base.png" width="200" alt="BASE page: dark in 2h57, buttons TO BASE, I'M LEAVING, SAVE BASE HERE, DELETE BASE"> | <img src="images/base.png" width="200" alt="BASE page in Polish: DO BAZY, WYCHODZĘ, ZAPISZ BAZĘ TU"> | <img src="images/base-trip.png" width="200" alt="BASE page during a trip: wracaj za 0h30, JUŻ W BAZIE"> | <img src="images/base-night.png" width="200" alt="BASE page at night, amber"> |
 
 | Button | When to tap it | What happens |
 | --- | --- | --- |
@@ -285,12 +285,13 @@ watch can tell you which way it is at any moment.
 | **I'M LEAVING** (`WYCHODZĘ`) | when you set off | a countdown starts: the face tells you when to turn back to be home before dark. Works at once, no GPS needed |
 | **TO BASE** (`DO BAZY`) | when you want to go back or do not know where the camp is | the watch gets a GPS fix and shows the direction, the distance and the time |
 | **BACK AT BASE** (`JUŻ W BAZIE`) | when you are back (it replaces I'M LEAVING) | the countdown ends, the saved base stays |
+| **DELETE BASE** (`USUŃ BAZĘ`, small, at the bottom) | when you no longer need the base | the watch asks before it deletes it |
 
 **Example.** On Friday you pitch the tent: house, **SAVE BASE HERE**. On Saturday you go for a walk: house, **I'M LEAVING**.
 The face counts down and says GO BACK NOW in time. Lost your way? House, **TO BASE**. At the camp: house, **BACK AT BASE**.
 On Sunday the base is still saved.
 
-**TO BASE** and **SAVE BASE HERE** need the **Trail Pozycja** add-on (a watch face cannot read GPS itself). If a tap opens
+**TO BASE**, **SAVE BASE HERE** and **DELETE BASE** need the **Trail Pozycja** add-on (a watch face cannot read GPS itself). If a tap opens
 nothing, or you see `no Trail Position`, install it: [installation, choose 3](install.en.md#4-choose-a-version-and-sign-in).
 **I'M LEAVING** works without it.
 
@@ -308,6 +309,16 @@ A tap outside the buttons closes the page. It also closes when the screen goes o
    **REPLACE** or **KEEP OLD**. A stray tap cannot lose it.
 4. `NO GPS`: no signal for 3 minutes, nothing was saved (an old base stays). Move out from under the trees and tap the
    screen to try again.
+
+### Delete the base
+
+<p align="center"><img src="images/en-position-delete.png" width="440" alt="DELETE BASE? saved 03.12 09:12, buttons DELETE and KEEP OLD; BASE DELETED"></p>
+
+(In Polish: [position-delete.png](images/position-delete.png).)
+
+House, the small **DELETE BASE** button at the bottom. The watch shows when the base was saved and asks: **DELETE** or
+**KEEP OLD**. It needs no GPS. A deleted base cannot be brought back. To change the place you do not have to delete it: at the
+new place tap SAVE BASE HERE.
 
 ### I'm leaving: be back before dark
 

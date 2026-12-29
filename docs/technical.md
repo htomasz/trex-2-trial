@@ -243,7 +243,7 @@ A watch face on Zepp OS cannot read GPS (the face uses the API 1.0 globals, whic
 side service, so the position is a separate mini app with its own id (`1085519`), API 2.1 (`@zos/*` modules, the
 level of the T-Rex 2) and one permission, `device:os.geolocation`. The face opens it with
 `hmApp.startApp({ appid: 1085519, url, native: false, param })`: the TEREN pin `page/index`, DO BAZY (BAZA page and the night
-screen) `page/base`, ZAPISZ BAZĘ TU `page/save`.
+screen) `page/base`, ZAPISZ BAZĘ TU `page/save`, USUŃ BAZĘ `page/delete`.
 
 The two cannot read each other's data (every app has its own folder), so the face passes what the app needs in `param`
 (`positionParam()`), JSON: `v` view, `n` night colours, and during a trip `t`, `s`, `d` = UTC minutes of the turnaround, civil
@@ -255,15 +255,15 @@ always be reached (also when the app is opened from the watch's list).
 - `page/gps.js`: plain logic, no Zepp imports, tested in `test/position.test.js`. The watch reports only `A` (valid) /
   `V`; a fix counts as confirmed after `NEED` = 3 valid readings in a row within `AGREE_M` = 50 m. Phases
   `search` → `fix` → `held` (GPS off, last confirmed position and its time) or `none` (gave up after `SEARCH_S`).
-- `page/screens.js`: what the three views show (texts, sizes, places) as plain data, no Zepp imports; the tests check that every
+- `page/screens.js`: what the four views show (texts, sizes, places) as plain data, no Zepp imports; the tests check that every
   line of every state fits the round screen in the wide system font.
 - `page/ui.js`: sensors, storage, drawing (`render()` updates only changed texts), a 1 s `setInterval` polling `getStatus()`,
-  `setPageBrightTime` so the screen stays on while it searches. `index.js`, `base.js` and `save.js` only name their view.
+  `setPageBrightTime` so the screen stays on while it searches. `index.js`, `base.js`, `save.js` and `delete.js` only name their view.
 - 1.12.0: `mgrs()` (WGS84 UTM + MGRS letters, Norway/Svalbard zones, '' beyond 84° N / 80° S; checked against the
   Python `mgrs` library on 4000 random points, at most one 10 m digit off by rounding). **Base**: a file `trail_base.json` via `@zos/fs` (since 1.12.3), then `hmFS.SysProSetChars` and `localStorage` (neither kept it on the watch)
   (`@zos/storage`, API 2.0+) key `trail.base` = `{lat, lon, day, month, hour, minute}`; `distance()` (haversine),
   `bearing()` (initial, true north). One base only; since 1.16.0 saving another place asks ZASTĄP / ZOSTAW first (closer than
-  `HERE_M` = 30 m it just saves), and there is no delete button.
+  `HERE_M` = 30 m it just saves), USUŃ BAZĘ (1.17.0) asks, then writes `{}` to every store and reads them back.
 - 1.13.0: `lightCheck()`: walk = `distance() × WINDING` (1.3) at `WALK_KMH` (4); `civilTwilight(lat, lon, utcMs, tz)`
   (the sun 6° below the horizon, almanac formulas as on the face, checked against the Python `astral` library) for the
   local day; `tzOffset()` from the watch's local clock and its UTC time. Status `late` shows the

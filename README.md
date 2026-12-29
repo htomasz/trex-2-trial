@@ -101,7 +101,9 @@ Baza to miejsce, do którego chcesz wrócić: obóz, namiot, auto. Dotknij **dom
    Po powrocie w tym miejscu jest **JUŻ W BAZIE**.
 3. **DO BAZY**: pokazuje kierunek w stopniach i słowami, odległość oraz ile zostało czasu. Gdy jest za późno: `! NIE ZDĄŻYSZ`.
 
-W nocy przycisk DO BAZY jest od razu pod godziną i datą. DO BAZY i ZAPISZ BAZĘ TU potrzebują dodatku
+Niepotrzebną bazę kasuje mały przycisk **USUŃ BAZĘ** na dole (najpierw pyta).
+
+W nocy przycisk DO BAZY jest od razu pod godziną i datą. DO BAZY, ZAPISZ BAZĘ TU i USUŃ BAZĘ potrzebują dodatku
 Trail Pozycja ([instalacja](docs/install.md), wybierz 3); WYCHODZĘ działa bez niego.
 Krok po kroku, z przykładem: [instrukcja, Strona BAZA](docs/manual.md#strona-baza).
 
@@ -116,6 +118,10 @@ Krok po kroku, z przykładem: [instrukcja, Strona BAZA](docs/manual.md#strona-ba
 **ZAPISZ BAZĘ TU** (szukam GPS, zapisana, jest już inna baza, brak GPS):
 
 <img src="docs/images/position-save.png" width="800" alt="Zapis bazy: szukam GPS; BAZA ZAPISANA; MASZ JUŻ BAZĘ, ZASTĄP albo ZOSTAW; BRAK GPS, baza nie zapisana">
+
+**USUŃ BAZĘ** (pytanie, usunięta):
+
+<img src="docs/images/position-delete.png" width="400" alt="USUNĄĆ BAZĘ? USUŃ albo ZOSTAW; BAZA USUNIĘTA">
 
 Po dotknięciu WYCHODZĘ tarcza główna pokazuje flagę i czas do zawrócenia, a potem duże **WRACAJ TERAZ**. Zegarek wibruje,
 aż przytrzymasz palec na tarczy.

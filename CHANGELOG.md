@@ -6,6 +6,12 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.17.0] - 2026-12-29
+
+### Added
+- BAZA page: a small `USUŃ BAZĘ` button at the bottom deletes the saved base. Trail Pozycja shows when it was saved and asks
+  `USUŃ` / `ZOSTAW` first; it needs no GPS. Install both the face and Trail Pozycja again (installer: 1 or 2, then 3).
+
 ## [1.16.0] - 2026-12-29
 
 One place for the way back: the house on the face. Install both the face and Trail Pozycja again (installer: 1 or 2, then 3).

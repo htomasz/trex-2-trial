@@ -1,8 +1,9 @@
 // Trail Pozycja: what each view shows (texts, sizes, places), as plain data without Zepp imports, so the tests and the
-// previews in the docs use exactly what the watch draws. Three views:
+// previews in the docs use exactly what the watch draws. Four views:
 //   'pos'  where am I: the GPS position (the pin on TEREN, or the app opened from the watch's list)
 //   'base' the way back: bearing and distance to the base, and the time left during a trip (DO BAZY)
 //   'save' saves this place as the base (ZAPISZ BAZĘ TU)
+//   'del'  deletes the base after a question (USUŃ BAZĘ); no GPS
 import { LOW_BATTERY, HERE_M, decimal, dms, mgrs, distance, bearing, point8, far, lightCheck } from './gps.js'
 
 export const POLISH = 9 // getLanguage() code, as on the face
@@ -20,7 +21,8 @@ export const STR = {
     saveTitle: 'ZAPIS BAZY', stay: 'zostań tu chwilę', saved: 'BAZA ZAPISANA', saved1: 'zostaje, aż zapiszesz', saved2: 'nową w innym miejscu',
     notSaved: 'baza nie zapisana', oldStays: 'stara baza zostaje', haveBase: 'MASZ JUŻ BAZĘ',
     from: (d, date) => `${d} stąd, z ${date}`, replaceAsk: 'zastąpić ją?', kept: 'BEZ ZMIAN', failed: 'NIE ZAPISANO',
-    replace: 'ZASTĄP', keep: 'ZOSTAW', base: 'BAZA', saveHere: 'ZAPISZ TU',
+    delAsk: 'USUNĄĆ BAZĘ?', savedOn: (d) => `zapisana ${d}`, deleted: 'BAZA USUNIĘTA', new1: 'nową zapiszesz tak:', notDeleted: 'NIE USUNIĘTO', stillThere: 'baza dalej zapisana',
+    del: 'USUŃ', replace: 'ZASTĄP', keep: 'ZOSTAW', base: 'BAZA', saveHere: 'ZAPISZ TU',
     battery: (p) => `! bateria ${p}%`
   },
   en: {
@@ -35,7 +37,8 @@ export const STR = {
     saveTitle: 'SAVING BASE', stay: 'stay here a moment', saved: 'BASE SAVED', saved1: 'kept until you save', saved2: 'a new one elsewhere',
     notSaved: 'base not saved', oldStays: 'the old base stays', haveBase: 'YOU HAVE A BASE',
     from: (d, date) => `${d} away, ${date}`, replaceAsk: 'replace it?', kept: 'NO CHANGE', failed: 'NOT SAVED',
-    replace: 'REPLACE', keep: 'KEEP OLD', base: 'BASE', saveHere: 'SAVE HERE',
+    delAsk: 'DELETE BASE?', savedOn: (d) => `saved ${d}`, deleted: 'BASE DELETED', new1: 'to save a new one:', notDeleted: 'NOT DELETED', stillThere: 'the base is still saved',
+    del: 'DELETE', replace: 'REPLACE', keep: 'KEEP OLD', base: 'BASE', saveHere: 'SAVE HERE',
     battery: (p) => `! battery ${p}%`
   }
 }
@@ -65,7 +68,7 @@ export function readParam(raw) {
   if (typeof p === 'string') {
     try { p = JSON.parse(p) } catch { return null }
   }
-  if (!p || typeof p !== 'object' || !['pos', 'base', 'save'].includes(p.v)) return null
+  if (!p || typeof p !== 'object' || !['pos', 'base', 'save', 'del'].includes(p.v)) return null
   const ok = [p.t, p.s, p.d].every((v) => typeof v === 'number' && isFinite(v)) && p.t <= p.s && p.s <= p.d
   return { view: p.v, night: p.n === 1, trip: ok ? { turn: p.t, dusk: p.s, dawn: p.d } : null }
 }
@@ -200,6 +203,24 @@ export function saveView(o) {
     return { items, tap: 'again' }
   } else {
     items.push(row(95, 33, t.saveTitle, c.title), row(170, 44, t.searching, c.value), row(228, 32, t.stay, c.text), row(272, 27, t.sky, c.text), row(322, 27, waited(s, o.now), c.minor))
+  }
+  return { items, tap: null }
+}
+
+/** Deleting the base. `o`: lang, night, battery, base, result: null (the question), 'deleted', 'kept' or 'failed'. */
+export function deleteView(o) {
+  const t = STR[o.lang] || STR.en
+  const c = COLORS[o.night ? 'night' : 'day']
+  const items = [row(24, 20, batteryLine(o.battery, o.lang), c.warn)]
+  if (o.result === 'deleted') items.push(row(130, 38, t.deleted, c.title), row(215, 28, t.new1, c.text), row(257, 28, t.how2, c.text))
+  else if (o.result === 'failed') {
+    items.push(row(130, 36, t.notDeleted, c.accent), row(200, 32, t.stillThere, c.value), row(300, 26, t.retry, c.minor))
+    return { items, tap: 'del' }
+  } else if (o.result === 'kept') items.push(row(150, 38, t.kept, c.title), row(225, 32, t.stillThere, c.text))
+  else if (!o.base) items.push(row(200, 36, t.noBase, c.value))
+  else {
+    items.push(row(100, 36, t.delAsk, c.title), row(155, 29, t.savedOn(`${pad2(o.base.day)}.${pad2(o.base.month)} ${hhmm(o.base)}`), c.text),
+      button('del', 240, 270, 66, 32, t.del), button('keep', 322, 270, 66, 32, t.keep))
   }
   return { items, tap: null }
 }

@@ -800,15 +800,15 @@ test('TEREN previews are generated and shown on GitHub: README (PL/EN) and the m
 })
 
 test('BAZA is explained: pictures and every word of the page in the README and both manuals, no flag left', () => {
-  for (const name of ['base.png', 'base-trip.png', 'position-base.png', 'position-save.png', 'color-night.png']) {
+  for (const name of ['base.png', 'base-trip.png', 'position-base.png', 'position-save.png', 'position-delete.png', 'color-night.png']) {
     assert.ok(existsSync(join(root, 'docs', 'images', name)), `missing docs/images/${name}`)
     for (const doc of ['README.md', 'README.en.md', 'docs/manual.md', 'docs/manual.en.md']) {
       assert.ok(readFileSync(join(root, doc), 'utf8').includes(`images/${name}`), `${name} is not shown in ${doc}`)
     }
   }
   const { context: c } = simulate('color', 'day')
-  for (const [manual, lang, words] of [['manual.md', 'pl', ['DO BAZY', 'WYCHODZĘ', 'JUŻ W BAZIE', 'ZAPISZ BAZĘ TU', 'ZASTĄP', 'ZOSTAW', '! NIE ZDĄŻYSZ', 'WRACAJ TERAZ']],
-    ['manual.en.md', 'en', ['TO BASE', "I'M LEAVING", 'BACK AT BASE', 'SAVE BASE HERE', 'REPLACE', 'KEEP OLD', '! TOO LATE', 'GO BACK NOW']]]) {
+  for (const [manual, lang, words] of [['manual.md', 'pl', ['DO BAZY', 'WYCHODZĘ', 'JUŻ W BAZIE', 'ZAPISZ BAZĘ TU', 'USUŃ BAZĘ', 'ZASTĄP', 'ZOSTAW', '! NIE ZDĄŻYSZ', 'WRACAJ TERAZ']],
+    ['manual.en.md', 'en', ['TO BASE', "I'M LEAVING", 'BACK AT BASE', 'SAVE BASE HERE', 'DELETE BASE', 'REPLACE', 'KEEP OLD', '! TOO LATE', 'GO BACK NOW']]]) {
     const text = readFileSync(join(root, 'docs', manual), 'utf8')
     const s = c.langTexts(lang)
     for (const w of [...words, s.goBack, s.dayOnly, s.baseError, s.darkIn('').trim(), s.backIn('').trim(), s.dawnIn('').trim()]) assert.ok(text.includes(w), `${manual} does not explain "${w}"`)
@@ -970,6 +970,10 @@ test('BAZA: the house opens it; WYCHODZĘ starts the countdown, JUŻ W BAZIE end
   assert.ok(texts().includes('Trail Pozycja…'), 'if the app is not installed, this stays on the screen')
   tap(227, 336) // ZAPISZ BAZĘ TU
   assert.deepEqual(sim.launched.slice(1), ['1085519/page/save'])
+  tap(227, 407) // USUŃ BAZĘ: the app asks, the face changes nothing
+  assert.equal(sim.launched.at(-1), '1085519/page/delete')
+  assert.equal(JSON.parse(sim.params.at(-1)).v, 'del')
+  assert.ok(sim.widgets.some((w) => w.visible && w.opts.normal_src === 'b_del.png'))
   tap(227, 60) // outside the buttons: closes
   assert.equal(texts().length, 0)
   assert.equal(sim.screen.keepOn, 0)

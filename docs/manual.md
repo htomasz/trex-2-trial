@@ -51,7 +51,7 @@ Instalacja i aktualizacja: [instrukcja instalacji krok po kroku](install.md).
 | 12 | Kroki | Kroki dzisiaj, w tysiącach: `8.3K` to 8300 kroków, `0.1K` to 100, `1K` to 1000. Poniżej 100 kroków dokładna liczba. Zawsze zaokrąglone w dół, więc nigdy nie pokazuje więcej, niż przeszedłeś. Pełną liczbę pokazuje aplikacja po dotknięciu. |
 | 13 | Tętno | Ostatni pomiar tętna (uderzeń na minutę). Bez napisu „bpm”, ikona serca mówi, co to jest. |
 | 14 | Wysokość | Wysokość n.p.m. w metrach (bez litery „m”, ikona góry mówi, co to jest), tak jak liczy ją zegarek z ciśnienia. Bez kalibracji może być zła, nawet ujemna: zobacz [Rozwiązywanie problemów](#rozwiązywanie-problemów). Poniżej -30 m na ikonie góry pojawia się **`?` w kółku**: wysokość nie jest skalibrowana. |
-| 15 | Wersja | Mały numer wersji na dole na środku, np. `v1.16.0`. Widać go 10 s po wybudzeniu, potem znika. |
+| 15 | Wersja | Mały numer wersji na dole na środku, np. `v1.17.0`. Widać go 10 s po wybudzeniu, potem znika. |
 | 16 | Kompas | Ikona kompasu na środku pigułki kroków. Dotknięcie otwiera systemową aplikację Kompas. |
 | 17 | Słońce na łuku | Pod księżycem, symetrycznie do niego. Łuk nad linią horyzontu, a na nim kropka słońca: rano nisko z lewej, w południe na szczycie, przed zachodem nisko z prawej (ile dnia minęło). Po zachodzie gwiazdka (Gwiazda Polarna). Bez danych pogodowych sam łuk. Dotknięcie otwiera [stronę NIEBO](#strona-niebo). |
 | 18 | Domek | Na prawym końcu pigułki kroków. Otwiera [stronę BAZA](#strona-baza): droga powrotna do obozu lub auta i odliczanie, żeby wrócić przed zmrokiem. |
@@ -267,11 +267,11 @@ Przy dużych cyfrach pełna data nie mieści się między godzinami wschodu i za
 Baza to miejsce, do którego chcesz wrócić: obóz, namiot, auto na parkingu, schronisko. Zapisujesz ją **raz**, a potem
 zegarek w każdej chwili powie, w którą stronę do niej iść.
 
-**Dotknij domku** na prawym końcu pigułki kroków. Zobaczysz trzy duże przyciski:
+**Dotknij domku** na prawym końcu pigułki kroków. Zobaczysz trzy duże przyciski i jeden mały:
 
 | Przed wyjściem | W drodze | Noc |
 | :-: | :-: | :-: |
-| <img src="images/base.png" width="240" alt="Strona BAZA: ciemno za 2h57, przyciski DO BAZY, WYCHODZĘ, ZAPISZ BAZĘ TU"> | <img src="images/base-trip.png" width="240" alt="Strona BAZA w drodze: wracaj za 0h30, przyciski DO BAZY, JUŻ W BAZIE, ZAPISZ BAZĘ TU"> | <img src="images/base-night.png" width="240" alt="Strona BAZA nocą, bursztynowa: świt za"> |
+| <img src="images/base.png" width="240" alt="Strona BAZA: ciemno za 2h57, przyciski DO BAZY, WYCHODZĘ, ZAPISZ BAZĘ TU, USUŃ BAZĘ"> | <img src="images/base-trip.png" width="240" alt="Strona BAZA w drodze: wracaj za 0h30, przyciski DO BAZY, JUŻ W BAZIE, ZAPISZ BAZĘ TU, USUŃ BAZĘ"> | <img src="images/base-night.png" width="240" alt="Strona BAZA nocą, bursztynowa: świt za"> |
 
 | Przycisk | Kiedy go dotknąć | Co się stanie |
 | --- | --- | --- |
@@ -279,12 +279,13 @@ zegarek w każdej chwili powie, w którą stronę do niej iść.
 | **WYCHODZĘ** | gdy ruszasz w teren | zaczyna się odliczanie: tarcza powie, kiedy zawrócić, żeby wrócić przed zmrokiem. Działa od razu, nie czeka na GPS |
 | **DO BAZY** | gdy chcesz wracać albo nie wiesz, gdzie jest obóz | zegarek łapie GPS i pokazuje kierunek, odległość i czas |
 | **JUŻ W BAZIE** | gdy wrócisz (zastępuje WYCHODZĘ) | odliczanie się kończy, zapisana baza zostaje |
+| **USUŃ BAZĘ** (mały, na dole) | gdy baza nie jest już potrzebna | zegarek zapyta, zanim ją skasuje |
 
 **Przykład.** W piątek rozbijasz namiot: domek, **ZAPISZ BAZĘ TU**. W sobotę idziesz na grzyby: domek, **WYCHODZĘ**.
 Tarcza odlicza i w porę powie WRACAJ TERAZ. Zgubiłeś kierunek? Domek, **DO BAZY**. W obozie: domek, **JUŻ W BAZIE**.
 W niedzielę baza dalej jest zapisana.
 
-Przyciski **DO BAZY** i **ZAPISZ BAZĘ TU** potrzebują dodatku **Trail Pozycja** (tarcza sama nie może czytać GPS-u).
+Przyciski **DO BAZY**, **ZAPISZ BAZĘ TU** i **USUŃ BAZĘ** potrzebują dodatku **Trail Pozycja** (tarcza sama nie może czytać GPS-u).
 Jeśli po dotknięciu nic się nie otwiera albo widać `brak Trail Pozycja`, zainstaluj go:
 [instalacja, wybierz 3](install.md#4-wybierz-wersję-i-zaloguj-się). **WYCHODZĘ** działa bez dodatku.
 
@@ -300,6 +301,14 @@ Dotknięcie poza przyciskami zamyka stronę. Zamyka się też sama, gdy ekran zg
    **ZASTĄP** albo **ZOSTAW**. Przypadkowe dotknięcie jej nie skasuje.
 4. `BRAK GPS`: przez 3 minuty nie było sygnału i nic się nie zapisało (stara baza zostaje). Wyjdź spod drzew
    i dotknij ekranu, żeby spróbować jeszcze raz.
+
+### Usuń bazę
+
+<p align="center"><img src="images/position-delete.png" width="440" alt="USUNĄĆ BAZĘ? zapisana 03.12 09:12, przyciski USUŃ i ZOSTAW; BAZA USUNIĘTA"></p>
+
+Domek, mały przycisk **USUŃ BAZĘ** na dole. Zegarek pokaże, kiedy baza była zapisana, i zapyta: **USUŃ** albo **ZOSTAW**.
+Nie potrzebuje GPS-u. Usuniętej bazy nie da się przywrócić. Żeby tylko zmienić miejsce, nie musisz jej usuwać:
+w nowym miejscu dotknij ZAPISZ BAZĘ TU.
 
 ### Wychodzę: żeby wrócić przed zmrokiem
 

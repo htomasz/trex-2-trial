@@ -1,4 +1,4 @@
-// Trail Pozycja: the shared screen of its three pages (index = position, base = the way back, save = save the base).
+// Trail Pozycja: the shared screen of its four pages (index = position, base = the way back, save / delete = the base).
 // What each view shows is in screens.js, the GPS logic in gps.js; here are the watch's sensors, storage and widgets.
 // Nothing is sent anywhere. GPS runs only while the app is open, at most SEARCH_S + KEEP_S seconds.
 import { createWidget, deleteWidget, widget, align, prop, text_style } from '@zos/ui'
@@ -8,12 +8,12 @@ import { setPageBrightTime } from '@zos/display'
 import { localStorage } from '@zos/storage'
 import { openSync, readSync, writeSync, closeSync, statSync, O_RDONLY, O_WRONLY, O_CREAT, O_TRUNC } from '@zos/fs'
 import { SEARCH_S, KEEP_S, HERE_M, start, step, degrees, distance, makeBase, readBase, tzOffset } from './gps.js'
-import { POLISH, COLORS, positionView, baseView, saveView, batteryLine, readParam } from './screens.js'
+import { POLISH, COLORS, positionView, baseView, saveView, deleteView, batteryLine, readParam } from './screens.js'
 
 const AFTER_S = 30 // after GPS stops: the screen stays on this long to read it (10 s on a low battery)
 const BASE_KEY = 'trail.base'
 
-let view = 'pos' // 'pos', 'base' or 'save'
+let view = 'pos' // 'pos', 'base', 'save' or 'del'
 let param = null // what the face passed (readParam), or null
 let gps = null
 let timer = null
@@ -21,7 +21,7 @@ let state = null
 let lang = 'en'
 let fixClock = null // { hour, minute } of the last confirmed reading, from the watch clock (local time)
 let base = null
-let result = null // 'save' view: null, 'ask', 'saved', 'kept' or 'failed'
+let result = null // 'save' and 'del' views: null, 'ask', 'saved', 'deleted', 'kept' or 'failed'
 let low = false // battery below LOW_BATTERY when GPS started
 const clock = new Time()
 const seconds = () => Math.floor(clock.getTime() / 1000)
@@ -134,6 +134,18 @@ function saveBase(b) {
   return kept
 }
 
+/** Empties every store ('{}' is not a base); true when none of them gives a base back. */
+function deleteBase() {
+  for (const store of STORES) {
+    try {
+      store.set('{}')
+    } catch (e) {
+      console.log(`[pozycja] cannot delete the base (${store.name}): ${e}`)
+    }
+  }
+  return loadBase() === null
+}
+
 /** Today's date and time from the watch clock (or the JS clock if a call is missing). */
 function now() {
   try {
@@ -209,7 +221,7 @@ function draw() {
     night: param !== null && param.night, trip: param ? param.trip : null, fallback: param === null,
     utc: clock.getTime(), tz: zone()
   }
-  render(view === 'base' ? baseView(o) : view === 'save' ? saveView(o) : positionView(o))
+  render({ pos: positionView, base: baseView, save: saveView, del: deleteView }[view](o))
 }
 
 // --- taps and GPS ----------------------------------------------------------------------------------------------------
@@ -223,7 +235,11 @@ function press(id) {
 
 function pressed(id) {
   if (id === 'replace') saveHere()
-  else if (id === 'keep') result = 'kept'
+  else if (id === 'del') {
+    const gone = deleteBase()
+    if (gone) base = null
+    result = gone ? 'deleted' : 'failed'
+  } else if (id === 'keep') result = 'kept'
   else if (id === 'base') view = 'base'
   else if (id === 'save' || id === 'again') {
     if (id === 'save') view = 'save'
@@ -277,7 +293,7 @@ function startGps() {
   state = start(seconds())
   fixClock = null
   draw()
-  if (view === 'base' && base === null) return // nothing to show the way to: no GPS
+  if (view === 'del' || (view === 'base' && base === null)) return // no GPS needed: only a question, or no base to go to
   gps = new Geolocation()
   gps.start()
   timer = setInterval(tick, 1000)

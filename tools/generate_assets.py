@@ -642,6 +642,9 @@ def face_assets(night_screen: bool) -> None:
                                  ("b_in", True, "JUŻ W BAZIE", "BACK AT BASE"), ("b_save", False, "ZAPISZ BAZĘ TU", "SAVE BASE HERE")):
         for suffix, label in (("", pl), ("_en", en)):
             base_button(f"{name}{suffix}.png", 300, 68, label, 33, BTN, filled)
+    # the fourth one is smaller and grey: rarely needed, and it asks before it deletes
+    for suffix, label in (("", "USUŃ BAZĘ"), ("_en", "DELETE BASE")):
+        base_button(f"b_del{suffix}.png", 190, 46, label, 25, SAND, False, line=GREY)
     if night_screen:  # the clock-only night screen: a house and "DO BAZY", straight to the bearing
         for suffix, label in (("", "DO BAZY"), ("_en", "TO BASE")):
             base_button(f"n_base{suffix}.png", 200, 54, label, 31, NIGHT_DATE, False, house=True)
@@ -759,11 +762,11 @@ def face_assets(night_screen: bool) -> None:
     layout_out["seconds"] = pos
 
 
-def base_button(name: str, w: int, h: int, label: str, size: int, col: str, filled: bool, house: bool = False) -> None:
-    """A pill button with its text: filled with black text, or an outline with coloured text; `house` = icon first."""
+def base_button(name: str, w: int, h: int, label: str, size: int, col: str, filled: bool, house: bool = False, line: str = "") -> None:
+    """A pill button with its text: filled with black text, or an outline with coloured text; `house` = icon first, `line` = outline colour."""
     icon = ic_house(33, h / 2 + 1, 13, col) if house else ""
     save_svg(name, w, h, f'<rect x="1.5" y="1.5" width="{w - 3}" height="{h - 3}" rx="{h / 2 - 1.5}" '
-             f'fill="{col if filled else "none"}" stroke="{col}" stroke-width="{2 if house else 3}"/>{icon}')
+             f'fill="{col if filled else "none"}" stroke="{line or col}" stroke-width="{2 if house or line else 3}"/>{icon}')
     im = Image.open(OUT / name).convert("RGBA")
     text = Image.new("RGBA", (w * SS, h * SS), (0, 0, 0, 0))
     x = (w + (42 if house else 0)) / 2

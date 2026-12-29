@@ -44,7 +44,7 @@ other: /en.html
     <li><strong>Którędy? DO BAZY</strong>Zobaczysz kierunek, odległość i ile zostało światła. W obozie dotknij JUŻ W BAZIE.</li>
   </ol>
   <div class="screens">
-    <figure><img src="images/base.png" width="454" height="454" alt="Strona BAZA: ciemno za 2h57, przyciski DO BAZY, WYCHODZĘ, ZAPISZ BAZĘ TU" loading="lazy"><figcaption>Dotknij domku<span>trzy duże przyciski, nic do ustawiania</span></figcaption></figure>
+    <figure><img src="images/base.png" width="454" height="454" alt="Strona BAZA: ciemno za 2h57, przyciski DO BAZY, WYCHODZĘ, ZAPISZ BAZĘ TU, USUŃ BAZĘ" loading="lazy"><figcaption>Dotknij domku<span>duże przyciski, nic do ustawiania</span></figcaption></figure>
     <figure><img src="images/trip.png" width="454" height="454" alt="Tarcza w drodze: flaga i 0h30 do zawrócenia" loading="lazy"><figcaption>W drodze<span>flaga i czas: za pół godziny zawróć</span></figcaption></figure>
     <figure><img src="images/trip-back.png" width="454" height="454" alt="Tarcza z dużym napisem WRACAJ TERAZ" loading="lazy"><figcaption>WRACAJ TERAZ<span>połowa światła za Tobą, druga połowa na powrót</span></figcaption></figure>
     <figure><img src="images/color-night.png" width="454" height="454" alt="Ekran nocny: godzina, data i przycisk DO BAZY" loading="lazy"><figcaption>W nocy<span>przycisk DO BAZY od razu pod godziną</span></figcaption></figure>
@@ -56,6 +56,7 @@ other: /en.html
     <article class="card"><h3>2.2 km to odległość</h3><p>W linii prostej, od miejsca pomiaru. Po kilku minutach marszu dotknij ekranu, a zegarek zmierzy od nowa. Omijaj rzeki i urwiska: zegarek nie zna ścieżek.</p></article>
     <article class="card"><h3>Czas na dole</h3><p>Ile zostało do zawrócenia, do zmierzchu albo do świtu. <strong>! NIE ZDĄŻYSZ</strong> znaczy: zrobi się ciemno, zanim dojdziesz. Przygotuj latarkę.</p></article>
   </div>
+  <p class="after"><strong>Baza już niepotrzebna?</strong> Dotknij domku i małego przycisku USUŃ BAZĘ na dole. Zegarek najpierw zapyta, więc nie skasujesz jej przypadkiem. Gdy zmieniasz obóz, wystarczy zapisać nową w nowym miejscu.</p>
   <p class="after">Kierunek i zapis bazy potrzebują darmowego dodatku <strong>Trail Pozycja</strong> z tej samej paczki: uruchom instalator drugi raz i wybierz <strong>3</strong>. Odliczanie działa bez niego. <a href="manual.html#strona-baza">Dokładny opis z przykładem</a></p>
 </section>
 

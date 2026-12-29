@@ -8,7 +8,7 @@ import {
   NEED, SEARCH_S, KEEP_S, valid, degrees, metres, start, step, decimal, dms,
   mgrs, distance, bearing, point8, far, makeBase, readBase, civilTwilight, walkMinutes, lightCheck, tzOffset
 } from '../apps/pozycja/page/gps.js'
-import { STR, positionView, baseView, saveView, batteryLine, readParam, textWidth } from '../apps/pozycja/page/screens.js'
+import { STR, positionView, baseView, saveView, deleteView, batteryLine, readParam, textWidth } from '../apps/pozycja/page/screens.js'
 import { openApp, at, word, CAMP, FAR_CAMP } from '../tools/sim/position.mjs'
 
 const root = join(import.meta.dirname, '..')
@@ -128,6 +128,7 @@ function allViews(lang) {
   }
   for (const base of [null, CAMP]) for (const s of [search, none]) views.push(saveView({ ...o, s, base, result: null }))
   for (const result of ['ask', 'saved', 'kept', 'failed']) views.push(saveView({ ...o, s: krk, base: CAMP, result }))
+  for (const base of [null, CAMP]) for (const result of [null, 'deleted', 'kept', 'failed']) views.push(deleteView({ ...o, base, result }))
   return views
 }
 
@@ -207,8 +208,8 @@ describe('DO BAZY: the way back', () => {
     assert.ok(none.includes('BRAK GPS') && none.includes('dotknij: szukaj') && none.includes('wracaj za'), none.join(' | '))
   })
   test('at night everything is amber: no blue light', () => {
-    for (const page of ['index', 'base', 'save']) {
-      const v = { index: 'pos', base: 'base', save: 'save' }[page]
+    for (const page of ['index', 'base', 'save', 'delete']) {
+      const v = { index: 'pos', base: 'base', save: 'save', delete: 'del' }[page]
       for (const fix of [undefined, null]) {
         const app = openApp({ page, param: word(v, true, 1), base: CAMP, at: at(23, 13), battery: 15, ...(fix === null ? { fix } : {}) }).wait(4)
         for (const { opts } of app.widgets) for (const k of ['color', 'normal_color', 'press_color']) if (k in opts) assert.equal(opts[k] & 0xff, 0, `${page} ${k}`)
@@ -269,6 +270,35 @@ describe('ZAPISZ BAZĘ TU', () => {
     assert.ok(app.texts().includes('NIE ZAPISANO') && app.texts().some((t) => t.startsWith('fs:w!')), app.texts().join(' | '))
     app.tap()
     assert.equal(app.gpsOn, true, 'a tap tries again')
+  })
+})
+
+describe('USUŃ BAZĘ', () => {
+  const open = (o) => openApp({ page: 'delete', param: word('del', false), at: at(13, 17), base: CAMP, ...o })
+  test('asks first, without GPS; ZOSTAW keeps the base, USUŃ deletes it for good', () => {
+    const app = open()
+    assert.deepEqual(app.texts(), ['USUNĄĆ BAZĘ?', 'zapisana 03.12 09:12'])
+    assert.deepEqual(app.buttons(), ['USUŃ', 'ZOSTAW'])
+    assert.equal(app.gpsOn, false)
+    app.tap(227, 60)
+    assert.deepEqual(JSON.parse(app.files.get('trail_base.json')), CAMP, 'a tap beside the buttons does nothing')
+    app.tap(227, 322)
+    assert.deepEqual(JSON.parse(app.files.get('trail_base.json')), CAMP)
+    assert.ok(app.texts().includes('baza dalej zapisana'))
+    const gone = open()
+    gone.tap(227, 240)
+    assert.ok(gone.texts().includes('BAZA USUNIĘTA'))
+    assert.equal(readBase(gone.files.get('trail_base.json')), null)
+    const next = openApp({ page: 'base', param: word('base', false), at: at(13, 20), base: JSON.parse(gone.files.get('trail_base.json')) })
+    assert.ok(next.texts().includes('brak zapisanej bazy'), 'the way back knows it is gone')
+  })
+  test('no base: says so; a failed delete is never called deleted', () => {
+    const none = open({ base: null })
+    assert.deepEqual([none.texts(), none.buttons()], [['brak zapisanej bazy'], []])
+    const app = open()
+    app.files.set = () => app.files // the file cannot be changed
+    app.tap(227, 240)
+    assert.ok(app.texts().includes('NIE USUNIĘTO') && app.texts().includes('baza dalej zapisana'), app.texts().join(' | '))
   })
 })
 
@@ -382,9 +412,9 @@ describe('mini app files', () => {
     assert.deepEqual(app.permissions, ['device:os.geolocation'])
     assert.equal(app.runtime.apiVersion.minVersion, '2.1.0', 'Geolocation starts at API 2.1 (T-Rex 2 has 2.1)')
     assert.deepEqual(app.targets.trex2.platforms.map((p) => p.deviceSource).sort(), [418, 419])
-    assert.deepEqual(app.targets.trex2.module.page.pages, ['page/index', 'page/base', 'page/save'])
+    assert.deepEqual(app.targets.trex2.module.page.pages, ['page/index', 'page/base', 'page/save', 'page/delete'])
     for (const p of app.targets.trex2.module.page.pages) {
-      assert.match(read(`apps/pozycja/${p}.js`), /^trailPage\('(pos|base|save)'\)$/m)
+      assert.match(read(`apps/pozycja/${p}.js`), /^trailPage\('(pos|base|save|del)'\)$/m)
       assert.ok(read('src/watchface/index.js').includes(`'${p}'`), `the face opens ${p}`)
     }
   })

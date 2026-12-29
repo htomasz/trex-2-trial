@@ -44,7 +44,7 @@ other: /
     <li><strong>Which way? TO BASE</strong>You see the direction, the distance and how much light is left. At the camp tap BACK AT BASE.</li>
   </ol>
   <div class="screens">
-    <figure><img src="images/en-base.png" width="454" height="454" alt="BASE page: dark in 2h57, buttons TO BASE, I&#39;M LEAVING, SAVE BASE HERE" loading="lazy"><figcaption>Tap the house<span>three big buttons, nothing to set up</span></figcaption></figure>
+    <figure><img src="images/en-base.png" width="454" height="454" alt="BASE page: dark in 2h57, buttons TO BASE, I&#39;M LEAVING, SAVE BASE HERE, DELETE BASE" loading="lazy"><figcaption>Tap the house<span>big buttons, nothing to set up</span></figcaption></figure>
     <figure><img src="images/trip.png" width="454" height="454" alt="The face during a trip: a flag and 0h30 to the turnaround" loading="lazy"><figcaption>On the way<span>a flag and the time: turn back in half an hour</span></figcaption></figure>
     <figure><img src="images/en-trip-back.png" width="454" height="454" alt="The face with a big GO BACK NOW" loading="lazy"><figcaption>GO BACK NOW<span>half of the light is gone, the other half is for the way back</span></figcaption></figure>
     <figure><img src="images/color-night.png" width="454" height="454" alt="Night screen: time, date and the DO BAZY (to base) button" loading="lazy"><figcaption>At night<span>the button to the base right under the time (here in Polish)</span></figcaption></figure>
@@ -56,6 +56,7 @@ other: /
     <article class="card"><h3>2.2 km is the distance</h3><p>In a straight line, from where it was measured. After a few minutes of walking tap the screen to measure again. Go round rivers and cliffs: the watch knows no paths.</p></article>
     <article class="card"><h3>The time at the bottom</h3><p>How long until you turn back, until dusk or until dawn. <strong>! TOO LATE</strong> means it gets dark before you arrive. Get your torch ready.</p></article>
   </div>
+  <p class="after"><strong>No longer need the base?</strong> Tap the house and the small DELETE BASE button at the bottom. The watch asks first, so you cannot lose it by accident. When you move camp, just save a new one at the new place.</p>
   <p class="after">The direction and saving the base need the free <strong>Trail Pozycja</strong> add-on from the same package: run the installer a second time and choose <strong>3</strong>. The countdown works without it. <a href="manual.en.html#base-page">Full description with an example</a></p>
 </section>
 

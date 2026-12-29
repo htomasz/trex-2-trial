@@ -85,7 +85,7 @@ describe('watch face, random input', () => {
     check(fc.anything().filter((v) => !(v > 1e6)), (junk) => assert.match(f.stepsText(junk).text, /^\d+(\.\d)?$/))
   })
   test('the words for Trail Pozycja are always understood by it', () => {
-    check(fc.constantFrom('pos', 'base', 'save'), fc.boolean(), clock, clock, clock, fc.option(fc.integer({ min: 0, max: 1439 })), (view, night, sunrise, sunset, t, start) => {
+    check(fc.constantFrom('pos', 'base', 'save', 'del'), fc.boolean(), clock, clock, clock, fc.option(fc.integer({ min: 0, max: 1439 })), (view, night, sunrise, sunset, t, start) => {
       const local = t.hour * 60 + t.minute
       const p = readParam(f.positionParam(view, night, { now: 29000000 + local, local, civil: { sunrise, sunset }, start }))
       assert.ok(p !== null && p.view === view && p.night === night)

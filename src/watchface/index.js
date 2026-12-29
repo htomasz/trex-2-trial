@@ -519,7 +519,7 @@ function baseLine({ now, civil, start }) {
 }
 
 /**
- * What the face tells Trail Pozycja when it opens it, as JSON: `v` = the view ('pos', 'base', 'save'), `n` = amber
+ * What the face tells Trail Pozycja when it opens it, as JSON: `v` = the view ('pos', 'base', 'save', 'del'), `n` = amber
  * (night colours) and, during a trip, UTC minutes of the turnaround `t`, civil dusk `s` and the next dawn `d`.
  * The app works without any of it (an app opened from the list gets nothing).
  */
@@ -938,7 +938,7 @@ const STATIC = hmUI.text_style ? hmUI.text_style.ELLIPSIS : undefined
 const POSITION_APP_ID = 1085519
 
 /** Its page for each view; `param` also carries the view, in case the firmware always opens the first page. */
-const POSITION_PAGES = { pos: 'page/index', base: 'page/base', save: 'page/save' }
+const POSITION_PAGES = { pos: 'page/index', base: 'page/base', save: 'page/save', del: 'page/delete' }
 
 /** Returns false when the call fails (the BAZA page then says so). */
 function openPosition(view, param) {
@@ -1640,9 +1640,9 @@ WatchFace({
 
     function buildBase() {
       const { p, all, text } = page(closeBase)
-      const button = (y, src, onTap) => {
+      const button = (y, src, onTap, bw = 300, bh = 68) => {
         const w = hmUI.createWidget(hmUI.widget.BUTTON, {
-          x: 77, y, w: 300, h: 68, text: '', normal_src: p + langImg(src), press_src: p + langImg(src), click_func: onTap, show_level: NORMAL
+          x: 227 - bw / 2, y, w: bw, h: bh, text: '', normal_src: p + langImg(src), press_src: p + langImg(src), click_func: onTap, show_level: NORMAL
         })
         all.push(w)
         return w
@@ -1652,6 +1652,7 @@ WatchFace({
       t.out = button(220, 'b_out.png', toggleStart)
       t.in = button(220, 'b_in.png', toggleStart)
       t.save = button(302, 'b_save.png', () => launchFromBase('save'))
+      t.del = button(384, 'b_del.png', () => launchFromBase('del'), 190, 46) // the app asks first
       return t
     }
 

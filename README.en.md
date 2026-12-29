@@ -102,7 +102,9 @@ Your base is the place you want to get back to: a camp, a tent, the car. Tap the
 3. **TO BASE** (`DO BAZY`): the direction in degrees and in words, the distance and the time left. When it is too late:
    `! TOO LATE`.
 
-At night the TO BASE button is right under the time and date. TO BASE and SAVE BASE HERE need the Trail Pozycja add-on
+The small **DELETE BASE** button (`USUŃ BAZĘ`) at the bottom removes a base you no longer need (it asks first).
+
+At night the TO BASE button is right under the time and date. TO BASE, SAVE BASE HERE and DELETE BASE need the Trail Pozycja add-on
 ([installation](docs/install.en.md), choose 3); I'M LEAVING works without it.
 Step by step, with an example: [manual, BASE page](docs/manual.en.md#base-page).
 
@@ -117,6 +119,10 @@ Step by step, with an example: [manual, BASE page](docs/manual.en.md#base-page).
 **SAVE BASE HERE** (searching, saved, another base exists, no GPS; [in Polish](docs/images/position-save.png)):
 
 <img src="docs/images/en-position-save.png" width="800" alt="Saving the base: searching GPS; BASE SAVED; YOU HAVE A BASE, REPLACE or KEEP OLD; NO GPS, base not saved">
+
+**DELETE BASE** (the question, deleted; [in Polish](docs/images/position-delete.png)):
+
+<img src="docs/images/en-position-delete.png" width="400" alt="DELETE BASE? DELETE or KEEP OLD; BASE DELETED">
 
 After a tap on I'M LEAVING the main face shows a flag and the time until you turn back, then a big **GO BACK NOW**
 (`WRACAJ TERAZ` on a Polish watch). The watch vibrates until you press and hold the face.

@@ -18,7 +18,8 @@ DOCS = ROOT / "docs" / "images"
 FONT = ROOT / "tools" / "fonts" / "Coda-Regular.ttf"
 S = 454
 SHEETS = {"position": ("search", "fix", "held"), "position-base": ("trip", "back", "late", "night"),
-          "position-save": ("saving", "saved", "ask", "nogps")}
+          "position-save": ("saving", "saved", "ask", "nogps"),
+          "position-delete": ("delask", "deleted")}
 
 
 def rgb(c: int) -> tuple[int, int, int]:
@@ -54,7 +55,7 @@ def main() -> None:
             for i, key in enumerate(scenes):
                 row.paste(draw(data[lang][key]), (i * (S + 20), 0))
             row.save(DOCS / f"{prefix}{name}.png")
-    print("docs/images: position, position-base, position-save (.png, also en-)")
+    print("docs/images: position, position-base, position-save, position-delete (.png, also en-)")
 
 
 if __name__ == "__main__":
