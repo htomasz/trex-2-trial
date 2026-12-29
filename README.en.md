@@ -194,9 +194,15 @@ From **22:00 to civil dawn** a wake shows only the battery percentage, the time,
 and **one tap** anywhere else shows the full face in the same colour, so your eyes stay adapted to the dark. Normal colours return at civil dawn.
 Without weather data (no sunrise and sunset times) night mode runs from 22:00 to 06:00 as before.
 
-<p align="center"><img src="docs/images/photos/noc-pelna.jpg" width="320" alt="Photo of a real T-Rex 2 in the evening: the whole amber face from dusk, version 1.12.5"></p>
+| Right after a wake | After one tap |
+| :-: | :-: |
+| <img src="docs/images/photos/noc-start.jpg" width="320" alt="Photo of a real T-Rex 2 at night: battery 85%, time 00:39, date SR 30/12/26"> | <img src="docs/images/photos/noc-pelna.jpg" width="320" alt="Photo of a real T-Rex 2 at night: the whole amber face, 00:39, 6 degrees, 6h41 to dawn"> |
 
-*The real watch at 18:38 in the evening (after dusk, before 22:00), version 1.12.5: the full face right away, no tap. A phone photo, only cropped.*
+| TEREN | NIEBO | BASE (BAZA) |
+| :-: | :-: | :-: |
+| <img src="docs/images/photos/strona-teren.jpg" width="220" alt="Photo of the TEREN page on a real watch, in Polish: steady pressure, light from 07:20, 3-day forecast, a cold and wet warning, the COFNIJ (back) button"> | <img src="docs/images/photos/strona-niebo.jpg" width="220" alt="Photo of the NIEBO page on a real watch, in Polish: a compass dial, the sun below the horizon, Polaris 53 degrees above north, the COFNIJ (back) button"> | <img src="docs/images/photos/strona-baza.jpg" width="220" alt="Photo of the BASE page on a real watch, in Polish: dawn in 6h40, buttons DO BAZY, WYCHODZĘ, ZAPISZ BAZĘ TU, USUŃ BAZĘ, COFNIJ"> |
+
+*The real watch, 30 December 2026, just after midnight, version 1.18.1, set to Polish. Phone photos, only cropped.*
 
 #### Why amber and not red
 

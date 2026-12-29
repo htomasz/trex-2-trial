@@ -78,14 +78,17 @@ other: /
 
 <section class="section" aria-labelledby="night">
   <h2 id="night">The real watch at night</h2>
-  <div class="split">
-    <div>
-      <p class="intro">From civil dusk the whole face is amber. From 22:00 until dawn a wake shows only the battery percentage, the time, the date and a TO BASE button (with a saved base), one tap next to it shows the rest.</p>
-      <p>The face never says anything by colour alone, so it also works for colour-blind people and in monochrome.</p>
-      <p><a href="manual.en.html#night-mode">More about night mode</a></p>
-    </div>
-    <figure class="photo"><img src="images/photos/noc-pelna.jpg" alt="Photo of a real T-Rex 2 in the evening: the whole amber face" loading="lazy"></figure>
+  <p class="intro">From civil dusk the whole face is amber. From 22:00 until dawn a wake shows only the battery percentage, the time, the date and a TO BASE button (with a saved base), one tap next to it shows the rest.</p>
+  <div class="photos">
+    <figure><img src="images/photos/noc-start.jpg" width="1200" height="1200" alt="Photo of a real T-Rex 2 at night: battery 85%, time 00:39, date SR 30/12/26" loading="lazy"><figcaption>Right after a wake<span>from 22:00 to dawn: battery, time and date (here without the TO BASE button)</span></figcaption></figure>
+    <figure><img src="images/photos/noc-pelna.jpg" width="1200" height="1200" alt="Photo of a real T-Rex 2 at night: the whole amber face, 00:39, 6 degrees, 6h41 to dawn" loading="lazy"><figcaption>After one tap<span>the whole face in amber, version 1.18.1</span></figcaption></figure>
+    <figure><img src="images/photos/strona-teren.jpg" width="1200" height="1200" alt="Photo of the TEREN page on a real watch, in Polish: steady pressure, light from 07:20, 3-day forecast, a cold and wet warning, the COFNIJ (back) button" loading="lazy"><figcaption>TEREN<span>steady pressure, dawn in 6h40, a warning: cold and wet</span></figcaption></figure>
+    <figure><img src="images/photos/strona-niebo.jpg" width="1200" height="1200" alt="Photo of the NIEBO page on a real watch, in Polish: a compass dial, the sun below the horizon, Polaris 53 degrees above north, the COFNIJ (back) button" loading="lazy"><figcaption>NIEBO<span>the sun below the horizon, Polaris, the moon 59% lit</span></figcaption></figure>
+    <figure><img src="images/photos/strona-baza.jpg" width="1200" height="1200" alt="Photo of the BASE page on a real watch, in Polish: dawn in 6h40, buttons DO BAZY, WYCHODZĘ, ZAPISZ BAZĘ TU, USUŃ BAZĘ, COFNIJ" loading="lazy"><figcaption>BASE (BAZA)<span>dawn in 6h40, big buttons that are easy to hit</span></figcaption></figure>
   </div>
+  <p class="after">Taken with a phone on 30 December 2026, just after midnight, only cropped. This watch is set to Polish; yours shows English unless it is set to Polish.</p>
+  <p class="after">The face never says anything by colour alone, so it also works for colour-blind people and in monochrome.</p>
+  <p><a href="manual.en.html#night-mode">More about night mode</a></p>
 </section>
 
 <section class="section" aria-labelledby="install">

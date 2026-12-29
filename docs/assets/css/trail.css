@@ -104,8 +104,13 @@ img { max-width: 100%; height: auto; }
 
 .wide figcaption { color: var(--muted); text-align: center; font-size: 16px; padding-top: 8px; }
 
-.split { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: center; }
-.photo img { border-radius: 14px; border: 1px solid var(--line); display: block; margin: 0 auto; max-height: 520px; width: auto; }
+/* photos of the real watch: two large, three smaller */
+.photos { display: grid; grid-template-columns: repeat(6, 1fr); gap: 26px 18px; margin-top: 24px; }
+.photos figure { margin: 0; text-align: center; grid-column: span 2; }
+.photos figure:nth-child(-n+2) { grid-column: span 3; }
+.photos img { display: block; width: 100%; height: auto; margin: 0 auto 10px; border-radius: 14px; border: 1px solid var(--line); box-sizing: border-box; }
+.photos figcaption { font-weight: 600; }
+.photos figcaption span { display: block; font-weight: 400; color: var(--muted); font-size: 16px; }
 
 /* install steps */
 .steps { counter-reset: s; list-style: none; padding: 0; margin: 0 0 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; }
@@ -140,7 +145,8 @@ img { max-width: 100%; height: auto; }
 
 @media (max-width: 820px) {
   body { font-size: 17px; }
-  .hero, .split { grid-template-columns: 1fr; }
+  .hero { grid-template-columns: 1fr; }
+  .photos figure, .photos figure:nth-child(-n+2) { grid-column: 1 / -1; }
   .hero { padding-top: 32px; gap: 28px; }
   .watch { width: min(100%, 340px); }
   .wide { overflow-x: auto; } /* phone: four screens in a row stay readable, swipe sideways */

@@ -6,6 +6,10 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- Project site and README: five photos of the real watch at night (1.18.1) instead of one from 1.12.5: the clock-only screen, the
+  full face, TEREN, NIEBO and BAZA.
+
 ## [1.18.1] - 2026-12-30
 
 ### Changed

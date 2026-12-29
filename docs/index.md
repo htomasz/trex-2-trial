@@ -78,14 +78,17 @@ other: /en.html
 
 <section class="section" aria-labelledby="noc">
   <h2 id="noc">Prawdziwy zegarek nocą</h2>
-  <div class="split">
-    <div>
-      <p class="intro">Od zmierzchu cywilnego cała tarcza jest bursztynowa. Od 22:00 do świtu po wybudzeniu widać tylko procent baterii, godzinę, datę i przycisk DO BAZY (jeśli masz zapisaną bazę), a jedno dotknięcie obok niego pokazuje resztę.</p>
-      <p>Tarcza nigdy nie mówi czegoś samym kolorem, więc działa też dla osób z daltonizmem i w wersji monochromatycznej.</p>
-      <p><a href="manual.html#tryb-nocny">Więcej o trybie nocnym</a></p>
-    </div>
-    <figure class="photo"><img src="images/photos/noc-pelna.jpg" alt="Zdjęcie prawdziwego T-Rex 2 wieczorem: cała bursztynowa tarcza" loading="lazy"></figure>
+  <p class="intro">Od zmierzchu cywilnego cała tarcza jest bursztynowa. Od 22:00 do świtu po wybudzeniu widać tylko procent baterii, godzinę, datę i przycisk DO BAZY (jeśli masz zapisaną bazę), a jedno dotknięcie obok niego pokazuje resztę.</p>
+  <div class="photos">
+    <figure><img src="images/photos/noc-start.jpg" width="1200" height="1200" alt="Zdjęcie prawdziwego T-Rex 2 w nocy: bateria 85%, godzina 00:39, data SR 30/12/26" loading="lazy"><figcaption>Zaraz po wybudzeniu<span>od 22:00 do świtu: bateria, godzina i data (tu bez przycisku DO BAZY)</span></figcaption></figure>
+    <figure><img src="images/photos/noc-pelna.jpg" width="1200" height="1200" alt="Zdjęcie prawdziwego T-Rex 2 w nocy: cała bursztynowa tarcza, 00:39, 6 stopni, do świtu 6h41" loading="lazy"><figcaption>Po jednym dotknięciu<span>cała tarcza w bursztynie, wersja 1.18.1</span></figcaption></figure>
+    <figure><img src="images/photos/strona-teren.jpg" width="1200" height="1200" alt="Zdjęcie strony TEREN na prawdziwym zegarku: ciśnienie stałe, jasno od 07:20, pogoda na 3 dni, ostrzeżenie zimno i mokro, przycisk COFNIJ" loading="lazy"><figcaption>TEREN<span>ciśnienie bez zmian, świt za 6h40, ostrzeżenie: zimno i mokro</span></figcaption></figure>
+    <figure><img src="images/photos/strona-niebo.jpg" width="1200" height="1200" alt="Zdjęcie strony NIEBO na prawdziwym zegarku: tarcza kierunków, słońce pod horyzontem, Gwiazda Polarna 53 stopnie nad północą, przycisk COFNIJ" loading="lazy"><figcaption>NIEBO<span>słońce pod horyzontem, Gwiazda Polarna, księżyc oświetlony w 59%</span></figcaption></figure>
+    <figure><img src="images/photos/strona-baza.jpg" width="1200" height="1200" alt="Zdjęcie strony BAZA na prawdziwym zegarku: świt za 6h40, przyciski DO BAZY, WYCHODZĘ, ZAPISZ BAZĘ TU, USUŃ BAZĘ, COFNIJ" loading="lazy"><figcaption>BAZA<span>świt za 6h40, duże przyciski do trafienia palcem</span></figcaption></figure>
   </div>
+  <p class="after">Zdjęcia z 30 grudnia 2026, tuż po północy, zrobione telefonem i tylko przycięte. Zegarek jest ustawiony na polski.</p>
+  <p class="after">Tarcza nigdy nie mówi czegoś samym kolorem, więc działa też dla osób z daltonizmem i w wersji monochromatycznej.</p>
+  <p><a href="manual.html#tryb-nocny">Więcej o trybie nocnym</a></p>
 </section>
 
 <section class="section" aria-labelledby="instalacja">

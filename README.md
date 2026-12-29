@@ -193,9 +193,15 @@ Od **22:00 do świtu cywilnego** po wybudzeniu widać tylko procent baterii, god
 a **jedno dotknięcie** w innym miejscu pokazuje całą tarczę w tym samym kolorze, żeby oko nie traciło przyzwyczajenia do ciemności. O świcie cywilnym wracają normalne kolory.
 Bez danych pogodowych (brak godzin wschodu i zachodu) tryb nocny trwa jak dawniej od 22:00 do 6:00.
 
-<p align="center"><img src="docs/images/photos/noc-pelna.jpg" width="320" alt="Zdjęcie prawdziwego T-Rex 2 wieczorem: cała bursztynowa tarcza od zmierzchu, wersja 1.12.5"></p>
+| Zaraz po wybudzeniu | Po jednym dotknięciu |
+| :-: | :-: |
+| <img src="docs/images/photos/noc-start.jpg" width="320" alt="Zdjęcie prawdziwego T-Rex 2 w nocy: bateria 85%, godzina 00:39, data SR 30/12/26"> | <img src="docs/images/photos/noc-pelna.jpg" width="320" alt="Zdjęcie prawdziwego T-Rex 2 w nocy: cała bursztynowa tarcza, 00:39, 6 stopni, do świtu 6h41"> |
 
-*Prawdziwy zegarek, 18:38 wieczorem (po zmierzchu, przed 22:00), wersja 1.12.5: cała tarcza od razu, bez dotykania. Zdjęcie z telefonu, tylko przycięte.*
+| TEREN | NIEBO | BAZA |
+| :-: | :-: | :-: |
+| <img src="docs/images/photos/strona-teren.jpg" width="220" alt="Zdjęcie strony TEREN na prawdziwym zegarku: ciśnienie stałe, jasno od 07:20, pogoda na 3 dni, ostrzeżenie zimno i mokro, przycisk COFNIJ"> | <img src="docs/images/photos/strona-niebo.jpg" width="220" alt="Zdjęcie strony NIEBO na prawdziwym zegarku: tarcza kierunków, słońce pod horyzontem, Gwiazda Polarna 53 stopnie nad północą, przycisk COFNIJ"> | <img src="docs/images/photos/strona-baza.jpg" width="220" alt="Zdjęcie strony BAZA na prawdziwym zegarku: świt za 6h40, przyciski DO BAZY, WYCHODZĘ, ZAPISZ BAZĘ TU, USUŃ BAZĘ, COFNIJ"> |
+
+*Prawdziwy zegarek, 30 grudnia 2026, tuż po północy, wersja 1.18.1. Zdjęcia z telefonu, tylko przycięte.*
 
 #### Dlaczego bursztyn, a nie czerwień
 
