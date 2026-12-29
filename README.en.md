@@ -104,7 +104,7 @@ Your base is the place you want to get back to: a camp, a tent, the car. Tap the
 
 The small **DELETE BASE** button (`USUŃ BAZĘ`) at the bottom removes a base you no longer need (it asks first).
 
-At night the TO BASE button is right under the time and date. TO BASE, SAVE BASE HERE and DELETE BASE need the Trail Pozycja add-on
+At night, when you have a saved base, the TO BASE button is right under the time and date. TO BASE, SAVE BASE HERE and DELETE BASE need the Trail Pozycja add-on
 ([installation](docs/install.en.md), choose 3); I'M LEAVING works without it.
 Step by step, with an example: [manual, BASE page](docs/manual.en.md#base-page).
 
@@ -120,9 +120,9 @@ Step by step, with an example: [manual, BASE page](docs/manual.en.md#base-page).
 
 <img src="docs/images/en-position-save.png" width="800" alt="Saving the base: searching GPS; BASE SAVED; YOU HAVE A BASE, REPLACE or KEEP OLD; NO GPS, base not saved">
 
-**DELETE BASE** (the question, deleted; [in Polish](docs/images/position-delete.png)):
+**DELETE BASE** (the question, deleted; in Polish: [question](docs/images/base-delete.png), [deleted](docs/images/position-delete.png)):
 
-<img src="docs/images/en-position-delete.png" width="400" alt="DELETE BASE? DELETE or KEEP OLD; BASE DELETED">
+<img src="docs/images/en-base-delete.png" width="200" alt="DELETE BASE? DELETE or KEEP IT"> <img src="docs/images/en-position-delete.png" width="200" alt="BASE DELETED">
 
 After a tap on I'M LEAVING the main face shows a flag and the time until you turn back, then a big **GO BACK NOW**
 (`WRACAJ TERAZ` on a Polish watch). The watch vibrates until you press and hold the face.
@@ -189,7 +189,7 @@ almost always opens something. Tests check on every change that zones do not ove
 | <img src="docs/images/color-night.png" width="260" alt="Night mode: amber time, date and the DO BAZY (to base) button"> | <img src="docs/images/color-night-full.png" width="260" alt="The whole face in amber"> |
 
 From **civil dusk** the whole face is **amber** (warm orange, no blue light), with all its data.
-From **22:00 to civil dawn** a wake shows only the time, the date and a **TO BASE** button (straight to the direction),
+From **22:00 to civil dawn** a wake shows only the time, the date and, with a saved base, a **TO BASE** button (straight to the direction),
 and **one tap** above it shows the full face in the same colour, so your eyes stay adapted to the dark. Normal colours return at civil dawn.
 Without weather data (no sunrise and sunset times) night mode runs from 22:00 to 06:00 as before.
 

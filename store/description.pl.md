@@ -12,7 +12,7 @@
 - Strona NIEBO: kierunek słońca i zachodu, kierunek cienia, południe słoneczne, księżyc i czy noc będzie ciemna, o której całkiem ciemno
 - Latarka: bursztynowa przyciemniona (nocą) albo biała, z SOS alfabetem Morse'a
 - Dodatek Trail Pozycja (instalowany osobno, potrzebny do bazy): pozycja GPS bardzo dużymi cyframi i w siatce MGRS, droga do bazy, ostrzeżenie, gdy nie zdążysz przed zmrokiem
-- Tryb nocny w bursztynie (bez niebieskiego światła) od zmierzchu cywilnego; od 22:00 do świtu sama godzina, data i przycisk DO BAZY, jedno dotknięcie pokazuje całą tarczę
+- Tryb nocny w bursztynie (bez niebieskiego światła) od zmierzchu cywilnego; od 22:00 do świtu sama godzina, data i (z zapisaną bazą) przycisk DO BAZY, jedno dotknięcie pokazuje całą tarczę
 - 15 stref dotyku otwiera odpowiednie aplikacje; duże pola, wygodne w rękawicach
 - Napisy po polsku albo po angielsku, automatycznie według języka zegarka
 - Poniżej 20% baterii oszczędza sama (bez sekund, strony gasną jak tarcza)

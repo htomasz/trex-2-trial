@@ -42,7 +42,7 @@ faces/* + tools/sim ────────► tools/preview.py ─────
 | Mode | When | Widgets visible |
 | --- | --- | --- |
 | `day` | civil dawn to civil dusk (06:00–22:00 without sun times) | full face, normal palette, seconds running |
-| `night` | 22:00 (`NIGHT_START_HOUR`) to civil dawn, on every wake | amber weekday, time, date and the DO BAZY button only (`nh_*`, `nm_*`, `dtn_*`, `wdn_*`, `n_base*`), no timers |
+| `night` | 22:00 (`NIGHT_START_HOUR`) to civil dawn, on every wake | amber weekday, time, date and, with a saved base, the DO BAZY button only (`nh_*`, `nm_*`, `dtn_*`, `wdn_*`, `n_base*`), no timers |
 | `nightFull` | civil dusk to 22:00 at once; later after one tap | full face built from `night/` images, seconds running |
 
 `screenFor(hour, local, civil)` picks the mode on every wake from the civil times worked out from the weather's
@@ -255,6 +255,12 @@ always be reached (also when the app is opened from the watch's list).
 - `page/gps.js`: plain logic, no Zepp imports, tested in `test/position.test.js`. The watch reports only `A` (valid) /
   `V`; a fix counts as confirmed after `NEED` = 3 valid readings in a row within `AGREE_M` = 50 m. Phases
   `search` → `fix` → `held` (GPS off, last confirmed position and its time) or `none` (gave up after `SEARCH_S`).
+- **Is a base saved?** (1.17.1, for the night button) The face cannot read the app's file: `hmFS` is limited to its own folder,
+  and reading another app's data needs a higher API level than the T-Rex 2 has. So: (1) the app writes the base or `{}` to the system property
+  `trail.base` on every start, save and delete, and `sharedBase()` reads it on every wake. **Not verified on a watch**: whether
+  API 2.1 apps have `hmFS` at all and whether properties are shared; (2) otherwise the face's own one-byte file `base_saved.txt`:
+  1 after ZAPISZ BAZĘ TU, 0 after a confirmed USUŃ BAZĘ; with no file (never tapped) DO BAZY on the BAZA page writes 1.
+  Wrong only after a save that failed or a base saved or changed from the app's own list entry.
 - `page/screens.js`: what the four views show (texts, sizes, places) as plain data, no Zepp imports; the tests check that every
   line of every state fits the round screen in the wide system font.
 - `page/ui.js`: sensors, storage, drawing (`render()` updates only changed texts), a 1 s `setInterval` polling `getStatus()`,
@@ -263,7 +269,7 @@ always be reached (also when the app is opened from the watch's list).
   Python `mgrs` library on 4000 random points, at most one 10 m digit off by rounding). **Base**: a file `trail_base.json` via `@zos/fs` (since 1.12.3), then `hmFS.SysProSetChars` and `localStorage` (neither kept it on the watch)
   (`@zos/storage`, API 2.0+) key `trail.base` = `{lat, lon, day, month, hour, minute}`; `distance()` (haversine),
   `bearing()` (initial, true north). One base only; since 1.16.0 saving another place asks ZASTĄP / ZOSTAW first (closer than
-  `HERE_M` = 30 m it just saves), USUŃ BAZĘ (1.17.0) asks, then writes `{}` to every store and reads them back.
+  `HERE_M` = 30 m it just saves), USUŃ BAZĘ asks on the face (since 1.17.1; `param.y` = 1 skips the app's own question), then writes `{}` to every store and reads them back.
 - 1.13.0: `lightCheck()`: walk = `distance() × WINDING` (1.3) at `WALK_KMH` (4); `civilTwilight(lat, lon, utcMs, tz)`
   (the sun 6° below the horizon, almanac formulas as on the face, checked against the Python `astral` library) for the
   local day; `tzOffset()` from the watch's local clock and its UTC time. Status `late` shows the

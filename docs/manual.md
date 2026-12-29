@@ -51,7 +51,7 @@ Instalacja i aktualizacja: [instrukcja instalacji krok po kroku](install.md).
 | 12 | Kroki | Kroki dzisiaj, w tysiącach: `8.3K` to 8300 kroków, `0.1K` to 100, `1K` to 1000. Poniżej 100 kroków dokładna liczba. Zawsze zaokrąglone w dół, więc nigdy nie pokazuje więcej, niż przeszedłeś. Pełną liczbę pokazuje aplikacja po dotknięciu. |
 | 13 | Tętno | Ostatni pomiar tętna (uderzeń na minutę). Bez napisu „bpm”, ikona serca mówi, co to jest. |
 | 14 | Wysokość | Wysokość n.p.m. w metrach (bez litery „m”, ikona góry mówi, co to jest), tak jak liczy ją zegarek z ciśnienia. Bez kalibracji może być zła, nawet ujemna: zobacz [Rozwiązywanie problemów](#rozwiązywanie-problemów). Poniżej -30 m na ikonie góry pojawia się **`?` w kółku**: wysokość nie jest skalibrowana. |
-| 15 | Wersja | Mały numer wersji na dole na środku, np. `v1.17.0`. Widać go 10 s po wybudzeniu, potem znika. |
+| 15 | Wersja | Mały numer wersji na dole na środku, np. `v1.17.1`. Widać go 10 s po wybudzeniu, potem znika. |
 | 16 | Kompas | Ikona kompasu na środku pigułki kroków. Dotknięcie otwiera systemową aplikację Kompas. |
 | 17 | Słońce na łuku | Pod księżycem, symetrycznie do niego. Łuk nad linią horyzontu, a na nim kropka słońca: rano nisko z lewej, w południe na szczycie, przed zachodem nisko z prawej (ile dnia minęło). Po zachodzie gwiazdka (Gwiazda Polarna). Bez danych pogodowych sam łuk. Dotknięcie otwiera [stronę NIEBO](#strona-niebo). |
 | 18 | Domek | Na prawym końcu pigułki kroków. Otwiera [stronę BAZA](#strona-baza): droga powrotna do obozu lub auta i odliczanie, żeby wrócić przed zmrokiem. |
@@ -107,10 +107,10 @@ Od wersji 1.10.0 noc liczy się od słońca, a nie od zegara. Tarcza jest wtedy 
 
 - **Od zmierzchu cywilnego do 22:00**: cała tarcza w bursztynie, ze wszystkimi danymi i strefami dotyku.
   Wieczorem w obozie widzisz wszystko, a oczy przyzwyczajają się do ciemności.
-- **Od 22:00 do świtu cywilnego**: po wybudzeniu widać tylko godzinę, datę i przycisk **DO BAZY**.
+- **Od 22:00 do świtu cywilnego**: po wybudzeniu widać tylko godzinę, datę i, jeśli masz zapisaną bazę, przycisk **DO BAZY**.
   Przycisk od razu pokazuje, w którą stronę iść do bazy ([jak ją zapisać](#strona-baza)).
   **Jedno dotknięcie** ekranu nad przyciskiem pokazuje całą tarczę w tym samym kolorze. Strefy dotyku działają normalnie.
-  Gdy ekran zgaśnie, przy następnym wybudzeniu znowu jest sam czas, data i przycisk.
+  Gdy ekran zgaśnie, przy następnym wybudzeniu znowu jest sam czas i data (oraz przycisk DO BAZY).
 - Wszystkie mniejsze napisy w bursztynie są lekko pogrubione, żeby wyglądały tak jasno jak godzina.
 - O świcie cywilnym wracają normalne kolory.
 - Gdy zegarek nie ma danych pogodowych (brak godzin wschodu i zachodu), działa stary tryb: bursztyn od 22:00 do 6:00.
@@ -304,11 +304,11 @@ Dotknięcie poza przyciskami zamyka stronę. Zamyka się też sama, gdy ekran zg
 
 ### Usuń bazę
 
-<p align="center"><img src="images/position-delete.png" width="440" alt="USUNĄĆ BAZĘ? zapisana 03.12 09:12, przyciski USUŃ i ZOSTAW; BAZA USUNIĘTA"></p>
+<p align="center"><img src="images/base-delete.png" width="220" alt="USUNĄĆ BAZĘ? zegarek ją zapomni, przyciski USUŃ i ZOSTAW"> <img src="images/position-delete.png" width="220" alt="BAZA USUNIĘTA"></p>
 
-Domek, mały przycisk **USUŃ BAZĘ** na dole. Zegarek pokaże, kiedy baza była zapisana, i zapyta: **USUŃ** albo **ZOSTAW**.
-Nie potrzebuje GPS-u. Usuniętej bazy nie da się przywrócić. Żeby tylko zmienić miejsce, nie musisz jej usuwać:
-w nowym miejscu dotknij ZAPISZ BAZĘ TU.
+Domek, mały przycisk **USUŃ BAZĘ** na dole. Zegarek zapyta: **USUŃ** albo **ZOSTAW**. Nie potrzebuje GPS-u.
+Usuniętej bazy nie da się przywrócić. Żeby tylko zmienić miejsce, nie musisz jej usuwać: w nowym miejscu dotknij
+ZAPISZ BAZĘ TU.
 
 ### Wychodzę: żeby wrócić przed zmrokiem
 
@@ -337,7 +337,12 @@ Zapomniałeś dotknąć **JUŻ W BAZIE**? O północy odliczanie kończy się sa
 
 <p align="center"><img src="images/position-base.png" width="880" alt="DO BAZY: 226°, południowy zachód, 2.2 km, wracaj za 0h30; WRACAJ TERAZ, 1h10 do zmierzchu; 4.2 km, ! NIE ZDĄŻYSZ; w nocy na bursztynowo, 7h50 do świtu"></p>
 
-Domek, **DO BAZY**. W nocy jeszcze szybciej: przycisk **DO BAZY** jest od razu pod godziną i datą.
+Domek, **DO BAZY**. W nocy jeszcze szybciej: przycisk **DO BAZY** jest od razu pod godziną i datą,
+ale tylko wtedy, gdy masz zapisaną bazę.
+
+> **Przycisk nocny się nie zgadza?** Tarcza nie widzi samej bazy (trzyma ją dodatek Trail Pozycja), więc zapamiętuje, co
+> dotknąłeś na stronie BAZA. Baza jest, a przycisku nie ma (np. zapisana w starszej wersji tarczy): dotknij raz domku i DO BAZY.
+> Przycisk jest, a bazy nie ma (np. zapis się nie udał, bo nie było GPS): dotknij domku, USUŃ BAZĘ i USUŃ.
 
 | Co widać | Co znaczy |
 | --- | --- |

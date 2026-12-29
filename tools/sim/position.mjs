@@ -20,7 +20,7 @@ const named = (prefix) => new Proxy({}, { get: (_, k) => `${prefix}.${String(k)}
  * `page`: which page opens. `param`: what the face passes; `paramTo`: 'page', 'app' or 'none' (where the firmware gives
  * it). `at`: UTC ms, `tz`: minutes. `base`: the saved base. `disk`: false = nothing can be stored.
  */
-export function openApp({ page = 'index', param, paramTo = 'page', at, tz = 60, base = null, language = 9, battery = 87, disk = true, fix = KRK } = {}) {
+export function openApp({ page = 'index', param, paramTo = 'page', at, tz = 60, base = null, language = 9, battery = 87, disk = true, props, fix = KRK } = {}) {
   const files = new Map(base ? [['trail_base.json', JSON.stringify(base)]] : [])
   const widgets = []
   const sim = { widgets, files, gpsOn: false, fix, now: at, bright: [] }
@@ -32,6 +32,7 @@ export function openApp({ page = 'index', param, paramTo = 'page', at, tz = 60, 
   const fds = new Map()
   const no = () => { throw new Error('no storage') }
   const context = {
+    ...(props ? { hmFS: { SysProGetChars: (k) => props.get(k), SysProSetChars: (k, v) => props.set(k, v) } } : {}), // `props`: a Map, or none
     console: { log() {} },
     widget: named('W'), align: named('A'), prop: named('P'), text_style: named('TS'),
     createWidget(type, opts) {

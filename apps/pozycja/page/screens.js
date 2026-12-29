@@ -3,7 +3,7 @@
 //   'pos'  where am I: the GPS position (the pin on TEREN, or the app opened from the watch's list)
 //   'base' the way back: bearing and distance to the base, and the time left during a trip (DO BAZY)
 //   'save' saves this place as the base (ZAPISZ BAZĘ TU)
-//   'del'  deletes the base after a question (USUŃ BAZĘ); no GPS
+//   'del'  deletes the base after a question (USUŃ BAZĘ), asked on the face or here; no GPS
 import { LOW_BATTERY, HERE_M, decimal, dms, mgrs, distance, bearing, point8, far, lightCheck } from './gps.js'
 
 export const POLISH = 9 // getLanguage() code, as on the face
@@ -60,7 +60,7 @@ export function batteryLine(pct, lang) {
 }
 
 /**
- * What the face passed when it opened the app (see positionParam() in src/watchface): { v: view, n: 1 = night colours,
+ * What the face passed when it opened the app (see positionParam() in src/watchface): { v: view, n: 1 = night colours, y: 1 = deleting was confirmed on the face,
  * t, s, d: UTC minutes of the turnaround, civil dusk and the next dawn }. Null when nothing (readable) came.
  */
 export function readParam(raw) {
@@ -70,7 +70,7 @@ export function readParam(raw) {
   }
   if (!p || typeof p !== 'object' || !['pos', 'base', 'save', 'del'].includes(p.v)) return null
   const ok = [p.t, p.s, p.d].every((v) => typeof v === 'number' && isFinite(v)) && p.t <= p.s && p.s <= p.d
-  return { view: p.v, night: p.n === 1, trip: ok ? { turn: p.t, dusk: p.s, dawn: p.d } : null }
+  return { view: p.v, night: p.n === 1, sure: p.y === 1, trip: ok ? { turn: p.t, dusk: p.s, dawn: p.d } : null }
 }
 
 /** Width (px) of a text in the watch's system font: about 0.57 em per character (as on the face). */

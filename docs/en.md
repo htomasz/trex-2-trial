@@ -47,7 +47,7 @@ other: /
     <figure><img src="images/en-base.png" width="454" height="454" alt="BASE page: dark in 2h57, buttons TO BASE, I&#39;M LEAVING, SAVE BASE HERE, DELETE BASE" loading="lazy"><figcaption>Tap the house<span>big buttons, nothing to set up</span></figcaption></figure>
     <figure><img src="images/trip.png" width="454" height="454" alt="The face during a trip: a flag and 0h30 to the turnaround" loading="lazy"><figcaption>On the way<span>a flag and the time: turn back in half an hour</span></figcaption></figure>
     <figure><img src="images/en-trip-back.png" width="454" height="454" alt="The face with a big GO BACK NOW" loading="lazy"><figcaption>GO BACK NOW<span>half of the light is gone, the other half is for the way back</span></figcaption></figure>
-    <figure><img src="images/color-night.png" width="454" height="454" alt="Night screen: time, date and the DO BAZY (to base) button" loading="lazy"><figcaption>At night<span>the button to the base right under the time (here in Polish)</span></figcaption></figure>
+    <figure><img src="images/color-night.png" width="454" height="454" alt="Night screen: time, date and the DO BAZY (to base) button" loading="lazy"><figcaption>At night<span>with a saved base: the button to it right under the time (here in Polish)</span></figcaption></figure>
   </div>
   <h3>How to read the TO BASE screen</h3>
   <figure class="wide"><img src="images/en-position-base.png" width="1876" height="454" alt="TO BASE: 226°, south-west, 2.2 km, go back in 0h30; GO BACK NOW, 1h10 to dusk; TOO LATE; at night 7h50 to dawn" loading="lazy"><figcaption>From the left: on the way, time to go back, too late to be back before dark, night</figcaption></figure>
@@ -80,7 +80,7 @@ other: /
   <h2 id="night">The real watch at night</h2>
   <div class="split">
     <div>
-      <p class="intro">From civil dusk the whole face is amber. From 22:00 until dawn a wake shows only the time, the date and a TO BASE button, one tap above it shows the rest.</p>
+      <p class="intro">From civil dusk the whole face is amber. From 22:00 until dawn a wake shows only the time, the date and a TO BASE button (with a saved base), one tap above it shows the rest.</p>
       <p>The face never says anything by colour alone, so it also works for colour-blind people and in monochrome.</p>
       <p><a href="manual.en.html#night-mode">More about night mode</a></p>
     </div>

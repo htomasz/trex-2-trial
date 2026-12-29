@@ -274,6 +274,20 @@ describe('ZAPISZ BAZĘ TU', () => {
 })
 
 describe('USUŃ BAZĘ', () => {
+  test('confirmed on the face: deletes at once, no second question', () => {
+    const app = openApp({ page: 'delete', param: '{"v":"del","y":1}', at: at(13, 17), base: CAMP })
+    assert.ok(app.texts().includes('BAZA USUNIĘTA'), app.texts().join(' | '))
+    assert.equal(readBase(app.files.get('trail_base.json')), null)
+    const none = openApp({ page: 'delete', param: '{"v":"del","y":1}', at: at(13, 17), base: null })
+    assert.deepEqual(none.texts(), ['brak zapisanej bazy'])
+  })
+  test('tells the face through a system property whether there is a base, where the watch has one', () => {
+    const left = (o) => { const props = new Map(); openApp({ at: at(13, 17), props, ...o }).wait(4); return readBase(props.get('trail.base')) }
+    assert.deepEqual(left({ base: CAMP }), CAMP)
+    assert.equal(left({ base: null }), null)
+    assert.equal(left({ page: 'delete', param: '{"v":"del","y":1}', base: CAMP }), null)
+    assert.equal(left({ page: 'save', param: word('save', false) }).lat, KRK[0])
+  })
   const open = (o) => openApp({ page: 'delete', param: word('del', false), at: at(13, 17), base: CAMP, ...o })
   test('asks first, without GPS; ZOSTAW keeps the base, USUŃ deletes it for good', () => {
     const app = open()

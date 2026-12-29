@@ -134,6 +134,15 @@ function saveBase(b) {
   return kept
 }
 
+/** Tells the face whether there is a base (a system property; see sharedBase() in src/watchface). */
+function tellFace() {
+  try {
+    hmFS.SysProSetChars(BASE_KEY, base ? JSON.stringify(base) : '{}')
+  } catch (e) {
+    console.log(`[pozycja] cannot tell the face: ${e}`)
+  }
+}
+
 /** Empties every store ('{}' is not a base); true when none of them gives a base back. */
 function deleteBase() {
   for (const store of STORES) {
@@ -339,7 +348,9 @@ export function trailPage(first) {
       }
       try {
         base = loadBase()
+        tellFace()
         startGps()
+        if (view === 'del' && param && param.sure && base !== null) pressed('del')
       } catch (e) {
         fail('build', e)
       }

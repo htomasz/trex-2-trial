@@ -47,7 +47,7 @@ other: /en.html
     <figure><img src="images/base.png" width="454" height="454" alt="Strona BAZA: ciemno za 2h57, przyciski DO BAZY, WYCHODZĘ, ZAPISZ BAZĘ TU, USUŃ BAZĘ" loading="lazy"><figcaption>Dotknij domku<span>duże przyciski, nic do ustawiania</span></figcaption></figure>
     <figure><img src="images/trip.png" width="454" height="454" alt="Tarcza w drodze: flaga i 0h30 do zawrócenia" loading="lazy"><figcaption>W drodze<span>flaga i czas: za pół godziny zawróć</span></figcaption></figure>
     <figure><img src="images/trip-back.png" width="454" height="454" alt="Tarcza z dużym napisem WRACAJ TERAZ" loading="lazy"><figcaption>WRACAJ TERAZ<span>połowa światła za Tobą, druga połowa na powrót</span></figcaption></figure>
-    <figure><img src="images/color-night.png" width="454" height="454" alt="Ekran nocny: godzina, data i przycisk DO BAZY" loading="lazy"><figcaption>W nocy<span>przycisk DO BAZY od razu pod godziną</span></figcaption></figure>
+    <figure><img src="images/color-night.png" width="454" height="454" alt="Ekran nocny: godzina, data i przycisk DO BAZY" loading="lazy"><figcaption>W nocy<span>gdy masz zapisaną bazę: DO BAZY od razu pod godziną</span></figcaption></figure>
   </div>
   <h3>Jak czytać ekran DO BAZY</h3>
   <figure class="wide"><img src="images/position-base.png" width="1876" height="454" alt="DO BAZY: 226°, południowy zachód, 2.2 km, wracaj za 0h30; WRACAJ TERAZ, 1h10 do zmierzchu; NIE ZDĄŻYSZ; w nocy 7h50 do świtu" loading="lazy"><figcaption>Od lewej: spokojnie w drodze, pora wracać, za późno na powrót przed zmrokiem, noc</figcaption></figure>
@@ -80,7 +80,7 @@ other: /en.html
   <h2 id="noc">Prawdziwy zegarek nocą</h2>
   <div class="split">
     <div>
-      <p class="intro">Od zmierzchu cywilnego cała tarcza jest bursztynowa. Od 22:00 do świtu po wybudzeniu widać tylko godzinę, datę i przycisk DO BAZY, a jedno dotknięcie nad nim pokazuje resztę.</p>
+      <p class="intro">Od zmierzchu cywilnego cała tarcza jest bursztynowa. Od 22:00 do świtu po wybudzeniu widać tylko godzinę, datę i przycisk DO BAZY (jeśli masz zapisaną bazę), a jedno dotknięcie nad nim pokazuje resztę.</p>
       <p>Tarcza nigdy nie mówi czegoś samym kolorem, więc działa też dla osób z daltonizmem i w wersji monochromatycznej.</p>
       <p><a href="manual.html#tryb-nocny">Więcej o trybie nocnym</a></p>
     </div>

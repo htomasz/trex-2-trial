@@ -214,6 +214,8 @@ def main() -> None:
     # the BAZA page (the house on the face): before leaving, during a trip, in mono, amber and English
     for name, variant, scene, action, lang in (("base", "color", "day", "base", "pl"), ("base-trip", "color", "day", "base-trip", "pl"),
                                                ("base-mono", "mono", "day", "base-trip", "pl"), ("base-night", "color", "night", "base", "pl"),
+                                               ("base-delete", "color", "day", "base-delete", "pl"),
+                                               ("en-base-delete", "mono", "day", "base-delete", "en"),
                                                ("en-base", "mono", "day", "base", "en")):
         render(variant, scene, action=action, lang=lang).save(DOCS / f"{name}.png")
     render("color", "day", action="sky").save(DOCS / "sky.png")

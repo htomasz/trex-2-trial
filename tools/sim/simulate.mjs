@@ -28,7 +28,7 @@ export const SENSORS = {
 export const pressureDay = (nowMin, current = SENSORS.pressure) =>
   Array.from({ length: 25 }, (_, i) => [nowMin - (24 - i) * 60, Math.round((current + 3.4 * ((24 - i) / 24) ** 1.3) * 10) / 10])
 
-export function simulate(variant = 'color', scene = 'day', { dataTypes, sensors = SENSORS, history, language = 9 } = {}) {
+export function simulate(variant = 'color', scene = 'day', { dataTypes, sensors = SENSORS, history, language = 9, base = true, sharedBase } = {}) {
   const t = typeof scene === 'string' ? SCENES[scene] : { ...SCENES.day, ...scene }
   const widgets = []
   const handles = new Map() // widget handle -> recorded widget (for deleteWidget)
@@ -90,6 +90,10 @@ export function simulate(variant = 'color', scene = 'day', { dataTypes, sensors 
         b: sensors.battery24hAgo === undefined ? [] : [[nowMin - 1440, sensors.battery24hAgo]]
       }
   store.set('trail.history', JSON.stringify(seeded))
+  // `base`: what the face remembers about a saved base (null = nothing yet); `sharedBase`: what Trail Pozycja left
+  const files = new Map(base === null ? [] : [['base_saved.txt', base ? '1' : '0']])
+  if (sharedBase !== undefined) store.set('trail.base', sharedBase)
+  const fds = new Map()
   const sensorObjects = {
     TIME: timeSensor,
     BATTERY: { current: sensors.battery },
@@ -113,7 +117,13 @@ export function simulate(variant = 'color', scene = 'day', { dataTypes, sensors 
     },
     hmFS: {
       SysProGetChars: (k) => store.get(k),
-      SysProSetChars: (k, v) => { calls.storageWrites++; store.set(k, v); return 0 }
+      SysProSetChars: (k, v) => { calls.storageWrites++; store.set(k, v); return 0 },
+      O_RDONLY: 0, O_RDWR: 2, O_CREAT: 64, O_TRUNC: 512,
+      stat: (p) => (files.has(p) ? [{ size: files.get(p).length }, 0] : [undefined, 2]),
+      open: (p) => { fds.set(fds.size + 1, p); return fds.size },
+      close: () => 0,
+      read: (fd, buf) => { new Uint8Array(buf)[0] = files.get(fds.get(fd)).charCodeAt(0); return 0 },
+      write: (fd, buf) => { calls.storageWrites++; files.set(fds.get(fd), String.fromCharCode(...new Uint8Array(buf))); return 0 }
     },
     hmApp: {
       startApp: (o) => {
@@ -151,6 +161,7 @@ export function simulate(variant = 'color', scene = 'day', { dataTypes, sensors 
     launched,
     params,
     store,
+    files,
     /** display settings the face changed (flashlight): brightness, auto brightness, keep-on seconds */
     screen,
     /** counters for battery tests: widget property updates and writes to flash storage */
@@ -175,7 +186,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const language = process.env.TRAIL_LANG === 'en' ? 2 : 9
   const t = SCENES[scene]
   const nowMin = Math.floor(Date.UTC(t.year, t.month - 1, t.day, t.hour, t.minute) / 60000)
-  const page = ['terrain', 'diagnostics', 'torch', 'sky', 'sos', 'base', 'base-trip'].includes(action)
+  const page = ['terrain', 'diagnostics', 'torch', 'sky', 'sos', 'base', 'base-trip', 'base-delete'].includes(action)
   const sim = page
     ? simulate(variant, scene, {
       history: {
@@ -203,8 +214,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     sim.widgets.find((w) => w.type === 'W.BUTTON' && w.visible && w.opts.w === 454).opts.click_func()
   } else if (page) {
     if (sim.widgets.some((w) => w.type === 'W.BUTTON' && w.visible && w.opts.w === 454)) tap(227, 227) // night: wake the full face
-    if (action.startsWith('base')) tap(340, 336) // the house opens the BAZA page
-    else if (action !== 'sky') tap(20, 200) // the moon phase zone opens the TEREN page
+    if (action.startsWith('base')) {
+      tap(340, 336) // the house opens the BAZA page
+      if (action === 'base-delete') tap(227, 407)
+    } else if (action !== 'sky') tap(20, 200) // the moon phase zone opens the TEREN page
     if (action === 'diagnostics') tap(227, 414) // its diagnostics button (i)
     if (action === 'torch' || action === 'sos') tap(406, 196) // its flashlight button
     if (action === 'sos') { tap(227, 376); sim.timers.at(-1).cb() } // SOS: first flash

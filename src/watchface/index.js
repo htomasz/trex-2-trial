@@ -235,6 +235,51 @@ function saveHistory(h) {
   }
 }
 
+// Whether a base is saved. The base is in Trail Pozycja's own folder, which the face cannot read (API 1.0 / 2.1), so:
+// 1. the app also puts the base in a system property. If the watch shares those between apps, that is the truth;
+//    the docs do not say whether it does, and a reboot clears them;
+// 2. otherwise the face remembers what was tapped on its BAZA page, in a file of its own (kept after a reboot).
+const BASE_KEY = 'trail.base' // the same as in apps/pozycja/page/ui.js
+const BASE_FILE = 'base_saved.txt'
+
+/** true / false from Trail Pozycja, or null when nothing (readable) is there. */
+function sharedBase() {
+  try {
+    const raw = hmFS.SysProGetChars(BASE_KEY)
+    if (!raw) return null
+    const b = JSON.parse(raw)
+    return Boolean(b) && typeof b.lat === 'number' && typeof b.lon === 'number'
+  } catch {
+    return null
+  }
+}
+
+/** The face's own note: true, false, or null when there is none yet. */
+function rememberedBase() {
+  try {
+    const [st, err] = hmFS.stat(BASE_FILE)
+    if (err !== 0 || !st.size) return null
+    const buf = new Uint8Array(1)
+    const file = hmFS.open(BASE_FILE, hmFS.O_RDONLY)
+    hmFS.read(file, buf.buffer, 0, 1)
+    hmFS.close(file)
+    return buf[0] === 49 ? true : buf[0] === 48 ? false : null // '1' / '0'
+  } catch (e) {
+    console.log(`[trail] cannot read ${BASE_FILE}: ${e}`)
+    return null
+  }
+}
+
+function rememberBase(saved) {
+  try {
+    const file = hmFS.open(BASE_FILE, hmFS.O_RDWR | hmFS.O_CREAT | hmFS.O_TRUNC)
+    hmFS.write(file, new Uint8Array([saved ? 49 : 48]).buffer, 0, 1)
+    hmFS.close(file)
+  } catch (e) {
+    console.log(`[trail] cannot write ${BASE_FILE}: ${e}`)
+  }
+}
+
 /**
  * Adds [minute, value] at most every 10 minutes and drops readings older than keepMinutes.
  * Returns true when the list changed (so it has to be saved).
@@ -520,11 +565,12 @@ function baseLine({ now, civil, start }) {
 
 /**
  * What the face tells Trail Pozycja when it opens it, as JSON: `v` = the view ('pos', 'base', 'save', 'del'), `n` = amber
- * (night colours) and, during a trip, UTC minutes of the turnaround `t`, civil dusk `s` and the next dawn `d`.
+ * (night colours), `y`: 1 = the deletion was confirmed on the face and, during a trip, UTC minutes of the turnaround `t`, civil dusk `s` and the next dawn `d`.
  * The app works without any of it (an app opened from the list gets nothing).
  */
 function positionParam(view, night, { now, local, civil, start }) {
   const p = { v: view }
+  if (view === 'del') p.y = 1 // USUŃ was tapped on the face: no second question
   if (night) p.n = 1
   if (civil && typeof start === 'number') {
     const at = (minutes) => now - local + minutes
@@ -611,6 +657,8 @@ const STR = {
     dayOnly: 'liczę tylko za dnia',
     baseOpening: 'Trail Pozycja…',
     baseError: 'brak Trail Pozycja',
+    delAsk: 'USUNĄĆ BAZĘ?',
+    delLine: 'zegarek ją zapomni',
     days3: ['dziś', 'jutro', 'pojutrze'],
     weekdays: ['pn', 'wt', 'śr', 'cz', 'pt', 'sb', 'nd'],
     terrainTitle: (h) => (h ? `ciśnienie ${h} h` : 'ciśnienie'),
@@ -677,6 +725,8 @@ const STR = {
     dayOnly: 'only before dusk',
     baseOpening: 'Trail Position…',
     baseError: 'no Trail Position',
+    delAsk: 'DELETE BASE?',
+    delLine: 'the watch forgets it',
     days3: ['today', 'tomorrow', 'next day'],
     weekdays: ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'],
     terrainTitle: (h) => (h ? `pressure ${h} h` : 'pressure'),
@@ -1232,11 +1282,32 @@ WatchFace({
       show_level: NORMAL
     }))
     // since 1.16.0: "DO BAZY" under the date opens the bearing to the base at once; its tap zone is larger than it
-    add(night, hmUI.createWidget(hmUI.widget.IMG, { x: 127, y: 370, src: langImg('n_base.png'), show_level: NORMAL }))
-    add(night, hmUI.createWidget(hmUI.widget.BUTTON, {
-      x: 97, y: 362, w: 260, h: 88, text: '', normal_src: 'empty.png', press_src: 'empty.png',
-      click_func: () => launchPosition('base'), show_level: NORMAL
-    }))
+    // since 1.17.1 only when a base is saved (updateNightBase)
+    const nightBase = [
+      hmUI.createWidget(hmUI.widget.IMG, { x: 127, y: 370, src: langImg('n_base.png'), show_level: NORMAL }),
+      hmUI.createWidget(hmUI.widget.BUTTON, {
+        x: 97, y: 362, w: 260, h: 88, text: '', normal_src: 'empty.png', press_src: 'empty.png',
+        click_func: () => launchPosition('base'), show_level: NORMAL
+      })
+    ]
+    let baseSaved = rememberedBase() // true, false or null = not known yet
+    let nightBaseShown = null
+
+    function setBaseSaved(saved) {
+      if (saved === baseSaved) return
+      baseSaved = saved
+      rememberBase(saved)
+    }
+
+    /** On every wake: DO BAZY on the night screen, only with a saved base. */
+    function updateNightBase() {
+      const shared = sharedBase()
+      if (shared !== null) setBaseSaved(shared)
+      const visible = mode === 'night' && baseSaved === true
+      if (visible === nightBaseShown) return
+      nightBaseShown = visible
+      nightBase.forEach((w) => show(w, visible))
+    }
 
     // --- behaviour ------------------------------------------------------------------
     const time = hmSensor.createSensor(hmSensor.id.TIME)
@@ -1652,11 +1723,14 @@ WatchFace({
       t.out = button(220, 'b_out.png', toggleStart)
       t.in = button(220, 'b_in.png', toggleStart)
       t.save = button(302, 'b_save.png', () => launchFromBase('save'))
-      t.del = button(384, 'b_del.png', () => launchFromBase('del'), 190, 46) // the app asks first
+      t.del = button(384, 'b_del.png', () => openBase(true), 190, 46) // asks first
+      t.yes = button(182, 'b_yes.png', deleteBase)
+      t.keep = button(264, 'b_keep.png', () => openBase())
       return t
     }
 
-    function openBase() {
+    /** `asking` = the question before the base is deleted, on the same page. */
+    function openBase(asking = false) {
       closeTerrain()
       closeSky()
       if (basePage !== null && basePage.p !== (mode === 'nightFull' ? 'night/' : '')) { // day <-> amber: rebuild
@@ -1673,10 +1747,13 @@ WatchFace({
         w.setProperty(hmUI.prop.TEXT, value)
         w.setProperty(hmUI.prop.COLOR, color)
       }
-      set(basePage.title, tx().baseTitle, c.mid)
-      set(basePage.line, line.text, line.accent ? c.hi : c.v)
+      set(basePage.title, asking ? tx().delAsk : tx().baseTitle, c.mid)
+      if (asking) set(basePage.line, tx().delLine, c.v)
+      else set(basePage.line, line.text, line.accent ? c.hi : c.v)
       basePage.all.forEach((w) => show(w, true))
-      show(start === null ? basePage.in : basePage.out, false)
+      const { go, out, in: back, save, del, yes, keep } = basePage
+      const hidden = asking ? [go, out, back, save, del] : [yes, keep, start === null ? back : out]
+      hidden.forEach((w) => show(w, false))
       pageLight(true)
     }
 
@@ -1693,10 +1770,22 @@ WatchFace({
       return openPosition(view, positionParam(view, mode !== 'day', { now, local, civil, start: startToday(now, local) }))
     }
 
+    /** USUŃ in the question: Trail Pozycja deletes the base at once and says so; back here the page is as usual. */
+    function deleteBase() {
+      openBase()
+      launchFromBase('del')
+    }
+
     function launchFromBase(view) {
       // the page stays: if the app is not installed nothing opens, and the line says what is needed (coming back from
       // the app is a wake, which closes it)
-      basePage.line.setProperty(hmUI.prop.TEXT, launchPosition(view) ? tx().baseOpening : tx().baseError)
+      const opened = launchPosition(view)
+      basePage.line.setProperty(hmUI.prop.TEXT, opened ? tx().baseOpening : tx().baseError)
+      if (!opened) return
+      if (view === 'save') setBaseSaved(true)
+      else if (view === 'del') setBaseSaved(false)
+      // a base from before 1.17.1 or saved in the app itself: who asks for the way back has one, as far as we know
+      else if (baseSaved === null) setBaseSaved(true)
     }
 
     /** Sun times, place and civil twilight for today, shared by TEREN and NIEBO. */
@@ -2077,6 +2166,7 @@ WatchFace({
         faces.forEach((f) => { f.tripOn = undefined; f.steps.shown = null }) // everything was just shown: updateExtras sorts the date rows again
         shown = mode
       }
+      updateNightBase()
       faces.forEach((f) => show(f.version, VERSION_SHOW_S > 0 && f === active() && mode !== 'night'))
       stopSeconds()
       if (mode !== 'night') {

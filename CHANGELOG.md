@@ -6,6 +6,16 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.17.1] - 2026-12-29
+
+### Fixed
+- Night screen: the `DO BAZY` button shows only when a base is saved. The face cannot read the base itself, so it remembers
+  `ZAPISZ BAZĘ TU` and `USUŃ BAZĘ`; for a base saved with an older version tap the house and `DO BAZY` once.
+
+### Changed
+- The question before deleting the base is on the BAZA page now, so the face knows the answer.
+- Tests: the random test of the steps no longer fails now and then on input the watch cannot give.
+
 ## [1.17.0] - 2026-12-29
 
 ### Added

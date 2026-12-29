@@ -52,7 +52,7 @@ Installing and updating: [step-by-step installation guide](install.en.md).
 | 12 | Steps | Steps today, in thousands: `8.3K` is 8300 steps, `0.1K` is 100, `1K` is 1000. Below 100 the exact number. Always rounded down, so it never shows more than you walked. The app behind the tap has the full number. |
 | 13 | Heart rate | Last heart-rate reading (beats per minute). No "bpm" label: the heart icon says what it is. |
 | 14 | Altitude | Altitude in metres (no "m" label: the mountain icon says what it is), as the watch calculates it from air pressure. Without calibration it can be wrong, even below zero: see [Troubleshooting](#troubleshooting). Below -30 m a **circled `?`** appears on the mountain icon: the altitude is not calibrated. |
-| 15 | Version | A small version mark at the bottom centre, e.g. `v1.17.0`. Shows for 10 s after a wake, then hides. |
+| 15 | Version | A small version mark at the bottom centre, e.g. `v1.17.1`. Shows for 10 s after a wake, then hides. |
 | 16 | Compass | Compass icon in the middle of the steps pill. Tap it to open the watch's Compass app. |
 | 17 | Sun on an arc | Under the moon, mirrored to it. An arc over a horizon line with the sun dot: low on the left in the morning, at the top at noon, low on the right before sunset (how much of the day has gone). After sunset a star (Polaris). Without weather data only the arc. A tap opens the [NIEBO page](#niebo-page). |
 | 18 | House | At the right end of the steps pill. Opens the [BASE page](#base-page): the way back to your camp or car and a countdown to be back before dark. |
@@ -109,7 +109,7 @@ Since 1.10.0 the night follows the sun, not the clock. The face is then **amber*
 
 - **From civil dusk to 22:00**: the full face in amber, with all data and tap zones.
   In the evening at camp you see everything while your eyes adapt to the dark.
-- **From 22:00 to civil dawn**: a wake shows only the time, the date and a **TO BASE** button (`DO BAZY`).
+- **From 22:00 to civil dawn**: a wake shows only the time, the date and, when you have a saved base, a **TO BASE** button (`DO BAZY`).
   The button shows at once which way your base is ([how to save it](#base-page)).
   **One tap** above the button shows the full face in the same colour. Tap zones work as usual.
   When the screen goes off, the next wake shows the time, the date and the button again.
@@ -312,13 +312,13 @@ A tap outside the buttons closes the page. It also closes when the screen goes o
 
 ### Delete the base
 
-<p align="center"><img src="images/en-position-delete.png" width="440" alt="DELETE BASE? saved 03.12 09:12, buttons DELETE and KEEP OLD; BASE DELETED"></p>
+<p align="center"><img src="images/en-base-delete.png" width="220" alt="DELETE BASE? the watch forgets it, buttons DELETE and KEEP IT"> <img src="images/en-position-delete.png" width="220" alt="BASE DELETED"></p>
 
-(In Polish: [position-delete.png](images/position-delete.png).)
+(In Polish: [base-delete.png](images/base-delete.png), [position-delete.png](images/position-delete.png).)
 
-House, the small **DELETE BASE** button at the bottom. The watch shows when the base was saved and asks: **DELETE** or
-**KEEP OLD**. It needs no GPS. A deleted base cannot be brought back. To change the place you do not have to delete it: at the
-new place tap SAVE BASE HERE.
+House, the small **DELETE BASE** button at the bottom. The watch asks: **DELETE** (`USUŃ`) or **KEEP IT** (`ZOSTAW`). It needs
+no GPS. A deleted base cannot be brought back. To change the place you do not have to delete it: at the new place tap SAVE
+BASE HERE.
 
 ### I'm leaving: be back before dark
 
@@ -349,7 +349,12 @@ back earlier. Forgot to tap **BACK AT BASE**? The countdown ends by itself at mi
 
 (In Polish: [position-base.png](images/position-base.png).)
 
-House, **TO BASE**. At night it is even quicker: the button is right under the time and date.
+House, **TO BASE**. At night it is even quicker: the button is right under the time and date, but only when
+you have a saved base.
+
+> **The night button is wrong?** The face cannot see the base itself (the Trail Pozycja add-on keeps it), so it remembers what you
+> tapped on the BASE page. There is a base but no button (e.g. saved with an older version): tap the house and TO BASE once.
+> There is a button but no base (e.g. saving failed without GPS): tap the house, DELETE BASE and DELETE.
 
 | On the screen | Meaning |
 | --- | --- |

@@ -12,7 +12,7 @@
 - NIEBO (sky) page: sun and sunset direction, shadow direction, solar noon, moon and whether the night will be dark, when it gets fully dark
 - Flashlight: dim amber (at night) or white, with Morse SOS
 - Trail Pozycja add-on (installed separately, needed for the base): GPS position in very big digits and as MGRS, the way back to the base, a warning when you will not make it before dark
-- Amber night mode (no blue light) from civil dusk; from 22:00 to dawn time, date and a TO BASE button only, one tap shows the whole face
+- Amber night mode (no blue light) from civil dusk; from 22:00 to dawn time, date and (with a saved base) a TO BASE button only, one tap shows the whole face
 - 15 tap zones open the matching watch apps; large zones, easy with gloves
 - Texts in English (or Polish on a Polish watch), chosen automatically from the watch language
 - Below 20 % battery it saves by itself (no seconds, the pages go dark like the face)

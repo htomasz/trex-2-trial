@@ -800,7 +800,7 @@ test('TEREN previews are generated and shown on GitHub: README (PL/EN) and the m
 })
 
 test('BAZA is explained: pictures and every word of the page in the README and both manuals, no flag left', () => {
-  for (const name of ['base.png', 'base-trip.png', 'position-base.png', 'position-save.png', 'position-delete.png', 'color-night.png']) {
+  for (const name of ['base.png', 'base-trip.png', 'position-base.png', 'position-save.png', 'base-delete.png', 'position-delete.png', 'color-night.png']) {
     assert.ok(existsSync(join(root, 'docs', 'images', name)), `missing docs/images/${name}`)
     for (const doc of ['README.md', 'README.en.md', 'docs/manual.md', 'docs/manual.en.md']) {
       assert.ok(readFileSync(join(root, doc), 'utf8').includes(`images/${name}`), `${name} is not shown in ${doc}`)
@@ -970,10 +970,18 @@ test('BAZA: the house opens it; WYCHODZĘ starts the countdown, JUŻ W BAZIE end
   assert.ok(texts().includes('Trail Pozycja…'), 'if the app is not installed, this stays on the screen')
   tap(227, 336) // ZAPISZ BAZĘ TU
   assert.deepEqual(sim.launched.slice(1), ['1085519/page/save'])
-  tap(227, 407) // USUŃ BAZĘ: the app asks, the face changes nothing
+  tap(227, 407) // USUŃ BAZĘ: a question first
+  assert.deepEqual(texts(), ['USUNĄĆ BAZĘ?', 'zegarek ją zapomni'])
+  assert.deepEqual(buttons(), ['b_yes.png', 'b_keep.png'])
+  tap(227, 298) // ZOSTAW
+  assert.deepEqual(buttons(), ['b_go.png', 'b_in.png', 'b_save.png'])
+  assert.ok(!sim.launched.includes('1085519/page/delete'), 'nothing deleted')
+  assert.equal(sim.files.get('base_saved.txt'), '1')
+  tap(227, 407)
+  tap(227, 216) // USUŃ
   assert.equal(sim.launched.at(-1), '1085519/page/delete')
-  assert.equal(JSON.parse(sim.params.at(-1)).v, 'del')
-  assert.ok(sim.widgets.some((w) => w.visible && w.opts.normal_src === 'b_del.png'))
+  assert.deepEqual([JSON.parse(sim.params.at(-1)).v, JSON.parse(sim.params.at(-1)).y], ['del', 1], 'confirmed: no second question')
+  assert.equal(sim.files.get('base_saved.txt'), '0')
   tap(227, 60) // outside the buttons: closes
   assert.equal(texts().length, 0)
   assert.equal(sim.screen.keepOn, 0)
@@ -1015,6 +1023,65 @@ test('BAZA at night: the clock-only screen opens the way back at once, all pages
   }
 })
 
+test('the night DO BAZY button shows only when a base is saved', () => {
+  const pick = (sim, x, y) => sim.widgets.filter((w) => w.type === 'W.BUTTON' && w.visible &&
+    w.opts.x <= x && x < w.opts.x + w.opts.w && w.opts.y <= y && y < w.opts.y + w.opts.h).at(-1)
+  const tap = (sim, x, y) => pick(sim, x, y).opts.click_func()
+  const wake = (sim) => sim.widgets.find((w) => w.type === 'W.WIDGET_DELEGATE').opts.resume_call()
+  const shown = (sim) => sim.widgets.some((w) => w.visible && w.opts.src === 'n_base.png')
+  const night = (o) => simulate('color', 'night', o)
+  const camp = JSON.stringify({ lat: 50, lon: 20, day: 3, month: 12, hour: 9, minute: 12 })
+  assert.equal(shown(night({ base: true })), true)
+  for (const base of [false, null]) {
+    const sim = night({ base })
+    assert.equal(shown(sim), false)
+    tap(sim, 227, 400)
+    assert.deepEqual(sim.launched, [], 'its place is part of the screen again: a tap shows the full face')
+    assert.ok(sim.widgets.some((w) => w.visible && w.opts.src === 'night/bg.png'))
+    tap(sim, 340, 336) // house
+    tap(sim, 227, 336) // ZAPISZ BAZĘ TU
+    wake(sim)
+    assert.equal(shown(sim), true, 'saved: the button is there on the next wake')
+    tap(sim, 227, 200)
+    tap(sim, 340, 336)
+    tap(sim, 227, 407)
+    tap(sim, 227, 298) // ZOSTAW
+    wake(sim)
+    assert.equal(shown(sim), true, 'kept')
+    tap(sim, 227, 200)
+    tap(sim, 340, 336)
+    tap(sim, 227, 407)
+    tap(sim, 227, 216) // USUŃ
+    wake(sim)
+    assert.equal(shown(sim), false, 'deleted')
+  }
+  // a base saved before 1.17.1 or in the app itself: DO BAZY on the BAZA page teaches the face, but not after a deletion
+  for (const [base, after] of [[null, true], [false, false]]) {
+    const sim = night({ base })
+    tap(sim, 227, 200)
+    tap(sim, 340, 336)
+    tap(sim, 227, 172)
+    wake(sim)
+    assert.equal(shown(sim), after)
+  }
+  // when the watch shares system properties between apps, what Trail Pozycja says wins over the face's own note
+  assert.equal(shown(night({ base: false, sharedBase: camp })), true)
+  assert.equal(shown(night({ base: true, sharedBase: '{}' })), false)
+  assert.equal(night({ base: true, sharedBase: '{}' }).files.get('base_saved.txt'), '0', 'and is remembered')
+  for (const junk of ['', 'x']) assert.equal(shown(night({ base: true, sharedBase: junk })), true)
+  // the app cannot be opened: nothing was saved
+  const broken = night({ base: null })
+  broken.context.hmApp.startApp = () => { throw new Error('no such app') }
+  tap(broken, 227, 200)
+  tap(broken, 340, 336)
+  tap(broken, 227, 336)
+  wake(broken)
+  assert.equal(shown(broken), false)
+  // no file system: the face still starts, without the button
+  const plain = night({ base: null })
+  assert.equal(plain.calls.storageWrites, 0, 'nothing written on a start')
+})
+
 test('BAZA: turnaround halfway to civil dusk; words for every time of the day', () => {
   const { context: c } = simulate('color', 'day')
   const civil = { sunrise: { hour: 7, minute: 0 }, sunset: { hour: 16, minute: 0 } }
@@ -1030,7 +1097,7 @@ test('BAZA: turnaround halfway to civil dusk; words for every time of the day', 
   const long = { sunrise: { hour: 10, minute: 0 }, sunset: { hour: 22, minute: 59 } }
   for (const lang of ['pl', 'en']) {
     const s = c.langTexts(lang)
-    for (const t of [s.darkIn('16h59'), s.backIn('16h59'), s.dawnIn('16h59'), s.goBack, s.dayOnly, s.lightNone, s.baseOpening, s.baseError]) {
+    for (const t of [s.darkIn('16h59'), s.backIn('16h59'), s.dawnIn('16h59'), s.goBack, s.dayOnly, s.delLine, s.lightNone, s.baseOpening, s.baseError]) {
       assert.ok(t.length * 32 * 0.57 <= 380, `${t} fits`)
     }
   }

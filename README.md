@@ -103,7 +103,7 @@ Baza to miejsce, do którego chcesz wrócić: obóz, namiot, auto. Dotknij **dom
 
 Niepotrzebną bazę kasuje mały przycisk **USUŃ BAZĘ** na dole (najpierw pyta).
 
-W nocy przycisk DO BAZY jest od razu pod godziną i datą. DO BAZY, ZAPISZ BAZĘ TU i USUŃ BAZĘ potrzebują dodatku
+W nocy, gdy masz zapisaną bazę, przycisk DO BAZY jest od razu pod godziną i datą. DO BAZY, ZAPISZ BAZĘ TU i USUŃ BAZĘ potrzebują dodatku
 Trail Pozycja ([instalacja](docs/install.md), wybierz 3); WYCHODZĘ działa bez niego.
 Krok po kroku, z przykładem: [instrukcja, Strona BAZA](docs/manual.md#strona-baza).
 
@@ -121,7 +121,7 @@ Krok po kroku, z przykładem: [instrukcja, Strona BAZA](docs/manual.md#strona-ba
 
 **USUŃ BAZĘ** (pytanie, usunięta):
 
-<img src="docs/images/position-delete.png" width="400" alt="USUNĄĆ BAZĘ? USUŃ albo ZOSTAW; BAZA USUNIĘTA">
+<img src="docs/images/base-delete.png" width="200" alt="USUNĄĆ BAZĘ? USUŃ albo ZOSTAW"> <img src="docs/images/position-delete.png" width="200" alt="BAZA USUNIĘTA">
 
 Po dotknięciu WYCHODZĘ tarcza główna pokazuje flagę i czas do zawrócenia, a potem duże **WRACAJ TERAZ**. Zegarek wibruje,
 aż przytrzymasz palec na tarczy.
@@ -188,7 +188,7 @@ między wierszami prawie zawsze coś otwiera. Testy pilnują przy każdej zmiani
 | <img src="docs/images/color-night.png" width="260" alt="Tryb nocny: bursztynowa godzina, data i przycisk DO BAZY"> | <img src="docs/images/color-night-full.png" width="260" alt="Cała tarcza w kolorze bursztynu"> |
 
 Od **zmierzchu cywilnego** cała tarcza jest **bursztynowa** (ciepły pomarańcz, bez niebieskiego światła), ze wszystkimi danymi.
-Od **22:00 do świtu cywilnego** po wybudzeniu widać tylko godzinę, datę i przycisk **DO BAZY** (od razu kierunek do bazy),
+Od **22:00 do świtu cywilnego** po wybudzeniu widać tylko godzinę, datę i, jeśli masz zapisaną bazę, przycisk **DO BAZY** (od razu kierunek do bazy),
 a **jedno dotknięcie** nad nim pokazuje całą tarczę w tym samym kolorze, żeby oko nie traciło przyzwyczajenia do ciemności. O świcie cywilnym wracają normalne kolory.
 Bez danych pogodowych (brak godzin wschodu i zachodu) tryb nocny trwa jak dawniej od 22:00 do 6:00.
 

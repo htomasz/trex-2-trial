@@ -82,7 +82,7 @@ describe('watch face, random input', () => {
       assert.ok(shown <= n && n - shown < (n >= 100000 ? 1000 : k ? 100 : 1), `${n} -> ${text}`)
       assert.ok(text.length <= 4 && k === n >= 100, `${n} -> ${text}`)
     })
-    check(fc.anything().filter((v) => !(v > 1e6)), (junk) => assert.match(f.stepsText(junk).text, /^\d+(\.\d)?$/))
+    check(fc.anything().filter((v) => typeof v !== 'number' || v <= 1e6), (junk) => assert.match(f.stepsText(f.readSteps({ current: junk })).text, /^\d+(\.\d)?$/))
   })
   test('the words for Trail Pozycja are always understood by it', () => {
     check(fc.constantFrom('pos', 'base', 'save', 'del'), fc.boolean(), clock, clock, clock, fc.option(fc.integer({ min: 0, max: 1439 })), (view, night, sunrise, sunset, t, start) => {

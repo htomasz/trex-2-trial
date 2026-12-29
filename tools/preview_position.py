@@ -19,7 +19,7 @@ FONT = ROOT / "tools" / "fonts" / "Coda-Regular.ttf"
 S = 454
 SHEETS = {"position": ("search", "fix", "held"), "position-base": ("trip", "back", "late", "night"),
           "position-save": ("saving", "saved", "ask", "nogps"),
-          "position-delete": ("delask", "deleted")}
+          "position-delete": ("deleted",)}
 
 
 def rgb(c: int) -> tuple[int, int, int]:

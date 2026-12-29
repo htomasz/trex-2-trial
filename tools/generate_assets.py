@@ -645,6 +645,9 @@ def face_assets(night_screen: bool) -> None:
     # the fourth one is smaller and grey: rarely needed, and it asks before it deletes
     for suffix, label in (("", "USUŃ BAZĘ"), ("_en", "DELETE BASE")):
         base_button(f"b_del{suffix}.png", 190, 46, label, 25, SAND, False, line=GREY)
+    for name, filled, pl, en in (("b_yes", False, "USUŃ", "DELETE"), ("b_keep", True, "ZOSTAW", "KEEP IT")):  # the question
+        for suffix, label in (("", pl), ("_en", en)):
+            base_button(f"{name}{suffix}.png", 300, 68, label, 33, BTN, filled)
     if night_screen:  # the clock-only night screen: a house and "DO BAZY", straight to the bearing
         for suffix, label in (("", "DO BAZY"), ("_en", "TO BASE")):
             base_button(f"n_base{suffix}.png", 200, 54, label, 31, NIGHT_DATE, False, house=True)
