@@ -2,7 +2,7 @@
 // Its maths (page/gps.js) and views (page/screens.js) are plain JS; the whole app runs in tools/sim/position.mjs.
 import { test, describe } from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import {
   NEED, SEARCH_S, KEEP_S, valid, degrees, metres, start, step, decimal, dms,
@@ -133,6 +133,28 @@ function allViews(lang) {
 }
 
 describe('views', () => {
+  test('COFNIJ in every state: the same place as on the face, nothing under it, back to the watch face, GPS off', () => {
+    for (const { items } of allViews('pl')) {
+      for (const i of items.filter((x) => x.text)) assert.ok((i.kind === 'button' ? i.y + i.h : i.y + i.h / 2 + i.size / 2) <= 384, `"${i.text}" is above COFNIJ`)
+    }
+    for (const page of ['index', 'base', 'save', 'delete']) {
+      for (const [language, n, src] of [[9, 0, 'b_back.png'], [9, 1, 'b_back_n.png'], [2, 0, 'b_back_en.png'], [2, 1, 'b_back_n_en.png']]) {
+        const app = openApp({ page, language, param: word({ index: 'pos', delete: 'del' }[page] || page, false, n), base: CAMP, at: at(14, 15) })
+        const pic = app.widgets.find((w) => w.type === 'W.IMG')
+        assert.deepEqual([pic.opts.src, pic.opts.x, pic.opts.y], [src, 147, 389], page)
+        assert.ok(existsSync(join(root, 'apps', 'pozycja', 'assets', 'trex2', src)), src)
+        app.tap(227, 413)
+        assert.deepEqual([app.left, app.gpsOn], [true, false], page)
+      }
+    }
+  })
+  test('a swipe to the right does the same; other swipes stay with the watch', () => {
+    const app = openApp({ param: word('pos'), at: at(14, 15) }).wait(1)
+    assert.equal(app.swipe('up'), false)
+    assert.equal(app.left, false)
+    assert.equal(app.swipe('right'), true)
+    assert.deepEqual([app.left, app.gpsOn], [true, false])
+  })
   test('the same texts in Polish and English', () => {
     assert.deepEqual(Object.keys(STR.pl).sort(), Object.keys(STR.en).sort())
     for (const k of Object.keys(STR.pl)) assert.equal(typeof STR.pl[k], typeof STR.en[k], k)
@@ -328,10 +350,10 @@ describe('opened by the face', () => {
     assert.ok(base.texts().includes('226°') && !base.texts().includes('wracaj za'))
     const pos = openApp({ at: at(14, 15), base: CAMP }).wait(4)
     assert.deepEqual(pos.buttons(), ['BAZA'])
-    pos.tap(227, 392)
+    pos.tap(227, 356)
     assert.ok(pos.texts().includes('226°'))
     assert.deepEqual(pos.buttons(), ['ZAPISZ TU'])
-    pos.tap(227, 392)
+    pos.tap(227, 356)
     pos.wait(4)
     assert.deepEqual(pos.buttons(), ['ZASTĄP', 'ZOSTAW'])
   })
@@ -440,6 +462,8 @@ describe('mini app files', () => {
       '@zos/sensor:Geolocation, Time, Battery',
       '@zos/settings:getLanguage',
       '@zos/display:setPageBrightTime',
+      '@zos/router:home',
+      '@zos/interaction:onGesture, offGesture, GESTURE_RIGHT',
       '@zos/storage:localStorage',
       '@zos/fs:openSync, readSync, writeSync, closeSync, statSync, O_RDONLY, O_WRONLY, O_CREAT, O_TRUNC'
     ])

@@ -6,6 +6,25 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.18.0] - 2026-12-30
+
+A visible way back from every screen. Install both the face and Trail Pozycja again (installer: 1 or 2, then 3).
+
+### Added
+- **`← COFNIJ`** (`← BACK`) at the bottom centre of every page: TEREN, NIEBO, BAZA, diagnostics, flashlight, and all of Trail
+  Pozycja (position, DO BAZY, saving and deleting the base). It always leads to the full main face, at night to the amber
+  one, not to the clock-only screen. In Trail Pozycja a swipe to the right does the same.
+- Night screen (22:00 to dawn): the battery percentage above the time.
+
+### Changed
+- To make room, texts moved up a little and some on DO BAZY are slightly smaller; the buttons on the BAZA page are 62 px high (were 68);
+  the "i" on TEREN is left of `COFNIJ`; SOS on the flashlight moved up. A tap outside the buttons still closes the face's pages.
+- After Trail Pozycja was opened from the face, the next wake within 5 minutes shows the full face, also at night.
+- Diagnostics: the version is in the title.
+
+### Fixed
+- Diagnostics opened by day and again at night is drawn in amber and above the amber face.
+
 ## [1.17.1] - 2026-12-29
 
 ### Fixed
@@ -769,7 +788,11 @@ Survival review: what does not help in the field goes, what helps comes in.
 - One-click installers for Windows, macOS and Linux.
 - Asset generator, simulator-based tests, preview renderer and CI.
 
-[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.15.0...HEAD
+[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.18.0...HEAD
+[1.18.0]: https://github.com/htomasz/trex-2-trial/compare/v1.17.1...v1.18.0
+[1.17.1]: https://github.com/htomasz/trex-2-trial/compare/v1.17.0...v1.17.1
+[1.17.0]: https://github.com/htomasz/trex-2-trial/compare/v1.16.0...v1.17.0
+[1.16.0]: https://github.com/htomasz/trex-2-trial/compare/v1.15.0...v1.16.0
 [1.15.0]: https://github.com/htomasz/trex-2-trial/compare/v1.14.0...v1.15.0
 [1.14.0]: https://github.com/htomasz/trex-2-trial/compare/v1.13.0...v1.14.0
 [1.13.0]: https://github.com/htomasz/trex-2-trial/compare/v1.12.5...v1.13.0

@@ -23,6 +23,7 @@ Installing and updating: [step-by-step installation guide](install.en.md).
 - [Battery: how the face saves power](#battery-how-the-face-saves-power)
 - [Settings](#settings)
 - [FAQ](#faq)
+- [Back to the face](#back-to-the-face)
 - [BASE page: back before dark](#base-page)
 - [TEREN page](#teren-page)
 - [NIEBO page](#niebo-page)
@@ -52,7 +53,7 @@ Installing and updating: [step-by-step installation guide](install.en.md).
 | 12 | Steps | Steps today, in thousands: `8.3K` is 8300 steps, `0.1K` is 100, `1K` is 1000. Below 100 the exact number. Always rounded down, so it never shows more than you walked. The app behind the tap has the full number. |
 | 13 | Heart rate | Last heart-rate reading (beats per minute). No "bpm" label: the heart icon says what it is. |
 | 14 | Altitude | Altitude in metres (no "m" label: the mountain icon says what it is), as the watch calculates it from air pressure. Without calibration it can be wrong, even below zero: see [Troubleshooting](#troubleshooting). Below -30 m a **circled `?`** appears on the mountain icon: the altitude is not calibrated. |
-| 15 | Version | A small version mark at the bottom centre, e.g. `v1.17.1`. Shows for 10 s after a wake, then hides. |
+| 15 | Version | A small version mark at the bottom centre, e.g. `v1.18.0`. Shows for 10 s after a wake, then hides. |
 | 16 | Compass | Compass icon in the middle of the steps pill. Tap it to open the watch's Compass app. |
 | 17 | Sun on an arc | Under the moon, mirrored to it. An arc over a horizon line with the sun dot: low on the left in the morning, at the top at noon, low on the right before sunset (how much of the day has gone). After sunset a star (Polaris). Without weather data only the arc. A tap opens the [NIEBO page](#niebo-page). |
 | 18 | House | At the right end of the steps pill. Opens the [BASE page](#base-page): the way back to your camp or car and a countdown to be back before dark. |
@@ -89,8 +90,8 @@ with a very thin crescent (or none): that is correct, not a bug. How much of the
 | house (right end of the pill) | BASE page: the way back to your camp or car | 95 × 54 |
 | heart rate | Heart rate | 141 × 62 |
 | altitude | Barometer / altimeter | 141 × 62 |
-| moon phase | TEREN page, with the GPS position, the flashlight and diagnostics (tap outside the buttons to close) | 72 × 44 |
-| sun on its arc under the moon | NIEBO page (tap to close) | 72 × 68 |
+| moon phase | TEREN page, with the GPS position, the flashlight and diagnostics (BACK returns) | 72 × 44 |
+| sun on its arc under the moon | NIEBO page (BACK returns) | 72 × 68 |
 
 The screen is 454 × 454 px. Zones never overlap and neighbouring rows are at most 2 px apart, so a tap between rows
 almost always opens something. Tests check on every change that zones do not overlap and that this table matches the code.
@@ -109,10 +110,11 @@ Since 1.10.0 the night follows the sun, not the clock. The face is then **amber*
 
 - **From civil dusk to 22:00**: the full face in amber, with all data and tap zones.
   In the evening at camp you see everything while your eyes adapt to the dark.
-- **From 22:00 to civil dawn**: a wake shows only the time, the date and, when you have a saved base, a **TO BASE** button (`DO BAZY`).
+- **From 22:00 to civil dawn**: a wake shows only the battery percentage, the time, the date and, when you have a saved base, a **TO BASE** button (`DO BAZY`).
   The button shows at once which way your base is ([how to save it](#base-page)).
-  **One tap** above the button shows the full face in the same colour. Tap zones work as usual.
-  When the screen goes off, the next wake shows the time, the date and the button again.
+  **One tap** outside the button shows the full face in the same colour. Tap zones work as usual.
+  When the screen goes off, the next wake shows the battery, the time, the date and the button again.
+- **BACK** on every page returns to the whole amber face, not to the clock-only screen.
 - All smaller amber text is slightly bolder, so it looks as bright as the time.
 - At civil dawn the normal colours come back.
 - Without weather data (no sunrise and sunset times) the old hours apply: amber from 22:00 to 6:00.
@@ -268,6 +270,17 @@ Not without changes: the layout is made for the round 454×454 screen of the T-R
 **Why is the date 05/12/26?**
 With large digits a full date does not fit between the sunrise and sunset times.
 
+## Back to the face
+
+Every page has a **← BACK** button (`← COFNIJ` on a Polish watch), always in the same place: the bottom centre. It returns to the
+full face: the normal one by day, the amber one with all its data at night.
+
+- On the face's own pages (TEREN, NIEBO, BASE, diagnostics, flashlight) a tap outside the buttons does the same.
+- In the Trail Pozycja add-on (position, TO BASE, saving and deleting the base) **a swipe to the right** does the same.
+  A tap next to the button measures the position again there.
+- If you do nothing, the screen turns off by itself. The next wake shows the face, and from 22:00 to dawn the night screen.
+  One exception: up to 5 minutes after Trail Pozycja was opened from the face it is the full face, once.
+
 ## BASE page
 
 Your base is the place you want to get back to: a camp, a tent, the car, a hut. You save it **once**, and from then on the
@@ -285,7 +298,7 @@ watch can tell you which way it is at any moment.
 | **I'M LEAVING** (`WYCHODZĘ`) | when you set off | a countdown starts: the face tells you when to turn back to be home before dark. Works at once, no GPS needed |
 | **TO BASE** (`DO BAZY`) | when you want to go back or do not know where the camp is | the watch gets a GPS fix and shows the direction, the distance and the time |
 | **BACK AT BASE** (`JUŻ W BAZIE`) | when you are back (it replaces I'M LEAVING) | the countdown ends, the saved base stays |
-| **DELETE BASE** (`USUŃ BAZĘ`, small, at the bottom) | when you no longer need the base | the watch asks before it deletes it |
+| **DELETE BASE** (`USUŃ BAZĘ`, small, below them) | when you no longer need the base | the watch asks before it deletes it |
 
 **Example.** On Friday you pitch the tent: house, **SAVE BASE HERE**. On Saturday you go for a walk: house, **I'M LEAVING**.
 The face counts down and says GO BACK NOW in time. Lost your way? House, **TO BASE**. At the camp: house, **BACK AT BASE**.
@@ -295,7 +308,7 @@ On Sunday the base is still saved.
 nothing, or you see `no Trail Position`, install it: [installation, choose 3](install.en.md#4-choose-a-version-and-sign-in).
 **I'M LEAVING** works without it.
 
-A tap outside the buttons closes the page. It also closes when the screen goes off.
+**← BACK** at the bottom returns to the face ([the same on every page](#back-to-the-face)).
 
 ### Save the base
 
@@ -382,7 +395,7 @@ sun 6° below the horizon) is calculated from your position.
 | :-: | :-: |
 | <img src="images/terrain.png" width="280" alt="TEREN page: pressure falls 3.4 hPa / 24 h, climb of the day, light until, dusk in, 3-day forecast, round buttons"> | <img src="images/terrain-night.png" width="280" alt="TEREN page at night, amber"> |
 
-**Tap the moon phase** (left of the hours). A tap anywhere outside the buttons closes the page; it also closes when
+**Tap the moon phase** (left of the hours). **← BACK** (`COFNIJ`) returns to the face; the page also closes when
 the screen turns off. TEREN is Polish for terrain; the page is in Polish like the face labels.
 While the page is open the screen stays on (at most a minute, to save battery); back on the face the watch's own
 screen timeout applies again. The NIEBO and BASE pages work the same.
@@ -409,8 +422,8 @@ Buttons (icons only, no text, so nothing can scroll):
 | Icon | What it does |
 | --- | --- |
 | pin (left) | Opens the **Trail Pozycja** add-on: your GPS position in big digits. The add-on is installed separately, see [GPS position](#gps-position-trail-pozycja). |
-| flashlight (right) | A screen light for 2 minutes (a watch face cannot open the system flashlight, so it draws its own). By day white at full brightness; the **NOC** (night) button at the top turns it **dim amber at 20%**, **BIAŁA** (white) back to white. After civil dusk it starts amber: a white flash blinds you in the dark for minutes, amber is enough for a map and a pack. The **SOS** button (always white, full brightness) flashes the screen `··· — — — ···` in Morse timing until you tap. A tap turns it off and restores your brightness; it also goes off with the screen. Picture: [flashlight.png](images/flashlight.png). |
-| “i” (bottom) | Opens [diagnostics](#diagnostics). |
+| flashlight (right) | A screen light for 2 minutes (a watch face cannot open the system flashlight, so it draws its own). By day white at full brightness; the **NOC** (night) button at the top turns it **dim amber at 20%**, **BIAŁA** (white) back to white. After civil dusk it starts amber: a white flash blinds you in the dark for minutes, amber is enough for a map and a pack. The **SOS** button (always white, full brightness) flashes the screen `··· — — — ···` in Morse timing until you tap. **BACK** (or a tap anywhere else) turns it off and restores your brightness; it also goes off with the screen. Picture: [flashlight.png](images/flashlight.png). |
+| “i” (bottom, next to BACK) | Opens [diagnostics](#diagnostics). |
 
 At night (from civil dusk) the page is amber like the whole face.
 
@@ -434,7 +447,7 @@ approximate position (from sunrise and sunset, see 7), without GPS.
 | `Gwiazda Polarna 53° nad N` | At night (`Polaris 53° above N`): how high above the north to look for Polaris (the angle = your latitude). A star under the N on the dial. Polaris stands almost exactly north, so it gives north without a compass. Empty in the southern hemisphere. |
 | `całkiem ciemno o 16:52` | By day (`full dark at 16:52`): when nautical dusk ends (the sun 12° below the horizon). After civil dusk (no. 6) you can still tell shapes and the horizon; after this time it is fully dark, only stars. At night `szarówka od 06:21` (`first light 06:21`): the first grey light. In summer in the north (from about 54° N in June) the sun does not get that low: `bez pełnej ciemności` (no full dark tonight). The climb of the day is on the TEREN page since 1.12.0. |
 
-The page has no buttons: a tap anywhere closes it (back to the face). It also closes when the screen turns off.
+**← BACK** (or a tap anywhere) returns to the face. The page also closes when the screen turns off.
 
 ## GPS position (Trail Pozycja)
 
@@ -458,6 +471,8 @@ Step by step:
    last confirmed position stays with its time (`at 16:05`). **Tap the screen** to measure again.
 4. **NO GPS** – after 3 minutes without a signal the app stops searching. Tap the screen to try again.
 
+**← BACK** at the bottom or a swipe to the right returns to the face and turns GPS off at once.
+
 The pin only shows **where you are**. Everything about the way back is behind the house: [BASE page](#base-page).
 
 Good to know:
@@ -480,8 +495,8 @@ Good to know:
 
 <p align="center"><img src="images/diagnostics.png" width="300" alt="Diagnostics screen with raw sensor data"></p>
 
-**Tap the moon phase, then the “i” button** to see what the watch sensors really return. A tap anywhere closes it;
-it also closes when the screen turns off.
+**Tap the moon phase, then the “i” button** to see what the watch sensors really return. **← BACK** (or a tap
+anywhere) returns to the face; it also closes when the screen turns off.
 
 | Line | Meaning |
 | --- | --- |

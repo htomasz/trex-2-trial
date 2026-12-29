@@ -86,6 +86,7 @@ The labels on the watch are in Polish (`dni` = days); everything else is numbers
 - **NIEBO page** (sky). Sun direction on a dial and in degrees, where it sets, shadow direction, solar noon (sun due south), how much of
   the moon is lit and whether the night will be dark, the sun's height (in fists), Polaris at night, when it gets fully dark (nautical dusk).
   Open it with the sun under the moon on the face.
+- **The way back is always visible.** Every page has **← BACK** (`COFNIJ`) at the bottom centre: it returns to the full face, also at night.
 - **Battery in days.** `~9 dni` is an **estimate** from the discharge rate over the last day (at least 6 hours of data).
   It restarts after charging; until then only the percentage is shown. Below 2 days the estimate hides.
 - **Large tap zones.** Steps, the compass icon, the house, heart rate and altitude have big zones, easy to hit with gloves.
@@ -174,8 +175,8 @@ to set. After changing the watch language, go back to the face (or select it aga
 | house (right end of the pill) | BASE page: the way back to your camp or car | 95 × 54 |
 | heart rate | Heart rate | 141 × 62 |
 | altitude | Barometer / altimeter | 141 × 62 |
-| moon phase | TEREN page, with the GPS position, the flashlight and diagnostics (tap outside the buttons to close) | 72 × 44 |
-| sun on its arc under the moon | NIEBO page (tap to close) | 72 × 68 |
+| moon phase | TEREN page, with the GPS position, the flashlight and diagnostics (BACK returns) | 72 × 44 |
+| sun on its arc under the moon | NIEBO page (BACK returns) | 72 × 68 |
 
 The screen is 454 × 454 px. Zones never overlap and neighbouring rows are at most 2 px apart, so a tap between rows
 almost always opens something. Tests check on every change that zones do not overlap and that this table matches the code.
@@ -186,11 +187,11 @@ almost always opens something. Tests check on every change that zones do not ove
 
 | On wake | After a tap |
 | :-: | :-: |
-| <img src="docs/images/color-night.png" width="260" alt="Night mode: amber time, date and the DO BAZY (to base) button"> | <img src="docs/images/color-night-full.png" width="260" alt="The whole face in amber"> |
+| <img src="docs/images/color-night.png" width="260" alt="Night mode: battery 87%, amber time, date and the DO BAZY (to base) button"> | <img src="docs/images/color-night-full.png" width="260" alt="The whole face in amber"> |
 
 From **civil dusk** the whole face is **amber** (warm orange, no blue light), with all its data.
-From **22:00 to civil dawn** a wake shows only the time, the date and, with a saved base, a **TO BASE** button (straight to the direction),
-and **one tap** above it shows the full face in the same colour, so your eyes stay adapted to the dark. Normal colours return at civil dawn.
+From **22:00 to civil dawn** a wake shows only the battery percentage, the time, the date and, with a saved base, a **TO BASE** button (straight to the direction),
+and **one tap** anywhere else shows the full face in the same colour, so your eyes stay adapted to the dark. Normal colours return at civil dawn.
 Without weather data (no sunrise and sunset times) night mode runs from 22:00 to 06:00 as before.
 
 <p align="center"><img src="docs/images/photos/noc-pelna.jpg" width="320" alt="Photo of a real T-Rex 2 in the evening: the whole amber face from dusk, version 1.12.5"></p>

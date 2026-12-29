@@ -87,6 +87,7 @@ Szczegóły w [instrukcji obsługi](docs/manual.md#co-jest-na-tarczy).
 - **Strona NIEBO.** Kierunek słońca na tarczy kierunków i w stopniach, miejsce zachodu, kierunek cienia, południe słoneczne
   (słońce na S), oświetlenie księżyca i czy noc będzie ciemna, wysokość słońca (w pięściach), a nocą Gwiazda Polarna, o której będzie całkiem ciemno (zmierzch żeglarski).
   Otwierasz ją słońcem pod księżycem na tarczy.
+- **Zawsze widać drogę powrotną.** Na każdej stronie na dole na środku jest **← COFNIJ**: wraca do pełnej tarczy, także w nocy.
 - **Bateria w dniach.** `~9 dni` to **szacunek** z tempa rozładowania w ostatniej dobie (co najmniej 6 godzin danych).
   Po naładowaniu liczenie zaczyna się od nowa, a do tego czasu widać same procenty. Poniżej 2 dni szacunek się chowa.
 - **Duże strefy dotyku.** Kroki, ikona kompasu, domek, tętno i wysokość mają duże pola dotyku, łatwe do trafienia w rękawicach.
@@ -173,8 +174,8 @@ Po zmianie języka w zegarku wystarczy wrócić do tarczy (albo wybrać ją pono
 | domek (prawy koniec pigułki) | Strona BAZA: powrót do obozu lub auta | 95 × 54 |
 | tętno | Tętno | 141 × 62 |
 | wysokość | Barometr / wysokościomierz | 141 × 62 |
-| fazę księżyca | Strona TEREN, a z niej pozycja GPS, latarka i diagnostyka (dotknij poza przyciskami, by zamknąć) | 72 × 44 |
-| słońce na łuku pod księżycem | Strona NIEBO (dotknij, by zamknąć) | 72 × 68 |
+| fazę księżyca | Strona TEREN, a z niej pozycja GPS, latarka i diagnostyka (powrót: COFNIJ) | 72 × 44 |
+| słońce na łuku pod księżycem | Strona NIEBO (powrót: COFNIJ) | 72 × 68 |
 
 Tarcza ma 454 × 454 px. Strefy się nie nakładają, a między sąsiednimi wierszami są najwyżej 2 px przerwy, więc dotyk
 między wierszami prawie zawsze coś otwiera. Testy pilnują przy każdej zmianie, że strefy się nie nakładają i że ta tabela zgadza się z kodem.
@@ -185,11 +186,11 @@ między wierszami prawie zawsze coś otwiera. Testy pilnują przy każdej zmiani
 
 | Po wybudzeniu | Po dotknięciu ekranu |
 | :-: | :-: |
-| <img src="docs/images/color-night.png" width="260" alt="Tryb nocny: bursztynowa godzina, data i przycisk DO BAZY"> | <img src="docs/images/color-night-full.png" width="260" alt="Cała tarcza w kolorze bursztynu"> |
+| <img src="docs/images/color-night.png" width="260" alt="Tryb nocny: bateria 87%, bursztynowa godzina, data i przycisk DO BAZY"> | <img src="docs/images/color-night-full.png" width="260" alt="Cała tarcza w kolorze bursztynu"> |
 
 Od **zmierzchu cywilnego** cała tarcza jest **bursztynowa** (ciepły pomarańcz, bez niebieskiego światła), ze wszystkimi danymi.
-Od **22:00 do świtu cywilnego** po wybudzeniu widać tylko godzinę, datę i, jeśli masz zapisaną bazę, przycisk **DO BAZY** (od razu kierunek do bazy),
-a **jedno dotknięcie** nad nim pokazuje całą tarczę w tym samym kolorze, żeby oko nie traciło przyzwyczajenia do ciemności. O świcie cywilnym wracają normalne kolory.
+Od **22:00 do świtu cywilnego** po wybudzeniu widać tylko procent baterii, godzinę, datę i, jeśli masz zapisaną bazę, przycisk **DO BAZY** (od razu kierunek do bazy),
+a **jedno dotknięcie** w innym miejscu pokazuje całą tarczę w tym samym kolorze, żeby oko nie traciło przyzwyczajenia do ciemności. O świcie cywilnym wracają normalne kolory.
 Bez danych pogodowych (brak godzin wschodu i zachodu) tryb nocny trwa jak dawniej od 22:00 do 6:00.
 
 <p align="center"><img src="docs/images/photos/noc-pelna.jpg" width="320" alt="Zdjęcie prawdziwego T-Rex 2 wieczorem: cała bursztynowa tarcza od zmierzchu, wersja 1.12.5"></p>

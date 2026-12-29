@@ -177,8 +177,17 @@ Tests compare these with the values above (`test/watchface.test.js`, *sky*).
   the moon altitude every 10 min from civil dusk to civil dawn; under 25 % lit counts as dark.
 - **Climb**: `climbStep` keeps `history.c = {day, up, down, max, ref}` and counts a change only when it reaches
   `CLIMB_STEP_M` (5 m) from the last counted point; a new day starts at 0. Saved only when it changes.
-- **Buttons** are 56 × 56 `BUTTON`s with pictures only (`b_start` / `b_start_on`: two buttons in one place, only the one for the current trip state is shown, told apart by shape; `b_sky`, `b_torch`, `b_diag`, `b_pos`, `b_sos`); NIEBO has none (a tap anywhere closes it): BUTTON
+- **Buttons** are 56 × 56 `BUTTON`s with pictures only (`b_start` / `b_start_on`: two buttons in one place, only the one for the current trip state is shown, told apart by shape; `b_sky`, `b_torch`, `b_pos`, `b_sos`; since 1.18.0 `b_diag` is a 44 px picture with a 60 × 62 tap zone): BUTTON
   text uses the system font, which is wider than Coda and scrolls when it does not fit.
+- **COFNIJ** (1.18.0): `backButton()`, `b_back.png` 160 × 48 at (147, 389) on every page, `b_back_t.png` (dark) on the flashlight,
+  hidden during SOS. A button and not a swipe: on a watch face the system takes every swipe (widgets, shortcut cards, control
+  centre, notifications). In Trail Pozycja the same pictures, with a larger tap zone, call `home()` (`@zos/router`, API 2.0, "return to the
+  watchface page"); `onGesture` does the same for a swipe to the right.
+- **Back at night** (1.18.0): coming back from the app is an ordinary wake, which after 22:00 would show the clock only. `launchPosition()`
+  saves `history.open` (UTC minute); the next `onWake()` within `BACK_MIN` (5) shows `nightFull` and removes it. **Not verified on a
+  watch**: `home()` from an app opened by a face, and that the return calls `resume_call` or builds the face again (both are handled).
+- **Battery on the clock-only screen** (1.18.0): `IMG_LEVEL` (`n_bat_*.png`) + `TEXT_IMG` with the date's digits, both bound to
+  `data_type.BATTERY`, so the system updates them and the face needs no timer there.
 
 ## Zepp OS findings (tested on a real T-Rex 2)
 

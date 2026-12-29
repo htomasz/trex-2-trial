@@ -216,11 +216,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     if (sim.widgets.some((w) => w.type === 'W.BUTTON' && w.visible && w.opts.w === 454)) tap(227, 227) // night: wake the full face
     if (action.startsWith('base')) {
       tap(340, 336) // the house opens the BAZA page
-      if (action === 'base-delete') tap(227, 407)
+      if (action === 'base-delete') tap(227, 348)
     } else if (action !== 'sky') tap(20, 200) // the moon phase zone opens the TEREN page
-    if (action === 'diagnostics') tap(227, 414) // its diagnostics button (i)
+    if (action === 'diagnostics') tap(115, 402) // its diagnostics button (i)
     if (action === 'torch' || action === 'sos') tap(406, 196) // its flashlight button
-    if (action === 'sos') { tap(227, 376); sim.timers.at(-1).cb() } // SOS: first flash
+    if (action === 'sos') { tap(227, 320); sim.timers.at(-1).cb() } // SOS: first flash
     if (action === 'sky') tap(40, 250) // the sun under the moon opens NIEBO
   }
   process.stdout.write(JSON.stringify(sim.plain()))

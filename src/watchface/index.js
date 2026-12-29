@@ -696,8 +696,6 @@ const STR = {
     battery: (p, d) => `Bateria ${p}%${d !== null ? `  ~${d} dni` : ''}`,
     batteryNone: 'Bateria: brak danych',
     readings: (n, h) => `${n} odczytów z ${h} h`,
-    close: (v) => `${v} · dotknij, aby zamknąć`,
-    torchOff: 'dotknij, aby zgasić',
     sosOff: 'SOS · dotknij, aby przerwać'
   },
   en: {
@@ -764,8 +762,6 @@ const STR = {
     battery: (p, d) => `Battery ${p}%${d !== null ? `  ~${d} days` : ''}`,
     batteryNone: 'Battery: no data',
     readings: (n, h) => `${n} readings over ${h} h`,
-    close: (v) => `${v} · tap to close`,
-    torchOff: 'tap to turn off',
     sosOff: 'SOS · tap to stop'
   }
 }
@@ -889,7 +885,7 @@ function diagLines({ raw, alt, hpa, old, sun, pct, days, readings, hours, versio
   // the raw value as the firmware gives it: a number, text in quotes, or 'brak' / 'none' when there is none
   const num = (v) => (typeof v === 'number' ? `${v}` : typeof v === 'string' ? `"${v.slice(0, 10)}"` : s.none)
   return [
-    s.diagTitle,
+    `${s.diagTitle} ${version}`,
     hpa === null ? s.pressureNone : s.pressure(hpa.toFixed(1), fromAlt),
     s.sensor(num(raw), typeof alt === 'number' ? `${Math.round(alt)} m` : s.none),
     old === null || hpa === null ? s.oldNone : s.old(old.toFixed(1), (hpa - old).toFixed(1)),
@@ -897,8 +893,7 @@ function diagLines({ raw, alt, hpa, old, sun, pct, days, readings, hours, versio
     sun ? s.sunTimes(hhmm(sun.sunrise), hhmm(sun.sunset)) : s.weatherNone,
     sun && sun.nextSunrise ? s.tomorrow(hhmm(sun.nextSunrise)) : s.tomorrowNone,
     typeof pct === 'number' ? s.battery(pct, days) : s.batteryNone,
-    s.readings(readings, hours),
-    s.close(version)
+    s.readings(readings, hours)
   ]
 }
 
@@ -986,6 +981,9 @@ const STATIC = hmUI.text_style ? hmUI.text_style.ELLIPSIS : undefined
 
 /** The Trail Pozycja mini app (apps/pozycja), installed separately: GPS position in big digits. */
 const POSITION_APP_ID = 1085519
+
+/** Coming back from it within this many minutes shows the full face, also at night (backFromPosition). */
+const BACK_MIN = 5
 
 /** Its page for each view; `param` also carries the view, in case the firmware always opens the first page. */
 const POSITION_PAGES = { pos: 'page/index', base: 'page/base', save: 'page/save', del: 'page/delete' }
@@ -1259,6 +1257,18 @@ WatchFace({
     }))
     const nightDate = [nightDateText(d.split_x - 160, hmUI.align.RIGHT, 160), nightDateText(d.split_x, hmUI.align.LEFT, 120)]
     const nightWeekday = add(night, hmUI.createWidget(hmUI.widget.IMG, { x: d.weekday_x, y: topOf(d, 'dtn'), src: 'wdn_0.png', show_level: NORMAL }))
+
+    // since 1.18.0: the battery above the clock, a picture of a battery and the percentage in large digits
+    const nb = L.night_battery
+    add(night, hmUI.createWidget(hmUI.widget.IMG_LEVEL, {
+      x: nb.icon[0],
+      y: nb.icon[1],
+      image_array: range(6, (i) => `n_bat_${i}.png`),
+      image_length: 6,
+      type: hmUI.data_type.BATTERY,
+      show_level: NORMAL
+    }))
+    add(night, numberWidget('', nb.text_x, nb, 'dtn', hmUI.data_type.BATTERY, { unit: 'n_pct.png', w: 140 }))
 
     // --- tap zones ----------------------------------------------------------------------
     // Each face gets its own set, created right after it, so the buttons are always on top of its images.
@@ -1567,8 +1577,9 @@ WatchFace({
 
     // --- diagnostics: raw sensor data on a black screen, built on the first tap of the moon --
     let diag = null
-    const DIAG_TOP = 52
-    const DIAG_ROWS = [[26, 'hi'], [24, 'v'], [20, 'lo'], [24, 'v'], [20, 'mid'], [24, 'v'], [24, 'v'], [24, 'v'], [20, 'lo'], [18, 'lo']]
+    const DIAG_TOP = 54 // the middle of the first row
+    const DIAG_STEP = 37
+    const DIAG_ROWS = [[26, 'hi'], [25, 'v'], [21, 'lo'], [25, 'v'], [21, 'mid'], [25, 'v'], [25, 'v'], [25, 'v'], [21, 'lo']]
     const diagColors = () => {
       if (mode === 'nightFull') return { hi: 0xffb000, v: 0xff9800, mid: 0xff9800, lo: 0xa86400, now: 0xffb000 }
       if (VARIANT === 'mono') return { hi: 0xfff6e0, v: 0xe9dcc0, mid: 0x9b927f, lo: 0x8d8676, now: 0xffffff }
@@ -1576,23 +1587,15 @@ WatchFace({
     }
 
     function openDiagnostics() {
+      if (diag !== null && diag.p !== (mode === 'nightFull' ? 'night/' : '')) { // day <-> amber: rebuild
+        diag.all.forEach((w) => hmUI.deleteWidget(w))
+        diag = null
+      }
       if (diag === null) {
-        diag = { all: [], rows: [] }
-        diag.all.push(hmUI.createWidget(hmUI.widget.FILL_RECT, { x: 0, y: 0, w: 454, h: 454, color: 0x000000, show_level: NORMAL }))
-        let y = DIAG_TOP
-        for (const [size] of DIAG_ROWS) {
-          const row = hmUI.createWidget(hmUI.widget.TEXT, {
-            x: 30, y, w: 394, h: size + 12, text: '', text_size: size, color: 0xe9dcc0,
-            align_h: hmUI.align.CENTER_H, align_v: hmUI.align.CENTER_V, text_style: STATIC, show_level: NORMAL
-          })
-          diag.rows.push(row)
-          diag.all.push(row)
-          y += size + 14
-        }
-        diag.all.push(hmUI.createWidget(hmUI.widget.BUTTON, {
-          x: 0, y: 0, w: 454, h: 454, text: '', normal_src: 'empty.png', press_src: 'empty.png',
-          click_func: closeDiagnostics, show_level: NORMAL
-        }))
+        const { p, all, text, back } = page(closeDiagnostics)
+        const rows = DIAG_ROWS.map(([size], i) => text(30, Math.round(DIAG_TOP + i * DIAG_STEP - (size + 12) / 2), 394, size))
+        back()
+        diag = { p, all, rows }
       }
       if (history === null) history = loadHistory()
       const now = Math.floor(time.utc / 60000)
@@ -1632,7 +1635,12 @@ WatchFace({
     let sky = null
     let moonCache = null // { key, lat, lon, dark }: tonight's darkness is calculated once a day
 
-    /** Shared builder for a full-screen page: black background, a full-screen close button, texts, icon buttons. */
+    /** COFNIJ (1.18.0): on every page in the same place, the bottom centre. `src`: b_back.png, or b_back_t.png on the flashlight. */
+    const backButton = (src, onTap) => hmUI.createWidget(hmUI.widget.BUTTON, {
+      x: 147, y: 389, w: 160, h: 48, text: '', normal_src: src, press_src: src, click_func: onTap, show_level: NORMAL
+    })
+
+    /** Shared builder for a full-screen page: black background, a full-screen close button, texts, icon buttons, COFNIJ. */
     function page(onClose) {
       const p = mode === 'nightFull' ? 'night/' : ''
       const all = []
@@ -1651,11 +1659,12 @@ WatchFace({
       const button = (x, y, src, onTap) => () => add(hmUI.createWidget(hmUI.widget.BUTTON, {
         x, y, w: 56, h: 56, text: '', normal_src: p + src, press_src: p + src, click_func: onTap, show_level: NORMAL
       }))
-      return { p, all, add, text, image, button }
+      const back = () => add(backButton(p + langImg('b_back.png'), onClose))
+      return { p, all, add, text, image, button, back }
     }
 
     function buildTerrain() {
-      const { p, all, add, text, button } = page(closeTerrain)
+      const { p, all, add, text, image, button, back } = page(closeTerrain)
       const t = {
         p,
         all,
@@ -1668,23 +1677,29 @@ WatchFace({
         light: text(72, 163, 310, 40), // between the round buttons (they end at x 76 and start at x 378)
         turn: text(12, 217, 430, 38), // just below the buttons: the whole width
         sub: text(9, 237, 436, 28), // only without sun times (then the line above is empty)
-        dayLabels: [0, 1, 2].map((i) => text(31 + i * 128, 274, 136, 28)),
-        dayTemps: [0, 1, 2].map((i) => text(35 + i * 128, 304, 128, 32)),
+        dayLabels: [0, 1, 2].map((i) => text(31 + i * 128, 261, 136, 28)),
+        dayTemps: [0, 1, 2].map((i) => text(35 + i * 128, 291, 128, 32)),
         // SpO2 gone since 1.12.0 (mostly "--", and no decision below ~2500 m): here a warning when the forecast is old
-        stale: text(32, 346, 390, 28),
+        stale: text(32, 333, 390, 28),
         // 1.13.0, the same place: a warning pill (one at a time), else the old-forecast line, else the humidity
-        warnPill: add(hmUI.createWidget(hmUI.widget.FILL_RECT, { x: 77, y: 351, w: 300, h: 32, radius: 16, color: 0xe8ff6a, show_level: NORMAL })),
-        warn: text(32, 348, 390, 25),
-        humLabel: text(22, 346, 202, 28, hmUI.align.RIGHT),
+        warnPill: add(hmUI.createWidget(hmUI.widget.FILL_RECT, { x: 77, y: 338, w: 300, h: 32, radius: 16, color: 0xe8ff6a, show_level: NORMAL })),
+        warn: text(32, 335, 390, 25),
+        humLabel: text(22, 333, 202, 28, hmUI.align.RIGHT),
         hum: (() => {
-          const w = numberWidget(p, 234, { baseline: 377 }, 's', dataType('HUMIDITY'), { unit: 's_pct.png', invalid: 's_invalid.png', w: 115 })
+          const w = numberWidget(p, 234, { baseline: 364 }, 's', dataType('HUMIDITY'), { unit: 's_pct.png', invalid: 's_invalid.png', w: 115 })
           return w ? add(w) : null
         })()
       }
       // 1.16.0: the flag is gone (its countdown starts on the BAZA page), the position pin took its place
       t.pos = button(20, 168, 'b_pos.png', () => { closeTerrain(); launchPosition('pos') })()
       t.flashlight = button(378, 168, 'b_torch.png', openTorch)()
-      t.diag = button(199, 386, 'b_diag.png', () => { closeTerrain(); openDiagnostics() })()
+      // the "i" left of COFNIJ is smaller than the other two, so its tap zone is larger than the picture
+      image(99, 378, 'b_diag.png')
+      t.diag = add(hmUI.createWidget(hmUI.widget.BUTTON, {
+        x: 85, y: 371, w: 60, h: 62, text: '', normal_src: 'empty.png', press_src: 'empty.png',
+        click_func: () => { closeTerrain(); openDiagnostics() }, show_level: NORMAL
+      }))
+      back()
       return t
     }
 
@@ -1710,22 +1725,23 @@ WatchFace({
     let basePage = null
 
     function buildBase() {
-      const { p, all, text } = page(closeBase)
-      const button = (y, src, onTap, bw = 300, bh = 68) => {
+      const { p, all, text, back } = page(closeBase)
+      const button = (y, src, onTap, bw = 300, bh = 62) => {
         const w = hmUI.createWidget(hmUI.widget.BUTTON, {
           x: 227 - bw / 2, y, w: bw, h: bh, text: '', normal_src: p + langImg(src), press_src: p + langImg(src), click_func: onTap, show_level: NORMAL
         })
         all.push(w)
         return w
       }
-      const t = { p, all, title: text(77, 38, 300, 36), line: text(37, 85, 380, 32) }
-      t.go = button(138, 'b_go.png', () => launchFromBase('base'))
-      t.out = button(220, 'b_out.png', toggleStart)
-      t.in = button(220, 'b_in.png', toggleStart)
-      t.save = button(302, 'b_save.png', () => launchFromBase('save'))
-      t.del = button(384, 'b_del.png', () => openBase(true), 190, 46) // asks first
+      const t = { p, all, title: text(77, 24, 300, 36), line: text(37, 66, 380, 32), askTitle: text(77, 42, 300, 36), askLine: text(37, 89, 380, 32) }
+      t.go = button(112, 'b_go.png', () => launchFromBase('base'))
+      t.out = button(181, 'b_out.png', toggleStart)
+      t.in = button(181, 'b_in.png', toggleStart)
+      t.save = button(250, 'b_save.png', () => launchFromBase('save'))
+      t.del = button(325, 'b_del.png', () => openBase(true), 190, 46) // asks first
       t.yes = button(182, 'b_yes.png', deleteBase)
-      t.keep = button(264, 'b_keep.png', () => openBase())
+      t.keep = button(256, 'b_keep.png', () => openBase())
+      back()
       return t
     }
 
@@ -1747,9 +1763,10 @@ WatchFace({
         w.setProperty(hmUI.prop.TEXT, value)
         w.setProperty(hmUI.prop.COLOR, color)
       }
-      set(basePage.title, asking ? tx().delAsk : tx().baseTitle, c.mid)
-      if (asking) set(basePage.line, tx().delLine, c.v)
-      else set(basePage.line, line.text, line.accent ? c.hi : c.v)
+      set(basePage.title, asking ? '' : tx().baseTitle, c.mid)
+      set(basePage.line, asking ? '' : line.text, line.accent ? c.hi : c.v)
+      set(basePage.askTitle, asking ? tx().delAsk : '', c.mid) // lower, where the round screen is wider
+      set(basePage.askLine, asking ? tx().delLine : '', c.v)
       basePage.all.forEach((w) => show(w, true))
       const { go, out, in: back, save, del, yes, keep } = basePage
       const hidden = asking ? [go, out, back, save, del] : [yes, keep, start === null ? back : out]
@@ -1767,6 +1784,8 @@ WatchFace({
       if (history === null) history = loadHistory()
       const { civil, local } = sky0()
       const now = Math.floor(time.utc / 60000)
+      history.open = now // see backFromPosition()
+      saveHistory(history)
       return openPosition(view, positionParam(view, mode !== 'day', { now, local, civil, start: startToday(now, local) }))
     }
 
@@ -1853,7 +1872,7 @@ WatchFace({
       set(terrain.humLabel, tx().humidity, c.mid)
       if (warning) {
         const w = Math.min(390, textWidth(warning.text, 25) + 36)
-        terrain.warnPill.setProperty(hmUI.prop.MORE, { x: Math.round(227 - w / 2), y: 351, w, h: 32, radius: 16, color: c.hi })
+        terrain.warnPill.setProperty(hmUI.prop.MORE, { x: Math.round(227 - w / 2), y: 338, w, h: 32, radius: 16, color: c.hi })
       }
       terrain.all.forEach((w) => show(w, true))
       show(terrain.warnPill, warning !== null)
@@ -1893,7 +1912,7 @@ WatchFace({
     const MOON_ICON_W = 24 // t_moon.png
 
     function buildSky() {
-      const { p, all, text, image } = page(closeSky)
+      const { p, all, text, image, back } = page(closeSky)
       const t = {
         p,
         all,
@@ -1914,8 +1933,9 @@ WatchFace({
         // since 1.12.0 full darkness (nautical twilight) here; the climb of the day moved to TEREN
         full: text(27, 343, 400, 29)
       }
+      back()
       t.dots = []
-      return t // no buttons: a tap anywhere closes the page
+      return t // no other buttons: a tap anywhere closes the page
     }
 
     function openSky() {
@@ -2016,7 +2036,7 @@ WatchFace({
         torch.all.push(hmUI.createWidget(hmUI.widget.FILL_RECT, { x: 0, y: 0, w: 454, h: 454, color: 0xffffff, show_level: NORMAL }))
         torch.light = torch.all[0]
         torch.hint = hmUI.createWidget(hmUI.widget.TEXT, {
-          x: 47, y: 300, w: 360, h: 40, text: tx().torchOff, text_size: 26, color: 0x5a5a5a,
+          x: 47, y: 300, w: 360, h: 40, text: '', text_size: 26, color: 0x5a5a5a,
           align_h: hmUI.align.CENTER_H, align_v: hmUI.align.CENTER_V, text_style: STATIC, show_level: NORMAL
         })
         torch.all.push(torch.hint)
@@ -2025,7 +2045,7 @@ WatchFace({
           click_func: closeTorch, show_level: NORMAL
         }))
         torch.sos = hmUI.createWidget(hmUI.widget.BUTTON, {
-          x: 167, y: 352, w: 120, h: 48, text: '', normal_src: 'b_sos.png', press_src: 'b_sos.png',
+          x: 167, y: 296, w: 120, h: 48, text: '', normal_src: 'b_sos.png', press_src: 'b_sos.png',
           click_func: startSos, show_level: NORMAL
         })
         torch.all.push(torch.sos)
@@ -2038,9 +2058,10 @@ WatchFace({
           x: 167, y: 96, w: 120, h: 48, text: '', normal_src: langImg('b_white.png'), press_src: langImg('b_white.png'),
           click_func: () => torchLight(false), show_level: NORMAL
         })
-        torch.all.push(torch.toDim, torch.toWhite)
+        torch.back = backButton(langImg('b_back_t.png'), closeTorch)
+        torch.all.push(torch.toDim, torch.toWhite, torch.back)
       }
-      torch.hint.setProperty(hmUI.prop.TEXT, tx().torchOff)
+      torch.hint.setProperty(hmUI.prop.TEXT, '') // only SOS has a hint: there a tap anywhere stops it
       torch.all.forEach((w) => show(w, true))
       try {
         if (torch.saved === null) torch.saved = { bright: hmSetting.getBrightness(), auto: hmSetting.getScreenAutoBright() }
@@ -2078,6 +2099,7 @@ WatchFace({
       show(torch.sos, false)
       show(torch.toDim, false)
       show(torch.toWhite, false)
+      show(torch.back, false) // dark on a flashing screen: it would come and go
       torch.hint.setProperty(hmUI.prop.TEXT, tx().sosOff)
       try {
         hmSetting.setBrightness(100) // a signal: always white at full brightness
@@ -2175,12 +2197,26 @@ WatchFace({
       }
     }
 
+    /**
+     * True once, when Trail Pozycja was opened from the face in the last BACK_MIN minutes: COFNIJ there leads to the full
+     * face, also when a wake would show only the clock. The app cannot tell the face how it was closed (screen off
+     * counts too), and the face may have been started again meanwhile, so the time is in the saved history.
+     */
+    function backFromPosition() {
+      if (typeof history.open !== 'number') return false
+      const passed = Math.floor(time.utc / 60000) - history.open
+      delete history.open
+      saveHistory(history)
+      return passed >= 0 && passed <= BACK_MIN
+    }
+
     const onWake = () => {
       updateDate()
       if (history === null) history = loadHistory()
       const sunTimes = weather ? readSun(weather) : null
       const civil = sunTimes ? civilTimes(sunTimes, latitudeFor(sunTimes), j2000(time.utc)) : null
-      setMode(screenFor(time.hour, time.hour * 60 + time.minute, civil))
+      const screen = screenFor(time.hour, time.hour * 60 + time.minute, civil)
+      setMode(backFromPosition() && screen === 'night' ? 'nightFull' : screen)
     }
 
     try {

@@ -165,7 +165,7 @@ describe('layout: worst-case values fit their fields', () => {
   for (const variant of ['color', 'mono']) {
     test(`${variant}: no value is cut off and no field runs into the next one`, () => {
       const fields = simulate(variant, 'day').widgets
-        .filter((w) => w.type === 'W.TEXT_IMG' && WORST[w.opts.type] && !w.opts.font_array[0].startsWith('night/'))
+        .filter((w) => w.type === 'W.TEXT_IMG' && WORST[w.opts.type] && !/^(night\/|dtn)/.test(w.opts.font_array[0]))
       assert.equal(fields.length, Object.keys(WORST).length)
       for (const { opts: o } of fields) {
         const [n, extra] = WORST[o.type]

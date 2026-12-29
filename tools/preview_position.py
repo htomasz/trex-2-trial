@@ -31,6 +31,10 @@ def draw(widgets: list[dict]) -> Image.Image:
     d = ImageDraw.Draw(im)
     for w in widgets:
         o = w["opts"]
+        if w["type"] == "W.IMG":
+            pic = Image.open(ROOT / "apps" / "pozycja" / "assets" / "trex2" / o["src"]).convert("RGBA")
+            im.paste(pic, (o["x"], o["y"]), pic)
+            continue
         box = [o["x"], o["y"], o["x"] + o["w"] - 1, o["y"] + o["h"] - 1]
         if w["type"] == "W.FILL_RECT":
             d.rounded_rectangle(box, radius=o["radius"], fill=rgb(o["color"]))

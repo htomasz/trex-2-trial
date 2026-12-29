@@ -93,7 +93,12 @@ function pill(y, size, text, color) {
 }
 
 const button = (id, y, w, h, size, text) => ({ kind: 'button', id, x: Math.round(227 - w / 2), y: Math.round(y - h / 2), w, h, size, text })
-const small = (id, text) => button(id, 392, 180, 52, 26, text)
+const small = (id, text) => button(id, 356, 180, 46, 26, text)
+
+/** COFNIJ (1.18.0): back to the watch face, in every view, in the same place as on the face's own pages. */
+export const backButton = (lang, night) => ({
+  kind: 'button', id: 'back', x: 147, y: 389, w: 160, h: 48, src: `b_back${night ? '_n' : ''}${lang === 'pl' ? '' : '_en'}.png`
+})
 const waited = (s, now) => {
   const w = Math.max(0, now - s.since)
   return `${Math.floor(w / 60)}:${pad2(w % 60)}`
@@ -113,30 +118,30 @@ export function positionView(o) {
   const dash = '-- . -----°'
   const both = pos ? `${dms(pos.lat, 'N', 'S')}  ${dms(pos.lon, 'E', 'W')}` : '' // smaller for a longitude over 99°
   const items = [
-    row(24, 20, batteryLine(o.battery, o.lang), c.warn),
-    row(62, 30, t[s.phase], s.phase === 'fix' ? c.title : c.minor),
-    row(130, 60, pos ? decimal(pos.lat, 'N', 'S') : dash, pos ? c.value : c.dim),
-    row(198, 60, pos ? decimal(pos.lon, 'E', 'W') : dash, pos ? c.value : c.dim),
-    row(263, 43, pos ? mgrs(pos.lat, pos.lon) : '', c.text),
-    row(314, both.length > 25 ? 26 : 28, both, c.minor)
+    row(22, 20, batteryLine(o.battery, o.lang), c.warn),
+    row(63, 30, t[s.phase], s.phase === 'fix' ? c.title : c.minor),
+    row(125, 60, pos ? decimal(pos.lat, 'N', 'S') : dash, pos ? c.value : c.dim),
+    row(185, 60, pos ? decimal(pos.lon, 'E', 'W') : dash, pos ? c.value : c.dim),
+    row(241, 43, pos ? mgrs(pos.lat, pos.lon) : '', c.text),
+    row(284, both.length > 25 ? 26 : 28, both, c.minor)
   ]
   const info = { search: t.sky, fix: '', held: o.clock ? t.at(hhmm(o.clock)) : '', none: t.noFix }[s.phase]
   const toBase = o.fallback && pos !== null
-  items.push(row(toBase ? 349 : 358, 26, info, c.text))
+  items.push(row(toBase ? 317 : 321, 26, info, c.text))
   if (toBase) items.push(small('base', t.base))
-  else items.push(row(396, 25, { search: waited(s, o.now), fix: '', held: t.refresh, none: t.again }[s.phase], c.minor))
+  else items.push(row(356, 24, { search: waited(s, o.now), fix: '', held: t.refresh, none: t.again }[s.phase], c.minor))
   return { items, tap: s.phase === 'held' || s.phase === 'none' ? 'again' : null }
 }
 
 /** The lower half of DO BAZY: a warning, the turnaround, dusk or dawn; empty without a trip (unless it is too late). */
 function timeItems(t, c, trip, late, nowMin) {
-  if (late !== null) return [...pill(296, 31, t.late, c.accent), row(348, 52, hmin(Math.max(0, late - nowMin)), c.value), row(389, 25, t.toDusk, c.text)]
+  if (late !== null) return [...pill(259, 30, t.late, c.accent), row(306, 46, hmin(Math.max(0, late - nowMin)), c.value), row(341, 23, t.toDusk, c.text)]
   if (!trip || nowMin >= trip.dawn) return []
-  if (nowMin < trip.turn) return [row(296, 31, t.backIn, c.text), row(350, 64, hmin(trip.turn - nowMin), c.accent)]
+  if (nowMin < trip.turn) return [row(256, 30, t.backIn, c.text), row(308, 62, hmin(trip.turn - nowMin), c.accent)]
   if (nowMin < trip.dusk) {
-    return [...pill(296, 31, t.goBack, c.accent), row(348, 52, hmin(trip.dusk - nowMin), c.value), row(389, 25, t.toDusk, c.text)]
+    return [...pill(259, 30, t.goBack, c.accent), row(306, 46, hmin(trip.dusk - nowMin), c.value), row(341, 23, t.toDusk, c.text)]
   }
-  return [row(296, 31, t.toDawn, c.text), row(350, 64, hmin(trip.dawn - nowMin), c.accent)]
+  return [row(256, 30, t.toDawn, c.text), row(308, 62, hmin(trip.dawn - nowMin), c.accent)]
 }
 
 /**
@@ -148,7 +153,7 @@ export function baseView(o) {
   const t = STR[o.lang] || STR.en
   const c = COLORS[o.night ? 'night' : 'day']
   const { s, base } = o
-  const battery = row(24, 20, batteryLine(o.battery, o.lang), c.warn)
+  const battery = row(22, 20, batteryLine(o.battery, o.lang), c.warn)
   if (!base) {
     const items = [battery, row(110, 31, t.toBase, c.title), row(180, 36, t.noBase, c.value)]
     if (o.fallback) return { items: [...items, small('save', t.saveHere)], tap: null }
@@ -159,25 +164,25 @@ export function baseView(o) {
   const near = pos !== null && distance(pos, base) < HERE_M
   const check = pos !== null && !near ? lightCheck(pos, base, o.utc, o.tz) : { status: '' }
   const time = timeItems(t, c, o.trip, check.status === 'late' ? Math.floor(check.dusk / 60000) : null, nowMin)
-  const off = time.length ? 0 : 50 // nothing below: the bearing moves to the middle
-  const items = [battery, row(58 + off, 31, t.toBase, c.title)]
+  const off = time.length ? 0 : 40 // nothing below: the bearing moves to the middle
+  const items = [battery, row(46 + off, 29, t.toBase, c.title)]
   if (pos === null) {
     const none = s.phase === 'none'
-    items.push(row(132 + off, 42, none ? t.none : t.searching, none ? c.accent : c.value))
-    items.push(row(187 + off, 27, none ? t.noFix : t.sky, c.text), row(230 + off, 25, none ? '' : waited(s, o.now), c.minor))
+    items.push(row(108 + off, 42, none ? t.none : t.searching, none ? c.accent : c.value))
+    items.push(row(160 + off, 27, none ? t.noFix : t.sky, c.text), row(202 + off, 25, none ? '' : waited(s, o.now), c.minor))
   } else {
     const line = t.measured(far(distance(pos, base)), hhmm(o.clock))
-    if (near) items.push(row(140 + off, 40, t.here, c.value))
+    if (near) items.push(row(126 + off, 40, t.here, c.value))
     else {
       const deg = bearing(pos, base)
-      items.push(row(127 + off, 104, `${deg}°`, c.value), row(199 + off, 31, t.points[point8(deg)], c.text))
+      items.push(row(108 + off, 98, `${deg}°`, c.value), row(174 + off, 30, t.points[point8(deg)], c.text))
     }
-    items.push(row(236 + off, 25, line, c.minor))
+    items.push(row(208 + off, 24, line, c.minor))
   }
-  if (time.length) items.push({ kind: 'rect', x: 97, y: 263, w: 260, h: 2, radius: 0, color: c.dim }, ...time)
+  if (time.length) items.push({ kind: 'rect', x: 97, y: 230, w: 260, h: 2, radius: 0, color: c.dim }, ...time)
   const hint = { search: '', fix: '', held: t.refresh, none: t.again }[s.phase]
-  if (o.fallback && pos !== null && !time.length) items.push(row(332, 25, hint, c.minor), small('save', t.saveHere))
-  else items.push(time.length ? row(420, 21, hint, c.minor) : row(388, 25, hint, c.minor))
+  if (o.fallback && pos !== null && !time.length) items.push(row(300, 25, hint, c.minor), small('save', t.saveHere))
+  else items.push(time.length ? row(369, 21, hint, c.minor) : row(350, 25, hint, c.minor))
   return { items, tap: s.phase === 'held' || s.phase === 'none' ? 'again' : null }
 }
 
@@ -189,7 +194,7 @@ export function saveView(o) {
   const t = STR[o.lang] || STR.en
   const c = COLORS[o.night ? 'night' : 'day']
   const { s, base } = o
-  const items = [row(24, 20, batteryLine(o.battery, o.lang), c.warn)]
+  const items = [row(22, 20, batteryLine(o.battery, o.lang), c.warn)]
   if (o.result === 'saved') items.push(row(130, 38, t.saved, c.title), row(215, 32, t.saved1, c.text), row(258, 32, t.saved2, c.text))
   else if (o.result === 'kept') items.push(row(150, 38, t.kept, c.title), row(225, 32, t.oldStays, c.text))
   else if (o.result === 'failed') {
@@ -211,7 +216,7 @@ export function saveView(o) {
 export function deleteView(o) {
   const t = STR[o.lang] || STR.en
   const c = COLORS[o.night ? 'night' : 'day']
-  const items = [row(24, 20, batteryLine(o.battery, o.lang), c.warn)]
+  const items = [row(22, 20, batteryLine(o.battery, o.lang), c.warn)]
   if (o.result === 'deleted') items.push(row(130, 38, t.deleted, c.title), row(215, 28, t.new1, c.text), row(257, 28, t.how2, c.text))
   else if (o.result === 'failed') {
     items.push(row(130, 36, t.notDeleted, c.accent), row(200, 32, t.stillThere, c.value), row(300, 26, t.retry, c.minor))

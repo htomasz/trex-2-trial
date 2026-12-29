@@ -5,10 +5,12 @@ import { createWidget, deleteWidget, widget, align, prop, text_style } from '@zo
 import { Geolocation, Time, Battery } from '@zos/sensor'
 import { getLanguage } from '@zos/settings'
 import { setPageBrightTime } from '@zos/display'
+import { home } from '@zos/router'
+import { onGesture, offGesture, GESTURE_RIGHT } from '@zos/interaction'
 import { localStorage } from '@zos/storage'
 import { openSync, readSync, writeSync, closeSync, statSync, O_RDONLY, O_WRONLY, O_CREAT, O_TRUNC } from '@zos/fs'
 import { SEARCH_S, KEEP_S, HERE_M, start, step, degrees, distance, makeBase, readBase, tzOffset } from './gps.js'
-import { POLISH, COLORS, positionView, baseView, saveView, deleteView, batteryLine, readParam } from './screens.js'
+import { POLISH, COLORS, positionView, baseView, saveView, deleteView, backButton, batteryLine, readParam } from './screens.js'
 
 const AFTER_S = 30 // after GPS stops: the screen stays on this long to read it (10 s on a low battery)
 const BASE_KEY = 'trail.base'
@@ -177,13 +179,25 @@ function fail(where, e) {
       x: 40, y: 150, w: 374, h: 160, text: `${where}: ${e}`, text_size: 22, color: 0xff9800,
       align_h: align.CENTER_H, align_v: align.CENTER_V, text_style: text_style.WRAP
     })
+    create(backButton(lang, night())) // the way out also from here
   } catch { /* nothing more to do */ }
 }
 
+const night = () => param !== null && param.night
+
+/** The widget of one item (COFNIJ: two, a picture and a tap zone larger than it, for gloves). */
 function create(i) {
   if (i.kind === 'rect') return createWidget(widget.FILL_RECT, { x: i.x, y: i.y, w: i.w, h: i.h, radius: i.radius, color: i.color })
+  if (i.src) {
+    return [
+      createWidget(widget.IMG, { x: i.x, y: i.y, src: i.src }),
+      createWidget(widget.BUTTON, {
+        x: i.x - 30, y: i.y - 5, w: i.w + 60, h: 454 - i.y + 5, text: '', normal_src: 'empty.png', press_src: 'empty.png', click_func: () => press(i.id)
+      })
+    ]
+  }
   if (i.kind === 'button') {
-    const c = COLORS[param && param.night ? 'night' : 'day']
+    const c = COLORS[night() ? 'night' : 'day']
     return createWidget(widget.BUTTON, {
       x: i.x, y: i.y, w: i.w, h: i.h, radius: Math.floor(i.h / 2), text: i.text, text_size: i.size, color: 0x000000,
       normal_color: c.title, press_color: c.press, click_func: () => press(i.id)
@@ -204,7 +218,7 @@ function render({ items, tap }) {
   if (places !== drawn.places) {
     drawn.widgets.forEach((w) => deleteWidget(w))
     drawn = { places, items, widgets: [] }
-    const add = (list) => drawn.widgets.push(...list.map(create))
+    const add = (list) => drawn.widgets.push(...list.flatMap(create))
     const texts = items.filter((i) => i.kind !== 'button')
     add(texts)
     if (tap) {
@@ -227,10 +241,11 @@ function render({ items, tap }) {
 function draw() {
   const o = {
     s: state, now: seconds(), clock: fixClock, lang, base, result, note: storeNote, battery: batteryPct(),
-    night: param !== null && param.night, trip: param ? param.trip : null, fallback: param === null,
+    night: night(), trip: param ? param.trip : null, fallback: param === null,
     utc: clock.getTime(), tz: zone()
   }
-  render({ pos: positionView, base: baseView, save: saveView, del: deleteView }[view](o))
+  const { items, tap } = { pos: positionView, base: baseView, save: saveView, del: deleteView }[view](o)
+  render({ items: [...items, backButton(o.lang, o.night)], tap })
 }
 
 // --- taps and GPS ----------------------------------------------------------------------------------------------------
@@ -242,7 +257,32 @@ function press(id) {
   }
 }
 
+/** To the watch face, not to the app list or the previous page. GPS stops in onDestroy; here too, in case that comes late. */
+function leave() {
+  stopGps()
+  home()
+}
+
+/** A swipe to the right does the same as COFNIJ. Without it the system's own "back" still works. */
+function swipe() {
+  try {
+    onGesture({
+      callback: (event) => {
+        if (event !== GESTURE_RIGHT) return false
+        press('back')
+        return true
+      }
+    })
+  } catch (e) {
+    console.log(`[pozycja] no gestures: ${e}`)
+  }
+}
+
 function pressed(id) {
+  if (id === 'back') {
+    leave()
+    return
+  }
   if (id === 'replace') saveHere()
   else if (id === 'del') {
     const gone = deleteBase()
@@ -346,6 +386,7 @@ export function trailPage(first) {
       } catch {
         lang = 'en'
       }
+      swipe()
       try {
         base = loadBase()
         tellFace()
@@ -357,6 +398,7 @@ export function trailPage(first) {
     },
     onDestroy() {
       stopGps() // leaving the app always turns GPS off
+      try { offGesture() } catch { /* nothing registered */ }
     }
   })
 }

@@ -94,9 +94,9 @@
    "tab_w": 21
   },
   "version": {
-   "text": "v1.17.1",
+   "text": "v1.18.0",
    "ascent": 14,
-   "x": 208
+   "x": 204
   }
  },
  "seconds": [
@@ -348,6 +348,17 @@
    "minutes_left": 242,
    "size": 102,
    "stroke": 1.6
+  },
+  "night_battery": {
+   "baseline": 150,
+   "icon_w": 41,
+   "icon_h": 20,
+   "gap": 10,
+   "icon": [
+    157,
+    126
+   ],
+   "text_x": 208
   },
   "battery": {
    "baseline": 72,

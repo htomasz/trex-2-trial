@@ -23,7 +23,7 @@ const named = (prefix) => new Proxy({}, { get: (_, k) => `${prefix}.${String(k)}
 export function openApp({ page = 'index', param, paramTo = 'page', at, tz = 60, base = null, language = 9, battery = 87, disk = true, props, fix = KRK } = {}) {
   const files = new Map(base ? [['trail_base.json', JSON.stringify(base)]] : [])
   const widgets = []
-  const sim = { widgets, files, gpsOn: false, fix, now: at, bright: [] }
+  const sim = { widgets, files, gpsOn: false, left: false, fix, now: at, bright: [] }
   const local = () => new Date(sim.now + tz * 60000)
   let tick = null
   let app = null
@@ -57,6 +57,10 @@ export function openApp({ page = 'index', param, paramTo = 'page', at, tz = 60, 
     },
     Battery: class { getCurrent() { return battery } },
     getLanguage: () => language,
+    home: () => { sim.left = true },
+    onGesture: ({ callback }) => { sim.swipe = callback },
+    offGesture() {},
+    GESTURE_RIGHT: 'right',
     setPageBrightTime: ({ brightTime }) => sim.bright.push(brightTime / 1000),
     localStorage: { getItem: no, setItem: no }, // on the real T-Rex 2 only the file keeps the base
     O_RDONLY: 0, O_WRONLY: 1, O_CREAT: 2, O_TRUNC: 4,

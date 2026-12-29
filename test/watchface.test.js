@@ -585,7 +585,7 @@ for (const variant of VARIANTS) {
     const sim = simulate(variant, 'day', { history: { p: pressureDay(Math.floor(Date.UTC(2026, 11, 5, 13, 17) / 60000)), b: [] } })
     const at = (x, y) => sim.widgets.filter((w) => w.type === 'W.BUTTON' && w.visible &&
       w.opts.x <= x && x < w.opts.x + w.opts.w && w.opts.y <= y && y < w.opts.y + w.opts.h).at(-1)
-    const texts = () => sim.widgets.filter((w) => w.type === 'W.TEXT' && w.visible).map((w) => w.opts.text)
+    const texts = () => sim.widgets.filter((w) => w.type === 'W.TEXT' && w.visible && w.opts.text).map((w) => w.opts.text)
     assert.equal(texts().length, 0, 'nothing built before the tap')
     at(20, 200).opts.click_func()
     const lines = texts()
@@ -598,7 +598,8 @@ for (const variant of VARIANTS) {
     assert.deepEqual(lines.filter((t) => ['sb', 'nd', 'pn'].includes(t)), ['sb', 'nd', 'pn'], 'today is Saturday: 3 days')
     assert.ok(lines.includes('1°/-4°') && lines.includes('2°/-6°') && lines.includes('4°/-1°'), 'high/low for 3 days')
     const icons = sim.widgets.filter((w) => w.type === 'W.BUTTON' && w.visible && w.opts.w === 56)
-    assert.deepEqual(icons.map((w) => w.opts.normal_src.replace('night/', '')), ['b_pos.png', 'b_torch.png', 'b_diag.png'])
+    assert.deepEqual(icons.map((w) => w.opts.normal_src.replace('night/', '')), ['b_pos.png', 'b_torch.png'])
+    assert.ok(sim.widgets.some((w) => w.visible && w.opts.src === 'b_diag.png'), 'the "i" left of COFNIJ')
     assert.ok(icons.every((w) => w.opts.text === ''), 'icon buttons have no text, so nothing can scroll')
     assert.ok(!lines.some((t) => /SpO2|stres/.test(t)), 'no SpO2 (since 1.12.0) and no stress (since 1.10.0)')
     const system = sim.widgets.filter((w) => w.type === 'W.TEXT_IMG' && w.visible && ['D.SPO2', 'D.STRESS'].includes(w.opts.type))
@@ -614,7 +615,7 @@ for (const variant of VARIANTS) {
     assert.equal(sim.screen.keepOn, 60, 'TEREN keeps the screen on for up to 60 s')
     at(406, 196).opts.click_func() // flashlight: the face's own white screen, no app
     assert.deepEqual(sim.launched, [])
-    assert.deepEqual(texts(), ['dotknij, aby zgasić'], 'TEREN closed, only the flashlight hint')
+    assert.deepEqual(texts(), [], 'TEREN closed, no words on the light: COFNIJ says how to leave')
     const pill = (src) => sim.widgets.filter((w) => w.type === 'W.BUTTON' && w.visible && w.opts.normal_src === src).at(-1)
     assert.ok(pill('b_dim.png') && !pill('b_white.png'), 'by day white first; the NOC button switches to dim amber')
     const white = sim.widgets.filter((w) => w.type === 'W.FILL_RECT' && w.visible && w.opts.w === 454)
@@ -641,12 +642,11 @@ for (const variant of VARIANTS) {
     assert.equal(texts().length, 0, 'TEREN closed')
     sim.launched.length = 0
     at(20, 200).opts.click_func()
-    at(227, 414).opts.click_func()
+    at(115, 402).opts.click_func()
     const diag = texts()
-    assert.equal(diag[0], 'DIAGNOSTYKA')
+    assert.equal(diag[0], `DIAGNOSTYKA v${JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version}`)
     assert.ok(diag.includes('czujnik 1009.4 · wys. 412 m'), diag.join(' | '))
     assert.ok(diag.includes('wsch. 07:44  zach. 15:32'))
-    assert.ok(diag.at(-1).startsWith(`v${JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version}`))
     at(227, 227).opts.click_func() // anywhere closes it
     assert.equal(texts().length, 0)
     at(20, 200).opts.click_func()
@@ -672,7 +672,7 @@ for (const variant of VARIANTS) {
     const page = sim.widgets.slice(amberEnd).filter((w) => w.visible && 'color' in w.opts).map((w) => w.opts.color)
     for (const c of page) assert.equal(c & 0xff, 0, 'amber TEREN (texts, bars, axis, buttons): no blue')
     const icon = (src) => sim.widgets.filter((w) => w.type === 'W.BUTTON' && w.visible && w.opts.normal_src === src).at(-1)
-    assert.ok(icon('night/b_torch.png') && icon('night/b_diag.png'), 'amber icons at night')
+    assert.ok(icon('night/b_torch.png') && icon('night/b_back.png'), 'amber icons at night')
     sim.widgets.filter((w) => w.type === 'W.BUTTON' && w.visible && w.opts.w === 454).at(-1).opts.click_func() // closes TEREN
     sim.widgets.filter((w) => w.type === 'W.BUTTON' && w.visible && w.opts.x === 14 && w.opts.y === 222).at(-1).opts.click_func() // NIEBO
     assert.ok(sim.widgets.some((w) => w.type === 'W.TEXT' && w.visible && w.opts.text === 'słońce i księżyc'), 'NIEBO, amber too')
@@ -680,8 +680,8 @@ for (const variant of VARIANTS) {
     for (const c of sky) assert.equal(c & 0xff, 0, 'amber NIEBO: no blue')
     sim.widgets.filter((w) => w.type === 'W.BUTTON' && w.visible && w.opts.w === 454).at(-1).opts.click_func() // closes NIEBO
     moon.opts.click_func()
-    icon('night/b_diag.png').opts.click_func()
-    assert.equal(sim.widgets.filter((w) => w.type === 'W.TEXT' && w.visible)[0].opts.text, 'DIAGNOSTYKA')
+    sim.widgets.filter((w) => w.type === 'W.BUTTON' && w.visible && w.opts.x === 85).at(-1).opts.click_func() // the "i"
+    assert.match(sim.widgets.filter((w) => w.type === 'W.TEXT' && w.visible)[0].opts.text, /^DIAGNOSTYKA v/)
     const colors = sim.widgets.slice(amberEnd).filter((w) => w.visible && 'color' in w.opts).map((w) => w.opts.color)
     for (const c of colors) assert.equal(c & 0xff, 0, 'amber diagnostics: no blue')
   })
@@ -935,7 +935,7 @@ test('TEREN, diagnostics and flashlight texts never scroll (cut with "…" inste
   const tap = (x, y) => sim.widgets.filter((w) => w.type === 'W.BUTTON' && w.visible &&
     w.opts.x <= x && x < w.opts.x + w.opts.w && w.opts.y <= y && y < w.opts.y + w.opts.h).at(-1).opts.click_func()
   tap(20, 200)
-  tap(227, 414) // diag.
+  tap(115, 402) // diag.
   tap(227, 227)
   tap(20, 200)
   tap(406, 196) // latarka
@@ -951,34 +951,34 @@ test('BAZA: the house opens it; WYCHODZĘ starts the countdown, JUŻ W BAZIE end
   const sim = simulate('color', 'day')
   const tap = (x, y) => sim.widgets.filter((w) => w.type === 'W.BUTTON' && w.visible &&
     w.opts.x <= x && x < w.opts.x + w.opts.w && w.opts.y <= y && y < w.opts.y + w.opts.h).at(-1).opts.click_func()
-  const texts = () => sim.widgets.filter((w) => w.type === 'W.TEXT' && w.visible).map((w) => w.opts.text)
+  const texts = () => sim.widgets.filter((w) => w.type === 'W.TEXT' && w.visible && w.opts.text).map((w) => w.opts.text)
   const buttons = () => sim.widgets.filter((w) => w.type === 'W.BUTTON' && w.visible && w.opts.w === 300).map((w) => w.opts.normal_src)
   tap(340, 336) // the house at 13:17; civil dusk 16:14
   assert.deepEqual(texts(), ['BAZA', 'ciemno za 2h57'])
   assert.deepEqual(buttons(), ['b_go.png', 'b_out.png', 'b_save.png'])
   assert.deepEqual(sim.launched, [], 'the page is the face itself')
   assert.equal(sim.screen.keepOn, 60)
-  tap(227, 254) // WYCHODZĘ
+  tap(227, 212) // WYCHODZĘ
   assert.deepEqual(texts(), ['BAZA', 'wracaj za 1h28'])
   assert.deepEqual(buttons(), ['b_go.png', 'b_in.png', 'b_save.png'])
   assert.equal(JSON.parse(sim.store.get('trail.history')).start, Math.floor(Date.UTC(2026, 11, 5, 13, 17) / 60000), 'saved')
   assert.deepEqual(sim.launched, [], 'no app and no GPS needed')
-  tap(227, 172) // DO BAZY
+  tap(227, 143) // DO BAZY
   assert.deepEqual(sim.launched, ['1085519/page/base'])
   const min = (h, m) => Date.UTC(2026, 11, 5, h, m) / 60000
   assert.deepEqual(JSON.parse(sim.params[0]), { v: 'base', t: min(14, 45), s: min(16, 14), d: min(24 + 7, 2) }, 'turnaround, dusk and dawn for the app')
   assert.ok(texts().includes('Trail Pozycja…'), 'if the app is not installed, this stays on the screen')
-  tap(227, 336) // ZAPISZ BAZĘ TU
+  tap(227, 281) // ZAPISZ BAZĘ TU
   assert.deepEqual(sim.launched.slice(1), ['1085519/page/save'])
-  tap(227, 407) // USUŃ BAZĘ: a question first
+  tap(227, 348) // USUŃ BAZĘ: a question first
   assert.deepEqual(texts(), ['USUNĄĆ BAZĘ?', 'zegarek ją zapomni'])
   assert.deepEqual(buttons(), ['b_yes.png', 'b_keep.png'])
-  tap(227, 298) // ZOSTAW
+  tap(227, 287) // ZOSTAW
   assert.deepEqual(buttons(), ['b_go.png', 'b_in.png', 'b_save.png'])
   assert.ok(!sim.launched.includes('1085519/page/delete'), 'nothing deleted')
   assert.equal(sim.files.get('base_saved.txt'), '1')
-  tap(227, 407)
-  tap(227, 216) // USUŃ
+  tap(227, 348)
+  tap(227, 213) // USUŃ
   assert.equal(sim.launched.at(-1), '1085519/page/delete')
   assert.deepEqual([JSON.parse(sim.params.at(-1)).v, JSON.parse(sim.params.at(-1)).y], ['del', 1], 'confirmed: no second question')
   assert.equal(sim.files.get('base_saved.txt'), '0')
@@ -987,10 +987,10 @@ test('BAZA: the house opens it; WYCHODZĘ starts the countdown, JUŻ W BAZIE end
   assert.equal(sim.screen.keepOn, 0)
   tap(340, 336)
   assert.ok(texts().includes('wracaj za 1h28'), 'reopened: the countdown still runs')
-  tap(227, 254) // JUŻ W BAZIE
+  tap(227, 212) // JUŻ W BAZIE
   assert.deepEqual(texts(), ['BAZA', 'ciemno za 2h57'])
   assert.equal(JSON.parse(sim.store.get('trail.history')).start, 0)
-  tap(227, 172)
+  tap(227, 143)
   assert.deepEqual(JSON.parse(sim.params.at(-1)), { v: 'base' }, 'no trip: no times')
   const delegate = sim.widgets.find((w) => w.type === 'W.WIDGET_DELEGATE').opts
   delegate.pause_call()
@@ -999,7 +999,7 @@ test('BAZA: the house opens it; WYCHODZĘ starts the countdown, JUŻ W BAZIE end
   // the app cannot be opened: it says so instead of doing nothing
   sim.context.hmApp.startApp = () => { throw new Error('no such app') }
   tap(340, 336)
-  tap(227, 172)
+  tap(227, 143)
   assert.ok(texts().includes('brak Trail Pozycja'))
 })
 
@@ -1027,7 +1027,9 @@ test('the night DO BAZY button shows only when a base is saved', () => {
   const pick = (sim, x, y) => sim.widgets.filter((w) => w.type === 'W.BUTTON' && w.visible &&
     w.opts.x <= x && x < w.opts.x + w.opts.w && w.opts.y <= y && y < w.opts.y + w.opts.h).at(-1)
   const tap = (sim, x, y) => pick(sim, x, y).opts.click_func()
-  const wake = (sim) => sim.widgets.find((w) => w.type === 'W.WIDGET_DELEGATE').opts.resume_call()
+  const wake = (sim) => { // twice: the first wake after Trail Pozycja shows the full face
+    for (let i = 0; i < 2; i++) sim.widgets.find((w) => w.type === 'W.WIDGET_DELEGATE').opts.resume_call()
+  }
   const shown = (sim) => sim.widgets.some((w) => w.visible && w.opts.src === 'n_base.png')
   const night = (o) => simulate('color', 'night', o)
   const camp = JSON.stringify({ lat: 50, lon: 20, day: 3, month: 12, hour: 9, minute: 12 })
@@ -1039,19 +1041,19 @@ test('the night DO BAZY button shows only when a base is saved', () => {
     assert.deepEqual(sim.launched, [], 'its place is part of the screen again: a tap shows the full face')
     assert.ok(sim.widgets.some((w) => w.visible && w.opts.src === 'night/bg.png'))
     tap(sim, 340, 336) // house
-    tap(sim, 227, 336) // ZAPISZ BAZĘ TU
+    tap(sim, 227, 281) // ZAPISZ BAZĘ TU
     wake(sim)
     assert.equal(shown(sim), true, 'saved: the button is there on the next wake')
     tap(sim, 227, 200)
     tap(sim, 340, 336)
-    tap(sim, 227, 407)
-    tap(sim, 227, 298) // ZOSTAW
+    tap(sim, 227, 348)
+    tap(sim, 227, 287) // ZOSTAW
     wake(sim)
     assert.equal(shown(sim), true, 'kept')
     tap(sim, 227, 200)
     tap(sim, 340, 336)
-    tap(sim, 227, 407)
-    tap(sim, 227, 216) // USUŃ
+    tap(sim, 227, 348)
+    tap(sim, 227, 213) // USUŃ
     wake(sim)
     assert.equal(shown(sim), false, 'deleted')
   }
@@ -1060,7 +1062,7 @@ test('the night DO BAZY button shows only when a base is saved', () => {
     const sim = night({ base })
     tap(sim, 227, 200)
     tap(sim, 340, 336)
-    tap(sim, 227, 172)
+    tap(sim, 227, 143)
     wake(sim)
     assert.equal(shown(sim), after)
   }
@@ -1074,7 +1076,7 @@ test('the night DO BAZY button shows only when a base is saved', () => {
   broken.context.hmApp.startApp = () => { throw new Error('no such app') }
   tap(broken, 227, 200)
   tap(broken, 340, 336)
-  tap(broken, 227, 336)
+  tap(broken, 227, 281)
   wake(broken)
   assert.equal(shown(broken), false)
   // no file system: the face still starts, without the button
@@ -1184,7 +1186,8 @@ test('flashlight SOS: flashes · · · — — — · · · with Morse timing, a
     w.opts.x <= x && x < w.opts.x + w.opts.w && w.opts.y <= y && y < w.opts.y + w.opts.h).at(-1).opts.click_func()
   tap(20, 200)
   tap(406, 196) // flashlight
-  tap(227, 376) // SOS
+  tap(227, 320) // SOS
+  assert.ok(sim.widgets.some((w) => w.visible && w.opts.text === 'SOS · dotknij, aby przerwać'))
   const light = sim.widgets.filter((w) => w.type === 'W.FILL_RECT' && w.visible && w.opts.w === 454).at(-1)
   const timer = sim.timers.at(-1)
   assert.equal(timer.period, 250)
@@ -1204,8 +1207,8 @@ test('NIEBO: the sun and the sunset point differ by shape (mono, night), with a 
   const imgs = sim.widgets.filter((w) => w.type === 'W.IMG' && w.visible).map((w) => w.opts.src)
   assert.equal(imgs.filter((x) => x === 'n_sun.png').length, 2, 'sun on the dial and in the legend')
   assert.equal(imgs.filter((x) => x === 'n_set.png').length, 2, 'sunset ring on the dial and in the legend')
-  assert.ok(!sim.widgets.some((w) => w.type === 'W.BUTTON' && w.visible && w.opts.w === 56), 'NIEBO has no buttons')
-  tap(227, 400) // a tap anywhere closes it
+  assert.ok(!sim.widgets.some((w) => w.type === 'W.BUTTON' && w.visible && w.opts.w === 56), 'NIEBO has no buttons but COFNIJ')
+  tap(227, 150) // a tap anywhere closes it
   assert.equal(sim.widgets.filter((w) => w.type === 'W.TEXT' && w.visible).length, 0, 'back to the face')
   tap(40, 250) // NIEBO again: the dots are drawn again, not added twice
   const again = sim.widgets.filter((w) => w.type === 'W.IMG' && w.visible).map((w) => w.opts.src)
@@ -1251,7 +1254,7 @@ test('trip on the main face: flag + time to the turnaround, then "WRACAJ TERAZ" 
   const tap = (sim, x, y) => sim.widgets.filter((w) => w.type === 'W.BUTTON' && w.visible &&
     w.opts.x <= x && x < w.opts.x + w.opts.w && w.opts.y <= y && y < w.opts.y + w.opts.h).at(-1).opts.click_func()
   tap(after, 340, 336) // the house: BAZA
-  tap(after, 227, 254) // JUŻ W BAZIE ends the trip
+  tap(after, 227, 212) // JUŻ W BAZIE ends the trip
   assert.equal(back(after)[0].visible, false, 'trip ended: the pressure pill is back at once')
   for (const name of ['back.png', 'turn.png']) {
     for (const dir of ['', 'night/']) assert.ok(existsSync(join(root, 'faces', 'mono', 'assets', 'trex2', dir, name)), `${dir}${name}`)
@@ -1455,4 +1458,68 @@ test('1.15.0: "noc -12°" and "14h51" do not touch in a frosty winter night', ()
   assert.ok(layout.night_low.pl.x + 2 * images.t.tab_w + width('t_unit.png') <= icon + 3, '"-12°" reaches the sun icon')
   const end = layout.dusk.x + 4 * images.k.tab_w + width('k_h.png')
   assert.ok((end - 227) ** 2 + (layout.dusk.baseline - images.k.ascent - 227) ** 2 < 210 ** 2, '"14h51" reaches the rim ticks')
+})
+
+test('COFNIJ: on every page, in one place, back to the full face; amber at night, "BACK" in English', () => {
+  const top = (sim, x, y) => sim.widgets.filter((w) => w.type === 'W.BUTTON' && w.visible &&
+    w.opts.x <= x && x < w.opts.x + w.opts.w && w.opts.y <= y && y < w.opts.y + w.opts.h).at(-1).opts
+  const pages = {
+    TEREN: [[20, 200]], NIEBO: [[40, 250]], BAZA: [[340, 336]], question: [[340, 336], [227, 348]],
+    diagnostics: [[20, 200], [115, 402]], flashlight: [[20, 200], [406, 196]]
+  }
+  for (const [scene, language] of [['day', 9], ['day', 2], ['night', 9]]) {
+    for (const [name, taps] of Object.entries(pages)) {
+      const sim = simulate('color', scene, { language })
+      if (scene === 'night') top(sim, 227, 200).click_func() // the full amber face
+      const face = JSON.stringify(sim.widgets.filter((w) => w.visible).map((w) => [w.type, w.opts.src, w.opts.x, w.opts.y]))
+      for (const [x, y] of taps) top(sim, x, y).click_func()
+      const back = top(sim, 227, 413)
+      const src = `${scene === 'night' && name !== 'flashlight' ? 'night/' : ''}b_back${name === 'flashlight' ? '_t' : ''}${language === 2 ? '_en' : ''}.png`
+      assert.deepEqual([back.normal_src, back.x, back.y, back.w, back.h], [src, 147, 389, 160, 48], `${name}, ${scene}`)
+      assert.ok(existsSync(join(root, 'faces', 'color', 'assets', 'trex2', src)), src)
+      for (const w of sim.widgets.filter((v) => v.visible && v.type === 'W.TEXT' && v.opts.text)) {
+        assert.ok(w.opts.y + w.opts.h / 2 + w.opts.text_size / 2 <= 389, `${name}: "${w.opts.text}" stays above COFNIJ`)
+      }
+      back.click_func()
+      assert.equal(JSON.stringify(sim.widgets.filter((w) => w.visible).map((w) => [w.type, w.opts.src, w.opts.x, w.opts.y])), face, `${name}, ${scene}: the full face again`)
+    }
+  }
+})
+
+test('back from Trail Pozycja at night: the full amber face, once and only for 5 minutes; else the clock only', () => {
+  const top = (sim, x, y) => sim.widgets.filter((w) => w.type === 'W.BUTTON' && w.visible &&
+    w.opts.x <= x && x < w.opts.x + w.opts.w && w.opts.y <= y && y < w.opts.y + w.opts.h).at(-1).opts
+  const wake = (sim) => sim.widgets.find((w) => w.type === 'W.WIDGET_DELEGATE').opts.resume_call()
+  const mode = (sim) => sim.face._trail.mode()
+  const sim = simulate('color', 'night')
+  assert.equal(mode(sim), 'night')
+  top(sim, 227, 400).click_func() // DO BAZY
+  wake(sim)
+  assert.equal(mode(sim), 'nightFull')
+  wake(sim)
+  assert.equal(mode(sim), 'night', 'the next wake: the clock only, as always')
+  const now = Date.UTC(2026, 11, 5, 23, 12) / 60000
+  const restarted = (open) => mode(simulate('color', 'night', { history: { p: [], b: [], open } })) // the watch may start the face anew
+  assert.deepEqual([now, now - 5, now - 6, now + 9, undefined].map(restarted), ['nightFull', 'nightFull', 'night', 'night', 'night'])
+  const day = simulate('color', 'day')
+  top(day, 340, 336).click_func()
+  top(day, 227, 143).click_func()
+  wake(day)
+  assert.equal(mode(day), 'day')
+  assert.equal(JSON.parse(day.store.get('trail.history')).open, undefined)
+})
+
+test('clock-only night screen: the battery percentage with its picture above the time, in the amber of the date', () => {
+  for (const variant of ['color', 'mono']) {
+    const sim = simulate(variant, 'night')
+    const shown = () => sim.widgets.filter((w) => w.visible && w.opts.type === 'D.BATTERY')
+    assert.deepEqual(shown().map((w) => w.type), ['W.IMG_LEVEL', 'W.TEXT_IMG'])
+    const [icon, pct] = shown().map((w) => w.opts)
+    const clock = sim.widgets.find((w) => w.visible && w.type === 'W.IMG_TIME').opts
+    assert.ok(pct.y + pct.h <= clock.hour_startY, 'above the time')
+    assert.ok(icon.x + 41 <= pct.x && pct.font_array[0] === 'dtn_0.png', 'the digits of the date')
+    for (const f of [...icon.image_array, pct.unit_en]) assert.ok(existsSync(join(root, 'faces', variant, 'assets', 'trex2', f)), f)
+    sim.widgets.filter((w) => w.type === 'W.BUTTON' && w.visible && w.opts.w === 454).at(-1).opts.click_func()
+    assert.ok(shown().every((w) => !/^(n_bat|dtn)/.test((w.opts.image_array || w.opts.font_array)[0])), 'the full face has its own battery row')
+  }
 })

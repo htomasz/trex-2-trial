@@ -71,6 +71,8 @@ L = {
     # baseline 70 keeps the row clear of the rim ticks and 8 px above the pressure pill)
     # v88 (1.15.0): every value except HH:MM is 35 px (32 before), except the battery row (30 px: the
     # widest that stays inside the rim ticks) and the next alarm (25 px)
+    # clock-only night screen: battery icon + percentage above the time, digits as large as the date (set "dtn")
+    "night_battery": {"baseline": 150, "icon_w": 41, "icon_h": 20, "gap": 10},
     "battery": {"baseline": 72, "size": 30, "gap": 8},
     # top pill 81..373 split at x 227: since 1.13.0 (v82) arrow + pressure (no "hPa") centred in the left half,
     # weather icon + temperature centred in the right half
@@ -206,6 +208,10 @@ def glyphs_w(text: str, size: float, h_space: float = 0) -> int:
 
 def place_rows() -> None:
     """Fill in x positions that depend on font metrics (sample values as shown on the watch)."""
+    nb = L["night_battery"]
+    x0 = 227 - (nb["icon_w"] + nb["gap"] + glyphs_w("87%", L["date"]["size"])) / 2
+    nb["icon"] = [rnd(x0), rnd(nb["baseline"] - cap_height(L["date"]["size"]) / 2 - nb["icon_h"] / 2)]
+    nb["text_x"] = rnd(x0 + nb["icon_w"] + nb["gap"])
     bt = L["battery"]
     a = 27 + 5 + glyphs_w("100%", bt["size"]) + bt["gap"] + glyphs_w("~25", bt["size"]) + text_w(" dni", bt["size"])
     x0 = 227 - a / 2 - 3  # the icon sits lower than the digits, so there is more room on the left
@@ -570,6 +576,8 @@ def face_assets(night_screen: bool) -> None:
     dd = L["date"]
     for prefix, col in [("dt", SAND)] + ([("dtn", NIGHT_DATE)] if night_screen else []):
         m_dt = digit_set(prefix, dd["size"], col, extra={"slash": "/"})
+        if prefix == "dtn":
+            unit_image("n_pct.png", "%", dd["size"], col, m_dt["cell_h"], m_dt["ascent"], pad_left=2)
         wd = "wd" if prefix == "dt" else "wdn"
         for lang, names in WEEKDAYS.items():
             for i, name in enumerate(names):
@@ -635,19 +643,24 @@ def face_assets(night_screen: bool) -> None:
     save_svg("b_pos.png", 56, 56, ring(GREY) + f'<path d="M28,43 C23,35.5 19.5,30.5 19.5,24.5 A8.5,8.5 0 0 1 36.5,24.5 '
              f'C36.5,30.5 33,35.5 28,43 Z" fill="none" stroke="{SAND}" stroke-width="2.4" stroke-linejoin="round"/>'
              f'<circle cx="28" cy="24.5" r="3.2" fill="{SAND}"/>')
-    save_svg("b_diag.png", 56, 56, ring(GREY) + f'<circle cx="28" cy="18" r="2.4" fill="{SAND}"/>'
-             f'<line x1="28" y1="25" x2="28" y2="39" stroke="{SAND}" stroke-width="3.2" stroke-linecap="round"/>')
+    save_svg("b_diag.png", 44, 44, '<g transform="scale(0.7857)">' + ring(GREY) + f'<circle cx="28" cy="18" r="2.4" fill="{SAND}"/>'
+             f'<line x1="28" y1="25" x2="28" y2="39" stroke="{SAND}" stroke-width="3.2" stroke-linecap="round"/></g>')
+    # COFNIJ: the way back to the main face, on every page in the same place
+    for suffix, label in (("", "COFNIJ"), ("_en", "BACK")):
+        back_button(f"b_back{suffix}.png", label, SAND, GREY)
+        if night_screen:  # on the white flashlight
+            back_button(f"b_back_t{suffix}.png", label, "#3a3a3a", "#3a3a3a")
     # BAZA page (the house on the face): buttons with the text in the picture (a text button would scroll)
     for name, filled, pl, en in (("b_go", True, "DO BAZY", "TO BASE"), ("b_out", True, "WYCHODZĘ", "I'M LEAVING"),
                                  ("b_in", True, "JUŻ W BAZIE", "BACK AT BASE"), ("b_save", False, "ZAPISZ BAZĘ TU", "SAVE BASE HERE")):
         for suffix, label in (("", pl), ("_en", en)):
-            base_button(f"{name}{suffix}.png", 300, 68, label, 33, BTN, filled)
+            base_button(f"{name}{suffix}.png", 300, 62, label, 33, BTN, filled)
     # the fourth one is smaller and grey: rarely needed, and it asks before it deletes
     for suffix, label in (("", "USUŃ BAZĘ"), ("_en", "DELETE BASE")):
         base_button(f"b_del{suffix}.png", 190, 46, label, 25, SAND, False, line=GREY)
     for name, filled, pl, en in (("b_yes", False, "USUŃ", "DELETE"), ("b_keep", True, "ZOSTAW", "KEEP IT")):  # the question
         for suffix, label in (("", pl), ("_en", en)):
-            base_button(f"{name}{suffix}.png", 300, 68, label, 33, BTN, filled)
+            base_button(f"{name}{suffix}.png", 300, 62, label, 33, BTN, filled)
     if night_screen:  # the clock-only night screen: a house and "DO BAZY", straight to the bearing
         for suffix, label in (("", "DO BAZY"), ("_en", "TO BASE")):
             base_button(f"n_base{suffix}.png", 200, 54, label, 31, NIGHT_DATE, False, house=True)
@@ -722,10 +735,13 @@ def face_assets(night_screen: bool) -> None:
     for i, pct in enumerate([5, 20, 40, 60, 80, 100]):
         fill = LOW if i == 0 else MOSS
         fw = 17 * pct / 100
-        save_svg(f"bat_{i}.png", 27, 13,
-                 f'<rect x="1" y="1" width="22" height="11" rx="2.5" fill="none" stroke="{MOSS}" stroke-width="1.5"/>'
-                 f'<rect x="24.5" y="4.5" width="2" height="4" rx="1" fill="{MOSS}"/>'
-                 f'<rect x="3.5" y="3.5" width="{fw:.1f}" height="6" rx="1" fill="{fill}"/>')
+        icon = lambda line, inside: (  # noqa: E731
+            f'<rect x="1" y="1" width="22" height="11" rx="2.5" fill="none" stroke="{line}" stroke-width="1.5"/>'
+            f'<rect x="24.5" y="4.5" width="2" height="4" rx="1" fill="{line}"/>'
+            f'<rect x="3.5" y="3.5" width="{fw:.1f}" height="6" rx="1" fill="{inside}"/>')
+        save_svg(f"bat_{i}.png", 27, 13, icon(MOSS, fill))
+        if night_screen:  # larger, for the clock-only night screen
+            save_svg(f"n_bat_{i}.png", 41, 20, f'<g transform="scale(1.52)">{icon(NIGHT_DATE, NIGHT_DATE)}</g>')
 
     # weather icons 48x44 (drawn on a 44x40 grid, scaled 1.1)
     for i, body in weather_icons().items():
@@ -778,6 +794,17 @@ def base_button(name: str, w: int, h: int, label: str, size: int, col: str, fill
     im.save(OUT / name)
 
 
+def back_button(name: str, label: str, col: str, line: str) -> None:
+    """COFNIJ / BACK, 160 x 48: an outline, an arrow to the left and the word."""
+    im = Image.new("RGBA", (160 * SS, 48 * SS), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle([SS, SS, 159 * SS, 47 * SS], radius=23 * SS, outline=line, width=round(2.5 * SS))
+    d.line([38 * SS, 24 * SS, 18 * SS, 24 * SS], fill=col, width=3 * SS)
+    d.line([26 * SS, 16 * SS, 18 * SS, 24 * SS, 26 * SS, 32 * SS], fill=col, width=3 * SS, joint="curve")
+    d.text((93 * SS, 24 * SS), label, font=font(27), fill=col, anchor="mm")
+    im.resize((160, 48), Image.LANCZOS).save(OUT / name)
+
+
 def position_app_icon() -> None:
     """Icon of the Trail Pozycja mini app (apps/pozycja): the map pin on black, 248 x 248."""
     global OUT
@@ -786,6 +813,11 @@ def position_app_icon() -> None:
     save_svg("icon.png", 248, 248, '<circle cx="124" cy="124" r="122" fill="#000000" stroke="#8fb37a" stroke-width="4"/>'
              '<path d="M124,200 C102,166 86,144 86,118 A38,38 0 0 1 162,118 C162,144 146,166 124,200 Z" fill="#8fb37a"/>'
              '<circle cx="124" cy="118" r="14" fill="#000000"/>')
+    # COFNIJ, the same pictures as on the face: day and amber
+    face = ROOT / "faces" / "color" / "assets" / "trex2"
+    for suffix in ("", "_en"):
+        for folder, night in (("", ""), ("night/", "_n")):
+            (OUT / f"b_back{night}{suffix}.png").write_bytes((face / f"{folder}b_back{suffix}.png").read_bytes())
     # transparent picture of the full-screen tap (refresh)
     Image.new("RGBA", (4, 4), (0, 0, 0, 0)).save(OUT / "empty.png")
 

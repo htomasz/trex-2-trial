@@ -119,7 +119,7 @@ Instalator potrzebuje programów `curl` i `tar`. Prawie każdy Linux je ma; jeś
 
 - Tarcza **Trail** pojawi się na zegarku. Jeśli zegarek dalej pokazuje starą tarczę, przytrzymaj palec na tarczy
   i wybierz Trail z listy.
-- Przez 10 sekund po wybudzeniu na dole na środku widać numer wersji, np. `v1.17.1`.
+- Przez 10 sekund po wybudzeniu na dole na środku widać numer wersji, np. `v1.18.0`.
 - Okno instalatora możesz teraz zamknąć.
 
 Pierwsze godziny: strzałka trendu ciśnienia pojawia się po około 3 godzinach, a szacunek baterii w dniach po

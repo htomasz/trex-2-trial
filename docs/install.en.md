@@ -121,7 +121,7 @@ The installer needs `curl` and `tar`. Almost every Linux has them; if not, insta
 
 - The **Trail** face appears on the watch. If the watch still shows the old face, press and hold the face and pick
   Trail from the list.
-- For 10 seconds after a wake the version number, e.g. `v1.17.1`, shows at the bottom centre.
+- For 10 seconds after a wake the version number, e.g. `v1.18.0`, shows at the bottom centre.
 - You can close the installer window now.
 
 The first hours: the pressure trend arrow appears after about 3 hours and the battery estimate in days after about

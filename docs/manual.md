@@ -22,6 +22,7 @@ Instalacja i aktualizacja: [instrukcja instalacji krok po kroku](install.md).
 - [Bateria: jak tarcza oszczędza prąd](#bateria-jak-tarcza-oszczędza-prąd)
 - [Ustawienia](#ustawienia)
 - [Najczęstsze pytania](#najczęstsze-pytania)
+- [COFNIJ, czyli powrót do tarczy](#cofnij-czyli-powrót-do-tarczy)
 - [Strona BAZA: powrót przed zmrokiem](#strona-baza)
 - [Strona TEREN](#strona-teren)
 - [Strona NIEBO](#strona-niebo)
@@ -51,7 +52,7 @@ Instalacja i aktualizacja: [instrukcja instalacji krok po kroku](install.md).
 | 12 | Kroki | Kroki dzisiaj, w tysiącach: `8.3K` to 8300 kroków, `0.1K` to 100, `1K` to 1000. Poniżej 100 kroków dokładna liczba. Zawsze zaokrąglone w dół, więc nigdy nie pokazuje więcej, niż przeszedłeś. Pełną liczbę pokazuje aplikacja po dotknięciu. |
 | 13 | Tętno | Ostatni pomiar tętna (uderzeń na minutę). Bez napisu „bpm”, ikona serca mówi, co to jest. |
 | 14 | Wysokość | Wysokość n.p.m. w metrach (bez litery „m”, ikona góry mówi, co to jest), tak jak liczy ją zegarek z ciśnienia. Bez kalibracji może być zła, nawet ujemna: zobacz [Rozwiązywanie problemów](#rozwiązywanie-problemów). Poniżej -30 m na ikonie góry pojawia się **`?` w kółku**: wysokość nie jest skalibrowana. |
-| 15 | Wersja | Mały numer wersji na dole na środku, np. `v1.17.1`. Widać go 10 s po wybudzeniu, potem znika. |
+| 15 | Wersja | Mały numer wersji na dole na środku, np. `v1.18.0`. Widać go 10 s po wybudzeniu, potem znika. |
 | 16 | Kompas | Ikona kompasu na środku pigułki kroków. Dotknięcie otwiera systemową aplikację Kompas. |
 | 17 | Słońce na łuku | Pod księżycem, symetrycznie do niego. Łuk nad linią horyzontu, a na nim kropka słońca: rano nisko z lewej, w południe na szczycie, przed zachodem nisko z prawej (ile dnia minęło). Po zachodzie gwiazdka (Gwiazda Polarna). Bez danych pogodowych sam łuk. Dotknięcie otwiera [stronę NIEBO](#strona-niebo). |
 | 18 | Domek | Na prawym końcu pigułki kroków. Otwiera [stronę BAZA](#strona-baza): droga powrotna do obozu lub auta i odliczanie, żeby wrócić przed zmrokiem. |
@@ -87,8 +88,8 @@ sierpem (albo bez niego): to poprawne, nie błąd. Ile księżyca świeci w proc
 | domek (prawy koniec pigułki) | Strona BAZA: powrót do obozu lub auta | 95 × 54 |
 | tętno | Tętno | 141 × 62 |
 | wysokość | Barometr / wysokościomierz | 141 × 62 |
-| fazę księżyca | Strona TEREN, a z niej pozycja GPS, latarka i diagnostyka (dotknij poza przyciskami, by zamknąć) | 72 × 44 |
-| słońce na łuku pod księżycem | Strona NIEBO (dotknij, by zamknąć) | 72 × 68 |
+| fazę księżyca | Strona TEREN, a z niej pozycja GPS, latarka i diagnostyka (powrót: COFNIJ) | 72 × 44 |
+| słońce na łuku pod księżycem | Strona NIEBO (powrót: COFNIJ) | 72 × 68 |
 
 Tarcza ma 454 × 454 px. Strefy się nie nakładają, a między sąsiednimi wierszami są najwyżej 2 px przerwy, więc dotyk
 między wierszami prawie zawsze coś otwiera. Testy pilnują przy każdej zmianie, że strefy się nie nakładają i że ta tabela zgadza się z kodem.
@@ -107,10 +108,11 @@ Od wersji 1.10.0 noc liczy się od słońca, a nie od zegara. Tarcza jest wtedy 
 
 - **Od zmierzchu cywilnego do 22:00**: cała tarcza w bursztynie, ze wszystkimi danymi i strefami dotyku.
   Wieczorem w obozie widzisz wszystko, a oczy przyzwyczajają się do ciemności.
-- **Od 22:00 do świtu cywilnego**: po wybudzeniu widać tylko godzinę, datę i, jeśli masz zapisaną bazę, przycisk **DO BAZY**.
+- **Od 22:00 do świtu cywilnego**: po wybudzeniu widać tylko procent baterii, godzinę, datę i, jeśli masz zapisaną bazę, przycisk **DO BAZY**.
   Przycisk od razu pokazuje, w którą stronę iść do bazy ([jak ją zapisać](#strona-baza)).
-  **Jedno dotknięcie** ekranu nad przyciskiem pokazuje całą tarczę w tym samym kolorze. Strefy dotyku działają normalnie.
-  Gdy ekran zgaśnie, przy następnym wybudzeniu znowu jest sam czas i data (oraz przycisk DO BAZY).
+  **Jedno dotknięcie** ekranu poza przyciskiem pokazuje całą tarczę w tym samym kolorze. Strefy dotyku działają normalnie.
+  Gdy ekran zgaśnie, przy następnym wybudzeniu znowu są tylko bateria, czas i data (oraz przycisk DO BAZY).
+- **COFNIJ** na każdej stronie wraca do całej bursztynowej tarczy, a nie do ekranu z samą godziną.
 - Wszystkie mniejsze napisy w bursztynie są lekko pogrubione, żeby wyglądały tak jasno jak godzina.
 - O świcie cywilnym wracają normalne kolory.
 - Gdy zegarek nie ma danych pogodowych (brak godzin wschodu i zachodu), działa stary tryb: bursztyn od 22:00 do 6:00.
@@ -262,6 +264,17 @@ Nie bez zmian: układ jest dopasowany do okrągłego ekranu 454×454 T-Rex 2.
 **Dlaczego data jest w formacie 05/12/26?**
 Przy dużych cyfrach pełna data nie mieści się między godzinami wschodu i zachodu słońca.
 
+## COFNIJ, czyli powrót do tarczy
+
+Na każdej stronie, zawsze w tym samym miejscu (na dole na środku), jest przycisk **← COFNIJ**. Wraca do pełnej tarczy: w dzień
+zwykłej, w nocy bursztynowej ze wszystkimi danymi.
+
+- Na stronach tarczy (TEREN, NIEBO, BAZA, diagnostyka, latarka) wystarczy też dotknąć obok przycisków.
+- W dodatku Trail Pozycja (pozycja, DO BAZY, zapis i usuwanie bazy) to samo robi **przesunięcie palcem w prawo**.
+  Dotknięcie obok przycisku mierzy tam pozycję od nowa.
+- Gdy nic nie zrobisz, ekran sam zgaśnie. Przy następnym wybudzeniu widać tarczę, a od 22:00 do świtu ekran nocny.
+  Wyjątek: do 5 minut po otwarciu Trail Pozycja z tarczy jest to raz pełna tarcza.
+
 ## Strona BAZA
 
 Baza to miejsce, do którego chcesz wrócić: obóz, namiot, auto na parkingu, schronisko. Zapisujesz ją **raz**, a potem
@@ -279,7 +292,7 @@ zegarek w każdej chwili powie, w którą stronę do niej iść.
 | **WYCHODZĘ** | gdy ruszasz w teren | zaczyna się odliczanie: tarcza powie, kiedy zawrócić, żeby wrócić przed zmrokiem. Działa od razu, nie czeka na GPS |
 | **DO BAZY** | gdy chcesz wracać albo nie wiesz, gdzie jest obóz | zegarek łapie GPS i pokazuje kierunek, odległość i czas |
 | **JUŻ W BAZIE** | gdy wrócisz (zastępuje WYCHODZĘ) | odliczanie się kończy, zapisana baza zostaje |
-| **USUŃ BAZĘ** (mały, na dole) | gdy baza nie jest już potrzebna | zegarek zapyta, zanim ją skasuje |
+| **USUŃ BAZĘ** (mały, pod spodem) | gdy baza nie jest już potrzebna | zegarek zapyta, zanim ją skasuje |
 
 **Przykład.** W piątek rozbijasz namiot: domek, **ZAPISZ BAZĘ TU**. W sobotę idziesz na grzyby: domek, **WYCHODZĘ**.
 Tarcza odlicza i w porę powie WRACAJ TERAZ. Zgubiłeś kierunek? Domek, **DO BAZY**. W obozie: domek, **JUŻ W BAZIE**.
@@ -289,7 +302,7 @@ Przyciski **DO BAZY**, **ZAPISZ BAZĘ TU** i **USUŃ BAZĘ** potrzebują dodatku
 Jeśli po dotknięciu nic się nie otwiera albo widać `brak Trail Pozycja`, zainstaluj go:
 [instalacja, wybierz 3](install.md#4-wybierz-wersję-i-zaloguj-się). **WYCHODZĘ** działa bez dodatku.
 
-Dotknięcie poza przyciskami zamyka stronę. Zamyka się też sama, gdy ekran zgaśnie.
+**← COFNIJ** na dole wraca do tarczy ([na każdej stronie tak samo](#cofnij-czyli-powrót-do-tarczy)).
 
 ### Zapisz bazę
 
@@ -306,7 +319,7 @@ Dotknięcie poza przyciskami zamyka stronę. Zamyka się też sama, gdy ekran zg
 
 <p align="center"><img src="images/base-delete.png" width="220" alt="USUNĄĆ BAZĘ? zegarek ją zapomni, przyciski USUŃ i ZOSTAW"> <img src="images/position-delete.png" width="220" alt="BAZA USUNIĘTA"></p>
 
-Domek, mały przycisk **USUŃ BAZĘ** na dole. Zegarek zapyta: **USUŃ** albo **ZOSTAW**. Nie potrzebuje GPS-u.
+Domek, mały przycisk **USUŃ BAZĘ** pod dużymi. Zegarek zapyta: **USUŃ** albo **ZOSTAW**. Nie potrzebuje GPS-u.
 Usuniętej bazy nie da się przywrócić. Żeby tylko zmienić miejsce, nie musisz jej usuwać: w nowym miejscu dotknij
 ZAPISZ BAZĘ TU.
 
@@ -370,7 +383,7 @@ pod horyzontem) zegarek liczy z Twojej pozycji.
 | :-: | :-: |
 | <img src="images/terrain.png" width="280" alt="Strona TEREN: ciśnienie 24 h, spada 3.4 hPa, przewyższenie dnia, jasno do, zmierzch za, pogoda na 3 dni, okrągłe przyciski"> | <img src="images/terrain-night.png" width="280" alt="Strona TEREN nocą, bursztynowa"> |
 
-**Dotknij fazy księżyca** (z lewej strony godziny). Dotknięcie w dowolnym miejscu poza przyciskami zamyka stronę;
+**Dotknij fazy księżyca** (z lewej strony godziny). **← COFNIJ** wraca do tarczy; strona
 zamyka się też sama, gdy ekran zgaśnie. Póki strona jest otwarta, ekran nie gaśnie (najwyżej przez minutę, żeby
 oszczędzać baterię); po powrocie do tarczy wraca zwykły czas wygaszania z ustawień zegarka. Tak samo strony NIEBO i BAZA.
 
@@ -396,8 +409,8 @@ Przyciski (same ikony, bez napisów, żeby nic się nie przewijało):
 | Ikona | Co robi |
 | --- | --- |
 | pinezka (z lewej) | Otwiera dodatek **Trail Pozycja**: Twoja pozycja GPS dużymi cyframi. Dodatek trzeba zainstalować osobno, patrz [Pozycja GPS](#pozycja-gps-trail-pozycja). |
-| latarka (z prawej) | Ekran-latarka przez 2 minuty (tarcza nie może otworzyć systemowej latarki, więc rysuje własną). W dzień biały na pełnej jasności; przycisk **NOC** u góry zmienia go na **bursztynowy, przyciemniony do 20%**, a **BIAŁA** z powrotem na biały. Po zmierzchu cywilnym latarka startuje od razu w bursztynie: biały błysk oślepia w ciemności na kilka minut, a bursztyn wystarcza do mapy i plecaka. Przycisk **SOS** (zawsze biały, pełna jasność) miga ekranem `··· — — — ···` w rytmie alfabetu Morse'a, aż dotkniesz ekranu. Dotknięcie gasi latarkę i przywraca Twoją jasność; gaśnie też razem z ekranem. Obrazek: [flashlight.png](images/flashlight.png). |
-| „i” (na dole) | Otwiera [diagnostykę](#diagnostyka). |
+| latarka (z prawej) | Ekran-latarka przez 2 minuty (tarcza nie może otworzyć systemowej latarki, więc rysuje własną). W dzień biały na pełnej jasności; przycisk **NOC** u góry zmienia go na **bursztynowy, przyciemniony do 20%**, a **BIAŁA** z powrotem na biały. Po zmierzchu cywilnym latarka startuje od razu w bursztynie: biały błysk oślepia w ciemności na kilka minut, a bursztyn wystarcza do mapy i plecaka. Przycisk **SOS** (zawsze biały, pełna jasność) miga ekranem `··· — — — ···` w rytmie alfabetu Morse'a, aż dotkniesz ekranu. **COFNIJ** (albo dotknięcie w dowolnym innym miejscu) gasi latarkę i przywraca Twoją jasność; gaśnie też razem z ekranem. Obrazek: [flashlight.png](images/flashlight.png). |
+| „i” (na dole, obok COFNIJ) | Otwiera [diagnostykę](#diagnostyka). |
 
 W nocy (od zmierzchu cywilnego) strona jest bursztynowa jak cała tarcza.
 
@@ -421,7 +434,7 @@ Otwierasz ją, dotykając słońca pod księżycem na tarczy (nr 17). Wszystko l
 | `Gwiazda Polarna 53° nad N` | W nocy: jak wysoko nad północą szukać Gwiazdy Polarnej (kąt = szerokość geograficzna). Na tarczy kierunków gwiazdka pod N. Polarna stoi prawie dokładnie na północy, więc to sposób na północ bez kompasu. Na półkuli południowej wiersz jest pusty. |
 | `całkiem ciemno o 16:52` | W dzień: o której kończy się zmierzch żeglarski (słońce 12° pod horyzontem). Po zmierzchu cywilnym (nr 6) da się jeszcze rozróżnić kształty i horyzont; po tej godzinie jest całkiem ciemno, widać tylko gwiazdy. W nocy `szarówka od 06:21`: od tej godziny pierwsze szare światło. Latem na północy (od około 54° N w czerwcu) słońce nie schodzi tak nisko: `bez pełnej ciemności`. Przewyższenie dnia jest od 1.12.0 na stronie TEREN. |
 
-Strona nie ma przycisków: dotknięcie w dowolnym miejscu ją zamyka (wracasz do tarczy). Zamyka się też sama, gdy ekran zgaśnie.
+**← COFNIJ** (albo dotknięcie w dowolnym miejscu) wraca do tarczy. Strona zamyka się też sama, gdy ekran zgaśnie.
 
 ## Pozycja GPS (Trail Pozycja)
 
@@ -443,6 +456,8 @@ Jak to działa, krok po kroku:
 3. **OSTATNIA POZYCJA** – 15 sekund po potwierdzeniu (poniżej 20% baterii od razu, albo gdy zegarek zgubi sygnał)
    GPS się wyłącza, żeby oszczędzać baterię; ekran świeci jeszcze 30 s. Na ekranie zostaje ostatnia potwierdzona pozycja z godziną (`z godz. 16:05`). **Dotknij ekranu**, żeby zmierzyć od nowa.
 4. **BRAK GPS** – po 3 minutach bez sygnału aplikacja przestaje szukać. Dotknij ekranu, żeby spróbować jeszcze raz.
+
+**← COFNIJ** na dole albo przesunięcie palcem w prawo wraca do tarczy i od razu wyłącza GPS.
 
 Pinezka pokazuje tylko, **gdzie jesteś**. Wszystko o powrocie do obozu jest pod domkiem: [strona BAZA](#strona-baza).
 
@@ -468,7 +483,7 @@ Co warto wiedzieć:
 <p align="center"><img src="images/diagnostics.png" width="300" alt="Ekran diagnostyki z surowymi danymi czujników"></p>
 
 **Dotknij fazy księżyca, a potem przycisku „i”**, a zobaczysz, co naprawdę podają czujniki zegarka.
-Dotknięcie w dowolnym miejscu zamyka ekran; zamyka się też sam, gdy ekran zgaśnie.
+**← COFNIJ** (albo dotknięcie w dowolnym miejscu) wraca do tarczy; ekran zamyka się też sam, gdy zgaśnie.
 
 | Wiersz | Co znaczy |
 | --- | --- |
