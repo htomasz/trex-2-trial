@@ -34,22 +34,23 @@ SS = 4  # supersampling factor for text rendering
 
 # ---- palette (colour variant; the mono variant overrides it) -------------
 # BTN: the buttons of the BAZA page (filled, black text)
+# LAND, DOT: the world map (land that is not lit; the dot of the city and the ring of home)
 # BATT: battery percent (green in colour, as bright as the other values in mono, amber at night)
 PALETTES = {
     "color": dict(ARROW="#e8ff6a", SAND="#e9dcc0", MOSS="#8fb37a", ACC="#e8ff6a", ORANGE="#ff8a3d", HEART="#ff5a5a",
                   WHITE_SOFT="#d6d6d6", SUNC="#f5c76b", RAIN="#9cc7ff", SNOW="#ffffff", DUST="#d9b98a",
-                  GREY="#8d8676", LOW="#ff6a4a", VER="#aaa08c", BOLD=0, BATT="#8fb37a", BTN="#78c85a"),
+                  GREY="#8d8676", LOW="#ff6a4a", VER="#aaa08c", BOLD=0, BATT="#8fb37a", BTN="#78c85a", LAND="#5c574c", DOT="#ffffff"),
     "mono": dict(ARROW="#e9dcc0", SAND="#e9dcc0", MOSS="#9b927f", ACC="#fff6e0", ORANGE="#ffffff", HEART="#e9dcc0",
                  WHITE_SOFT="#d6d6d6", SUNC="#e9dcc0", RAIN="#e9dcc0", SNOW="#e9dcc0", DUST="#e9dcc0",
-                 GREY="#8d8676", LOW="#e9dcc0", VER="#aaa08c", BOLD=0, BATT="#e9dcc0", BTN="#e9dcc0"),
+                 GREY="#8d8676", LOW="#e9dcc0", VER="#aaa08c", BOLD=0, BATT="#e9dcc0", BTN="#e9dcc0", LAND="#5c574c", DOT="#ffffff"),
     # full face during night hours: amber (no blue light), full brightness for every value so it stays readable;
     # GREY only for outlines and bezel ticks. Brighter amber for highlights. BOLD thickens all small text (px)
     # so it looks as bright as the bold time; units use the same amber as the values.
     "night": dict(ARROW="#ff9800", SAND="#ff9800", MOSS="#ff9800", ACC="#ffb000", ORANGE="#ffb000", HEART="#ff9800",
                   WHITE_SOFT="#ff9800", SUNC="#ff9800", RAIN="#ff9800", SNOW="#ff9800", DUST="#ff9800",
-                  GREY="#a86400", LOW="#ffb000", VER="#b86e00", BOLD=0.5, BATT="#ff9800", BTN="#ff9800"),
+                  GREY="#a86400", LOW="#ffb000", VER="#b86e00", BOLD=0.5, BATT="#ff9800", BTN="#ff9800", LAND="#5a3600", DOT="#ffb000"),
 }
-ARROW = SAND = MOSS = BATT = ACC = ORANGE = HEART = WHITE_SOFT = SUNC = RAIN = SNOW = DUST = GREY = LOW = VER = BTN = ""
+ARROW = SAND = MOSS = BATT = ACC = ORANGE = HEART = WHITE_SOFT = SUNC = RAIN = SNOW = DUST = GREY = LOW = VER = BTN = LAND = DOT = ""
 BOLD = 0.0
 
 
@@ -96,6 +97,8 @@ L = {
     # v67 (1.10.1): during a trip the date row moves left and a stopwatch + time since the start ("1h57", 33 px) follows
     "trip": {"size": 33, "gap": 6, "icon_w": 26, "weekday_gap": 6, "right": 424},
     # v65: the sun on its day arc under the moon, mirrored about y 227 (moon at y 197 -> icon centre y 257); 48 x 30
+    # CZAS NA ŚWIECIE page (1.19.0): the map, 454 px = 360 degrees, lat0 = its upper edge
+    "world": {"x": 0, "y": 62, "w": 454, "h": 169, "lat0": 78},
     "sky_icon": {"x": 36, "y": 242, "w": 48, "h": 30, "r": 18, "steps": 12},
     # steps in thousands ("8.3K") since 1.16.0: icon + digits + K, centred on center_x in the left part of the pill
     "steps": {"center_x": 153, "baseline": 349, "size": 35, "icon_w": 24, "icon_y": 314, "gap": 4},
@@ -249,6 +252,15 @@ def place_rows() -> None:
     trip_w = tr["icon_w"] + 2 + glyphs_w("9h59", tr["size"])
     start_t = tr["right"] - (d["weekday_w"] + tr["weekday_gap"] + date_w + tr["gap"] + trip_w)
     d["trip_weekday_x"] = rnd(start_t)
+    # a city chosen on the world map (v101): [weekday] [05/12] [globe 21:17], centred
+    size = L["dusk"]["size"]
+    short_w = glyphs_w("05/12", d["size"], d["h_space"])
+    clock_w = glyphs_w("23:59", size)
+    x = (W - (d["weekday_w"] + 8 + short_w + 18 + 28 + 5 + clock_w)) / 2
+    row = L["world_row"] = {"weekday_x": rnd(x), "date_x": rnd(x + d["weekday_w"] + 8), "date_w": rnd(short_w)}
+    row["icon_x"] = row["date_x"] + row["date_w"] + 18
+    row["x"] = row["icon_x"] + 28 + 5
+    row["right"] = rnd(row["x"] + clock_w)
     d["trip_split_x"] = rnd(start_t + d["weekday_w"] + tr["weekday_gap"] + glyphs_w("05/12/", d["size"], d["h_space"]) + d["h_space"])
     tr["icon_x"] = rnd(start_t + d["weekday_w"] + tr["weekday_gap"] + date_w + tr["gap"])
     tr["x"] = tr["icon_x"] + tr["icon_w"] + 2
@@ -583,7 +595,7 @@ def face_assets(night_screen: bool) -> None:
                     OUT / f"{wd}_{i}{'' if lang == 'pl' else '_en'}.png")
 
     # time to dusk "2h15": the text "2.15" with the "." drawn as "h"
-    digit_set("k", L["dusk"]["size"], SAND, extra={"h": "h"})
+    digit_set("k", L["dusk"]["size"], SAND, extra={"h": "h", "colon": ":"})
     layout_out["images"]["k"]["h_w"] = Image.open(OUT / "k_h.png").width
     save_svg("dusk.png", 22, 22, ic_moon_crescent(11, 11, 0.85, ARROW))
     # time to sunrise (shown after sunset instead of time to dusk): half sun rising over the horizon
@@ -697,6 +709,7 @@ def face_assets(night_screen: bool) -> None:
     star = " ".join(f"{9 + (8 if i % 2 == 0 else 3.4) * math.cos(math.radians(-90 + 36 * i)):.1f},"
                     f"{9 + (8 if i % 2 == 0 else 3.4) * math.sin(math.radians(-90 + 36 * i)):.1f}" for i in range(10))
     save_svg("n_star.png", 18, 18, f'<polygon points="{star}" fill="{SAND}"/>')
+    world_map(layout_out, night_screen)
     save_svg("n_set.png", 16, 16, f'<circle cx="8" cy="8" r="6" fill="none" stroke="{ORANGE}" stroke-width="2.5"/>')
     if night_screen:  # once, in the main folder: the flashlight screen is white, also at night
         # SOS button, label drawn into the picture so it cannot scroll
@@ -777,6 +790,79 @@ def face_assets(night_screen: bool) -> None:
                  f'stroke="{ORANGE}" stroke-width="{sw}" stroke-linecap="round"/>')
         pos.append([x0, y0])
     layout_out["seconds"] = pos
+
+
+def zone_groups(zones: list[dict]) -> list[int]:
+    """Cities with the same time and the same summer time rule share one group (one lit picture on the map)."""
+    keys = list(dict.fromkeys((z["std"], z["dst"]) for z in zones))
+    return [keys.index((z["std"], z["dst"])) for z in zones]
+
+
+def world_taps(zones: list[dict], groups: list[int], index: Image.Image) -> list[list[int]]:
+    """Tap zones of the map, [x, y, w, h, city]: a BUTTON does not say where it was tapped, so the map has many of them.
+
+    Every cell of a grid opens the nearest city that keeps the time of most land in the cell (at sea: the nearest city);
+    neighbours with the same city are one button.
+    """
+    m = L["world"]
+    cols, rows, px, k = 24, 5, m["w"] / 360, index.width / m["w"]
+    at = [((z["lon"] + 180) * px, (m["lat0"] - z["lat"]) * px) for z in zones]
+    taps: list[list[int]] = []
+    for r in range(rows):
+        y0, y1 = rnd(r * m["h"] / rows), rnd((r + 1) * m["h"] / rows)
+        for c in range(cols):
+            x0, x1 = rnd(c * m["w"] / cols), rnd((c + 1) * m["w"] / cols)
+            inside = [i for i, (x, y) in enumerate(at) if int(x * cols / m["w"]) == c and int(y * rows / m["h"]) == r]
+            land = index.crop((int(x0 * k), int(y0 * k), int(x1 * k), int(y1 * k))).histogram()[1:max(groups) + 2]
+            same = [i for i, g in enumerate(groups) if max(land) and g == land.index(max(land))]
+            mid = ((x0 + x1) / 2, (y0 + y1) / 2)
+            city = min(inside or same or range(len(at)), key=lambda i: math.dist(at[i], mid))
+            if taps and taps[-1][4] == city and taps[-1][1] == m["y"] + y0:
+                taps[-1][2] += x1 - x0
+            else:
+                taps.append([m["x"] + x0, m["y"] + y0, x1 - x0, y1 - y0, city])
+    return taps
+
+
+def world_map(layout_out: dict, first: bool) -> None:
+    """The world map (dim land) and, for every group of cities, its land lit: cropped pictures laid on top of the map."""
+    m = L["world"]
+    zones = json.loads((ROOT / "tools" / "world_zones.json").read_text())
+    groups = zone_groups(zones)
+    index = Image.open(ROOT / "tools" / "data" / "world-zones.png").convert("L")
+
+    def picture(mask: Image.Image, color: str) -> Image.Image:
+        im = Image.new("RGBA", (m["w"], m["h"]), color)
+        im.putalpha(mask.resize((m["w"], m["h"]), Image.BOX))
+        return im
+
+    picture(index.point(lambda v: 255 if v else 0), LAND).save(OUT / "map.png")
+    boxes = []
+    for g in range(max(groups) + 1):
+        lit = picture(index.point(lambda v, g=g: 255 if v == g + 1 else 0), ACC)
+        box = lit.getchannel("A").getbbox() or (0, 0, 1, 1)
+        lit.crop(box).save(OUT / f"map_{g}.png")
+        boxes.append([m["x"] + box[0], m["y"] + box[1]])
+    # the city = a full dot, home = a ring: told apart by shape
+    save_svg("m_city.png", 16, 16, f'<circle cx="8" cy="8" r="6" fill="{DOT}" stroke="#000" stroke-width="2"/>')
+    save_svg("m_home.png", 16, 16, f'<circle cx="8" cy="8" r="5" fill="#000" stroke="{DOT}" stroke-width="2.4"/>')
+    for name, s in (("b_prev", -1), ("b_next", 1)):  # one zone west / east
+        save_svg(f"{name}.png", 68, 68, f'<circle cx="34" cy="34" r="31.5" fill="none" stroke="{SAND}" stroke-width="3"/>'
+                 f'<path d="M{34 - 7 * s},20 L{34 + 8 * s},34 L{34 - 7 * s},48" fill="none" stroke="{SAND}" stroke-width="5" '
+                 'stroke-linecap="round" stroke-linejoin="round"/>')
+    # the main face, before the time of the chosen city
+    save_svg("globe.png", 28, 28, f'<g fill="none" stroke="{SAND}" stroke-width="2.4"><circle cx="14" cy="14" r="12"/>'
+             '<ellipse cx="14" cy="14" rx="5" ry="12"/><line x1="2" y1="14" x2="26" y2="14"/></g>')
+    # on NIEBO: a globe, opens this page
+    save_svg("b_world.png", 56, 56, f'<circle cx="28" cy="28" r="26.5" fill="none" stroke="{GREY}" stroke-width="2"/>'
+             f'<g fill="none" stroke="{SAND}" stroke-width="2.4"><circle cx="28" cy="28" r="15.5"/>'
+             '<ellipse cx="28" cy="28" rx="6.5" ry="15.5"/><line x1="12.5" y1="28" x2="43.5" y2="28"/></g>')
+    if first:
+        layout_out["world"] = {
+            "taps": world_taps(zones, groups, index),
+            "boxes": boxes,
+            "zones": [{**{k: v for k, v in z.items() if k != "tz"}, "map": g} for z, g in zip(zones, groups)],
+        }
 
 
 def base_button(name: str, w: int, h: int, label: str, size: int, col: str, filled: bool, house: bool = False, line: str = "") -> None:

@@ -94,10 +94,1389 @@
    "tab_w": 21
   },
   "version": {
-   "text": "v1.18.1",
+   "text": "v1.19.0",
    "ascent": 14,
-   "x": 206
+   "x": 203
   }
+ },
+ "world": {
+  "taps": [
+   [
+    0,
+    62,
+    19,
+    34,
+    50
+   ],
+   [
+    19,
+    62,
+    38,
+    34,
+    2
+   ],
+   [
+    57,
+    62,
+    19,
+    34,
+    5
+   ],
+   [
+    76,
+    62,
+    19,
+    34,
+    8
+   ],
+   [
+    95,
+    62,
+    19,
+    34,
+    6
+   ],
+   [
+    114,
+    62,
+    37,
+    34,
+    9
+   ],
+   [
+    151,
+    62,
+    57,
+    34,
+    17
+   ],
+   [
+    208,
+    62,
+    19,
+    34,
+    19
+   ],
+   [
+    227,
+    62,
+    38,
+    34,
+    21
+   ],
+   [
+    265,
+    62,
+    38,
+    34,
+    26
+   ],
+   [
+    303,
+    62,
+    19,
+    34,
+    32
+   ],
+   [
+    322,
+    62,
+    37,
+    34,
+    38
+   ],
+   [
+    359,
+    62,
+    57,
+    34,
+    42
+   ],
+   [
+    416,
+    62,
+    38,
+    34,
+    50
+   ],
+   [
+    0,
+    96,
+    19,
+    34,
+    0
+   ],
+   [
+    19,
+    96,
+    38,
+    34,
+    1
+   ],
+   [
+    57,
+    96,
+    19,
+    34,
+    5
+   ],
+   [
+    76,
+    96,
+    19,
+    34,
+    3
+   ],
+   [
+    95,
+    96,
+    19,
+    34,
+    4
+   ],
+   [
+    114,
+    96,
+    18,
+    34,
+    6
+   ],
+   [
+    132,
+    96,
+    19,
+    34,
+    9
+   ],
+   [
+    151,
+    96,
+    19,
+    34,
+    14
+   ],
+   [
+    170,
+    96,
+    38,
+    34,
+    18
+   ],
+   [
+    208,
+    96,
+    19,
+    34,
+    20
+   ],
+   [
+    227,
+    96,
+    19,
+    34,
+    21
+   ],
+   [
+    246,
+    96,
+    19,
+    34,
+    23
+   ],
+   [
+    265,
+    96,
+    19,
+    34,
+    24
+   ],
+   [
+    284,
+    96,
+    19,
+    34,
+    28
+   ],
+   [
+    303,
+    96,
+    19,
+    34,
+    30
+   ],
+   [
+    322,
+    96,
+    19,
+    34,
+    34
+   ],
+   [
+    341,
+    96,
+    37,
+    34,
+    39
+   ],
+   [
+    378,
+    96,
+    19,
+    34,
+    47
+   ],
+   [
+    397,
+    96,
+    19,
+    34,
+    42
+   ],
+   [
+    416,
+    96,
+    19,
+    34,
+    48
+   ],
+   [
+    435,
+    96,
+    19,
+    34,
+    50
+   ],
+   [
+    0,
+    130,
+    57,
+    33,
+    1
+   ],
+   [
+    57,
+    130,
+    19,
+    33,
+    3
+   ],
+   [
+    76,
+    130,
+    38,
+    33,
+    7
+   ],
+   [
+    114,
+    130,
+    18,
+    33,
+    10
+   ],
+   [
+    132,
+    130,
+    19,
+    33,
+    12
+   ],
+   [
+    151,
+    130,
+    38,
+    33,
+    15
+   ],
+   [
+    189,
+    130,
+    38,
+    33,
+    20
+   ],
+   [
+    227,
+    130,
+    19,
+    33,
+    22
+   ],
+   [
+    246,
+    130,
+    19,
+    33,
+    25
+   ],
+   [
+    265,
+    130,
+    38,
+    33,
+    27
+   ],
+   [
+    303,
+    130,
+    38,
+    33,
+    33
+   ],
+   [
+    341,
+    130,
+    18,
+    33,
+    37
+   ],
+   [
+    359,
+    130,
+    38,
+    33,
+    40
+   ],
+   [
+    397,
+    130,
+    19,
+    33,
+    42
+   ],
+   [
+    416,
+    130,
+    19,
+    33,
+    48
+   ],
+   [
+    435,
+    130,
+    19,
+    33,
+    50
+   ],
+   [
+    0,
+    163,
+    19,
+    34,
+    0
+   ],
+   [
+    19,
+    163,
+    38,
+    34,
+    1
+   ],
+   [
+    57,
+    163,
+    19,
+    34,
+    0
+   ],
+   [
+    76,
+    163,
+    56,
+    34,
+    10
+   ],
+   [
+    132,
+    163,
+    19,
+    34,
+    12
+   ],
+   [
+    151,
+    163,
+    57,
+    34,
+    15
+   ],
+   [
+    208,
+    163,
+    19,
+    34,
+    20
+   ],
+   [
+    227,
+    163,
+    19,
+    34,
+    22
+   ],
+   [
+    246,
+    163,
+    38,
+    34,
+    25
+   ],
+   [
+    284,
+    163,
+    19,
+    34,
+    27
+   ],
+   [
+    303,
+    163,
+    19,
+    34,
+    35
+   ],
+   [
+    322,
+    163,
+    19,
+    34,
+    40
+   ],
+   [
+    341,
+    163,
+    18,
+    34,
+    37
+   ],
+   [
+    359,
+    163,
+    19,
+    34,
+    41
+   ],
+   [
+    378,
+    163,
+    19,
+    34,
+    43
+   ],
+   [
+    397,
+    163,
+    38,
+    34,
+    46
+   ],
+   [
+    435,
+    163,
+    19,
+    34,
+    48
+   ],
+   [
+    0,
+    197,
+    57,
+    34,
+    51
+   ],
+   [
+    57,
+    197,
+    19,
+    34,
+    0
+   ],
+   [
+    76,
+    197,
+    38,
+    34,
+    13
+   ],
+   [
+    114,
+    197,
+    18,
+    34,
+    16
+   ],
+   [
+    132,
+    197,
+    19,
+    34,
+    13
+   ],
+   [
+    151,
+    197,
+    19,
+    34,
+    16
+   ],
+   [
+    170,
+    197,
+    38,
+    34,
+    15
+   ],
+   [
+    208,
+    197,
+    76,
+    34,
+    25
+   ],
+   [
+    284,
+    197,
+    38,
+    34,
+    31
+   ],
+   [
+    322,
+    197,
+    75,
+    34,
+    41
+   ],
+   [
+    397,
+    197,
+    19,
+    34,
+    44
+   ],
+   [
+    416,
+    197,
+    19,
+    34,
+    45
+   ],
+   [
+    435,
+    197,
+    19,
+    34,
+    49
+   ]
+  ],
+  "boxes": [
+   [
+    3,
+    124
+   ],
+   [
+    24,
+    132
+   ],
+   [
+    8,
+    70
+   ],
+   [
+    69,
+    98
+   ],
+   [
+    79,
+    62
+   ],
+   [
+    49,
+    72
+   ],
+   [
+    74,
+    62
+   ],
+   [
+    55,
+    62
+   ],
+   [
+    106,
+    62
+   ],
+   [
+    98,
+    77
+   ],
+   [
+    135,
+    62
+   ],
+   [
+    133,
+    135
+   ],
+   [
+    127,
+    182
+   ],
+   [
+    152,
+    94
+   ],
+   [
+    131,
+    152
+   ],
+   [
+    135,
+    62
+   ],
+   [
+    187,
+    110
+   ],
+   [
+    204,
+    81
+   ],
+   [
+    196,
+    62
+   ],
+   [
+    215,
+    62
+   ],
+   [
+    216,
+    113
+   ],
+   [
+    251,
+    72
+   ],
+   [
+    258,
+    120
+   ],
+   [
+    239,
+    90
+   ],
+   [
+    256,
+    63
+   ],
+   [
+    282,
+    110
+   ],
+   [
+    277,
+    86
+   ],
+   [
+    303,
+    111
+   ],
+   [
+    286,
+    67
+   ],
+   [
+    312,
+    115
+   ],
+   [
+    328,
+    122
+   ],
+   [
+    314,
+    86
+   ],
+   [
+    343,
+    124
+   ],
+   [
+    321,
+    62
+   ],
+   [
+    326,
+    79
+   ],
+   [
+    360,
+    63
+   ],
+   [
+    389,
+    174
+   ],
+   [
+    389,
+    193
+   ],
+   [
+    404,
+    195
+   ],
+   [
+    391,
+    70
+   ],
+   [
+    405,
+    70
+   ],
+   [
+    436,
+    203
+   ],
+   [
+    0,
+    70
+   ],
+   [
+    5,
+    163
+   ]
+  ],
+  "zones": [
+   {
+    "id": "pagopago",
+    "lon": -170.7,
+    "lat": -14.3,
+    "std": -660,
+    "dst": "",
+    "pl": "Pago Pago",
+    "en": "Pago Pago",
+    "zonePl": "czas samoa\u0144ski",
+    "zoneEn": "Samoa Time",
+    "map": 0
+   },
+   {
+    "id": "honolulu",
+    "lon": -157.9,
+    "lat": 21.3,
+    "std": -600,
+    "dst": "",
+    "pl": "Honolulu",
+    "en": "Honolulu",
+    "zonePl": "czas hawajski",
+    "zoneEn": "Hawaii Time",
+    "map": 1
+   },
+   {
+    "id": "anchorage",
+    "lon": -149.9,
+    "lat": 61.2,
+    "std": -540,
+    "dst": "us",
+    "pl": "Anchorage",
+    "en": "Anchorage",
+    "zonePl": "czas alaska\u0144ski",
+    "zoneEn": "Alaska Time",
+    "map": 2
+   },
+   {
+    "id": "losangeles",
+    "lon": -118.2,
+    "lat": 34.1,
+    "std": -480,
+    "dst": "us",
+    "pl": "Los Angeles",
+    "en": "Los Angeles",
+    "zonePl": "czas pacyficzny (USA)",
+    "zoneEn": "Pacific Time (US)",
+    "map": 3
+   },
+   {
+    "id": "denver",
+    "lon": -105.0,
+    "lat": 39.7,
+    "std": -420,
+    "dst": "us",
+    "pl": "Denver",
+    "en": "Denver",
+    "zonePl": "czas g\u00f3rski (USA)",
+    "zoneEn": "Mountain Time (US)",
+    "map": 4
+   },
+   {
+    "id": "vancouver",
+    "lon": -123.1,
+    "lat": 49.3,
+    "std": -420,
+    "dst": "",
+    "pl": "Vancouver",
+    "en": "Vancouver",
+    "zonePl": "Kolumbia Brytyjska",
+    "zoneEn": "British Columbia Time",
+    "map": 5
+   },
+   {
+    "id": "chicago",
+    "lon": -87.6,
+    "lat": 41.9,
+    "std": -360,
+    "dst": "us",
+    "pl": "Chicago",
+    "en": "Chicago",
+    "zonePl": "czas centralny (USA)",
+    "zoneEn": "Central Time (US)",
+    "map": 6
+   },
+   {
+    "id": "mexico",
+    "lon": -99.1,
+    "lat": 19.4,
+    "std": -360,
+    "dst": "",
+    "pl": "Meksyk",
+    "en": "Mexico City",
+    "zonePl": "czas meksyka\u0144ski",
+    "zoneEn": "Mexico Time",
+    "map": 7
+   },
+   {
+    "id": "calgary",
+    "lon": -114.1,
+    "lat": 51.0,
+    "std": -360,
+    "dst": "",
+    "pl": "Calgary",
+    "en": "Calgary",
+    "zonePl": "czas Alberty",
+    "zoneEn": "Alberta Time",
+    "map": 7
+   },
+   {
+    "id": "newyork",
+    "lon": -74.0,
+    "lat": 40.7,
+    "std": -300,
+    "dst": "us",
+    "pl": "Nowy Jork",
+    "en": "New York",
+    "zonePl": "czas wschodni (USA)",
+    "zoneEn": "Eastern Time (US)",
+    "map": 8
+   },
+   {
+    "id": "lima",
+    "lon": -77.0,
+    "lat": -12.0,
+    "std": -300,
+    "dst": "",
+    "pl": "Lima",
+    "en": "Lima",
+    "zonePl": "czas peruwia\u0144ski",
+    "zoneEn": "Peru Time",
+    "map": 9
+   },
+   {
+    "id": "halifax",
+    "lon": -63.6,
+    "lat": 44.6,
+    "std": -240,
+    "dst": "us",
+    "pl": "Halifax",
+    "en": "Halifax",
+    "zonePl": "czas atlantycki",
+    "zoneEn": "Atlantic Time",
+    "map": 10
+   },
+   {
+    "id": "caracas",
+    "lon": -66.9,
+    "lat": 10.5,
+    "std": -240,
+    "dst": "",
+    "pl": "Caracas",
+    "en": "Caracas",
+    "zonePl": "czas wenezuelski",
+    "zoneEn": "Venezuela Time",
+    "map": 11
+   },
+   {
+    "id": "santiago",
+    "lon": -70.7,
+    "lat": -33.5,
+    "std": -240,
+    "dst": "cl",
+    "pl": "Santiago",
+    "en": "Santiago",
+    "zonePl": "czas chilijski",
+    "zoneEn": "Chile Time",
+    "map": 12
+   },
+   {
+    "id": "stjohns",
+    "lon": -52.7,
+    "lat": 47.6,
+    "std": -210,
+    "dst": "us",
+    "pl": "St. John's",
+    "en": "St. John's",
+    "zonePl": "czas nowofundlandzki",
+    "zoneEn": "Newfoundland Time",
+    "map": 13
+   },
+   {
+    "id": "saopaulo",
+    "lon": -46.6,
+    "lat": -23.5,
+    "std": -180,
+    "dst": "",
+    "pl": "S\u00e3o Paulo",
+    "en": "S\u00e3o Paulo",
+    "zonePl": "czas brazylijski",
+    "zoneEn": "Brasilia Time",
+    "map": 14
+   },
+   {
+    "id": "buenosaires",
+    "lon": -58.4,
+    "lat": -34.6,
+    "std": -180,
+    "dst": "",
+    "pl": "Buenos Aires",
+    "en": "Buenos Aires",
+    "zonePl": "czas argenty\u0144ski",
+    "zoneEn": "Argentina Time",
+    "map": 14
+   },
+   {
+    "id": "nuuk",
+    "lon": -51.7,
+    "lat": 64.2,
+    "std": -120,
+    "dst": "eu",
+    "pl": "Nuuk",
+    "en": "Nuuk",
+    "zonePl": "czas grenlandzki",
+    "zoneEn": "Greenland Time",
+    "next": [
+     1824944400000,
+     -180
+    ],
+    "map": 15
+   },
+   {
+    "id": "azores",
+    "lon": -25.7,
+    "lat": 37.7,
+    "std": -60,
+    "dst": "eu",
+    "pl": "Azory",
+    "en": "Azores",
+    "zonePl": "czas azorski",
+    "zoneEn": "Azores Time",
+    "map": 16
+   },
+   {
+    "id": "london",
+    "lon": -0.1,
+    "lat": 51.5,
+    "std": 0,
+    "dst": "eu",
+    "pl": "Londyn",
+    "en": "London",
+    "zonePl": "czas zachodnioeuropejski",
+    "zoneEn": "Western European Time",
+    "map": 17
+   },
+   {
+    "id": "dakar",
+    "lon": -17.4,
+    "lat": 14.7,
+    "std": 0,
+    "dst": "",
+    "pl": "Dakar",
+    "en": "Dakar",
+    "zonePl": "czas uniwersalny (GMT)",
+    "zoneEn": "Greenwich Mean Time",
+    "map": 18
+   },
+   {
+    "id": "warsaw",
+    "lon": 21.0,
+    "lat": 52.2,
+    "std": 60,
+    "dst": "eu",
+    "pl": "Warszawa",
+    "en": "Warsaw",
+    "zonePl": "czas \u015brodkowoeuropejski",
+    "zoneEn": "Central European Time",
+    "map": 19
+   },
+   {
+    "id": "lagos",
+    "lon": 3.4,
+    "lat": 6.5,
+    "std": 60,
+    "dst": "",
+    "pl": "Lagos",
+    "en": "Lagos",
+    "zonePl": "czas zachodnioafryka\u0144ski",
+    "zoneEn": "West Africa Time",
+    "map": 20
+   },
+   {
+    "id": "athens",
+    "lon": 23.7,
+    "lat": 38.0,
+    "std": 120,
+    "dst": "eu",
+    "pl": "Ateny",
+    "en": "Athens",
+    "zonePl": "czas wschodnioeuropejski",
+    "zoneEn": "Eastern European Time",
+    "map": 21
+   },
+   {
+    "id": "cairo",
+    "lon": 31.2,
+    "lat": 30.0,
+    "std": 120,
+    "dst": "eg",
+    "pl": "Kair",
+    "en": "Cairo",
+    "zonePl": "czas egipski",
+    "zoneEn": "Egypt Time",
+    "map": 22
+   },
+   {
+    "id": "johannesburg",
+    "lon": 28.0,
+    "lat": -26.2,
+    "std": 120,
+    "dst": "",
+    "pl": "Johannesburg",
+    "en": "Johannesburg",
+    "zonePl": "czas \u015brodkowoafryka\u0144ski",
+    "zoneEn": "Central Africa Time",
+    "map": 23
+   },
+   {
+    "id": "moscow",
+    "lon": 37.6,
+    "lat": 55.8,
+    "std": 180,
+    "dst": "",
+    "pl": "Moskwa",
+    "en": "Moscow",
+    "zonePl": "czas moskiewski",
+    "zoneEn": "Moscow Time",
+    "map": 24
+   },
+   {
+    "id": "nairobi",
+    "lon": 36.8,
+    "lat": -1.3,
+    "std": 180,
+    "dst": "",
+    "pl": "Nairobi",
+    "en": "Nairobi",
+    "zonePl": "czas wschodnioafryka\u0144ski",
+    "zoneEn": "East Africa Time",
+    "map": 24
+   },
+   {
+    "id": "tehran",
+    "lon": 51.4,
+    "lat": 35.7,
+    "std": 210,
+    "dst": "",
+    "pl": "Teheran",
+    "en": "Tehran",
+    "zonePl": "czas ira\u0144ski",
+    "zoneEn": "Iran Time",
+    "map": 25
+   },
+   {
+    "id": "dubai",
+    "lon": 55.3,
+    "lat": 25.2,
+    "std": 240,
+    "dst": "",
+    "pl": "Dubaj",
+    "en": "Dubai",
+    "zonePl": "czas Zatoki Perskiej",
+    "zoneEn": "Gulf Time",
+    "map": 26
+   },
+   {
+    "id": "kabul",
+    "lon": 69.2,
+    "lat": 34.5,
+    "std": 270,
+    "dst": "",
+    "pl": "Kabul",
+    "en": "Kabul",
+    "zonePl": "czas afga\u0144ski",
+    "zoneEn": "Afghanistan Time",
+    "map": 27
+   },
+   {
+    "id": "karachi",
+    "lon": 67.0,
+    "lat": 24.9,
+    "std": 300,
+    "dst": "",
+    "pl": "Karaczi",
+    "en": "Karachi",
+    "zonePl": "czas pakista\u0144ski",
+    "zoneEn": "Pakistan Time",
+    "map": 28
+   },
+   {
+    "id": "yekaterinburg",
+    "lon": 60.6,
+    "lat": 56.8,
+    "std": 300,
+    "dst": "",
+    "pl": "Jekaterynburg",
+    "en": "Yekaterinburg",
+    "zonePl": "czas jekaterynburski",
+    "zoneEn": "Yekaterinburg Time",
+    "map": 28
+   },
+   {
+    "id": "delhi",
+    "lon": 77.2,
+    "lat": 28.6,
+    "std": 330,
+    "dst": "",
+    "pl": "Delhi",
+    "en": "Delhi",
+    "zonePl": "czas indyjski",
+    "zoneEn": "India Time",
+    "map": 29
+   },
+   {
+    "id": "kathmandu",
+    "lon": 85.3,
+    "lat": 27.7,
+    "std": 345,
+    "dst": "",
+    "pl": "Katmandu",
+    "en": "Kathmandu",
+    "zonePl": "czas nepalski",
+    "zoneEn": "Nepal Time",
+    "map": 30
+   },
+   {
+    "id": "dhaka",
+    "lon": 90.4,
+    "lat": 23.8,
+    "std": 360,
+    "dst": "",
+    "pl": "Dhaka",
+    "en": "Dhaka",
+    "zonePl": "czas Bangladeszu",
+    "zoneEn": "Bangladesh Time",
+    "map": 31
+   },
+   {
+    "id": "yangon",
+    "lon": 96.2,
+    "lat": 16.9,
+    "std": 390,
+    "dst": "",
+    "pl": "Rangun",
+    "en": "Yangon",
+    "zonePl": "czas birma\u0144ski",
+    "zoneEn": "Myanmar Time",
+    "map": 32
+   },
+   {
+    "id": "bangkok",
+    "lon": 100.5,
+    "lat": 13.8,
+    "std": 420,
+    "dst": "",
+    "pl": "Bangkok",
+    "en": "Bangkok",
+    "zonePl": "czas indochi\u0144ski",
+    "zoneEn": "Indochina Time",
+    "map": 33
+   },
+   {
+    "id": "novosibirsk",
+    "lon": 82.9,
+    "lat": 55.0,
+    "std": 420,
+    "dst": "",
+    "pl": "Nowosybirsk",
+    "en": "Novosibirsk",
+    "zonePl": "czas nowosybirski",
+    "zoneEn": "Novosibirsk Time",
+    "map": 33
+   },
+   {
+    "id": "beijing",
+    "lon": 116.4,
+    "lat": 39.9,
+    "std": 480,
+    "dst": "",
+    "pl": "Pekin",
+    "en": "Beijing",
+    "zonePl": "czas chi\u0144ski",
+    "zoneEn": "China Time",
+    "map": 34
+   },
+   {
+    "id": "singapore",
+    "lon": 103.8,
+    "lat": 1.3,
+    "std": 480,
+    "dst": "",
+    "pl": "Singapur",
+    "en": "Singapore",
+    "zonePl": "czas singapurski",
+    "zoneEn": "Singapore Time",
+    "map": 34
+   },
+   {
+    "id": "perth",
+    "lon": 115.9,
+    "lat": -31.9,
+    "std": 480,
+    "dst": "",
+    "pl": "Perth",
+    "en": "Perth",
+    "zonePl": "czas Australii Zach.",
+    "zoneEn": "Western Australia Time",
+    "map": 34
+   },
+   {
+    "id": "tokyo",
+    "lon": 139.7,
+    "lat": 35.7,
+    "std": 540,
+    "dst": "",
+    "pl": "Tokio",
+    "en": "Tokyo",
+    "zonePl": "czas japo\u0144ski",
+    "zoneEn": "Japan Time",
+    "map": 35
+   },
+   {
+    "id": "darwin",
+    "lon": 130.8,
+    "lat": -12.5,
+    "std": 570,
+    "dst": "",
+    "pl": "Darwin",
+    "en": "Darwin",
+    "zonePl": "czas Terytorium P\u0142n.",
+    "zoneEn": "Northern Territory Time",
+    "map": 36
+   },
+   {
+    "id": "adelaide",
+    "lon": 138.6,
+    "lat": -34.9,
+    "std": 570,
+    "dst": "au",
+    "pl": "Adelajda",
+    "en": "Adelaide",
+    "zonePl": "czas Australii P\u0142d.",
+    "zoneEn": "South Australia Time",
+    "map": 37
+   },
+   {
+    "id": "sydney",
+    "lon": 151.2,
+    "lat": -33.9,
+    "std": 600,
+    "dst": "au",
+    "pl": "Sydney",
+    "en": "Sydney",
+    "zonePl": "czas Australii Wsch.",
+    "zoneEn": "Eastern Australia Time",
+    "map": 38
+   },
+   {
+    "id": "brisbane",
+    "lon": 153.0,
+    "lat": -27.5,
+    "std": 600,
+    "dst": "",
+    "pl": "Brisbane",
+    "en": "Brisbane",
+    "zonePl": "czas Queenslandu",
+    "zoneEn": "Queensland Time",
+    "map": 39
+   },
+   {
+    "id": "vladivostok",
+    "lon": 131.9,
+    "lat": 43.1,
+    "std": 600,
+    "dst": "",
+    "pl": "W\u0142adywostok",
+    "en": "Vladivostok",
+    "zonePl": "czas w\u0142adywostocki",
+    "zoneEn": "Vladivostok Time",
+    "map": 39
+   },
+   {
+    "id": "noumea",
+    "lon": 166.5,
+    "lat": -22.3,
+    "std": 660,
+    "dst": "",
+    "pl": "Numea",
+    "en": "Noum\u00e9a",
+    "zonePl": "czas nowokaledo\u0144ski",
+    "zoneEn": "New Caledonia Time",
+    "map": 40
+   },
+   {
+    "id": "auckland",
+    "lon": 174.8,
+    "lat": -36.8,
+    "std": 720,
+    "dst": "nz",
+    "pl": "Auckland",
+    "en": "Auckland",
+    "zonePl": "czas nowozelandzki",
+    "zoneEn": "New Zealand Time",
+    "map": 41
+   },
+   {
+    "id": "kamchatka",
+    "lon": 158.6,
+    "lat": 53.0,
+    "std": 720,
+    "dst": "",
+    "pl": "Kamczatka",
+    "en": "Kamchatka",
+    "zonePl": "czas kamczacki",
+    "zoneEn": "Kamchatka Time",
+    "map": 42
+   },
+   {
+    "id": "tonga",
+    "lon": -175.2,
+    "lat": -21.1,
+    "std": 780,
+    "dst": "",
+    "pl": "Tonga",
+    "en": "Tonga",
+    "zonePl": "czas Tonga",
+    "zoneEn": "Tonga Time",
+    "map": 43
+   }
+  ]
  },
  "seconds": [
   [
@@ -477,6 +1856,13 @@
    "icon_x": 313,
    "x": 341
   },
+  "world": {
+   "x": 0,
+   "y": 62,
+   "w": 454,
+   "h": 169,
+   "lat0": 78
+  },
   "sky_icon": {
    "x": 36,
    "y": 242,
@@ -513,6 +1899,14 @@
    "major": 14,
    "grow": 1.25,
    "box": 26
+  },
+  "world_row": {
+   "weekday_x": 64,
+   "date_x": 130,
+   "date_w": 112,
+   "icon_x": 260,
+   "x": 293,
+   "right": 391
   }
  }
 }

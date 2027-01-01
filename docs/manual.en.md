@@ -27,6 +27,7 @@ Installing and updating: [step-by-step installation guide](install.en.md).
 - [BASE page: back before dark](#base-page)
 - [TEREN page](#teren-page)
 - [NIEBO page](#niebo-page)
+- [World time](#world-time)
 - [GPS position (Trail Pozycja)](#gps-position-trail-pozycja)
 - [Diagnostics](#diagnostics)
 - [Troubleshooting](#troubleshooting)
@@ -49,11 +50,11 @@ Installing and updating: [step-by-step installation guide](install.en.md).
 | 8 | Hours | Large bold digits. |
 | 9 | Minutes | Large bold digits. |
 | 10 | Alarm | Alarm-clock icon when an alarm is on, and the next alarm below it (hour above minutes). |
-| 11 | Weekday and date | E.g. `MO 05/12/26` (`PN` … `NE` on a Polish watch). Since 1.10.0 in place of the sunrise and sunset times: the countdown (7) tells how much light is left, and the Sun and moon app (tap the countdown) has the sunrise and sunset times. During a trip the date moves left, followed by a stopwatch and the time since the start (`⏱1h57`). |
+| 11 | Weekday and date | E.g. `MO 05/12/26` (`PN` … `NE` on a Polish watch). Since 1.10.0 in place of the sunrise and sunset times: the countdown (7) tells how much light is left, and the Sun and moon app (tap the countdown) has the sunrise and sunset times. During a trip the date moves left, followed by a stopwatch and the time since the start (`⏱1h57`). With a city chosen on the map the date has no year, followed by a globe and the [time in that city](#world-time). |
 | 12 | Steps | Steps today, in thousands: `8.3K` is 8300 steps, `0.1K` is 100, `1K` is 1000. Below 100 the exact number. Always rounded down, so it never shows more than you walked. The app behind the tap has the full number. |
 | 13 | Heart rate | Last heart-rate reading (beats per minute). No "bpm" label: the heart icon says what it is. |
 | 14 | Altitude | Altitude in metres (no "m" label: the mountain icon says what it is), as the watch calculates it from air pressure. Without calibration it can be wrong, even below zero: see [Troubleshooting](#troubleshooting). Below -30 m a **circled `?`** appears on the mountain icon: the altitude is not calibrated. |
-| 15 | Version | A small version mark at the bottom centre, e.g. `v1.18.1`. Shows for 10 s after a wake, then hides. |
+| 15 | Version | A small version mark at the bottom centre, e.g. `v1.19.0`. Shows for 10 s after a wake, then hides. |
 | 16 | Compass | Compass icon in the middle of the steps pill. Tap it to open the watch's Compass app. |
 | 17 | Sun on an arc | Under the moon, mirrored to it. An arc over a horizon line with the sun dot: low on the left in the morning, at the top at noon, low on the right before sunset (how much of the day has gone). After sunset a star (Polaris). Without weather data only the arc. A tap opens the [NIEBO page](#niebo-page). |
 | 18 | House | At the right end of the steps pill. Opens the [BASE page](#base-page): the way back to your camp or car and a countdown to be back before dark. |
@@ -447,7 +448,35 @@ approximate position (from sunrise and sunset, see 7), without GPS.
 | `Gwiazda Polarna 53° nad N` | At night (`Polaris 53° above N`): how high above the north to look for Polaris (the angle = your latitude). A star under the N on the dial. Polaris stands almost exactly north, so it gives north without a compass. Empty in the southern hemisphere. |
 | `całkiem ciemno o 16:52` | By day (`full dark at 16:52`): when nautical dusk ends (the sun 12° below the horizon). After civil dusk (no. 6) you can still tell shapes and the horizon; after this time it is fully dark, only stars. At night `szarówka od 06:21` (`first light 06:21`): the first grey light. In summer in the north (from about 54° N in June) the sun does not get that low: `bez pełnej ciemności` (no full dark tonight). The climb of the day is on the TEREN page since 1.12.0. |
 
-**← BACK** (or a tap anywhere) returns to the face. The page also closes when the screen turns off.
+The **globe** right of the dial opens the [world time](#world-time).
+**← BACK** (or a tap anywhere else) returns to the face. The page also closes when the screen turns off.
+
+## World time
+
+| Next to the date | Map | Night |
+| :-: | :-: | :-: |
+| <img src="images/city-mono.png" width="260" alt="Main face: SO 05/12, a globe and 21:17"> | <img src="images/en-world.png" width="260" alt="World map: Tokyo 21:17, today, +8 h, Japan Time, arrows left and right"> | <img src="images/world-night.png" width="260" alt="World map at night, amber, in Polish"> |
+
+1. On the [NIEBO page](#niebo-page) tap the **globe** (right of the dial).
+2. Tap a place on the map. The watch picks the nearest city of its list.
+3. The arrows **<** and **>** go one zone to the west and to the east.
+4. **← BACK** returns to the face. The chosen time is now **next to the date**, after a globe. Tapping it opens the map.
+
+| What you see | What it means |
+| --- | --- |
+| `home 13:17` | The time set on the watch. |
+| bright countries on the map | Everywhere there it is the same time now. The full dot is the chosen city, the ring is where you are (roughly, without GPS). |
+| `Tokyo`, `21:17` | The city and its time. |
+| `today, +8 h` | Which day it is there (`yesterday`, `today`, `tomorrow`) and how many hours it differs from your time. |
+| `Japan Time` | The name of the zone. |
+
+**How do I remove that time from the face?** Choose your own zone on the map. The date with the year comes back.
+
+During a trip (I'M LEAVING) the stopwatch is next to the date; the city's time returns when the trip ends. It is not on the clock-only night screen either.
+
+Summer time is written into the face by the rules known at the end of 2026. When a country changes its rules, a new version of the face is needed.
+The time comes from the time and zone set on the watch, so these must be right. The borders on the map are simplified.
+Some countries with a time of their own are not on the list (e.g. Cuba and Israel).
 
 ## GPS position (Trail Pozycja)
 

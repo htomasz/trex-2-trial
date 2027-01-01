@@ -87,6 +87,8 @@ Szczegóły w [instrukcji obsługi](docs/manual.md#co-jest-na-tarczy).
 - **Strona NIEBO.** Kierunek słońca na tarczy kierunków i w stopniach, miejsce zachodu, kierunek cienia, południe słoneczne
   (słońce na S), oświetlenie księżyca i czy noc będzie ciemna, wysokość słońca (w pięściach), a nocą Gwiazda Polarna, o której będzie całkiem ciemno (zmierzch żeglarski).
   Otwierasz ją słońcem pod księżycem na tarczy.
+- **Czas na świecie.** Dotknij kraju na mapie albo przejdź strzałkami strefa po strefie: miasto, godzina, „jutro, +8 h” i nazwa
+  strefy, z czasem letnim. Wybrany czas widać też na tarczy obok daty.
 - **Zawsze widać drogę powrotną.** Na każdej stronie na dole na środku jest **← COFNIJ**: wraca do pełnej tarczy, także w nocy.
 - **Bateria w dniach.** `~9 dni` to **szacunek** z tempa rozładowania w ostatniej dobie (co najmniej 6 godzin danych).
   Po naładowaniu liczenie zaczyna się od nowa, a do tego czasu widać same procenty. Poniżej 2 dni szacunek się chowa.
@@ -146,6 +148,15 @@ Słońce pod księżycem na tarczy otwiera stronę NIEBO: [instrukcja, Strona NI
 | Kolor | Monochrom | Noc |
 | :-: | :-: | :-: |
 | <img src="docs/images/sky.png" width="260" alt="Strona NIEBO w kolorze: tarcza kierunków ze słońcem, południe, księżyc, całkiem ciemno o"> | <img src="docs/images/sky-mono.png" width="260" alt="Strona NIEBO w monochromie"> | <img src="docs/images/sky-night.png" width="260" alt="Strona NIEBO nocą, bursztynowa"> |
+
+### Czas na świecie
+
+Na stronie NIEBO dotknij **globusa**, a potem miejsca na mapie. Widać miasto, godzinę, różnicę i nazwę strefy, a wybrany
+czas stoi też na tarczy obok daty. Opis: [instrukcja, Czas na świecie](docs/manual.md#czas-na-świecie).
+
+| Obok daty | Mapa | Noc |
+| :-: | :-: | :-: |
+| <img src="docs/images/city-mono.png" width="260" alt="Główna tarcza: SO 05/12, globus i 21:17"> | <img src="docs/images/world-mono.png" width="260" alt="Mapa świata: Tokio 21:17, dziś, +8 h, czas japoński, strzałki w lewo i w prawo"> | <img src="docs/images/world-night.png" width="260" alt="Mapa świata nocą, bursztynowa"> |
 
 ### Język napisów
 

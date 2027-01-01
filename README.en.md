@@ -86,6 +86,8 @@ The labels on the watch are in Polish (`dni` = days); everything else is numbers
 - **NIEBO page** (sky). Sun direction on a dial and in degrees, where it sets, shadow direction, solar noon (sun due south), how much of
   the moon is lit and whether the night will be dark, the sun's height (in fists), Polaris at night, when it gets fully dark (nautical dusk).
   Open it with the sun under the moon on the face.
+- **World time.** Tap a country on the map or step through the zones with the arrows: city, time, "tomorrow, +8 h" and the name
+  of the zone, with summer time. The chosen time is on the face too, next to the date.
 - **The way back is always visible.** Every page has **← BACK** (`COFNIJ`) at the bottom centre: it returns to the full face, also at night.
 - **Battery in days.** `~9 dni` is an **estimate** from the discharge rate over the last day (at least 6 hours of data).
   It restarts after charging; until then only the percentage is shown. Below 2 days the estimate hides.
@@ -147,6 +149,15 @@ The sun under the moon on the face opens the NIEBO page: [manual, NIEBO page](do
 | Colour | Mono | Night |
 | :-: | :-: | :-: |
 | <img src="docs/images/sky.png" width="260" alt="NIEBO page in colour: direction dial with the sun, solar noon, moon, full dark at"> | <img src="docs/images/sky-mono.png" width="260" alt="NIEBO page in mono"> | <img src="docs/images/sky-night.png" width="260" alt="NIEBO page at night, amber"> |
+
+### World time
+
+On the NIEBO page tap the **globe**, then a place on the map. You see the city, its time, the difference and the name of the
+zone, and the chosen time is on the face too, next to the date. More: [manual, World time](docs/manual.en.md#world-time).
+
+| Next to the date | Map | Night |
+| :-: | :-: | :-: |
+| <img src="docs/images/city-mono.png" width="260" alt="Main face: SO 05/12, a globe and 21:17"> | <img src="docs/images/world-mono.png" width="260" alt="World map on a Polish watch: Tokio 21:17, today, +8 h, Japan time, arrows left and right"> | <img src="docs/images/world-night.png" width="260" alt="World map at night, amber"> |
 
 ### Language
 

@@ -12,6 +12,8 @@ Writes:
   docs/images/diagnostics.png             the diagnostics screen (TEREN page -> diag.)
   docs/images/terrain*.png                the TEREN page (tap on the moon phase): colour, mono, night
   docs/images/sky*.png                   the NIEBO page (the sun under the moon): colour, mono, night
+  docs/images/world*.png                 the world time page (the globe on NIEBO): colour, mono, night, New York
+  docs/images/city*.png                  the main face with the time of the chosen city next to the date
   docs/images/flashlight.png             the flashlight (TEREN page -> latarka): white screen
   docs/images/base*.png                  the BAZA page (the house right of the compass)
   docs/images/overview.png                everything side by side
@@ -221,6 +223,16 @@ def main() -> None:
     render("color", "day", action="sky").save(DOCS / "sky.png")
     render("mono", "day", action="sky").save(DOCS / "sky-mono.png")
     render("color", "night", action="sky").save(DOCS / "sky-night.png")
+    # the time of the chosen city next to the date
+    render("color", "day", action="city").save(DOCS / "city.png")
+    render("mono", "day", action="city").save(DOCS / "city-mono.png")
+    render("color", "night", action="city").save(DOCS / "city-night.png")
+    # world time (the globe on NIEBO): Tokyo, and New York chosen on the map
+    for name, variant, scene, city, lang in (("world", "color", "day", "403,115", "pl"), ("world-mono", "mono", "day", "403,115", "pl"),
+                                             ("world-newyork", "mono", "day", "133,110", "pl"), ("world-night", "color", "night", "403,115", "pl"),
+                                             ("en-world", "mono", "day", "403,115", "en")):
+        os.environ["TRAIL_CITY"] = city
+        render(variant, scene, action="world", lang=lang).save(DOCS / f"{name}.png")
     # overview: colour, mono, night, zones
     tiles = [DOCS / "color-day.png", DOCS / "mono-day.png", DOCS / "color-night.png", DOCS / "color-night-full.png"]
     s, pad = 454, 24

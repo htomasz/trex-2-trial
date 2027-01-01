@@ -10,6 +10,7 @@
 - The house (BASE page): save your camp or car once and the watch shows the direction and distance back, at night with one tap
 - I'M LEAVING: a countdown to be back before dark; then a big GO BACK NOW on the face and a vibration until you press and hold the face
 - NIEBO (sky) page: sun and sunset direction, shadow direction, solar noon, moon and whether the night will be dark, when it gets fully dark
+- World time: tap a country on the map to see its time, the difference and the name of the zone; the chosen time is next to the date too
 - Flashlight: dim amber (at night) or white, with Morse SOS
 - Trail Pozycja add-on (installed separately, needed for the base): GPS position in very big digits and as MGRS, the way back to the base, a warning when you will not make it before dark
 - Amber night mode (no blue light) from civil dusk; from 22:00 to dawn time, date and (with a saved base) a TO BASE button only, one tap shows the whole face

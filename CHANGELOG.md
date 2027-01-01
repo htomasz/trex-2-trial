@@ -6,6 +6,17 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.19.0] - 2027-01-01
+
+World time. Only the face has to be installed again (installer: 1 or 2); Trail Pozycja has not changed.
+
+### Added
+- **World time page**: the globe on the NIEBO page opens a map of the world. Tap a place, or step zone by zone with the arrows: the
+  city, its time, the day and the difference (`jutro, +8 h`), the name of the zone, and the time at home. All land with the same time is
+  lit. Summer time included (52 cities, IANA rules 2026f).
+- **Main face**: the time of the chosen city next to the date, after a globe; the date has no year then. Tap it to open the map. To remove
+  it choose your own zone. During a trip the stopwatch keeps this place.
+
 ### Security
 - Fixed versions of packages with newly reported vulnerabilities (12 reports from December 2026): minimatch, glob, tar, ws
   and axios inside Zepp's build tool, and minimatch used by ESLint. They are only used to build, install and test;
@@ -806,7 +817,8 @@ Survival review: what does not help in the field goes, what helps comes in.
 - One-click installers for Windows, macOS and Linux.
 - Asset generator, simulator-based tests, preview renderer and CI.
 
-[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.18.1...HEAD
+[Unreleased]: https://github.com/htomasz/trex-2-trial/compare/v1.19.0...HEAD
+[1.19.0]: https://github.com/htomasz/trex-2-trial/compare/v1.18.1...v1.19.0
 [1.18.1]: https://github.com/htomasz/trex-2-trial/compare/v1.18.0...v1.18.1
 [1.18.0]: https://github.com/htomasz/trex-2-trial/compare/v1.17.1...v1.18.0
 [1.17.1]: https://github.com/htomasz/trex-2-trial/compare/v1.17.0...v1.17.1

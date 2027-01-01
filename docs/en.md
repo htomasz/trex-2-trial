@@ -66,6 +66,7 @@ other: /
   <div class="screens">
     <figure><img src="images/en-terrain.png" width="454" height="454" alt="TEREN page in English" loading="lazy"><figcaption>TEREN page<span>pressure in words, light until, 3-day forecast, short warnings</span></figcaption></figure>
     <figure><img src="images/en-sky.png" width="454" height="454" alt="NIEBO page in English" loading="lazy"><figcaption>NIEBO page<span>where the sun and shadow are, the moon, Polaris at night</span></figcaption></figure>
+    <figure><img src="images/en-world.png" width="454" height="454" alt="World time: a map, Tokyo 21:17, today, +8 h, Japan Time" loading="lazy"><figcaption>World time<span>tap the globe on NIEBO and a place on the map; that time is then next to the date</span></figcaption></figure>
     <figure><img src="images/flashlight.png" width="454" height="454" alt="Flashlight: white screen" loading="lazy"><figcaption>Flashlight with SOS<span>dim amber or white, with an SOS signal</span></figcaption></figure>
   </div>
 </section>

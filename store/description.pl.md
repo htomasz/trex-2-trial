@@ -10,6 +10,7 @@
 - Domek (strona BAZA): zapisz raz obóz albo auto, a tarcza pokaże kierunek i odległość powrotu, także nocą jednym dotknięciem
 - WYCHODZĘ: odliczanie, żeby wrócić przed zmrokiem; potem duże WRACAJ TERAZ na tarczy i wibracja, aż przytrzymasz palec na tarczy
 - Strona NIEBO: kierunek słońca i zachodu, kierunek cienia, południe słoneczne, księżyc i czy noc będzie ciemna, o której całkiem ciemno
+- Czas na świecie: dotknij kraju na mapie, a zobaczysz godzinę, różnicę i nazwę strefy; wybrany czas stoi też obok daty
 - Latarka: bursztynowa przyciemniona (nocą) albo biała, z SOS alfabetem Morse'a
 - Dodatek Trail Pozycja (instalowany osobno, potrzebny do bazy): pozycja GPS bardzo dużymi cyframi i w siatce MGRS, droga do bazy, ostrzeżenie, gdy nie zdążysz przed zmrokiem
 - Tryb nocny w bursztynie (bez niebieskiego światła) od zmierzchu cywilnego; od 22:00 do świtu sama godzina, data i (z zapisaną bazą) przycisk DO BAZY, jedno dotknięcie pokazuje całą tarczę

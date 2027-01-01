@@ -62,6 +62,7 @@ so the day and night faces are the same code. `setMode()` only toggles visibilit
 | Saved readings (flash) | Read once per face start, written only when a new reading is added (about every 10 minutes) or the storm flag changes; before 1.6.5 every minute |
 | Amber night face (its widgets + its 15 tap zones) | Built only on the first night tap, not at start; its tap zones are created after it, so they stay on top |
 | NIEBO page | Built on the first tap of the sun under the moon (since 1.10.0), like TEREN; sun position on every opening, tonight's darkness once a day (cached), full darkness (nautical twilight) on every opening |
+| World time page (1.19.0) | Built on the first tap of the globe, hidden on the next wake; while open it follows the minute updates of the face. The city is saved only when it changes |
 | Flashlight SOS | A 250 ms timer only while SOS runs; stopped on tap, screen off or wake |
 | GPS (Trail Pozycja) | Never from the face. The separate app (`apps/pozycja`) runs GPS and a 1 s timer only while it is open: at most 3 min searching + `KEEP_S` (15 s, 0 below 20 % battery) after the fix, then both stop and the screen time drops to 30 s (10 s); `onDestroy` always stops them |
 | BAZA page | Built on the first tap of the house, like TEREN; no GPS, no timer |
@@ -179,6 +180,12 @@ Tests compare these with the values above (`test/watchface.test.js`, *sky*).
   `CLIMB_STEP_M` (5 m) from the last counted point; a new day starts at 0. Saved only when it changes.
 - **Buttons** are 56 × 56 `BUTTON`s with pictures only (`b_start` / `b_start_on`: two buttons in one place, only the one for the current trip state is shown, told apart by shape; `b_sky`, `b_torch`, `b_pos`, `b_sos`; since 1.18.0 `b_diag` is a 44 px picture with a 60 × 62 tap zone): BUTTON
   text uses the system font, which is wider than Coda and scrolls when it does not fit.
+- **World time** (1.19.0): cities, names and summer time rules are in `tools/world_zones.json` and `SUMMER` / `zoneOffset()` in `index.js`; the
+  watch gives a face no zone data. `tools/world_map.py` (run by hand) draws `tools/data/world-zones.png` and writes the IANA offsets for
+  2027–2036 to `test/data/world-offsets.json`; a test compares the two. Greenland's change of 31 October 2027 is from tzdb after 2026f.
+  The lit land is one cropped picture per group of cities with the same rules; all groups with the same offset *now* are shown.
+- **Taps on the map**: a `BUTTON` does not say where it was tapped, so about 80 transparent ones cover the map (`world_taps()`), each for the
+  nearest city. **Not verified on a watch**: how fast the page with its ~140 widgets opens.
 - **COFNIJ** (1.18.0): `backButton()`, `b_back.png` 160 × 48 at (147, 389) on every page, `b_back_t.png` (dark) on the flashlight,
   hidden during SOS. A button and not a swipe: on a watch face the system takes every swipe (widgets, shortcut cards, control
   centre, notifications). In Trail Pozycja the same pictures, with a larger tap zone, call `home()` (`@zos/router`, API 2.0, "return to the

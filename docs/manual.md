@@ -26,6 +26,7 @@ Instalacja i aktualizacja: [instrukcja instalacji krok po kroku](install.md).
 - [Strona BAZA: powrót przed zmrokiem](#strona-baza)
 - [Strona TEREN](#strona-teren)
 - [Strona NIEBO](#strona-niebo)
+- [Czas na świecie](#czas-na-świecie)
 - [Pozycja GPS (Trail Pozycja)](#pozycja-gps-trail-pozycja)
 - [Diagnostyka](#diagnostyka)
 - [Rozwiązywanie problemów](#rozwiązywanie-problemów)
@@ -48,11 +49,11 @@ Instalacja i aktualizacja: [instrukcja instalacji krok po kroku](install.md).
 | 8 | Godziny | Duże, pogrubione cyfry. |
 | 9 | Minuty | Duże, pogrubione cyfry. |
 | 10 | Alarm | Ikona budzika, gdy alarm jest włączony, a pod nią godzina najbliższego alarmu (godzina nad minutami). |
-| 11 | Dzień tygodnia i data | Np. `PN 05/12/26` (`PN WT SR CZ PI SO NE`; na zegarku po angielsku `MO`…`SU`). Od 1.10.0 w miejscu godzin wschodu i zachodu słońca: odliczanie (nr 6) mówi, ile zostało światła, a godziny wschodu i zachodu pokazuje aplikacja Słońce i księżyc (dotknij odliczania). W trakcie wyprawy data przesuwa się w lewo, a za nią jest stoper i czas od startu (`⏱1h57`). |
+| 11 | Dzień tygodnia i data | Np. `PN 05/12/26` (`PN WT SR CZ PI SO NE`; na zegarku po angielsku `MO`…`SU`). Od 1.10.0 w miejscu godzin wschodu i zachodu słońca: odliczanie (nr 6) mówi, ile zostało światła, a godziny wschodu i zachodu pokazuje aplikacja Słońce i księżyc (dotknij odliczania). W trakcie wyprawy data przesuwa się w lewo, a za nią jest stoper i czas od startu (`⏱1h57`). Po wybraniu miasta na mapie data jest bez roku, a za nią globus i [czas w tym mieście](#czas-na-świecie). |
 | 12 | Kroki | Kroki dzisiaj, w tysiącach: `8.3K` to 8300 kroków, `0.1K` to 100, `1K` to 1000. Poniżej 100 kroków dokładna liczba. Zawsze zaokrąglone w dół, więc nigdy nie pokazuje więcej, niż przeszedłeś. Pełną liczbę pokazuje aplikacja po dotknięciu. |
 | 13 | Tętno | Ostatni pomiar tętna (uderzeń na minutę). Bez napisu „bpm”, ikona serca mówi, co to jest. |
 | 14 | Wysokość | Wysokość n.p.m. w metrach (bez litery „m”, ikona góry mówi, co to jest), tak jak liczy ją zegarek z ciśnienia. Bez kalibracji może być zła, nawet ujemna: zobacz [Rozwiązywanie problemów](#rozwiązywanie-problemów). Poniżej -30 m na ikonie góry pojawia się **`?` w kółku**: wysokość nie jest skalibrowana. |
-| 15 | Wersja | Mały numer wersji na dole na środku, np. `v1.18.1`. Widać go 10 s po wybudzeniu, potem znika. |
+| 15 | Wersja | Mały numer wersji na dole na środku, np. `v1.19.0`. Widać go 10 s po wybudzeniu, potem znika. |
 | 16 | Kompas | Ikona kompasu na środku pigułki kroków. Dotknięcie otwiera systemową aplikację Kompas. |
 | 17 | Słońce na łuku | Pod księżycem, symetrycznie do niego. Łuk nad linią horyzontu, a na nim kropka słońca: rano nisko z lewej, w południe na szczycie, przed zachodem nisko z prawej (ile dnia minęło). Po zachodzie gwiazdka (Gwiazda Polarna). Bez danych pogodowych sam łuk. Dotknięcie otwiera [stronę NIEBO](#strona-niebo). |
 | 18 | Domek | Na prawym końcu pigułki kroków. Otwiera [stronę BAZA](#strona-baza): droga powrotna do obozu lub auta i odliczanie, żeby wrócić przed zmrokiem. |
@@ -434,7 +435,35 @@ Otwierasz ją, dotykając słońca pod księżycem na tarczy (nr 17). Wszystko l
 | `Gwiazda Polarna 53° nad N` | W nocy: jak wysoko nad północą szukać Gwiazdy Polarnej (kąt = szerokość geograficzna). Na tarczy kierunków gwiazdka pod N. Polarna stoi prawie dokładnie na północy, więc to sposób na północ bez kompasu. Na półkuli południowej wiersz jest pusty. |
 | `całkiem ciemno o 16:52` | W dzień: o której kończy się zmierzch żeglarski (słońce 12° pod horyzontem). Po zmierzchu cywilnym (nr 6) da się jeszcze rozróżnić kształty i horyzont; po tej godzinie jest całkiem ciemno, widać tylko gwiazdy. W nocy `szarówka od 06:21`: od tej godziny pierwsze szare światło. Latem na północy (od około 54° N w czerwcu) słońce nie schodzi tak nisko: `bez pełnej ciemności`. Przewyższenie dnia jest od 1.12.0 na stronie TEREN. |
 
-**← COFNIJ** (albo dotknięcie w dowolnym miejscu) wraca do tarczy. Strona zamyka się też sama, gdy ekran zgaśnie.
+**Globus** z prawej strony tarczy kierunków otwiera [czas na świecie](#czas-na-świecie).
+**← COFNIJ** (albo dotknięcie w innym miejscu) wraca do tarczy. Strona zamyka się też sama, gdy ekran zgaśnie.
+
+## Czas na świecie
+
+| Obok daty | Mapa | Noc |
+| :-: | :-: | :-: |
+| <img src="images/city-mono.png" width="260" alt="Główna tarcza: SO 05/12, globus i 21:17"> | <img src="images/world-mono.png" width="260" alt="Mapa świata: Tokio 21:17, dziś, +8 h, czas japoński, strzałki w lewo i w prawo"> | <img src="images/world-night.png" width="260" alt="Mapa świata nocą, bursztynowa"> |
+
+1. Na stronie [NIEBO](#strona-niebo) dotknij **globusa** (z prawej strony tarczy kierunków).
+2. Dotknij miejsca na mapie. Zegarek wybierze najbliższe miasto z listy.
+3. Strzałki **<** i **>** przechodzą o jedną strefę na zachód i na wschód.
+4. **← COFNIJ** wraca do tarczy. Wybrany czas stoi teraz **obok daty**, za ikoną globusa. Dotknięcie go otwiera mapę.
+
+| Co widać | Co znaczy |
+| --- | --- |
+| `u ciebie 13:17` | Czas ustawiony w zegarku. |
+| jasne kraje na mapie | Wszędzie tam jest teraz ta sama godzina. Pełna kropka to wybrane miasto, kółko to Twoje miejsce (przybliżone, bez GPS). |
+| `Tokio`, `21:17` | Miasto i godzina w nim. |
+| `dziś, +8 h` | Jaki jest tam dzień (`wczoraj`, `dziś`, `jutro`) i o ile godzin różni się od Twojego czasu. |
+| `czas japoński` | Nazwa strefy. |
+
+**Jak usunąć ten czas z tarczy?** Wybierz na mapie swoją strefę (w Polsce Warszawę). Wtedy wraca data z rokiem.
+
+W trakcie wyprawy (WYCHODZĘ) obok daty jest stoper, a czas z miasta wraca po jej zakończeniu. Nie ma go też na nocnym ekranie z samą godziną.
+
+Czas letni jest wpisany w tarczę według reguł z końca 2026 roku. Gdy jakiś kraj zmieni zasady, potrzebna będzie nowa wersja tarczy.
+Godzina liczy się z czasu i strefy ustawionych w zegarku, więc muszą być poprawne. Granice na mapie są uproszczone.
+Mapa nie ma wszystkich krajów z własnym czasem (np. Kuby i Izraela).
 
 ## Pozycja GPS (Trail Pozycja)
 

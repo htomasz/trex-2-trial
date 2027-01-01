@@ -4,7 +4,7 @@
 title: Trail
 description: Outdoor watch face for the Amazfit T-Rex 2 (Zepp OS)
 # The version shown on the site. Must match package.json (a test checks it).
-version: 1.18.1
+version: 1.19.0
 released: 2026-12-30
 lang: pl
 repo: https://github.com/htomasz/trex-2-trial

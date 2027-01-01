@@ -623,6 +623,78 @@ function tzOffset(time) {
   return ((local - utc + 2160) % 1440) - 720
 }
 
+// ---------------------------------------------------------------------------
+// World time (since 1.19.0)
+// ---------------------------------------------------------------------------
+
+const WORLD = LAYOUT.world // from tools/world_zones.json: the cities, their lit land, the tap zones of the map
+const HOUR = 3600000
+
+/** UTC ms of 0:00 on the first weekday `wd` (0 = Sunday) on or after day `d` of month `m` (1-12). */
+function dayOnOrAfter(y, m, d, wd) {
+  const t = Date.UTC(y, m - 1, d)
+  return t + ((wd - new Date(t).getUTCDay() + 7) % 7) * 24 * HOUR
+}
+
+/**
+ * Summer time rules: [start, end] in UTC ms for year y; std = the winter offset in minutes. The watch gives the face no
+ * time zone data, so they are written here: when a country changes its rules, this table needs an update (IANA tzdb, 2026f).
+ */
+const SUMMER = {
+  eu: (y) => [dayOnOrAfter(y, 3, 25, 0) + HOUR, dayOnOrAfter(y, 10, 25, 0) + HOUR],
+  us: (y, std) => [dayOnOrAfter(y, 3, 8, 0) + 2 * HOUR - std * 60000, dayOnOrAfter(y, 11, 1, 0) + HOUR - std * 60000],
+  eg: (y, std) => [dayOnOrAfter(y, 4, 24, 5) - std * 60000, dayOnOrAfter(y, 10, 25, 4) + 23 * HOUR - std * 60000],
+  // southern hemisphere: the summer runs over the new year, so the end comes before the start
+  cl: (y) => [dayOnOrAfter(y, 9, 2, 0) + 4 * HOUR, dayOnOrAfter(y, 4, 2, 0) + 3 * HOUR],
+  au: (y, std) => [dayOnOrAfter(y, 10, 1, 0) + 2 * HOUR - std * 60000, dayOnOrAfter(y, 4, 1, 0) + 2 * HOUR - std * 60000],
+  nz: (y, std) => [dayOnOrAfter(y, 9, 24, 0) + 2 * HOUR - std * 60000, dayOnOrAfter(y, 4, 1, 0) + 2 * HOUR - std * 60000]
+}
+
+/** Minutes east of UTC in a city of WORLD.zones at a UTC time (ms), with summer time. */
+function zoneOffset(z, utc) {
+  const std = z.next && utc >= z.next[0] ? z.next[1] : z.std // next: a change of the zone that is already decided
+  if (!z.dst) return std
+  const [start, end] = SUMMER[z.dst](new Date(utc).getUTCFullYear(), std)
+  const summer = start < end ? utc >= start && utc < end : utc >= start || utc < end
+  return std + (summer ? 60 : 0)
+}
+
+/** The city one zone to the east (dir 1) or west (-1): the next other time, past the last one the first again. */
+function nextZone(index, dir, utc) {
+  const offsets = WORLD.zones.map((z) => zoneOffset(z, utc))
+  const all = [...new Set(offsets)].sort((a, b) => a - b)
+  const i = all.indexOf(offsets[index])
+  return offsets.indexOf(all[(i + dir + all.length) % all.length]) // several cities: the first in the table
+}
+
+/** The home offset in minutes, from the watch's local date and time (not tzOffset(): that one ends at 12 hours). */
+function homeOffset(time) {
+  const local = Date.UTC(time.year, time.month - 1, time.day, time.hour, time.minute)
+  return Math.round((local - Math.floor(time.utc / 60000) * 60000) / 60000)
+}
+
+/** The lines of the page: city, its time, "jutro, +8 h", the name of the zone, the time at home. */
+function worldTexts(z, utc, home) {
+  const s = tx()
+  const off = zoneOffset(z, utc)
+  const clock = (o) => {
+    const min = Math.floor(utc / 60000) + o
+    const m = ((min % 1440) + 1440) % 1440
+    return { day: Math.floor(min / 1440), text: `${Math.floor(m / 60)}:${pad2(m % 60)}` }
+  }
+  const there = clock(off)
+  const here = clock(home)
+  const diff = Math.abs(off - home)
+  const hours = `${Math.floor(diff / 60)}${diff % 60 ? `:${pad2(diff % 60)}` : ''}`
+  return {
+    city: LANG === 'pl' ? z.pl : z.en,
+    time: there.text,
+    diff: diff === 0 ? s.sameTime : `${s.dayNames[there.day - here.day + 2]}, ${off > home ? '+' : '-'}${hours} h`,
+    zone: LANG === 'pl' ? z.zonePl : z.zoneEn,
+    home: s.atHome(here.text)
+  }
+}
+
 /**
  * Texts on the watch in Polish and English. The language follows the watch (hmSetting.getLanguage(): 9 = Polish,
  * see docs.zepp.com "Multilingual Mapping"); every other language gets English. Pictures with words have an
@@ -681,6 +753,9 @@ const STR = {
     firstLight: (t) => `szarówka od ${t}`,
     noFullDark: 'bez pełnej ciemności',
     skyTitle: 'słońce i księżyc',
+    atHome: (t) => `u ciebie ${t}`,
+    sameTime: 'ten sam czas',
+    dayNames: ['przedwczoraj', 'wczoraj', 'dziś', 'jutro', 'pojutrze'],
     none: 'brak',
     diagTitle: 'DIAGNOSTYKA',
     pressureNone: 'Ciśnienie: brak danych',
@@ -747,6 +822,9 @@ const STR = {
     firstLight: (t) => `first light ${t}`,
     noFullDark: 'no full dark tonight',
     skyTitle: 'sun and moon',
+    atHome: (t) => `home ${t}`,
+    sameTime: 'same time',
+    dayNames: ['2 days ago', 'yesterday', 'today', 'tomorrow', 'in 2 days'],
     none: 'none',
     diagTitle: 'DIAGNOSTICS',
     pressureNone: 'Pressure: no data',
@@ -1174,6 +1252,15 @@ function buildFace(p, ownSteps) {
   tripRow.icon = img(tr.icon_x, d.baseline - 27, 'trip_watch.png')
   tripRow.text = textWidget(tr.x, { baseline: d.baseline }, 'tr', tr.right - tr.x + 4, { dot: 'tr_h.png' })
 
+  // a city chosen on the world map (1.19.0): weekday and date without the year, a globe and the time there
+  const wr = L.world_row
+  const worldRow = {
+    weekday: img(wr.weekday_x, topOf(d, 'dt'), 'wd_0.png'),
+    date: [textWidget(wr.date_x, d, 'dt', wr.date_w + 4, { dot: 'dt_slash.png', h_space: d.h_space })],
+    icon: img(wr.icon_x, d.baseline - 27, 'globe.png'),
+    text: textWidget(wr.x, { baseline: d.baseline }, 'k', wr.right - wr.x + 4, { dot: 'k_colon.png' })
+  }
+
   // --- steps, heart rate | altitude --------------------------------------
   const st = L.steps
   const steps = { shown: null, icon: img(88, st.icon_y, 'steps.png'), k: null, text: null }
@@ -1195,7 +1282,7 @@ function buildFace(p, ownSteps) {
   const v = L.version
   const version = img(IMG.version.x, v.baseline - IMG.version.ascent, 'version.png')
 
-  return { p, all, batteryTilde, batteryDays, trendIcon, duskIcon, duskText, back, uv, uvLabel, nightLow, heart, altCheck, skyIcon, skySrc: 'sky_none.png', calmRow, tripRow, steps, secMark, version }
+  return { p, all, batteryTilde, batteryDays, trendIcon, duskIcon, duskText, back, uv, uvLabel, nightLow, heart, altCheck, skyIcon, skySrc: 'sky_none.png', calmRow, tripRow, worldRow, row: null, steps, secMark, version }
 }
 
 // ---------------------------------------------------------------------------
@@ -1281,6 +1368,15 @@ WatchFace({
       show_level: NORMAL
     }))
     zones.push(...makeZones())
+    /** The time of the chosen city opens the map; above the calendar zone, shown only with that row (updateExtras). */
+    const addWorldZone = (f) => {
+      const x = L.world_row.icon_x - 8
+      f.worldRow.zone = hmUI.createWidget(hmUI.widget.BUTTON, {
+        x, y: 262, w: 428 - x, h: 48, text: '', normal_src: 'empty.png', press_src: 'empty.png', click_func: openWorld, show_level: NORMAL
+      })
+      f.all.push(f.worldRow.zone)
+    }
+    addWorldZone(day)
 
     // --- night screen: one tap anywhere shows the full face, in amber------------------
     const reveal = add(night, hmUI.createWidget(hmUI.widget.BUTTON, {
@@ -1436,15 +1532,22 @@ WatchFace({
         if (TURN_VIBRATE) buzz()
       }
 
-      // trip on: the date row moves left and the time since the start follows it (stopwatch); heart rate stays
-      if (f.tripOn !== (started !== null)) { // only when the trip starts or ends: no needless redraws on a wake
-        f.tripOn = started !== null
-        for (const [row, on] of [[f.calmRow, !f.tripOn], [f.tripRow, f.tripOn]]) {
-          show(row.weekday, on)
-          row.date.forEach((w) => show(w, on))
+      // the date row: as it is; during a trip moved left, with the time since the start (stopwatch); else with the time
+      // in the city chosen on the world map, unless it is the same as at home
+      const city = WORLD.zones.find((z) => z.id === history.city)
+      const there = city && zoneOffset(city, time.utc) !== homeOffset(time) ? worldTexts(city, time.utc, homeOffset(time)).time : null
+      const row = started !== null ? 'tripRow' : there !== null ? 'worldRow' : 'calmRow'
+      if (f.row !== row) { // only when it changes: no needless redraws on a wake
+        f.row = row
+        for (const name of ['calmRow', 'tripRow', 'worldRow']) {
+          const { weekday, date, icon, text, zone } = f[name]
+          for (const w of [weekday, ...date, icon, text, zone]) show(w, name === row)
         }
-        show(f.tripRow.icon, f.tripOn)
-        show(f.tripRow.text, f.tripOn)
+      }
+      if (row === 'worldRow') { // its date is set here, not in updateDate(): no cost for who does not use it
+        f.worldRow.weekday.setProperty(hmUI.prop.SRC, f.p + langImg(`wd_${weekdayIndex(time.week)}.png`))
+        f.worldRow.date[0].setProperty(hmUI.prop.TEXT, `${pad2(time.day)}.${pad2(time.month)}`)
+        f.worldRow.text.setProperty(hmUI.prop.TEXT, there.replace(':', '.'))
       }
       if (started !== null) f.tripRow.text.setProperty(hmUI.prop.TEXT, `${Math.floor((local - started) / 60)}.${pad2((local - started) % 60)}`)
 
@@ -1511,6 +1614,7 @@ WatchFace({
         changed = true
         latChanged = false
       }
+      if (world !== null && world.open) updateWorld() // the page is open over the face: its minutes go on too
       if (changed) saveHistory(history) // flash writes cost energy: about once per 10 minutes, not every minute
     }
 
@@ -1905,6 +2009,7 @@ WatchFace({
       closeTerrain()
       closeSky()
       closeBase()
+      closeWorld()
     }
 
     // --- NIEBO page: where the sun is and sets, solar noon, the moon and the night, full darkness ---------------
@@ -1933,9 +2038,14 @@ WatchFace({
         // since 1.12.0 full darkness (nautical twilight) here; the climb of the day moved to TEREN
         full: text(27, 343, 400, 29)
       }
+      // since 1.19.0: the globe right of the dial opens the world time; its tap zone is larger than the picture
+      image(337, 86, 'b_world.png')
+      all.push(hmUI.createWidget(hmUI.widget.BUTTON, {
+        x: 312, y: 62, w: 108, h: 106, text: '', normal_src: 'empty.png', press_src: 'empty.png', click_func: openWorld, show_level: NORMAL
+      }))
       back()
       t.dots = []
-      return t // no other buttons: a tap anywhere closes the page
+      return t // a tap anywhere else closes the page
     }
 
     function openSky() {
@@ -2020,6 +2130,108 @@ WatchFace({
 
     function closeSky() {
       if (sky !== null) sky.all.forEach((w) => show(w, false))
+      pageLight(false)
+    }
+
+    // --- World time (1.19.0): a map with the chosen zone lit, the city, its time and the name of the zone -----------
+    let world = null
+
+    function buildWorld() {
+      const { p, all, add, text, image, back } = page(closeWorld)
+      const m = L.world
+      image(m.x, m.y, 'map.png')
+      const t = {
+        p,
+        all,
+        open: false,
+        lit: WORLD.boxes.map(([x, y], i) => image(x, y, `map_${i}.png`)),
+        home: image(0, 0, 'm_home.png'),
+        dot: image(0, 0, 'm_city.png'),
+        atHome: text(97, 23, 260, 26),
+        city: text(92, 224, 270, 34),
+        time: text(112, 258, 230, 68),
+        diff: text(97, 325, 260, 29),
+        zone: text(64, 356, 326, 23)
+      }
+      const zone = (x, y, w, h, onTap) => add(hmUI.createWidget(hmUI.widget.BUTTON, {
+        x, y, w, h, text: '', normal_src: 'empty.png', press_src: 'empty.png', click_func: onTap, show_level: NORMAL
+      }))
+      // a button does not say where it was tapped, so the map is covered with them, each for the nearest city
+      WORLD.taps.forEach(([x, y, w, h, city]) => zone(x, y, w, h, () => pickCity(city)))
+      image(24, 264, 'b_prev.png')
+      image(362, 264, 'b_next.png')
+      zone(4, 234, 108, 116, () => pickCity(nextZone(cityIndex(), -1, time.utc)))
+      zone(342, 234, 108, 116, () => pickCity(nextZone(cityIndex(), 1, time.utc)))
+      back()
+      return t
+    }
+
+    /** The chosen city (kept in the history), at first London. */
+    function cityIndex() {
+      const i = WORLD.zones.findIndex((z) => z.id === history.city)
+      return i >= 0 ? i : WORLD.zones.findIndex((z) => z.id === 'london')
+    }
+
+    function pickCity(index) {
+      if (WORLD.zones[index].id !== history.city) {
+        history.city = WORLD.zones[index].id
+        saveHistory(history)
+      }
+      pageLit = false // still in use: the screen stays on for PAGE_ON_S from this tap
+      pageLight(true)
+      updateExtras() // the time on the main face under the page, and the page itself
+    }
+
+    /** Moves a 16 px mark to a place on the map. */
+    function moveMark(w, src, lon, lat) {
+      const px = L.world.w / 360
+      w.setProperty(hmUI.prop.MORE, {
+        x: Math.round(L.world.x + (lon + 180) * px - 8), y: Math.round(L.world.y + (L.world.lat0 - lat) * px - 8), src: world.p + src
+      })
+    }
+
+    function updateWorld() {
+      const z = WORLD.zones[cityIndex()]
+      const texts = worldTexts(z, time.utc, homeOffset(time))
+      const c = diagColors()
+      const set = (w, value, color) => {
+        w.setProperty(hmUI.prop.TEXT, value)
+        w.setProperty(hmUI.prop.COLOR, color)
+      }
+      set(world.atHome, texts.home, c.v)
+      set(world.city, texts.city, c.v)
+      set(world.time, texts.time, mode === 'nightFull' ? c.hi : 0xffffff)
+      set(world.diff, texts.diff, c.v)
+      set(world.zone, texts.zone, c.v)
+      // lit: all land with the same time at this moment, so it changes by itself with summer time
+      const off = zoneOffset(z, time.utc)
+      const lit = new Set(WORLD.zones.filter((o) => zoneOffset(o, time.utc) === off).map((o) => o.map))
+      world.lit.forEach((w, i) => show(w, lit.has(i)))
+      moveMark(world.dot, 'm_city.png', z.lon, z.lat)
+    }
+
+    function openWorld() {
+      closeSky()
+      if (world !== null && world.p !== (mode === 'nightFull' ? 'night/' : '')) { // day <-> amber: rebuild
+        world.all.forEach((w) => hmUI.deleteWidget(w))
+        world = null
+      }
+      if (world === null) world = buildWorld()
+      if (history === null) history = loadHistory()
+      world.all.forEach((w) => show(w, true))
+      world.open = true
+      const { place, lat } = sky0() // home: the place worked out from the sun times, no GPS
+      if (place) moveMark(world.home, 'm_home.png', place.lon, lat)
+      show(world.home, place !== null)
+      updateWorld()
+      pageLight(true)
+    }
+
+    function closeWorld() {
+      if (world !== null && world.open) {
+        world.all.forEach((w) => show(w, false))
+        world.open = false
+      }
       pageLight(false)
     }
 
@@ -2145,6 +2357,7 @@ WatchFace({
       if (amber === null) {
         amber = buildFace('night/', ownSteps)
         amberZones = makeZones()
+        addWorldZone(amber)
         if (diag !== null) { // keep the diagnostics screen on top: build it again next time
           diag.all.forEach((w) => hmUI.deleteWidget(w))
           diag = null
@@ -2161,6 +2374,10 @@ WatchFace({
         if (sky !== null) { // and NIEBO
           sky.all.forEach((w) => hmUI.deleteWidget(w))
           sky = null
+        }
+        if (world !== null) { // and the world time
+          world.all.forEach((w) => hmUI.deleteWidget(w))
+          world = null
         }
         if (basePage !== null) { // and BAZA
           basePage.all.forEach((w) => hmUI.deleteWidget(w))
@@ -2185,7 +2402,7 @@ WatchFace({
         night.forEach((w) => show(w, mode === 'night'))
         zones.forEach((w) => show(w, mode === 'day'))
         amberZones.forEach((w) => show(w, mode === 'nightFull'))
-        faces.forEach((f) => { f.tripOn = undefined; f.steps.shown = null }) // everything was just shown: updateExtras sorts the date rows again
+        faces.forEach((f) => { f.row = null; f.steps.shown = null }) // everything was just shown: updateExtras sorts the date rows again
         shown = mode
       }
       updateNightBase()

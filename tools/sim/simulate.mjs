@@ -28,7 +28,7 @@ export const SENSORS = {
 export const pressureDay = (nowMin, current = SENSORS.pressure) =>
   Array.from({ length: 25 }, (_, i) => [nowMin - (24 - i) * 60, Math.round((current + 3.4 * ((24 - i) / 24) ** 1.3) * 10) / 10])
 
-export function simulate(variant = 'color', scene = 'day', { dataTypes, sensors = SENSORS, history, language = 9, base = true, sharedBase } = {}) {
+export function simulate(variant = 'color', scene = 'day', { dataTypes, sensors = SENSORS, history, language = 9, base = true, sharedBase, tz = 0 } = {}) {
   const t = typeof scene === 'string' ? SCENES[scene] : { ...SCENES.day, ...scene }
   const widgets = []
   const handles = new Map() // widget handle -> recorded widget (for deleteWidget)
@@ -75,7 +75,7 @@ export function simulate(variant = 'color', scene = 'day', { dataTypes, sensors 
   }
   const timeSensor = {
     ...t,
-    utc: Date.UTC(t.year, t.month - 1, t.day, t.hour, t.minute, t.second, 250),
+    utc: Date.UTC(t.year, t.month - 1, t.day, t.hour, t.minute, t.second, 250) - tz * 60000, // tz: minutes east of UTC
     event: { DAYCHANGE: 'DAYCHANGE', MINUTEEND: 'MINUTEEND' },
     addEventListener() {}
   }
@@ -186,7 +186,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const language = process.env.TRAIL_LANG === 'en' ? 2 : 9
   const t = SCENES[scene]
   const nowMin = Math.floor(Date.UTC(t.year, t.month - 1, t.day, t.hour, t.minute) / 60000)
-  const page = ['terrain', 'diagnostics', 'torch', 'sky', 'sos', 'base', 'base-trip', 'base-delete'].includes(action)
+  const page = ['terrain', 'diagnostics', 'torch', 'sky', 'sos', 'base', 'base-trip', 'base-delete', 'world'].includes(action)
   const sim = page
     ? simulate(variant, scene, {
       history: {
@@ -195,9 +195,12 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
         ...(action === 'base-trip' ? { start: nowMin - 117 } : {}), // a trip started at 11:20 (the day scene is 13:17)
         c: { day: `${t.year}-${t.month}-${t.day}`, up: 412, down: 380, max: 1245, ref: 410 }
       },
-      language
+      language,
+      tz: action === 'world' ? 60 : 0 // Poland: the ring of home on the map, "u ciebie"
     })
-    : ['trip', 'back'].includes(action)
+    : action === 'city'
+      ? simulate(variant, scene, { history: { p: pressureDay(nowMin), b: [[nowMin - 1440, SENSORS.battery24hAgo]], city: 'tokyo' }, language, tz: 60 })
+      : ['trip', 'back'].includes(action)
         ? simulate(variant, scene, {
           history: {
             p: pressureDay(nowMin),
@@ -210,18 +213,23 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
         : simulate(variant, scene, { language })
   const tap = (x, y) => sim.widgets.findLast((w) => w.type === 'W.BUTTON' && w.visible && w.opts.x <= x &&
     x < w.opts.x + w.opts.w && w.opts.y <= y && y < w.opts.y + w.opts.h).opts.click_func()
-  if (action === 'reveal' || ((action === 'trip' || action === 'back') && scene === 'night')) {
+  if (action === 'reveal' || (['trip', 'back', 'city'].includes(action) && scene === 'night')) {
     sim.widgets.find((w) => w.type === 'W.BUTTON' && w.visible && w.opts.w === 454).opts.click_func()
   } else if (page) {
     if (sim.widgets.some((w) => w.type === 'W.BUTTON' && w.visible && w.opts.w === 454)) tap(227, 227) // night: wake the full face
     if (action.startsWith('base')) {
       tap(340, 336) // the house opens the BAZA page
       if (action === 'base-delete') tap(227, 348)
-    } else if (action !== 'sky') tap(20, 200) // the moon phase zone opens the TEREN page
+    } else if (action !== 'sky' && action !== 'world') tap(20, 200) // the moon phase zone opens the TEREN page
     if (action === 'diagnostics') tap(115, 402) // its diagnostics button (i)
     if (action === 'torch' || action === 'sos') tap(406, 196) // its flashlight button
     if (action === 'sos') { tap(227, 320); sim.timers.at(-1).cb() } // SOS: first flash
-    if (action === 'sky') tap(40, 250) // the sun under the moon opens NIEBO
+    if (action === 'sky' || action === 'world') tap(40, 250) // the sun under the moon opens NIEBO
+    if (action === 'world') {
+      tap(365, 114) // its globe opens the world time
+      const [x, y] = (process.env.TRAIL_CITY ?? '403,115').split(',').map(Number) // Japan
+      tap(x, y)
+    }
   }
   process.stdout.write(JSON.stringify(sim.plain()))
 }

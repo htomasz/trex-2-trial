@@ -9,6 +9,7 @@ Thanks for helping! Issues and pull requests are welcome in Polish or English.
 | `src/watchface/index.js` | Watch-face code (the only place to edit logic) |
 | `src/app.template.json` | `app.json` template shared by both variants |
 | `tools/generate_assets.py` | Draws every image (layout, palettes, icons) |
+| `tools/world_map.py`, `tools/world_zones.json` | Time zones of the world time page: cities, names, and the map (run by hand when they change) |
 | `tools/sync-faces.mjs` | Builds `faces/color` and `faces/mono` from `src/` |
 | `tools/preview.py` | Renders real previews into `docs/images/` |
 | `tools/sim/simulate.mjs` | Small Zepp OS simulator used by tests and previews |

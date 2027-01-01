@@ -66,6 +66,7 @@ other: /en.html
   <div class="screens">
     <figure><img src="images/terrain.png" width="454" height="454" alt="Strona TEREN: zmiana ciśnienia, przewyższenie, jasno do, pogoda na 3 dni, przyciski" loading="lazy"><figcaption>TEREN<span>ciśnienie słowami, jasno do, pogoda na 3 dni, krótkie ostrzeżenia</span></figcaption></figure>
     <figure><img src="images/sky.png" width="454" height="454" alt="Strona NIEBO: kierunek słońca, cień, południe, księżyc" loading="lazy"><figcaption>NIEBO<span>gdzie jest słońce i cień, księżyc, nocą Gwiazda Polarna</span></figcaption></figure>
+    <figure><img src="images/world.png" width="454" height="454" alt="Czas na świecie: mapa, Tokio 21:17, dziś, +8 h, czas japoński" loading="lazy"><figcaption>Czas na świecie<span>dotknij globusa na NIEBO i miejsca na mapie; czas stoi potem obok daty</span></figcaption></figure>
     <figure><img src="images/flashlight.png" width="454" height="454" alt="Latarka: biały ekran" loading="lazy"><figcaption>Latarka z SOS<span>bursztynowa przyciemniona albo biała, z sygnałem SOS</span></figcaption></figure>
   </div>
 </section>

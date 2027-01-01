@@ -1465,7 +1465,7 @@ test('COFNIJ: on every page, in one place, back to the full face; amber at night
     w.opts.x <= x && x < w.opts.x + w.opts.w && w.opts.y <= y && y < w.opts.y + w.opts.h).at(-1).opts
   const pages = {
     TEREN: [[20, 200]], NIEBO: [[40, 250]], BAZA: [[340, 336]], question: [[340, 336], [227, 348]],
-    diagnostics: [[20, 200], [115, 402]], flashlight: [[20, 200], [406, 196]]
+    diagnostics: [[20, 200], [115, 402]], world: [[40, 250], [365, 114]], flashlight: [[20, 200], [406, 196]]
   }
   for (const [scene, language] of [['day', 9], ['day', 2], ['night', 9]]) {
     for (const [name, taps] of Object.entries(pages)) {
@@ -1530,4 +1530,139 @@ test('clock-only night screen: the battery percentage with its picture above the
     sim.widgets.filter((w) => w.type === 'W.BUTTON' && w.visible && w.opts.w === 454).at(-1).opts.click_func()
     assert.ok(shown().every((w) => !/^(n_bat|dtn)/.test((w.opts.image_array || w.opts.font_array)[0])), 'the full face has its own battery row')
   }
+})
+
+const hit = (sim, x, y) => sim.widgets.filter((w) => w.type === 'W.BUTTON' && w.visible &&
+  w.opts.x <= x && x < w.opts.x + w.opts.w && w.opts.y <= y && y < w.opts.y + w.opts.h).at(-1).opts
+const shownTexts = (sim) => sim.widgets.filter((w) => w.type === 'W.TEXT' && w.visible && w.opts.text).map((w) => w.opts.text)
+const shownSrc = (sim, re) => sim.widgets.filter((w) => w.visible && re.test(w.opts.src ?? '')).map((w) => w.opts.src)
+const openMap = (sim) => { hit(sim, 40, 250).click_func(); hit(sim, 365, 114).click_func() } // the sun, then the globe on NIEBO
+
+test('world time: summer time of every city agrees with the IANA database for ten years, to the hour', () => {
+  const { context: c } = simulate('mono', 'day')
+  const { zones } = JSON.parse(readFileSync(join(root, 'tools', 'layout.json'), 'utf8')).world
+  const facts = JSON.parse(readFileSync(join(root, 'test', 'data', 'world-offsets.json'), 'utf8')).zones
+  assert.deepEqual(zones.map((z) => z.id), Object.keys(facts), 'run tools/world_map.py')
+  for (const z of zones) {
+    const want = facts[z.id].filter(([t]) => !z.next || t < z.next[0]) // Greenland: changes again in 2027, newer than 2026f
+    for (const [i, [t, off]] of want.entries()) {
+      assert.equal(c.zoneOffset(z, t), off, `${z.id} ${new Date(t).toISOString()}`)
+      if (i > 0) assert.equal(c.zoneOffset(z, t - 1), want[i - 1][1], `${z.id} just before ${new Date(t).toISOString()}`)
+      const next = want[i + 1]?.[0]
+      if (next) assert.equal(c.zoneOffset(z, (t + next) / 2), off, `${z.id} between the changes`)
+    }
+  }
+  const nuuk = zones.find((z) => z.id === 'nuuk')
+  assert.deepEqual([Date.UTC(2027, 9, 31, 0, 59), Date.UTC(2027, 9, 31, 1), Date.UTC(2028, 5, 1)].map((t) => c.zoneOffset(nuuk, t)), [-60, -180, -120])
+})
+
+test('world time: day, difference and both languages; halves and quarters; the same time', () => {
+  const { context: c } = simulate('mono', 'day')
+  const { zones } = JSON.parse(readFileSync(join(root, 'tools', 'layout.json'), 'utf8')).world
+  const at = (id, home, utc) => { const t = c.worldTexts(zones.find((z) => z.id === id), utc, home); return [t.city, t.time, t.diff, t.zone, t.home] }
+  const utc = Date.UTC(2027, 0, 1, 22, 18, 30)
+  assert.deepEqual(at('tokyo', 60, utc), ['Tokio', '7:18', 'jutro, +8 h', 'czas japoński', 'u ciebie 23:18'])
+  assert.deepEqual(at('newyork', 60, utc), ['Nowy Jork', '17:18', 'dziś, -6 h', 'czas wschodni (USA)', 'u ciebie 23:18'])
+  assert.deepEqual(at('kathmandu', 60, utc).slice(1, 3), ['4:03', 'jutro, +4:45 h'])
+  assert.equal(at('warsaw', 60, utc)[2], 'ten sam czas')
+  assert.equal(at('pagopago', 780, Date.UTC(2027, 0, 1, 10))[2], 'wczoraj, -24 h')
+  for (const [y, mo, d, h, mi, off] of [[2027, 1, 2, 12, 18, 840], [2027, 1, 1, 11, 18, -660], [2027, 1, 1, 23, 18, 60]]) {
+    assert.equal(c.homeOffset({ year: y, month: mo, day: d, hour: h, minute: mi, utc }), off, 'also beyond 12 hours')
+  }
+  for (const z of zones) {
+    for (const k of ['pl', 'en', 'zonePl', 'zoneEn']) assert.ok(z[k], `${z.id}.${k}`)
+    assert.ok(!/[ąćęłńóśźż]/i.test(z.en + z.zoneEn), `${z.id}: Polish letters in English`)
+    // the watch's system font: at most ~0.57 em per character
+    for (const k of ['pl', 'en']) assert.ok(z[k].length * 34 * 0.57 <= 270, `${z[k]} fits`)
+    for (const k of ['zonePl', 'zoneEn']) assert.ok(z[k].length * 23 * 0.57 <= 326, `${z[k]} fits`)
+  }
+})
+
+test('world time: every city is one tap or some arrow taps away; the arrows visit every time once, in order', () => {
+  const { context: c } = simulate('mono', 'day')
+  const { zones, taps } = JSON.parse(readFileSync(join(root, 'tools', 'layout.json'), 'utf8')).world
+  for (const utc of [Date.UTC(2027, 0, 1), Date.UTC(2027, 6, 1)]) {
+    const seen = []
+    let i = zones.findIndex((z) => z.id === 'london')
+    do { seen.push(i); i = c.nextZone(i, 1, utc) } while (i !== seen[0] && seen.length < 99)
+    const offsets = seen.map((k) => c.zoneOffset(zones[k], utc))
+    assert.equal(new Set(offsets).size, new Set(zones.map((z) => c.zoneOffset(z, utc))).size, 'every time')
+    assert.equal(offsets.length, new Set(offsets).size, 'once')
+    assert.equal(offsets.filter((o, k) => o < offsets.at(k - 1)).length, 1, 'to the east, around the world once')
+    assert.equal(c.nextZone(c.nextZone(seen[0], 1, utc), -1, utc), seen[0], 'the left arrow goes back')
+    const reachable = new Set([...seen, ...taps.map((t) => t[4])])
+    assert.deepEqual(zones.filter((_, k) => !reachable.has(k)).map((z) => z.id), [])
+  }
+  assert.equal(taps.reduce((a, [, , w, h]) => a + w * h, 0), 454 * 169, 'the tap zones cover the map without gaps or overlaps')
+})
+
+for (const variant of VARIANTS) {
+  test(`${variant}: world time page: tap the map, step with the arrows, the city is kept and shown next to the date`, () => {
+    const sim = simulate(variant, 'day', { tz: 60 })
+    const row = () => sim.widgets.filter((w) => w.visible && w.opts.dot_image === 'k_colon.png').map((w) => w.opts.text)
+    const years = () => sim.widgets.filter((w) => w.visible && w.opts.dot_image === 'dt_slash.png').map((w) => w.opts.text)
+    assert.deepEqual([row(), years()], [[], ['05.12.', '26']], 'no city chosen: the date as always')
+    openMap(sim)
+    assert.ok(shownTexts(sim).includes('Londyn') && shownTexts(sim).includes('u ciebie 13:17'), shownTexts(sim).join(' | '))
+    assert.equal(shownSrc(sim, /^m_home/).length, 1, 'home on the map')
+    for (const w of sim.widgets.filter((v) => v.type === 'W.TEXT')) assert.equal(w.opts.text_style, 'TS.ELLIPSIS')
+    hit(sim, 133, 110).click_func()
+    assert.ok(['Nowy Jork', '7:17', 'dziś, -6 h', 'czas wschodni (USA)'].every((t) => shownTexts(sim).includes(t)), shownTexts(sim).join(' | '))
+    const zones = JSON.parse(readFileSync(join(root, 'tools', 'layout.json'), 'utf8')).world.zones
+    const land = (id) => `map_${zones.find((z) => z.id === id).map}.png`
+    assert.deepEqual(shownSrc(sim, /^map_/).toSorted(), [land('newyork'), land('lima')].toSorted(), 'lit: everywhere with this time')
+    hit(sim, 396, 298).click_func()
+    assert.ok(shownTexts(sim).includes('Halifax'), 'one zone to the east')
+    hit(sim, 58, 298).click_func()
+    hit(sim, 403, 115).click_func()
+    assert.ok(shownTexts(sim).includes('Tokio'))
+    for (const src of imagesOf(sim.widgets)) assert.ok(existsSync(join(root, 'faces', variant, 'assets', 'trex2', src)), src)
+    assert.equal(sim.screen.keepOn, 60)
+    hit(sim, 227, 413).click_func() // COFNIJ
+    assert.deepEqual([shownTexts(sim), sim.screen.keepOn], [[], 0])
+    assert.deepEqual([row(), years()], [['21.17'], ['05.12']], 'next to the date, which has no year then')
+    assert.equal(JSON.parse(sim.store.get('trail.history')).city, 'tokyo')
+    hit(sim, 340, 285).click_func() // that time opens the map again
+    assert.ok(shownTexts(sim).includes('Tokio'))
+    hit(sim, 227, 413).click_func()
+    sim.launched.length = 0
+    hit(sim, 150, 285).click_func() // the date is still the calendar
+    assert.deepEqual(sim.launched, ['ScheduleCalScreen'])
+    // the minute goes on while the page is open
+    hit(sim, 340, 285).click_func()
+    const before = sim.calls.setProperty
+    sim.timers.filter((t) => !t.stopped).at(-1).cb()
+    assert.ok(sim.calls.setProperty > before)
+  })
+}
+
+test('world time next to the date: not with the same time as home, not during a trip; amber at night', () => {
+  const clock = (sim) => sim.widgets.filter((w) => w.visible && /k_colon\.png$/.test(w.opts.dot_image ?? '')).map((w) => w.opts.text)
+  const history = (o) => ({ p: [], b: [], ...o })
+  assert.deepEqual(clock(simulate('mono', 'day', { tz: 60, history: history({ city: 'warsaw' }) })), [], 'the way to switch it off')
+  assert.deepEqual(clock(simulate('mono', 'day', { tz: 60, history: history({ city: 'atlantis' }) })), [], 'an unknown city')
+  const start = Math.floor(Date.UTC(2026, 11, 5, 12, 17) / 60000) - 60
+  const trip = simulate('mono', 'day', { tz: 60, history: history({ city: 'tokyo', start }) })
+  assert.deepEqual(clock(trip), [], 'the stopwatch has this place')
+  assert.ok(shownSrc(trip, /^trip_watch/).length === 1)
+  const night = simulate('color', 'night', { tz: 60, history: history({ city: 'tokyo' }) })
+  assert.deepEqual(clock(night), [], 'not on the clock-only screen')
+  const amberFrom = night.widgets.length
+  hit(night, 227, 200).click_func()
+  assert.deepEqual(clock(night), ['7.12'])
+  hit(night, 340, 285).click_func()
+  assert.ok(shownTexts(night).includes('jutro, +8 h'))
+  for (const w of night.widgets.slice(amberFrom).filter((v) => v.visible && 'color' in v.opts)) assert.equal(w.opts.color & 0xff, 0, 'no blue')
+  for (const src of shownSrc(night, /(map|m_|b_)/)) assert.match(src, /^night\//)
+  const w = JSON.parse(readFileSync(join(root, 'tools', 'layout.json'), 'utf8')).layout.world_row
+  for (const [x, y] of [[w.weekday_x, 301], [w.right, 301]]) assert.ok((x - 227) ** 2 + (y - 227) ** 2 < 210 ** 2, 'inside the rim ticks')
+})
+
+test('world time is explained: pictures and words in the README, both manuals and the notices', () => {
+  for (const doc of ['README.md', 'README.en.md', 'docs/manual.md', 'docs/manual.en.md']) {
+    const text = readFileSync(join(root, doc), 'utf8')
+    for (const name of [doc === 'docs/manual.en.md' ? 'en-world.png' : 'world-mono.png', 'city-mono.png']) assert.ok(text.includes(`images/${name}`), `${name} is not shown in ${doc}`)
+  }
+  assert.ok(readFileSync(join(root, 'docs', 'manual.md'), 'utf8').includes('## Czas na świecie'))
+  assert.ok(readFileSync(join(root, 'NOTICE.md'), 'utf8').includes('Natural Earth'))
 })
