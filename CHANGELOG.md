@@ -6,6 +6,14 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Security
+- Fixed versions of packages with newly reported vulnerabilities (12 reports from December 2026): minimatch, glob, tar, ws
+  and axios inside Zepp's build tool, and minimatch used by ESLint. They are only used to build, install and test;
+  nothing on the watch changes.
+
+### Fixed
+- `test/fuzz.test.js` works with fast-check 5 (it has no default export any more); `npm test` failed since that update.
+
 ### Changed
 - Project site and README: five photos of the real watch at night (1.18.1) instead of one from 1.12.5: the clock-only screen, the
   full face, TEREN, NIEBO and BAZA.

@@ -9,16 +9,18 @@
   "overrides": {
     "@tootallnate/once": "^2.0.1",
     "@types/node": "^22.19.13",
+    "@yeoman/transform": "^3.0.0",
+    "axios": "^1.22.0",
     "flatted": "^3.4.2",
+    "glob@>=13": "^15.0.14",
     "got": "^12.6.1",
     "lodash": "^4.18.1",
+    "minimatch@>=7": "^11.0.25",
     "pacote": "^21.5.1",
     "sharp": "^0.35.6",
-    "tar": "^8.1.8",
+    "tar": "^8.2.1",
     "tmp": "^0.2.7",
-    "yeoman-environment": "^6.0.1",
-    "@yeoman/transform": "^3.0.0",
-    "minimatch@>=7": "^11.0.8",
-    "glob@>=13": "^14.0.6"
+    "ws": "^8.23.4",
+    "yeoman-environment": "^6.0.1"
   }
 }

@@ -3,7 +3,7 @@
 // A failure prints the smallest input that breaks the rule and a seed to repeat it.
 import { test, describe } from 'node:test'
 import assert from 'node:assert/strict'
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { simulate } from '../tools/sim/simulate.mjs'
 import {
   NEED, valid, degrees, start, step, dms, mgrs, distance, bearing, point8, readBase
